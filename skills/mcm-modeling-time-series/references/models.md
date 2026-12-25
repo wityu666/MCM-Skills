@@ -1110,3 +1110,55 @@ Baseline 差分VAR
 - url https://www.statsmodels.org/stable/generated/statsmodels.tsa.stattools.coint.html
 - checked_at 2026-10-04
 - evidence verified_primary
+
+<!-- 2026-12 MCM methods -->
+
+## Chronos-3 时序基础模型与按可知时间回测
+
+模型ID `ts-chronos3`　类别 `model`　知识等级 `REFERENCE_IMPL_TESTED`
+
+在允许预训练权重且历史信息可复原时，比较零样本分位预测与相同起点的朴素及季节基准。
+
+### 输入和适用条件
+
+- 时间频率、预测期、观测值和每个值的首次可知时间，固定版本的可用权重。
+- 外生量须区分已知未来、仅历史和情景值。本包演示限定单序列，无文本和协变量。
+- 目标定义和采样周期稳定。跨序列共享需要同一预测信息边界，本例关闭跨序列学习。
+- 核准题面数据权限和预训练权重来源。若只允许题给数据且外部训练先验适用性未确认，保留本题数据基准，外部权重待定。
+
+### 数学核心
+
+- k 为预测起点。允许输入集 Hₖ={yᵢ | i≤k 且 availableᵢ≤k}。最后可用时点 ℓ≤k，发布空档 g=k−ℓ。
+- 编码器对时间片及系列间关系建模。Q̂τ(k+h)=fθ(Hₖ,g+h,τ)，τ∈{.1,.5,.9}，取中位数作点预测。
+- 分位损失 ρτ(e)=max(τe,(τ−1)e)，e=y−Q̂τ。按 h 分别比较 MAE、上下分位损失、经验覆盖和平均宽度。
+- 权重保持冻结。起点间可共享相同已知历史，不能用发布延迟或验证未来构成模型输入。逐时分位数相加一般不等于总量分位数。
+
+### 求解和实现
+
+- 确定频率、外部权重使用条件和评估单元。
+- 先运行朴素基准。以相同可见前缀预测 g+H 步，跳过前 g 步，检查分位次序和时间索引。
+- 比较留出损失、区间宽度与下游代价。变化超过预算或没有可靠改进时保留基准。
+
+Python 可用 scripts/forecast_check.py → evaluate / offline_tiny、chronos.Chronos3Pipeline.predict_quantiles。依赖为基准只需 Python 标准库、可选依赖见 assets/requirements-chronos.txt 和 Amazon Tiny 权重。固定权重及配置 SHA，CPU 推理且禁用跨系列学习。tests/chronos_tiny_run.json 记载独立离线推理。
+
+MATLAB 可用 scripts/forecast_baselines.m → forecast_baselines。依赖为MATLAB 基础运算。仅实现同信息集滚动基准，未实现 Chronos 推理。比较外部预测时按零基时间索引与跨度对齐。
+
+[Python 接口](../scripts/forecast_check.py)、[MATLAB 源码](../scripts/forecast_baselines.m)和[Python 测试范围](../tests/forecast_check_evidence.json)。MATLAB 未运行。GNU Octave 兼容性检查单列，不能替代 MATLAB 运行证据。
+
+### 验证和回退
+
+最后已知值和同季节最近一次可得值。在延迟时必须同步平移基准。
+
+- 未来扰动。改变 k 时尚未公布的所有值，重复同一起点。 预测不变，观测评分可以变化。
+- 季节反例。以固定周规律比较 8 个不重叠预测起点。 季节基准可达零误差，预训练模型没有必胜保证。
+- 区间核查。逐跨度统计 10% 至 90% 区间的命中数、总数与宽度。 报告样本口径，不推断未来条件覆盖。
+
+- 时间戳有缺口或修订版本但只保留最终表。
+- 将晚发布的协变量、文本或其他组成员未来值带入批次。
+- 权重未核准、不可得或评估表与预训练集可能重叠。
+- 回到 ts-naive、ts-seasonal-naive、ETS 或训练内验证的回归。外部先验受限时仅采用许可数据训练。
+
+### 来源与范围
+
+- [Amazon, Chronos-3 Tiny model card](https://huggingface.co/amazon/chronos-3-tiny)。模型架构、可用预测任务和权重入口。实际验证仅为指定版本 Tiny CPU。
+- [Amazon, chronos-forecasting 3.0.0](https://pypi.org/project/chronos-forecasting/3.0.0/)。公开包元数据和本次安装包内的 predict_quantiles 接口及跨系列行为。

@@ -26,7 +26,7 @@ Python/MATLAB推荐接口须按实际版本与依赖核对，记录实现和边�
 
 交付预处理/方法参数、源数据与变换的对应、图源和独立检查。变更采样、归一化、窗口、边界条件、坐标、参数或代码后，使相关结果和解释失效，按共享合同重验。
 
-知识与实现核验范围见 [本模块验证记录](references/validation_report.json)；来源状态以卡中的references与本机一手文档记录为准。
+[历史核验记录](references/validation_report.json)只对应当时版本。当前来源与实现范围按所选卡的 references 和 implementation_evidence 查看。
 
 ## 归并后的完整模型卡
 

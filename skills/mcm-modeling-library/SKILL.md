@@ -15,6 +15,8 @@ description: "为 MCM A、B、C 题学习、检索和选择模型，按问题结
 
 先给当前建议、依据/条件与下一步的[可行动简报](assets/model-selection-brief.md)。首次或复杂判断按[问题到模型协议](references/problem-to-model-protocol.md)相关节核对任务、数据、依赖和候选前提；正式字段/冻结仍沿用原合同。恢复只处理变化影响并引用有效证据，不重复全库检索或同一事实。需要机器分析交接才用[可选旁表](assets/task-method-analysis.json)，不要求简单任务另填表。
 
+已有项目可以用 [match_tasks.py](scripts/match_tasks.py) 直接检查题面副本、逐问前提、依赖与变更影响，参见[字段示例](references/task-screening.md)。工具按[内置规则表](assets/task-routes.json)定位题型，只生成候选分析。遇到同问多项交付、题面限用数据或不可识别的量，可先读[六道历史题对照](../mcm-method-retriever/references/contest-cases.md)。
+
 ## 选择入口
 
 | 问题结构 | 家族技能 |
@@ -34,6 +36,8 @@ description: "为 MCM A、B、C 题学习、检索和选择模型，按问题结
 | 反馈、状态估计、稳定性与控制 | `$mcm-modeling-control` |
 
 先确定输出、数据形态、决策、动力学、不确定性及验收；混合任务按依赖串联。读选中兄弟技能实际SKILL.md，再只加载相关模型卡，不把整库放进上下文。
+
+按需查[可运行的双路线示例](references/reference-examples.md)，逐一核对 Python 与 MATLAB 的输入形状、索引约定和验证范围。
 
 ## 按需检索
 
@@ -59,4 +63,4 @@ MCM 训练可推导小例，不要求虚构比赛输入；实际任务逐项映�
 
 ## 模型知识与论文表达
 
-选中模型的数学对象、适用条件、选择理由与验证边界可交给[$mcm-modeling-paper-writing](../mcm-modeling-paper-writing/SKILL.md)组织为英文论文论证，并用中文协作说明依据。模型卡是知识来源；卡中合成例子、实现测试和历史论文标签不能变成本题结果。保持现有比赛入口的规则、冻结与复核合同，不新建第二条论文状态链。
+选中模型的数学对象、适用条件、选择理由与验证边界可交给[$mcm-modeling-paper-writing](../mcm-modeling-paper-writing/SKILL.md)组织为内容一致的中文与英文论文论证。模型卡是知识来源；卡中合成例子、实现测试和历史论文标签不能变成本题结果。保持现有比赛入口的规则、冻结与复核合同，不新建第二条论文状态链。

@@ -1,0 +1,34 @@
+{
+  "status": "PASS",
+  "test_date": "2026-12-26",
+  "scope": "Release-aware rolling origin baselines and quantile score mechanics. The optional CPU Chronos-3 Tiny inference run has a separate file and checkpoint binding.",
+  "tests": 15,
+  "entrypoint": "python3 scripts/run_tests.py",
+  "runtime": {
+    "python": "3.13.5",
+    "numpy": "2.1.3",
+    "scipy": "1.15.3"
+  },
+  "source_files": [
+    {
+      "path": "scripts/forecast_check.py",
+      "sha256": "3c99ed3bfddaa9a39776a06a4ef9aa8c5fabe3aa7653e9d2903d068f10f9d99c"
+    }
+  ],
+  "test_files": [
+    {
+      "path": "tests/test_forecast_check.py",
+      "sha256": "2afbc28051036bd9a3a15f3a9728b0da735b401c521928965cff86141393a6bf"
+    },
+    {
+      "path": "tests/verify_chronos_tiny.py",
+      "sha256": "150eb0554daecd0e2864564676c7b1e08be83205646add6b860ef824c0d98c07"
+    }
+  ],
+  "matlab_status": "NOT_EXECUTED",
+  "real_case_reproduced": false,
+  "offline_inference": {
+    "path": "tests/chronos_tiny_run.json",
+    "sha256": "aae7220a2eb4d6bb0d68efcf1555c484018832ed6ea0554730083d138d69f295"
+  }
+}

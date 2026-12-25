@@ -1716,3 +1716,56 @@ OLS+异方差稳健协方差或重新估计权重。
 - url https://www.statsmodels.org/stable/generated/statsmodels.regression.linear_model.WLS.html
 - checked_at 2026-10-04
 - evidence verified_primary
+
+<!-- 2026-12 MCM methods -->
+
+## 分割共形预测与多目标联合预测盒
+
+模型ID `stat-conformal-box`　类别 `method`　知识等级 `REFERENCE_IMPL_TESTED`
+
+校准单目标或多目标预测区间，对一整个新样本的输出向量建立可检查的预测集合。
+
+### 输入和适用条件
+
+- 互相隔离的训练与校准数据。每行一份可交换单元的真实结果、基础上下预测以及新单元的基础上下预测。
+- 可选正尺度 wⱼ，在训练阶段确定。
+- 拟合、调参、选择预测器和坐标尺度都不能使用校准结果。在固定训练信息下，校准单元与新单元可交换。
+- 基础区间上下端有序，点预测可将两个端点设为相同值。
+
+### 数学核心
+
+- n 为校准单元数，d 为响应维度，α 是容许失覆盖率。区间端点 L、U 与响应同单位。
+- sᵢ=maxⱼ max(Lᵢⱼ−yᵢⱼ,yᵢⱼ−Uᵢⱼ,0)/wⱼ。k=ceil((n+1)(1−α))。按升序取第 k 个分数 q，k>n 时 q=+∞。
+- 新向量区间为各坐标 [Lⱼ−q wⱼ,Uⱼ+q wⱼ] 的笛卡尔积。分数截断到 0 的版本只扩不缩，区别于允许负分数的原始 CQR。
+- 在可交换条件下对新向量给出边际同时覆盖下界 1−α。不能推出每一群组的条件覆盖或任意漂移序列上的同等保证。
+
+### 求解和实现
+
+- 按预测部署单元划分，训练内拟合基模型。
+- 每行仅产生一个最大偏差分数，在未参与调参的校准集上取次序统计量。
+- 用留出样本评估整体覆盖、逐维覆盖和宽度，给出命中数、样本数与不足。
+
+Python 可用 scripts/conformal_box.py → conformal_box。依赖为NumPy。形状为 n×d，单个新向量给 1×d。UNBOUNDED 时上下界为空。
+
+MATLAB 可用 scripts/conformal_box.m → conformal_box。依赖为MATLAB 基础运算。单响应使用列向量。保持与 Python 相同的次序统计量和无穷半径状态。
+
+[Python 接口](../scripts/conformal_box.py)、[MATLAB 源码](../scripts/conformal_box.m)和[Python 测试范围](../tests/conformal_box_evidence.json)。MATLAB 未运行。GNU Octave 兼容性检查单列，不能替代 MATLAB 运行证据。
+
+### 验证和回退
+
+比较未经校准的基础区间和点预测绝对残差的共形区间。
+
+- 离散秩。在 10 个等可能位置逐一留一，α=.2，分数彼此不同。 8 个测试位置被覆盖。
+- 样本过少。2 个校准样本，α=.05。 无有限半径，不能截成样本最大值。
+- 跨目标尺度。不同单位由独立训练集给定正尺度。 换单位并同步换尺度，覆盖判断不变。
+
+- 用随机拆行掩盖同一主体依赖。
+- 按测试效果挑 α、模型或校准分数。
+- 对重叠时间窗口直接宣称有限样本联合覆盖。
+- 时序相关或分布变化时按起点逐跨度回测，报告经验覆盖。多步自适应共形须处理延迟反馈和额外定理假设。
+
+### 来源与范围
+
+- [Romano, Patterson & Candès, Conformalized Quantile Regression](https://arxiv.org/abs/1905.03222)。校准分割、分数与有限样本秩。这里约束区间只扩不缩。
+- [Diquigiovanni, Fontana & Vantini, Conformal Prediction Bands for Multivariate Functional Data](https://arxiv.org/abs/2106.01792)。多目标同时预测带及可交换条件。本包为有限维固定尺度实现。
+- [Hallberg Szabadváry, Adaptive Conformal Inference for Multi-Step Ahead Time-Series Forecasting Online](https://proceedings.mlr.press/v230/hallberg-szabadvary24a.html)。多步在线校准的独立方法，未在本参考函数中实施。

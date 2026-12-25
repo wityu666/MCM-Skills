@@ -332,3 +332,54 @@ Baseline A=diag(1,1e-6),b=(1,1e-3)：全解(1,1000)，k1解(1,0)
 - checked_at 2026-10-04
 - evidence verified_primary
 - checked_scope 已打开作者128页报告并读病态、正则化定义与相关目录；卡中公式/手核独立验算，不称整报告所有变体已读
+
+<!-- 2026-12 MCM methods -->
+
+## 未知份额的部分识别与可行界
+
+模型ID `inverse-share-bounds`　类别 `method`　知识等级 `REFERENCE_IMPL_TESTED`
+
+由可见分数与单人淘汰记录反推未知份额的可行区间，展示能产生同一观测结果的不同分配。
+
+### 输入和适用条件
+
+- 同一时点的活跃名单、与未知份额可相加的公开分 s、唯一被淘汰者 e、平分规则与已知合并方式。
+- 合并分 sᵢ+vᵢ 越低越差。v≥0 且总和 1，容许并列时 δ=0。
+- 不含名次相加、评委救援、退赛或多人淘汰。若有不同线性权重，先将公开项按已知正票权换算到份额尺度。
+
+### 数学核心
+
+- vᵢ 是未知投票份额，t=vₑ，δ 为额外的最小差距，n 是当期有效参与者数量。
+- 对每个 j≠e 有 vⱼ ≥ max(0,t+sₑ−sⱼ+δ)。给定 t 可行当且仅当 t+Σⱼ≠ₑ max(0,t+sₑ−sⱼ+δ)≤1。
+- 左端随 t 单调增加。若 t=0 已超限则不可行，否则二分求 t 的上界。其余坐标在 t=0 时取下限并分配余量，只有一个幸存者时 vⱼ=1−t。
+- 逐坐标最小化和最大化 vᵢ。每个端点保留一整组可行见证。向量各自的极值通常不能同时实现。
+
+### 求解和实现
+
+- 按时间和活跃状态核对零分、缺评委和未举行期。
+- 由题面规则建不等式，核对量纲与方向。
+- 分别计算上下限与见证，在不改票份额的前提下重跑备选规则以比较结果。
+
+Python 可用 scripts/share_bounds.py → share_bounds、scipy.optimize.linprog 仅独立测试。依赖为NumPy。被淘汰者下标从 0 起。返回每个端点各自的全向量见证。
+
+MATLAB 可用 scripts/share_bounds.m → share_bounds。依赖为MATLAB 基础运算。下标从 1 起。无解时返回 INFEASIBLE，不填造票数。
+
+[Python 接口](../scripts/share_bounds.py)、[MATLAB 源码](../scripts/share_bounds.m)和[Python 测试范围](../tests/share_bounds_evidence.json)。MATLAB 未运行。GNU Octave 兼容性检查单列，不能替代 MATLAB 运行证据。
+
+### 验证和回退
+
+先核等份假设能否产生观察结果，再求完整份额可行域。
+
+- 两人特例。公开分 .6、.4，淘汰第一人，δ=.1。 第一人份额至多 .35，第二人至少 .65。
+- 独立界。逐坐标用通用 LP 求极值并代回规则。 上下界一致，见证满足和为 1 与全部排序不等式。
+
+- 把候选可行界写成概率区间。
+- 总票数未知时报告绝对票数。
+- 用参与拟合的淘汰条件自证预测性能。
+- 忽略规则切换或并列约定。
+- 名次合成改用排序或整数约束，救援规则需单独建模。观察不足时只报告可识别的量与反事实敏感性。
+
+### 来源与范围
+
+- [COMAP, 2026 MCM Problem C](https://www.contest.comap.com/undergraduate/contests/mcm/contests/2026/problems/2026_MCM_Problem_C.pdf)。百分比计分、例示票数及规则差异。通用份额边界由本包独立推导。
+- [SciPy linprog](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.linprog.html)。独立核对线性极值与不可行状态。

@@ -24,14 +24,16 @@ description: "复核 MCM A–C 最终英文 PDF 的实际渲染、页数、匿�
 
 ## 状态与交接
 
+英文审阅把每一物理页的图像位置和实际观察写入 `page_evidence`，如 `[{"page":1,"evidence":["第 1 页渲染图位置和实际检查结果"]}]`。替换示例文字，页码按 PDF 从 1 计，逐页只登记一次，也包括 AI 报告。中文使用双语记录的 `zh_page_evidence`。检查页眉页码后填 `page_number_each_page_verified`。旧项目可按同一 PDF 哈希迁移已完成记录并补查缺页。不得因使用旧模板而把未查看的页补成通过。
+
 `layout_review.json` 使用合同字段：实际失败为 FAIL，证据不足为 INCOMPLETE，PDF 哈希或相关版本改变为 STALE。只有全部必需检查实际完成且无阻断项才写 PASS；`evidence` 含可复核的检查方法、证据路径、页码和结论，不能只写“已检查”。
 
 运行[静态检查器](../mcm-suite/scripts/audit_delivery.py)：
 
 ```sh
-python <mcm-suite>/scripts/audit_delivery.py --root PROJECT --pdf paper/NUMBER.pdf --review verification/layout_review.json --output verification/static_audit.json
+python3 "${CODEX_HOME:-$HOME/.codex}/skills/mcm-suite/scripts/audit_delivery.py" --root "${MCM_PROJECT:?请设置美赛工作目录}" --pdf "${MCM_PDF:?请设置工作目录内的实际论文 PDF 相对路径}" --review verification/layout_review.json --output verification/static_audit.json
 ```
 
-其中 `<mcm-suite>` 替换为本套件入口技能目录的真实路径。脚本最多返回 PRECHECK_PASS，不能自动证明逐页视觉检查或最终可交付。把最终 PDF、论文清单、逐页证据、`layout_review.json` 和静态结果交给 `$mcm-final-auditor`。
+运行前将 `MCM_PROJECT` 设为美赛项目根目录，`MCM_PDF` 设为相对于该目录的最终英文 PDF 路径。脚本最多返回 PRECHECK_PASS，不能自动证明逐页视觉检查或最终可交付。把最终 PDF、论文清单、逐页证据、`layout_review.json` 和静态结果交给 `$mcm-final-auditor`。
 
 修复交回论文模块，重新导出后所有旧 PDF 证据失效，须重做当前文件检查。`mode=live` 到停止工作时间后不修改文件以修复排版，只做只读审核并如实报告缺陷。

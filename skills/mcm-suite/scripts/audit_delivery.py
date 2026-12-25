@@ -11,6 +11,29 @@ from freeze_artifacts import digest, safe_path
 from artifact_safety import read_json, snapshot, write_json_output
 
 
+def evidence_present(items):
+    """Require actual nonblank content without inferring whether it is correct."""
+    def has_text(value):
+        if isinstance(value, str):
+            return bool(value.strip())
+        if isinstance(value, dict):
+            return any(has_text(v) for v in value.values())
+        if isinstance(value, list):
+            return any(has_text(v) for v in value)
+        return False
+
+    return isinstance(items, list) and bool(items) and all(
+        isinstance(item, (str, dict)) and has_text(item) for item in items)
+
+
+def page_records(rows, count):
+    """Every physical page, including the AI appendix, appears exactly once."""
+    return (type(count) is int and count > 0 and isinstance(rows, list) and len(rows) == count
+            and all(isinstance(row, dict) and type(row.get('page')) is int
+                    and evidence_present(row.get('evidence')) for row in rows)
+            and {row['page'] for row in rows} == set(range(1, count+1)))
+
+
 def validate_metadata(context, rules, qa):
     for name, data in [('context', context), ('rules', rules), ('review', qa)]:
         if not isinstance(data, dict):
@@ -94,8 +117,9 @@ def audit(root, pdf, review, now=None):
     limit = claim('max_main_pages')
     check('PAGE_LIMIT', type(limit) is int and limit > 0 and valid_main and main <= limit, f'Main pages limit: {limit}')
     check('PAGE_COUNT_MATCH', type(qa.get('page_count')) is int and qa['page_count'] == page_count, f'Actual physical pages: {page_count}')
-    check('AI_PAGE_EXCLUSION', start is None or claim('ai_report_excluded') is True, 'Exclude only verified AI report pages')
     ai_used = qa.get('ai_used')
+    check('AI_PAGE_EXCLUSION', start is None or (ai_used is True and claim('ai_report_excluded') is True),
+          'A team declaring no AI use cannot remove pages from the main count as an AI report')
     check('AI_USE_DECLARED', type(ai_used) is bool, 'ai_used must be explicit boolean')
     required = claim('ai_report_required_if_used')
     if type(required) is not bool:
@@ -104,14 +128,16 @@ def audit(root, pdf, review, now=None):
     size_limit = claim('max_file_mb_exclusive')
     check('FILE_SIZE', type(size_limit) in [int, float] and math.isfinite(size_limit) and size_limit > 0 and pdf.stat().st_size < size_limit * 1_000_000, f'Bytes must be strictly below {size_limit} decimal MB')
     for key in ['main_pages_verified', 'summary_first_page_verified', 'english_verified', 'anonymous_verified',
+                'page_number_each_page_verified',
                 'control_number_each_page_verified', 'minimum_font_verified', 'visual_all_pages_verified',
                 'ai_report_appropriate_verified', 'citations_verified', 'task_coverage_verified']:
         if key == 'control_number_each_page_verified' and not needs_number:
             check(key.upper(), True, 'Not applicable to training without an assigned control number')
             continue
         check(key.upper(), qa.get(key) is True, 'Requires actual review evidence, not automatic inference')
-    evidence = qa.get('evidence')
-    check('REVIEW_EVIDENCE', isinstance(evidence, list) and bool(evidence) and all(isinstance(x, (str, dict)) and bool(x) for x in evidence), 'Nonempty review evidence required')
+    check('REVIEW_EVIDENCE', evidence_present(qa.get('evidence')), 'Nonempty review evidence required')
+    check('EN_ALL_PAGE_RECORDS', page_records(qa.get('page_evidence'), page_count),
+          'Record an actual review location and finding for each physical English PDF page')
     if live:
         stop = datetime.fromisoformat(claim('stop_work_at'))
         submit = datetime.fromisoformat(claim('submit_by'))

@@ -1,0 +1,1671 @@
+{
+  "schema_version": 1,
+  "facts": {
+    "discharge_profile": "分段电流与持续时间可用，且不含充电段",
+    "affine_ocv": "等温及仿射开路电压近似有依据",
+    "thermal_inputs": "电阻、温度与热参数有来源",
+    "observed_states": "状态和驱动变量按时间对齐",
+    "library_excited": "候选弱形式矩阵可识别",
+    "linear_transfer": "线性转移关系有依据",
+    "heat_domain": "一维常扩散系数和零端点条件适用该参考实现",
+    "transfer_calendar": "各段出发、到货、时滞及停运限制的时点已核对",
+    "divisible_flow": "货物允许拆分，且连续流方案可直接执行",
+    "static_flow": "静态汇总不影响期限、库存与时点可行性",
+    "linearizable": "目标和约束已确认为线性或具有等价线性化",
+    "integer_decisions": "需要整数或二元决策",
+    "continuous_only": "连续松弛可以作为最终执行方案",
+    "nonnegative_edges": "相关边权非负",
+    "ordered_history": "有按起点可用的有序观测历史",
+    "complete_season": "频率和季节长度有依据，可见历史覆盖一个完整周期",
+    "pretrained_allowed": "题面和资料许可允许外部预训练权重",
+    "weights_available": "指定版本本地权重已校验且资源足够",
+    "exchangeable": "校准和预测的抽样单元具有可交换依据",
+    "calibration_holdout": "有与拟合调参隔离的足量校准单元",
+    "resampling_units": "可保留关键依赖的重采样单位已确定",
+    "additive_score": "公开分与未知份额按已知权重相加且并列规则可表达",
+    "single_elimination": "单人按最低合成分淘汰且并列规则可表达",
+    "forward_model": "观测算子、误差与参数域已定义",
+    "scenario_probabilities": "联合情景及其概率有可追溯的依据",
+    "uncertainty_set": "不确定集合边界和相关结构有依据",
+    "linear_cost_box": "线性成本系数可用统一联合盒表示",
+    "feasible_menu": "已独立检查候选方案的硬约束",
+    "count_outcome": "响应为非负计数且暴露口径已知",
+    "overdispersion": "同口径下有额外离散的依据",
+    "labels": "存在对应任务的有效训练标签",
+    "hosted_allowed": "数据外发获明确授权且符合当年题面、规则及来源限制",
+    "v4_access": "可访问已核准的 V4 部署并固定版本",
+    "single_server": "单一服务台、无限等候空间的设定适用",
+    "markov_queue": "到达和服务过程满足所选马尔可夫排队模型",
+    "finite_capacity": "系统有明确总人数上限",
+    "panel": "面板重复观测与组内变化可用",
+    "preferences": "确有聚合目标、可解释的指标方向及偏好来源",
+    "continuous_mechanism": "题面明确要求连续机理，统计预测不能作为唯一主模型",
+    "binary_outcome": "响应为二分类",
+    "trip_rules": "整车或发射的单次载荷、固定费用、逐期次数上限、是否必须满载均已知"
+  },
+  "routes": [
+    {
+      "id": "battery",
+      "pattern_ids": [
+        "P01",
+        "P10"
+      ],
+      "signals": [
+        "电池",
+        "电量耗尽",
+        "续航",
+        "荷电状态",
+        "截止电压",
+        "耗电",
+        "battery",
+        "state of charge",
+        "time to empty",
+        "SOC"
+      ],
+      "baseline": "恒流守恒估算，另查电压是否先触底",
+      "methods": [
+        {
+          "card": "mech-discharge-cutoff",
+          "requires": [
+            "discharge_profile",
+            "affine_ocv"
+          ]
+        },
+        {
+          "card": "mech-battery-soc-rc-thermal",
+          "requires": [
+            "discharge_profile",
+            "thermal_inputs"
+          ]
+        },
+        {
+          "card": "mech-ode-ivp",
+          "requires": []
+        }
+      ],
+      "check": "在单段恒流和负载跳变时各算一次，核对 Ah、秒与截止规则。",
+      "fallback": "无电流映射时给条件情景，末段未截止只报告下界。"
+    },
+    {
+      "id": "discovery",
+      "pattern_ids": [
+        "P01",
+        "P10"
+      ],
+      "signals": [
+        "方程发现",
+        "辨识动力学",
+        "未知微分方程",
+        "动力学辨识",
+        "动力系统辨识",
+        "SINDy",
+        "WSINDy",
+        "equation discovery",
+        "discover dynamics",
+        "system discovery",
+        "noisy measurements",
+        "sparse identification",
+        "system identification from data",
+        "识别动力系统",
+        "稀疏辨识"
+      ],
+      "baseline": "有量纲依据的低阶动力方程",
+      "methods": [
+        {
+          "card": "mech-weak-sindy",
+          "requires": [
+            "observed_states",
+            "library_excited"
+          ]
+        },
+        {
+          "card": "mech-ode-ivp",
+          "requires": []
+        },
+        {
+          "card": "inverse-identifiability",
+          "requires": []
+        }
+      ],
+      "check": "检查候选列秩，替换训练窗口并在独立轨迹前向积分。",
+      "fallback": "激励不足时保留可识别的组合，缩减候选库。"
+    },
+    {
+      "id": "ode",
+      "pattern_ids": [
+        "P01"
+      ],
+      "signals": [
+        "常微分方程",
+        "连续时间",
+        "状态方程",
+        "动力系统",
+        "continuous time",
+        "ODE",
+        "differential equation"
+      ],
+      "baseline": "常量速率平衡或可解的低阶初值问题",
+      "methods": [
+        {
+          "card": "mech-ode-ivp",
+          "requires": []
+        },
+        {
+          "card": "mech-linear-compartments",
+          "requires": [
+            "linear_transfer"
+          ]
+        },
+        {
+          "card": "inverse-identifiability",
+          "requires": []
+        }
+      ],
+      "check": "把初值和零输入代回，逐项核单位及守恒。",
+      "fallback": "参数不足时先比较有依据的界及参数组合。"
+    },
+    {
+      "id": "thermal",
+      "pattern_ids": [
+        "P02"
+      ],
+      "signals": [
+        "热扩散",
+        "热传导",
+        "热方程",
+        "heat diffusion",
+        "heat equation",
+        "heat conduction"
+      ],
+      "baseline": "稳态或单一正弦模态解析解",
+      "methods": [
+        {
+          "card": "mech-heat-diffusion-cn",
+          "requires": [
+            "heat_domain"
+          ]
+        },
+        {
+          "card": "mech-ode-ivp",
+          "requires": []
+        }
+      ],
+      "check": "在相同物理时刻将网格加密，核边界、能量和误差收敛。",
+      "fallback": "边界或几何不明时只考虑有依据的集总模型。"
+    },
+    {
+      "id": "transport",
+      "pattern_ids": [
+        "P03",
+        "P04"
+      ],
+      "signals": [
+        "多段运输",
+        "运输成本",
+        "运输工期",
+        "多期运输",
+        "中转库存",
+        "运输时限",
+        "运力",
+        "时滞网络",
+        "运输时间",
+        "到货时间",
+        "delivery schedule",
+        "transport timeline",
+        "transit time",
+        "time expanded",
+        "transportation cost",
+        "shipping deadline",
+        "delivery timeline",
+        "多段中转",
+        "运输周期",
+        "到货期限",
+        "多期调运",
+        "两段运输",
+        "运输时滞",
+        "shipment delay",
+        "time dependent capacity",
+        "中转仓",
+        "中转站",
+        "联运",
+        "运输路线",
+        "到货与库存",
+        "停运",
+        "发运",
+        "在途库存",
+        "在途时间",
+        "transport routes",
+        "depot closure",
+        "transshipment",
+        "warehouse closure",
+        "scheduled deliveries",
+        "整数车次",
+        "整车发运",
+        "整车运输",
+        "按车收费",
+        "单次载荷",
+        "发射次数",
+        "integer dispatch"
+      ],
+      "baseline": "先用纯路径吞吐与旅行时滞估计下界，再按日历构造可执行排程，核对车次和载荷条件。",
+      "methods": [
+        {
+          "card": "disc-time-expanded-flow",
+          "requires": [
+            "transfer_calendar",
+            "divisible_flow"
+          ]
+        },
+        {
+          "card": "disc-mincost-flow",
+          "requires": [
+            "static_flow"
+          ]
+        },
+        {
+          "card": "opt-milp",
+          "requires": [
+            "integer_decisions",
+            "linearizable"
+          ]
+        }
+      ],
+      "check": "在两段线路中关闭下游一期，核中转库存、到货时间和逐期容量。",
+      "fallback": "运力范围不明时分情景计算。共享车队、跨线调车或有限库存要在基础网络外补充约束。"
+    },
+    {
+      "id": "integer",
+      "pattern_ids": [
+        "P03"
+      ],
+      "signals": [
+        "整数规划",
+        "整数分配",
+        "整数决策",
+        "整批",
+        "整数约束",
+        "二元决策",
+        "发射次数",
+        "设施选址",
+        "整数调度",
+        "整数运输",
+        "整数排程",
+        "排班",
+        "整数变量",
+        "调度方案",
+        "0-1决策",
+        "integer",
+        "binary decision",
+        "facility location",
+        "crew scheduling",
+        "integer allocation",
+        "MILP",
+        "整批运输",
+        "整数",
+        "二进制决策",
+        "整车",
+        "批次数",
+        "整次发射",
+        "integer-valued",
+        "binary variables",
+        "建仓选址",
+        "仓库选址",
+        "选址问题",
+        "整车发货",
+        "整车出发",
+        "整数车次",
+        "integer dispatch"
+      ],
+      "baseline": "先给可行排程或小规模枚举",
+      "methods": [
+        {
+          "card": "opt-milp",
+          "requires": [
+            "integer_decisions",
+            "linearizable"
+          ]
+        },
+        {
+          "card": "opt-independent-check",
+          "requires": [],
+          "role": "diagnostic"
+        },
+        {
+          "card": "opt-lp",
+          "requires": [
+            "linearizable"
+          ],
+          "role": "relaxation"
+        }
+      ],
+      "check": "枚举一个小实例，逐项复核整数性、容量、逻辑和目标。",
+      "fallback": "连续松弛保留为界，需恢复并独立验约束后才能执行。"
+    },
+    {
+      "id": "shortest-negative",
+      "pattern_ids": [
+        "P04"
+      ],
+      "signals": [
+        "负权边",
+        "负边权",
+        "负边",
+        "负权路径",
+        "负环",
+        "negative edge",
+        "negative weight",
+        "negative cycle",
+        "negative edges",
+        "negative weights",
+        "negative cycles",
+        "negative cost edges",
+        "negative length arcs",
+        "negative edge weights",
+        "负权",
+        "负费用边"
+      ],
+      "unless": [
+        "非负权边",
+        "无负权边",
+        "没有负权边",
+        "no negative edges",
+        "nonnegative weights",
+        "non-negative weights",
+        "无负边",
+        "没有负边",
+        "非负边权",
+        "均非负",
+        "no negative weights",
+        "no negative edge",
+        "no negative cycle and nonnegative edges",
+        "without negative edges",
+        "without negative weights",
+        "non negative weights",
+        "nonnegative edge weights",
+        "only nonnegative",
+        "非负权",
+        "无负权",
+        "没有负权"
+      ],
+      "baseline": "小图枚举简单路径并单独判断可达负环",
+      "methods": [
+        {
+          "card": "disc-bellman-ford",
+          "requires": []
+        },
+        {
+          "card": "disc-floyd",
+          "requires": []
+        },
+        {
+          "card": "disc-dijkstra",
+          "requires": [
+            "nonnegative_edges"
+          ],
+          "role": "contrast"
+        }
+      ],
+      "check": "只向可达顶点松弛，检查负环是否可达且能影响目标。",
+      "fallback": "受负环影响的距离无有限最小值，不能以一条路径替代。"
+    },
+    {
+      "id": "shortest",
+      "pattern_ids": [
+        "P04"
+      ],
+      "signals": [
+        "最短路",
+        "最短路径",
+        "shortest path",
+        "最短距离",
+        "最短行程",
+        "最短通路",
+        "shortest paths"
+      ],
+      "baseline": "在含孤立点和零权边的小图手算",
+      "methods": [
+        {
+          "card": "disc-dijkstra",
+          "requires": [
+            "nonnegative_edges"
+          ]
+        },
+        {
+          "card": "disc-bellman-ford",
+          "requires": []
+        },
+        {
+          "card": "disc-floyd",
+          "requires": []
+        }
+      ],
+      "check": "先查有向性和负边，再对不可达点与平行边核对路径及代价。",
+      "fallback": "权重符号未知时先核边表。存在负权时按负环可达性处理。"
+    },
+    {
+      "id": "flow",
+      "pattern_ids": [
+        "P04"
+      ],
+      "signals": [
+        "最小费用流",
+        "最小成本流",
+        "min cost flow",
+        "minimum cost flow",
+        "网络流",
+        "最大流",
+        "maximum flow",
+        "capacity network",
+        "瓶颈流量",
+        "minimum-cost flow",
+        "network flow",
+        "max flow"
+      ],
+      "baseline": "守恒约束下给一条可行流与容量割上界",
+      "methods": [
+        {
+          "card": "disc-mincost-flow",
+          "requires": [
+            "static_flow"
+          ]
+        },
+        {
+          "card": "disc-flow",
+          "requires": []
+        },
+        {
+          "card": "disc-time-expanded-flow",
+          "requires": [
+            "transfer_calendar",
+            "divisible_flow"
+          ]
+        }
+      ],
+      "check": "区分费用最少、流量最大和先最大后最省，核源汇符号与残量。",
+      "fallback": "有时滞用时间扩展，固定启用或整批条件加整数约束。"
+    },
+    {
+      "id": "allocation",
+      "pattern_ids": [
+        "P03"
+      ],
+      "signals": [
+        "资源配置",
+        "分配方案",
+        "物资分配",
+        "容量约束",
+        "优化分配",
+        "resource allocation",
+        "capacity constraints",
+        "最小化成本",
+        "成本最小"
+      ],
+      "baseline": "先按一条可执行规则配置，手核目标和硬约束",
+      "methods": [
+        {
+          "card": "opt-lp",
+          "requires": [
+            "continuous_only",
+            "linearizable"
+          ]
+        },
+        {
+          "card": "opt-milp",
+          "requires": [
+            "integer_decisions",
+            "linearizable"
+          ]
+        },
+        {
+          "card": "opt-independent-check",
+          "requires": [],
+          "role": "diagnostic"
+        }
+      ],
+      "check": "确认可分单位、启动逻辑和目标方向，防止放松硬约束。",
+      "fallback": "只要求可行时不补造偏好，必要时只报告可行解与可证的界。"
+    },
+    {
+      "id": "seasonal",
+      "pattern_ids": [
+        "P07"
+      ],
+      "signals": [
+        "周周期",
+        "周季节",
+        "周规律",
+        "季节性",
+        "季度周期",
+        "季节朴素",
+        "seasonal",
+        "weekly seasonality",
+        "weekly pattern",
+        "day of week",
+        "周期性",
+        "每周模式",
+        "周季节性",
+        "周度季节性",
+        "周度周期"
+      ],
+      "baseline": "按可知时点对齐上一季同位置的观测",
+      "methods": [
+        {
+          "card": "ts-seasonal-naive",
+          "requires": [
+            "ordered_history",
+            "complete_season"
+          ],
+          "role": "baseline"
+        },
+        {
+          "card": "ts-sarima",
+          "requires": [
+            "ordered_history",
+            "complete_season"
+          ]
+        },
+        {
+          "card": "ts-ets",
+          "requires": [
+            "ordered_history"
+          ]
+        },
+        {
+          "card": "ts-naive",
+          "requires": [
+            "ordered_history"
+          ],
+          "role": "baseline"
+        }
+      ],
+      "check": "用完整留出季节逐跨度比较，发布空档也要平移基准。",
+      "fallback": "不足一个周期时退回最后可知值或明确的情景。"
+    },
+    {
+      "id": "forecast",
+      "pattern_ids": [
+        "P07"
+      ],
+      "signals": [
+        "时序",
+        "时间序列",
+        "未来需求",
+        "未来七天",
+        "多步外推",
+        "forecast",
+        "forecasts",
+        "forecasting",
+        "time series",
+        "next week",
+        "predict future",
+        "future demand",
+        "Chronos-3",
+        "Chronos3",
+        "时间序列基础模型",
+        "时序基础模型",
+        "预测未来",
+        "未来每日",
+        "未来每周",
+        "日需求预测",
+        "预测下周",
+        "预测下月",
+        "需求预测",
+        "电力负荷预测",
+        "销量预测",
+        "预测接下来",
+        "预测下一期",
+        "未来销量",
+        "未来负荷",
+        "多步预测",
+        "周期预测",
+        "预测明天",
+        "未来一天",
+        "预测来年",
+        "next month",
+        "daily demand",
+        "time-series",
+        "multi-step prediction"
+      ],
+      "baseline": "最后已知值，与有依据的同周期值同起点比较",
+      "methods": [
+        {
+          "card": "ts-naive",
+          "requires": [
+            "ordered_history"
+          ],
+          "role": "baseline"
+        },
+        {
+          "card": "ts-seasonal-naive",
+          "requires": [
+            "ordered_history",
+            "complete_season"
+          ],
+          "role": "baseline"
+        },
+        {
+          "card": "ts-arima",
+          "requires": [
+            "ordered_history"
+          ]
+        },
+        {
+          "card": "ts-ets",
+          "requires": [
+            "ordered_history"
+          ]
+        },
+        {
+          "card": "ts-chronos3",
+          "requires": [
+            "ordered_history",
+            "pretrained_allowed",
+            "weights_available"
+          ]
+        }
+      ],
+      "check": "将起点后才发布的值替换，检查该起点预测是否改变，逐跨度报告误差。",
+      "fallback": "没有有序历史，改查样本结构或机理模型，不能把样本内拟合当外推依据。"
+    },
+    {
+      "id": "intervals",
+      "pattern_ids": [
+        "P06",
+        "P07"
+      ],
+      "signals": [
+        "预测区间",
+        "预测带",
+        "置信区间",
+        "区间覆盖",
+        "共形预测",
+        "保形预测",
+        "联合覆盖",
+        "联合区间",
+        "prediction interval",
+        "prediction intervals",
+        "conformal prediction",
+        "predictive interval",
+        "confidence interval",
+        "simultaneous coverage",
+        "联合预测区间",
+        "区间估计",
+        "区间预测",
+        "interval forecast",
+        "说明区间",
+        "给出区间",
+        "预测上下界",
+        "预测范围",
+        "区间与覆盖",
+        "uncertainty interval",
+        "prediction band"
+      ],
+      "baseline": "先确认是均值推断、单个新观测还是多目标同时预测",
+      "methods": [
+        {
+          "card": "stat-intervals",
+          "requires": []
+        },
+        {
+          "card": "stat-conformal-box",
+          "requires": [
+            "exchangeable",
+            "calibration_holdout"
+          ]
+        },
+        {
+          "card": "stat-bootstrap",
+          "requires": [
+            "resampling_units"
+          ]
+        }
+      ],
+      "check": "区分抽样单位、校准单元和时间起点。报告留出命中数、分母和宽度。",
+      "fallback": "非可交换序列用滚动起点评估经验覆盖，不能引用可交换条件下的保证。"
+    },
+    {
+      "id": "availability",
+      "pattern_ids": [
+        "P06",
+        "P07"
+      ],
+      "signals": [
+        "信息泄漏",
+        "数据泄漏",
+        "时间切分",
+        "事后信息",
+        "发布日期",
+        "预测时点",
+        "可知时间",
+        "滚动回测",
+        "data leakage",
+        "publication delay",
+        "rolling origin",
+        "availability time",
+        "time split",
+        "walk forward",
+        "迟报",
+        "延迟公布",
+        "延迟发布",
+        "迟一周发布",
+        "信息可得",
+        "滚动验证",
+        "时点回测",
+        "release lag",
+        "reporting delay",
+        "publication lag"
+      ],
+      "baseline": "列出观测发生和首次可查的时间，按真实上线时点切分",
+      "methods": [
+        {
+          "card": "ml-preprocessing-validation",
+          "requires": [],
+          "role": "diagnostic"
+        },
+        {
+          "card": "ts-naive",
+          "requires": [
+            "ordered_history"
+          ],
+          "role": "baseline"
+        },
+        {
+          "card": "ts-seasonal-naive",
+          "requires": [
+            "ordered_history",
+            "complete_season"
+          ],
+          "role": "baseline"
+        }
+      ],
+      "check": "对晚发布字段做禁用或扰动复测，核同一对象是否跨组。",
+      "fallback": "无法还原历史版本则收窄外推主张，提供情景或可重建的窗口。"
+    },
+    {
+      "id": "votes",
+      "pattern_ids": [
+        "P10"
+      ],
+      "signals": [
+        "投票份额",
+        "粉丝投票",
+        "观众投票",
+        "选票份额",
+        "投票数",
+        "票数",
+        "得票率",
+        "淘汰规则",
+        "淘汰结果",
+        "fan votes",
+        "vote shares",
+        "vote totals",
+        "elimination results",
+        "latent shares",
+        "观众票",
+        "粉丝票",
+        "得票份额",
+        "投票比例",
+        "fan vote",
+        "hidden vote",
+        "unknown votes",
+        "vote share",
+        "voting share",
+        "fan voting"
+      ],
+      "baseline": "检验等份假设，先找同一结果的两组可行分配",
+      "methods": [
+        {
+          "card": "inverse-share-bounds",
+          "requires": [
+            "additive_score",
+            "single_elimination"
+          ]
+        },
+        {
+          "card": "inverse-identifiability",
+          "requires": []
+        },
+        {
+          "card": "opt-lp",
+          "requires": [
+            "continuous_only",
+            "linearizable"
+          ]
+        },
+        {
+          "card": "opt-milp",
+          "requires": [
+            "integer_decisions",
+            "linearizable"
+          ]
+        }
+      ],
+      "check": "分离缺评分、赛季未进行和淘汰后零值，检查并列、救援和计分制。",
+      "fallback": "名次合成或多人淘汰需重建不等式。缺总量时只给份额界和条件估计。"
+    },
+    {
+      "id": "inverse",
+      "pattern_ids": [
+        "P10"
+      ],
+      "signals": [
+        "反推",
+        "反演",
+        "参数估计",
+        "可识别性",
+        "不可识别",
+        "潜在变量",
+        "辨识参数",
+        "未知参数",
+        "参数校准",
+        "隐含份额",
+        "identifiability",
+        "inverse problem",
+        "parameter estimation",
+        "parameter calibration",
+        "nonidentifiable",
+        "latent variable"
+      ],
+      "baseline": "先试一个低维可手算的正向关系",
+      "methods": [
+        {
+          "card": "inverse-identifiability",
+          "requires": []
+        },
+        {
+          "card": "inverse-nonlinear-calibration",
+          "requires": [
+            "forward_model"
+          ]
+        },
+        {
+          "card": "inverse-tikhonov",
+          "requires": [
+            "linearizable"
+          ]
+        }
+      ],
+      "check": "构造产生同一观测的两组参数或检查剖面和尺度补偿。",
+      "fallback": "只能识别组合时明确指出，传递集合或条件解及其范围。"
+    },
+    {
+      "id": "risk",
+      "pattern_ids": [
+        "P11"
+      ],
+      "signals": [
+        "尾部风险",
+        "极端损失",
+        "尾部损失",
+        "CVaR",
+        "expected shortfall",
+        "tail risk",
+        "conditional value at risk",
+        "尾部平均",
+        "极端情景代价",
+        "条件风险价值",
+        "风险厌恶",
+        "尾部代价",
+        "条件平均损失"
+      ],
+      "baseline": "同一可行域对照名义、均值和最坏损失",
+      "methods": [
+        {
+          "card": "opt-scenario-cvar",
+          "requires": [
+            "scenario_probabilities"
+          ]
+        },
+        {
+          "card": "opt-stochastic",
+          "requires": [
+            "scenario_probabilities"
+          ]
+        },
+        {
+          "card": "opt-robust",
+          "requires": [
+            "uncertainty_set"
+          ]
+        }
+      ],
+      "check": "手算包含离散分位点质量的尾损，检查情景相关性和事前共同决策。",
+      "fallback": "无概率依据时只做压力情景，保留最坏损失和相应条件。"
+    },
+    {
+      "id": "robust",
+      "pattern_ids": [
+        "P11"
+      ],
+      "signals": [
+        "鲁棒优化",
+        "稳健优化",
+        "联合预测盒",
+        "成本区间",
+        "稳健成本",
+        "预测后优化",
+        "不确定集合",
+        "最坏成本",
+        "robust optimization",
+        "predict then optimize",
+        "robust cost",
+        "joint uncertainty",
+        "成本上下界",
+        "上下界且允许负暴露",
+        "成本不确定",
+        "最坏损失",
+        "worst case cost",
+        "box uncertainty"
+      ],
+      "baseline": "同一可行域的名义最优与不利情景重算",
+      "methods": [
+        {
+          "card": "opt-robust",
+          "requires": [
+            "uncertainty_set"
+          ]
+        },
+        {
+          "card": "opt-calibrated-box",
+          "requires": [
+            "linear_cost_box",
+            "feasible_menu"
+          ]
+        },
+        {
+          "card": "stat-conformal-box",
+          "requires": [
+            "exchangeable",
+            "calibration_holdout"
+          ]
+        }
+      ],
+      "check": "检查风险来源是在目标还是约束，独立求最坏角点并报告名义代价。",
+      "fallback": "没有联合覆盖依据时只报告声明集合内的结果，避免可靠度承诺。"
+    },
+    {
+      "id": "counts",
+      "pattern_ids": [
+        "P06"
+      ],
+      "signals": [
+        "事件次数",
+        "事件计数",
+        "发生次数",
+        "计数数据",
+        "奖牌",
+        "获奖数量",
+        "事故次数",
+        "计数回归",
+        "进球数",
+        "medals",
+        "count data",
+        "count regression",
+        "event counts",
+        "count outcomes",
+        "overdispersion"
+      ],
+      "baseline": "按暴露量计算常数率，识别未参赛、结构零与缺失",
+      "methods": [
+        {
+          "card": "stat-poisson",
+          "requires": [
+            "count_outcome"
+          ]
+        },
+        {
+          "card": "stat-negative-binomial",
+          "requires": [
+            "count_outcome",
+            "overdispersion"
+          ]
+        },
+        {
+          "card": "stat-glm",
+          "requires": [
+            "count_outcome"
+          ]
+        }
+      ],
+      "check": "核对有效机会数与过度离散。按未来届次留出，核总量与子类数量关系。",
+      "fallback": "若首次事件样本稀少，区分发生概率与条件数量并给区间。"
+    },
+    {
+      "id": "table",
+      "pattern_ids": [
+        "P06"
+      ],
+      "signals": [
+        "表格数据",
+        "表格分类",
+        "表格预测",
+        "表格回归",
+        "TabPFN",
+        "TabPFN-4",
+        "tabular",
+        "监督学习",
+        "TabPFN4",
+        "tabular prediction"
+      ],
+      "baseline": "训练内多数类或常数基准，再与同折 GLM、树模型比较",
+      "methods": [
+        {
+          "card": "ml-preprocessing-validation",
+          "requires": [],
+          "role": "diagnostic"
+        },
+        {
+          "card": "ml-decision-tree",
+          "requires": [
+            "labels"
+          ]
+        },
+        {
+          "card": "ml-random-forest",
+          "requires": [
+            "labels"
+          ]
+        },
+        {
+          "card": "ml-tabpfn4",
+          "requires": [
+            "labels",
+            "pretrained_allowed",
+            "hosted_allowed",
+            "v4_access"
+          ]
+        }
+      ],
+      "check": "按真实应用群组或时间留出，冻结特征与阈值，检查标签和来源权限。",
+      "fallback": "无标签先查任务目标，不用聚类伪造标签。托管不可用时只用许可的本地基准。"
+    },
+    {
+      "id": "segmentation",
+      "pattern_ids": [],
+      "signals": [
+        "图像分割",
+        "阈值分割",
+        "图像边缘",
+        "图像处理",
+        "灰度图",
+        "图像识别",
+        "二值化",
+        "image segmentation",
+        "gray image",
+        "binary image",
+        "thresholding"
+      ],
+      "baseline": "对照原图、固定阈值与少量人工标记",
+      "methods": [
+        {
+          "card": "sig-otsu",
+          "requires": []
+        },
+        {
+          "card": "sig-chan-vese",
+          "requires": []
+        },
+        {
+          "card": "sig-morphology",
+          "requires": []
+        }
+      ],
+      "check": "检查光照变化、前景背景分离、边缘误差与空掩膜。",
+      "fallback": "区域假设不成立时明确展示失效样例，避免按好看选阈值。"
+    },
+    {
+      "id": "queues",
+      "pattern_ids": [
+        "P09"
+      ],
+      "signals": [
+        "排队",
+        "等待时间",
+        "等候时间",
+        "队列长度",
+        "服务台",
+        "等候时长",
+        "queue",
+        "queueing",
+        "queuing",
+        "waiting time",
+        "wait in line",
+        "queues",
+        "waiting times",
+        "queuing delay"
+      ],
+      "baseline": "单服务台先查到达率、服务率与稳定条件",
+      "methods": [
+        {
+          "card": "sim-mm1",
+          "requires": [
+            "single_server",
+            "markov_queue"
+          ]
+        },
+        {
+          "card": "sim-events",
+          "requires": []
+        },
+        {
+          "card": "sim-finite-capacity",
+          "requires": [
+            "finite_capacity",
+            "markov_queue"
+          ]
+        }
+      ],
+      "check": "先验算空到达、过载、满员拒绝与观测窗口，核队长和等待时间口径。",
+      "fallback": "稳态或分布假设不成立时用有限时间事件仿真。"
+    },
+    {
+      "id": "association",
+      "pattern_ids": [
+        "P06"
+      ],
+      "signals": [
+        "变量相关",
+        "相关性",
+        "相关系数",
+        "关联分析",
+        "相关矩阵",
+        "correlation",
+        "causal effect",
+        "因果效应",
+        "因果分析",
+        "教练效应"
+      ],
+      "baseline": "先看逐组散点及充分样本上的描述对照",
+      "methods": [
+        {
+          "card": "stat-correlation",
+          "requires": []
+        },
+        {
+          "card": "stat-ols",
+          "requires": [
+            "labels"
+          ]
+        },
+        {
+          "card": "stat-panel-fixed-effects",
+          "requires": [
+            "panel"
+          ]
+        }
+      ],
+      "check": "明确任务是相关还是干预效应，核同时变化、选择偏差和识别设计。",
+      "fallback": "若识别依据不足，仅说明观察关联或情景差异。"
+    },
+    {
+      "id": "allocation-game",
+      "pattern_ids": [
+        "P12"
+      ],
+      "signals": [
+        "联盟分配",
+        "合作分配",
+        "合作博弈",
+        "边际贡献",
+        "收益分配",
+        "coalition",
+        "cooperative game",
+        "Shapley value"
+      ],
+      "baseline": "按明确规则分摊总收益，检查各方参与条件",
+      "methods": [
+        {
+          "card": "game-shapley",
+          "requires": []
+        },
+        {
+          "card": "game-nash-bargaining",
+          "requires": []
+        },
+        {
+          "card": "game-nash",
+          "requires": []
+        }
+      ],
+      "check": "小规模逐联盟核算，检查总额、外部选择和关键成员。",
+      "fallback": "收益或信息顺序未知时分别列条件情景，保留协商边界。"
+    },
+    {
+      "id": "multicriteria",
+      "pattern_ids": [
+        "P08"
+      ],
+      "signals": [
+        "多目标",
+        "可持续旅游",
+        "权衡",
+        "引导客流",
+        "碳排放",
+        "环境影响",
+        "trade off",
+        "pareto",
+        "sustainable tourism",
+        "environmental impact",
+        "multiobjective",
+        "multi objective"
+      ],
+      "baseline": "先列各目标原单位的可行方案表与不可突破的上限",
+      "methods": [
+        {
+          "card": "opt-multiobjective",
+          "requires": []
+        },
+        {
+          "card": "opt-lp",
+          "requires": [
+            "continuous_only",
+            "linearizable"
+          ]
+        },
+        {
+          "card": "eval-topsis",
+          "requires": [
+            "preferences"
+          ]
+        }
+      ],
+      "check": "分开硬上限、目标和可协商偏好。检查收益回投与时滞，比较反例。",
+      "fallback": "无可辩护偏好时展示非支配方案及切换条件。"
+    },
+    {
+      "id": "decision",
+      "pattern_ids": [
+        "P05"
+      ],
+      "signals": [
+        "序贯决策",
+        "滚动决策",
+        "动态规划",
+        "状态转移",
+        "动态决策",
+        "sequential decision",
+        "dynamic programming",
+        "Markov decision"
+      ],
+      "baseline": "固定策略和可枚举的短时域比较",
+      "methods": [
+        {
+          "card": "disc-dp",
+          "requires": []
+        },
+        {
+          "card": "sim-mdp",
+          "requires": [
+            "scenario_probabilities"
+          ]
+        },
+        {
+          "card": "opt-stochastic",
+          "requires": [
+            "scenario_probabilities"
+          ]
+        }
+      ],
+      "check": "逐步核查决策先后、转移和末期状态，不能预知未来扰动。",
+      "fallback": "缺概率时先列情景策略及其适用范围。"
+    },
+    {
+      "id": "filter",
+      "pattern_ids": [
+        "P01"
+      ],
+      "signals": [
+        "反馈控制",
+        "状态估计",
+        "滤波估计",
+        "卡尔曼",
+        "kalman filter",
+        "feedback control",
+        "closed loop",
+        "状态空间"
+      ],
+      "baseline": "常值状态或简单反馈律，按采样时点对齐",
+      "methods": [
+        {
+          "card": "ctrl-state-space",
+          "requires": []
+        },
+        {
+          "card": "ctrl-kalman-linear",
+          "requires": []
+        },
+        {
+          "card": "ctrl-pid",
+          "requires": []
+        }
+      ],
+      "check": "区分观测器和控制律，重算一个时刻的预测和更新，验证闭环。",
+      "fallback": "缺少辨识和噪声依据时先做开环状态核验。"
+    },
+    {
+      "id": "ranking",
+      "pattern_ids": [
+        "P08"
+      ],
+      "signals": [
+        "综合评价",
+        "指标权重",
+        "综合排名",
+        "层次分析",
+        "多指标评价",
+        "综合评分",
+        "multi criteria ranking",
+        "indicator weights",
+        "ranking criteria"
+      ],
+      "baseline": "先报告原尺度指标表与方向，检验是否确需合成",
+      "methods": [
+        {
+          "card": "eval-indicator-transforms",
+          "requires": []
+        },
+        {
+          "card": "eval-topsis",
+          "requires": [
+            "preferences"
+          ]
+        },
+        {
+          "card": "eval-ahp",
+          "requires": [
+            "preferences"
+          ]
+        },
+        {
+          "card": "eval-entropy-weights",
+          "requires": []
+        }
+      ],
+      "check": "扰动权重与尺度，查常量列、重复指标和排序逆转。",
+      "fallback": "权重不可辩护时保留分指标诊断。"
+    },
+    {
+      "id": "signal",
+      "pattern_ids": [],
+      "signals": [
+        "频谱",
+        "频域",
+        "傅里叶",
+        "去噪",
+        "信号处理",
+        "频率分析",
+        "spectral analysis",
+        "Fourier transform",
+        "signal denoising"
+      ],
+      "baseline": "用已知频率与幅度的合成信号校验",
+      "methods": [
+        {
+          "card": "sig-dft-fft",
+          "requires": []
+        },
+        {
+          "card": "sig-wavelet-dwt",
+          "requires": []
+        },
+        {
+          "card": "sig-linear-filter",
+          "requires": []
+        }
+      ],
+      "check": "核采样率、混叠、窗长、滤波相位和边界效应。",
+      "fallback": "缺采样间隔时只报告按样本计的频率。"
+    },
+    {
+      "id": "numeric",
+      "pattern_ids": [],
+      "signals": [
+        "插值",
+        "区间求根",
+        "数值积分",
+        "样条",
+        "interpolation",
+        "numerical integration",
+        "root finding"
+      ],
+      "baseline": "低阶插值或有符号变化的括区间手算",
+      "methods": [
+        {
+          "card": "num-piecewise-linear",
+          "requires": []
+        },
+        {
+          "card": "num-spline",
+          "requires": []
+        },
+        {
+          "card": "num-bisection",
+          "requires": []
+        },
+        {
+          "card": "num-quadrature",
+          "requires": []
+        }
+      ],
+      "check": "确认要内插、求根还是累计，核函数定义域与网格加密误差。",
+      "fallback": "超出观测范围时不默认外推，优先物理或单调边界。"
+    },
+    {
+      "id": "support-vector",
+      "pattern_ids": [
+        "P06"
+      ],
+      "signals": [
+        "支持向量机",
+        "SVM",
+        "support vector machine",
+        "support vector machines"
+      ],
+      "baseline": "按响应类型先做线性或多数类对照。",
+      "methods": [
+        {
+          "card": "ml-svc",
+          "requires": [
+            "labels"
+          ]
+        },
+        {
+          "card": "ml-svr",
+          "requires": [
+            "labels"
+          ]
+        }
+      ],
+      "check": "核对响应是类别还是连续数值，检查尺度与核参数是否只在训练内确定。",
+      "fallback": "缺少有效标签时不能给监督泛化结论。"
+    },
+    {
+      "id": "regression",
+      "pattern_ids": [
+        "P06"
+      ],
+      "signals": [
+        "线性回归",
+        "连续响应",
+        "连续因变量",
+        "回归预测",
+        "线性拟合",
+        "linear regression",
+        "continuous response"
+      ],
+      "baseline": "按训练集均值或简单线性关系计算对照。",
+      "methods": [
+        {
+          "card": "stat-ols",
+          "requires": [
+            "labels"
+          ]
+        },
+        {
+          "card": "stat-ridge",
+          "requires": [
+            "labels"
+          ]
+        },
+        {
+          "card": "stat-lasso",
+          "requires": [
+            "labels"
+          ]
+        }
+      ],
+      "check": "先查设计矩阵秩、异常点、组内依赖和响应域，再看留出误差。",
+      "fallback": "共线时报告可识别线性组合，正则化仅按训练内方案选择。"
+    },
+    {
+      "id": "classification",
+      "pattern_ids": [
+        "P06"
+      ],
+      "signals": [
+        "分类",
+        "classification",
+        "二分类",
+        "预测是否",
+        "classify",
+        "classifier",
+        "classifiers"
+      ],
+      "baseline": "训练多数类与有意义的简单阈值作对照。",
+      "methods": [
+        {
+          "card": "stat-logit",
+          "requires": [
+            "labels",
+            "binary_outcome"
+          ]
+        },
+        {
+          "card": "ml-decision-tree",
+          "requires": [
+            "labels"
+          ]
+        },
+        {
+          "card": "ml-svc",
+          "requires": [
+            "labels"
+          ]
+        },
+        {
+          "card": "ml-random-forest",
+          "requires": [
+            "labels"
+          ]
+        }
+      ],
+      "check": "核对阳性定义、类别数、基率、阈值与部署时点，并按组切分。",
+      "fallback": "无标签时先找可验证的观测或明确拒绝监督分类结论。"
+    },
+    {
+      "id": "cluster",
+      "pattern_ids": [],
+      "signals": [
+        "聚类",
+        "群体划分",
+        "cluster analysis",
+        "clustering"
+      ],
+      "baseline": "检查尺度与距离，先与简单分组或单簇比较。",
+      "methods": [
+        {
+          "card": "ml-kmeans",
+          "requires": []
+        },
+        {
+          "card": "ml-dbscan",
+          "requires": []
+        },
+        {
+          "card": "ml-hierarchical-clustering",
+          "requires": []
+        }
+      ],
+      "check": "检查不同尺度、重采样和异常值下的分组稳定性。",
+      "fallback": "不稳定时报告结构探索，不能伪造标签。"
+    },
+    {
+      "id": "monte-carlo",
+      "pattern_ids": [
+        "P09"
+      ],
+      "signals": [
+        "蒙特卡洛",
+        "蒙特卡罗",
+        "monte carlo",
+        "随机仿真",
+        "随机模拟"
+      ],
+      "baseline": "可解小实例或均值平衡作对照。",
+      "methods": [
+        {
+          "card": "sim-monte-carlo",
+          "requires": [
+            "scenario_probabilities"
+          ]
+        },
+        {
+          "card": "sim-importance",
+          "requires": [
+            "scenario_probabilities"
+          ]
+        }
+      ],
+      "check": "核随机机制、相关性、抽样误差和重复预算。",
+      "fallback": "仅给定范围时做情景敏感性，不能宣称估计概率。"
+    },
+    {
+      "id": "scenario-comparison",
+      "pattern_ids": [
+        "P11"
+      ],
+      "signals": [
+        "压力情景",
+        "正常和故障",
+        "故障情景",
+        "情景对照",
+        "不同情景",
+        "两种情景",
+        "情景比较",
+        "情景分析",
+        "故障场景",
+        "未给概率",
+        "无发生概率",
+        "disruption scenarios",
+        "stress scenarios",
+        "scenario comparison",
+        "scenario analysis",
+        "outage scenario",
+        "without probabilities"
+      ],
+      "baseline": "同一事前方案逐情景核算成本、延迟和可行性，逐项列差额及最坏值。",
+      "methods": [
+        {
+          "card": "opt-robust",
+          "requires": [
+            "uncertainty_set"
+          ]
+        },
+        {
+          "card": "opt-stochastic",
+          "requires": [
+            "scenario_probabilities"
+          ]
+        },
+        {
+          "card": "opt-scenario-cvar",
+          "requires": [
+            "scenario_probabilities"
+          ]
+        }
+      ],
+      "check": "确认故障发生时点、持续期和能否补救。保持事前决策一致，故障后的可用信息决定补救动作。",
+      "fallback": "无情景概率则保留逐情景比较。只有场景名称时先补影响量与持续时间，不默认等概率。"
+    }
+  ]
+}

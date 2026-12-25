@@ -791,3 +791,102 @@ Baseline beta=0时I=I0 exp(-gamma t)、S恒定
 - checked_at None
 - evidence reference_only
 - metadata_recorded_at 2026-10-04
+
+<!-- 2026-12 MCM methods -->
+
+## 弱形式稀疏动力系统辨识（Weak SINDy）
+
+模型ID `mech-weak-sindy`　类别 `method`　知识等级 `REFERENCE_IMPL_TESTED`
+
+由连续状态观测筛出可解释的候选微分方程，在采样噪声明显时避免直接对观测值求导。
+
+### 输入和适用条件
+
+- 同一实验内严格递增的时间 t、状态矩阵 X 和逐行对齐的候选项 Θ(X,u)。
+- 能覆盖不同状态的激励和独立轨迹或留出时间段。
+- 导数可由有限候选库近似，观测能区分所选项。状态缺失、误差与外力会影响估计。
+- 窗口不跨实验或留出边界。时间单位、状态量和项的系数单位匹配。
+
+### 数学核心
+
+- 每行一次观测，X 为 n×d，Θ 为 n×p，Ξ 为 p×d。φ 在窗口端点为零。
+- Ẋ ≈ ΘΞ。分部积分得到 Gₖⱼ=∫φₖΘⱼ dt，Bₖₗ=−∫φ′ₖ(Xₗ−Xₗ,起点)dt，GΞ≈B。
+- 窗口归一化到 s∈[0,1]，φ=[4s(1−s)]³。对实际时间用梯形求积，φ′ 要除以窗口时长。
+- 逐状态标准化 G 列和 B 列后最小二乘，删除绝对系数小于阈值的项并重拟合至支撑集稳定，最后还原物理系数。
+- 参考实现为低维固定窗口、无权重的顺序阈值最小二乘。秩亏时停止，近共线时另查奇异值与阈值敏感性。
+
+### 求解和实现
+
+- 先列守恒、符号和已知作用项，再定义有物理意义的小库。
+- 按独立轨迹拆分。只在训练内选择窗口宽度、步长和阈值。
+- 核查列秩、量纲和方向，前向积分预测未用于拟合的轨迹。
+
+Python 可用 scripts/weak_sindy.py → weak_sindy。依赖为NumPy。window、stride 以采样点计。输入真实时间，建议同时换窗口与阈值复算。
+
+MATLAB 可用 scripts/weak_sindy.m → weak_sindy。依赖为MATLAB 基础运算。每列一个状态或候选项，返回与原变量尺度一致的系数。
+
+[Python 接口](../scripts/weak_sindy.py)、[MATLAB 源码](../scripts/weak_sindy.m)和[Python 测试范围](../tests/weak_sindy_evidence.json)。MATLAB 未运行。GNU Octave 兼容性检查单列，不能替代 MATLAB 运行证据。
+
+### 验证和回退
+
+已知的一阶平衡方程或少参数机理拟合，单独验证其外推误差。
+
+- 衰减特例。用 x=2 exp(−0.35t) 和常数、x、x² 三项。 保留线性项且系数接近 −0.35。
+- 识别失败。加入 x 与 2x。 报告不可识别。增加正则化无法增加独立数据。
+- 预测检验。在未训练工况前向积分并检查状态与守恒。 用实测误差和失效范围限制结论。
+
+- 观测不足或隐含强迫导致项混淆。
+- 噪声、尺度或窗口一变，选中项就剧烈变化。
+- 缩小到可识别项或固定已知机制。高维张量列车扩展 TT-WSINDy 需另核逼近秩和计算误差，本实现未覆盖。
+
+### 来源与范围
+
+- [Messenger & Bortz, Weak SINDy: Galerkin-Based Data-Driven Model Selection](https://arxiv.org/abs/2005.04339)。弱形式、紧支撑测试函数与求积。这里给出简化的独立实现。
+- [Houser, Dukic & Bortz, Tensor-Train Weak SINDy (2026)](https://arxiv.org/abs/2609.09434)。作者预印本摘要所述高维扩展范围。未复现张量算法。
+
+## 分段放电的首次截止事件与续航下界
+
+模型ID `mech-discharge-cutoff`　类别 `method`　知识等级 `REFERENCE_IMPL_TESTED`
+
+给定负载情景，计算可用电量或端电压首次触及阈值的时刻，也能识别观测期内尚未关机的情况。
+
+### 输入和适用条件
+
+- 每段持续秒数及放电电流 A，初始 SOC 与极化电压，容量 Ah，串联电阻、RC 参数、开路电压截距和斜率及截止电压。
+- 仅放电或休息，温度和参数固定。开路电压 a+bz 满足 b≥0，I≥0 为放电，效率取 1。
+- 给定功率时还需解电流与端电压的关系。仅有屏幕使用时长时先建立可验证的功率或电流映射。
+
+### 数学核心
+
+- z 是 SOC 比例，Q 以 Ah 计，t 以秒计，τ=R₁C₁，Vₚ 为极化电压，Vmin 为允许最低电压。
+- z(t)=z₀−It/(3600Q)，Vₚ(t)=IR₁+(Vₚ₀−IR₁)exp(−t/τ)。
+- V(t)=a+bz(t)−IR₀−Vₚ(t)。T=inf{t≥0 | z(t)≤0 或 V(t)≤Vmin}。
+- 先查负载跳变。恒流段 V 为下降函数或凹函数，最小值在端点。先截到零电量时刻，端点跨阈时二分查首个电压事件。
+- 无成本目标。严守电量守恒与用户给出的终止条件，未触发即右删失，不能将最后记录时刻当作关机时刻。
+
+### 求解和实现
+
+- 校准电量、内阻与电压关系，检查已知工况。
+- 从前一段末态解析传播，每次电流跳变先检端电压。
+- 留出不同负载段，比较电压、SOC、事件时间和删失标记。
+
+Python 可用 scripts/battery_cutoff.py → battery_cutoff。依赖为Python 标准库。不接收充电段。若只知道额定功率，需先做单位和电流转换的独立验证。
+
+MATLAB 可用 scripts/battery_cutoff.m → battery_cutoff。依赖为MATLAB 基础运算。时间从零开始，轨迹各列单位见函数说明。
+
+[Python 接口](../scripts/battery_cutoff.py)、[MATLAB 源码](../scripts/battery_cutoff.m)和[Python 测试范围](../tests/battery_cutoff_evidence.json)。MATLAB 未运行。GNU Octave 兼容性检查单列，不能替代 MATLAB 运行证据。
+
+### 验证和回退
+
+恒流、无电压提前截止时 T=3600Qz₀/I。I=0 时单独检验初态与电压松弛。
+
+- 电量守恒。独立求和各段 IΔt/3600。 与 Q 乘以 SOC 降幅一致。
+- 跳变和删失。突增电流与全程静置分别试算。 允许非零 SOC 截止，未触发时不给出伪精确 T。
+
+- 温度或老化参数显著变化。
+- 电流来源缺失或未验证，开路电压强非线性导致端点判别失效。
+- 可报告可核验的电量基准与情景区间。热耦合和非线性扩展转 mech-battery-soc-rc-thermal 并重新验证事件检测。
+
+### 来源与范围
+
+- [Thevenin model description](https://thevenin.readthedocs.io/stable/user_guide/model_description.html)。SOC、电流约定、RC 与端电压。仿射开路电压、分段解析事件规则由本包推导。

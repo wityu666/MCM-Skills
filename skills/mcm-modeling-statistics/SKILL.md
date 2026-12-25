@@ -9,6 +9,8 @@ description: "为 MCM A、B、C 题依据响应域、抽样结构与估计目标
 
 先读[共享合同](../mcm-modeling-library/references/contracts.md)。从[模型卡](references/cards.json)按名称/id选择相关条目，读取公式、假设、最低输入和来源证据；不全量加载无关模型。卡的知识层级、reference_only与实现状态保持原意，理论指南不等于运行通过。
 
+[联合共形预测卡](references/supplemental-cards.json)有 [Python](scripts/conformal_box.py) 和 [MATLAB](scripts/conformal_box.m) 实现。先确认可交换单元和独立校准集。逐行最大分数同时覆盖一个新向量，不能把逐维区间直接相乘或当作跨时段保证。样本不足时保留无有限界的结论。
+
 先明确要估计条件均值、概率、计数率、相对能力、事件风险，还是比较效应/作检验。记录观测单位、单位、群组/时点、缺失/删失、响应支持集及当前数据边界。无完整数据可讲解数学或给条件设计，不生成假数字。
 
 - 回归先查截距、rank/病态和误差依赖；岭/套索/PLS的缩放、选择与参数只在训练内估计。GLM按响应与观测机制选择family/link，计数的exposure、NB参数化和二项试验数不可省略。

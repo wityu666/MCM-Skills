@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "version": "1.0.0",
-  "checked_date": "2026-10-04",
+  "version": "1.1.0",
+  "checked_date": "2026-12-26",
   "cards": [
     {
       "id": "ctrl-arx-identification",
@@ -5834,7 +5834,7 @@
       ],
       "knowledge_level": "THEORY_GUIDE_REVIEWED",
       "card_source": "mcm-modeling-machine-learning/references/supplemental-cards.json",
-      "card_source_sha256": "ceaebeb18a1f3dc9e82f9756f4e072605454e272a67e8b31f7931307a0ac964b"
+      "card_source_sha256": "3a4aa50ad37be69f31c6b0453b657f3ac743b048f2d960cdfe3221f2f16e9e61"
     },
     {
       "id": "ml-boosting-components",
@@ -7001,7 +7001,7 @@
       ],
       "knowledge_level": "THEORY_GUIDE_REVIEWED",
       "card_source": "mcm-modeling-machine-learning/references/supplemental-cards.json",
-      "card_source_sha256": "ceaebeb18a1f3dc9e82f9756f4e072605454e272a67e8b31f7931307a0ac964b"
+      "card_source_sha256": "3a4aa50ad37be69f31c6b0453b657f3ac743b048f2d960cdfe3221f2f16e9e61"
     },
     {
       "id": "ml-hmm",
@@ -20230,35 +20230,1149 @@
       ],
       "card_source": "mcm-modeling-time-series/references/cards.json",
       "card_source_sha256": "a81c80311acb4bd83ec0bcd294c5f17b3732c05bc431140fa1f60fe858b71c01"
+    },
+    {
+      "id": "disc-time-expanded-flow",
+      "name": "时间扩展网络与限期运输",
+      "family": "discrete",
+      "kind": "model",
+      "aliases": [
+        "time expanded network",
+        "dynamic flow",
+        "flow over time",
+        "运输时限",
+        "运输工期",
+        "中转库存",
+        "分期运输",
+        "时空网络",
+        "transport timeline"
+      ],
+      "purpose": "在多段运输、在途时滞和逐期运力限制下，比较限期可交付量、成本和瓶颈。",
+      "minimum_data": [
+        "节点、按期出发的弧容量、正整数旅行期、单位费用、起终点、初始货量和截止期。"
+      ],
+      "assumptions": [
+        "同质可按数量计的货物，非负费用，库存无损且可等待，当期可转运。可另加整数车次约束。",
+        "逐弧车辆彼此独立。共享车队、回程车辆、跨弧联动、有限库存或损耗需增加约束。"
+      ],
+      "mathematics": {
+        "notation": [
+          "节点 (v,t)，t=0,…,H。弧 e=(u,v) 的旅行时长 dₑ≥1，出发量 xₑₜ，期末留存 Iᵥₜ。"
+        ],
+        "core": [
+          "运输弧 (u,t)→(v,t+dₑ) 仅在 t+dₑ≤H 时建立，0≤xₑₜ≤Uₑₜ。留存弧 (v,t)→(v,t+1) 传递库存。",
+          "时空节点的流出减流入等于供需向量 b。源点第 0 期为 D，汇点第 H 期为 −D，其余为零。"
+        ],
+        "objective_constraints": [
+          "连续模型 min Σ cₑxₑₜ。若按趟收费，加非负整数 nₑₜ≤Nₑₜ、费用 Fₑnₑₜ 和 xₑₜ≤载重ₑ nₑₜ。必须满载时改为等式，以期末精确交付为硬约束。求最短工期时在相同日历与可延后存储条件下比较期限，先验证可行性随 H 单调。"
+        ]
+      },
+      "algorithm_steps": [
+        "将产能折算到出发周期并标清设施范围。",
+        "按正时滞建弧。禁发关闭本期出发弧，禁收还要按旅行期关闭此前的相关入站班次。暂存权限单列。",
+        "先查吞吐量和最短旅行时间下界，再求 LP 或 MILP，逐期独立盘点到货、发货和留存。"
+      ],
+      "python": {
+        "apis": [
+          "scripts/timed_flow.py → timed_flow",
+          "scipy.optimize.linprog / milp"
+        ],
+        "dependencies": [
+          "NumPy",
+          "SciPy"
+        ],
+        "implementation_notes": [
+          "节点和时间从 0 起，容量可为标量或 H 个值。默认限制时间扩展规模，可按预算调节。"
+        ]
+      },
+      "matlab": {
+        "apis": [
+          "scripts/timed_flow.m → timed_flow"
+        ],
+        "dependencies": [
+          "Optimization Toolbox 的 linprog / intlinprog 或显式选择 Octave GLPK"
+        ],
+        "implementation_notes": [
+          "节点和弧从 1 起，时间从 0 起。GLPK 兼容性测试不能代替 MATLAB 运行。"
+        ]
+      },
+      "baseline": "比较纯路径运力下界和不超容量的可执行排程，再检查混合运输。",
+      "verification": [
+        {
+          "check": "瓶颈",
+          "method": "两段旅行期均为 1，下游每期可送 2，共需 5。",
+          "expected": "H=3 不可行，若上游足量则 H=4 可行。"
+        },
+        {
+          "check": "停运",
+          "method": "第二段中断时独立核对中转库存。",
+          "expected": "不能重复记到货或把出发量当到货量。"
+        },
+        {
+          "check": "成本核对",
+          "method": "在小规模整数实例枚举可行排程。",
+          "expected": "与费用及限期约束比较。"
+        }
+      ],
+      "failure_modes": [
+        "把系统年运力重复乘站点数。",
+        "只计第一段或忽略初末库存。",
+        "连续货流并不能直接给出整数发射次数。"
+      ],
+      "fallback": [
+        "设施启用或共享车队转 opt-milp，另核车辆守恒。规模过大时粗化时段并查时间误差，保留严格可行上界和松弛下界。"
+      ],
+      "references": [
+        {
+          "title": "Fleischer & Skutella, Quickest Flows Over Time",
+          "url": "https://epubs.siam.org/doi/10.1137/S0097539703427215",
+          "checked_at": "2026-12-26",
+          "evidence": "verified_primary",
+          "checked_scope": "动态流与时间展开的基本原理。这里给出固定期限的单商品线性规划。"
+        },
+        {
+          "title": "SciPy linprog",
+          "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.linprog.html",
+          "checked_at": "2026-12-26",
+          "evidence": "verified_primary",
+          "checked_scope": "线性目标、等式和边界及求解状态。"
+        },
+        {
+          "title": "SciPy milp",
+          "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.milp.html",
+          "checked_at": "2026-12-26",
+          "evidence": "verified_primary",
+          "checked_scope": "整数变量域、求解状态和相对间隙。"
+        },
+        {
+          "title": "MathWorks intlinprog",
+          "url": "https://www.mathworks.com/help/optim/ug/intlinprog.html",
+          "checked_at": "2026-12-26",
+          "evidence": "verified_primary",
+          "checked_scope": "MATLAB 整数变量索引与约束接口。未在 MATLAB 执行。"
+        }
+      ],
+      "knowledge_level": "REFERENCE_IMPL_TESTED",
+      "implementation_evidence": {
+        "python": {
+          "status": "PASS",
+          "scope": "Discrete time-expanded LP and MILP with integer trip limits, optional full loads, fixed dispatch charges, transfer storage and exhaustive two-route checks. No shared fleet or storage capacity.",
+          "report": "tests/timed_flow_evidence.json",
+          "source_sha256": "e669b5fb17ba1089eb1fdb9eef1374b537dea62bc8f1299fb884e76d169d892f",
+          "tests": 20,
+          "tested_at": "2026-12-26"
+        },
+        "matlab": {
+          "status": "STATIC_NOT_EXECUTED",
+          "path": "scripts/timed_flow.m",
+          "source_sha256": "d0f9a3358f92cf48c97921a1e8754a07bbdcce3ddc7cbda7bf7c9e17a4e1eee9",
+          "limitation": "MATLAB 未运行。GNU Octave 兼容性检查单列，不能替代 MATLAB 运行证据。"
+        }
+      },
+      "reference_implementation": "scripts/timed_flow.py",
+      "card_source": "mcm-modeling-discrete/references/supplemental-cards.json",
+      "card_source_sha256": "fb56278b7d6ec1017fc47c87ab0409d199c40e7e842154775558b105e4eddbcf"
+    },
+    {
+      "id": "inverse-share-bounds",
+      "name": "未知份额的部分识别与可行界",
+      "family": "inverse",
+      "kind": "method",
+      "aliases": [
+        "partial identification",
+        "share bounds",
+        "可行票数",
+        "未知选票",
+        "投票份额",
+        "观众投票",
+        "latent votes",
+        "vote shares",
+        "fan votes"
+      ],
+      "purpose": "由可见分数与单人淘汰记录反推未知份额的可行区间，展示能产生同一观测结果的不同分配。",
+      "minimum_data": [
+        "同一时点的活跃名单、与未知份额可相加的公开分 s、唯一被淘汰者 e、平分规则与已知合并方式。"
+      ],
+      "assumptions": [
+        "合并分 sᵢ+vᵢ 越低越差。v≥0 且总和 1，容许并列时 δ=0。",
+        "不含名次相加、评委救援、退赛或多人淘汰。若有不同线性权重，先将公开项按已知正票权换算到份额尺度。"
+      ],
+      "mathematics": {
+        "notation": [
+          "vᵢ 是未知投票份额，t=vₑ，δ 为额外的最小差距，n 是当期有效参与者数量。"
+        ],
+        "core": [
+          "对每个 j≠e 有 vⱼ ≥ max(0,t+sₑ−sⱼ+δ)。给定 t 可行当且仅当 t+Σⱼ≠ₑ max(0,t+sₑ−sⱼ+δ)≤1。",
+          "左端随 t 单调增加。若 t=0 已超限则不可行，否则二分求 t 的上界。其余坐标在 t=0 时取下限并分配余量，只有一个幸存者时 vⱼ=1−t。"
+        ],
+        "objective_constraints": [
+          "逐坐标最小化和最大化 vᵢ。每个端点保留一整组可行见证。向量各自的极值通常不能同时实现。"
+        ]
+      },
+      "algorithm_steps": [
+        "按时间和活跃状态核对零分、缺评委和未举行期。",
+        "由题面规则建不等式，核对量纲与方向。",
+        "分别计算上下限与见证，在不改票份额的前提下重跑备选规则以比较结果。"
+      ],
+      "python": {
+        "apis": [
+          "scripts/share_bounds.py → share_bounds",
+          "scipy.optimize.linprog 仅独立测试"
+        ],
+        "dependencies": [
+          "NumPy"
+        ],
+        "implementation_notes": [
+          "被淘汰者下标从 0 起。返回每个端点各自的全向量见证。"
+        ]
+      },
+      "matlab": {
+        "apis": [
+          "scripts/share_bounds.m → share_bounds"
+        ],
+        "dependencies": [
+          "MATLAB 基础运算"
+        ],
+        "implementation_notes": [
+          "下标从 1 起。无解时返回 INFEASIBLE，不填造票数。"
+        ]
+      },
+      "baseline": "先核等份假设能否产生观察结果，再求完整份额可行域。",
+      "verification": [
+        {
+          "check": "两人特例",
+          "method": "公开分 .6、.4，淘汰第一人，δ=.1。",
+          "expected": "第一人份额至多 .35，第二人至少 .65。"
+        },
+        {
+          "check": "独立界",
+          "method": "逐坐标用通用 LP 求极值并代回规则。",
+          "expected": "上下界一致，见证满足和为 1 与全部排序不等式。"
+        }
+      ],
+      "failure_modes": [
+        "把候选可行界写成概率区间。",
+        "总票数未知时报告绝对票数。",
+        "用参与拟合的淘汰条件自证预测性能。",
+        "忽略规则切换或并列约定。"
+      ],
+      "fallback": [
+        "名次合成改用排序或整数约束，救援规则需单独建模。观察不足时只报告可识别的量与反事实敏感性。"
+      ],
+      "references": [
+        {
+          "title": "COMAP, 2026 MCM Problem C",
+          "url": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2026/problems/2026_MCM_Problem_C.pdf",
+          "checked_at": "2026-12-26",
+          "evidence": "verified_primary",
+          "checked_scope": "百分比计分、例示票数及规则差异。通用份额边界由本包独立推导。"
+        },
+        {
+          "title": "SciPy linprog",
+          "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.linprog.html",
+          "checked_at": "2026-12-26",
+          "evidence": "verified_primary",
+          "checked_scope": "独立核对线性极值与不可行状态。"
+        }
+      ],
+      "knowledge_level": "REFERENCE_IMPL_TESTED",
+      "implementation_evidence": {
+        "python": {
+          "status": "PASS",
+          "scope": "Single weakest additive score with nonnegative latent shares summing to one. Component extremes compared to independent LP. No rank method or vote totals.",
+          "report": "tests/share_bounds_evidence.json",
+          "source_sha256": "f7989641becfa09d528586efe708a5500ede92cf17b5aae666fe9f4ac2faceff",
+          "tests": 9,
+          "tested_at": "2026-12-26"
+        },
+        "matlab": {
+          "status": "STATIC_NOT_EXECUTED",
+          "path": "scripts/share_bounds.m",
+          "source_sha256": "2826f011fd3fd0ccc357312480f35dfa90a7c178434b4a121210c90db9613cb3",
+          "limitation": "MATLAB 未运行。GNU Octave 兼容性检查单列，不能替代 MATLAB 运行证据。"
+        }
+      },
+      "reference_implementation": "scripts/share_bounds.py",
+      "card_source": "mcm-modeling-inverse/references/supplemental-cards.json",
+      "card_source_sha256": "3d943b5c6be00746eb761088fde8cd5a09c99255974175cd30ca283ebab2e5c5"
+    },
+    {
+      "id": "ml-tabpfn4",
+      "name": "TabPFN-4 表格基础模型",
+      "family": "machine-learning",
+      "kind": "model",
+      "aliases": [
+        "TabPFN",
+        "TabPFN-4",
+        "TabPFN4",
+        "tabular foundation model",
+        "表格基础模型",
+        "表格上下文学习"
+      ],
+      "purpose": "在许可、标签、版本和算力条件都明确的表格分类或回归中，比较预训练上下文预测与任务内训练的基准。",
+      "minimum_data": [
+        "训练特征、标签和未见查询特征，实体、时点、缺失与划分规则。",
+        "可明确指定的版本、部署方式、允许的数据范围及预训练条件，必要时有依据的非负样本权重。"
+      ],
+      "assumptions": [
+        "评估单位符合真实部署场景，验证标签和测试主体信息不会进入上下文。",
+        "托管版本会向服务方传输数据。未经明确授权、赛时共享限制或许可不明时仅作方法比较，不上传题面、数据或团队工作。"
+      ],
+      "mathematics": {
+        "notation": [
+          "Dₖ 是当前折允许的训练上下文，x* 为查询行，θ 表示指定版本的固定预训练参数。"
+        ],
+        "core": [
+          "分类输出 pθ(y=c | x*,Dₖ)，应满足各类非负及概率和为 1。回归关注预测值或分位数，核对实际 API 的返回定义。",
+          "分类可用 −Σᵢlog pθ(yᵢ|xᵢ,Dₖ)/n 与 Brier 分数，回归按任务使用 MAE 或分位损失。这里只定义可核的预测和评价接口。"
+        ],
+        "objective_constraints": [
+          "按组或时间分割，所有预处理与选择只用训练数据。没有标签或要识别因果效应时，监督预测不能独自完成目标。"
+        ]
+      },
+      "algorithm_steps": [
+        "先比多数类或训练中位数与 GLM、树模型。",
+        "保留独立划分，冻结模型版本、输入列、权重和推理设置。",
+        "按同一划分检查误差、概率校准、延迟、成本、超时与外部分布，必要时分组报告。"
+      ],
+      "python": {
+        "apis": [
+          "tabpfn_client.TabPFNClassifier.create_default_for_version",
+          "tabpfn_client.api_models.ModelVersion.V4"
+        ],
+        "dependencies": [
+          "可选的 tabpfn-client 与已授权的 V4 服务"
+        ],
+        "implementation_notes": [
+          "官方示例为托管接口。默认模型可能漂移，固定 V4 并记录实际返回版本。没有调用服务。"
+        ]
+      },
+      "matlab": {
+        "apis": [
+          "按同一折比较 fitglm / fitrensemble 或已许可的预测结果表"
+        ],
+        "dependencies": [
+          "按实际方法核验 Statistics and Machine Learning Toolbox"
+        ],
+        "implementation_notes": [
+          "MATLAB 中的基准比较不代表原生运行过 TabPFN-4。"
+        ]
+      },
+      "baseline": "同折的 Logistic/线性或计数 GLM、树模型和常数基准，保留可解释参数。",
+      "verification": [
+        {
+          "check": "泛化",
+          "method": "新地区应用按地区留出，未来应用按发布时间留出。",
+          "expected": "训练上下文不能包含未来标签或未允许主体。"
+        },
+        {
+          "check": "增益",
+          "method": "比较同折损失、耗时及稳定性。",
+          "expected": "无本题证据不声称超过基准。"
+        }
+      ],
+      "failure_modes": [
+        "无权发送数据或未获有效部署许可。",
+        "将发布方排行榜成绩移植为本题结果。",
+        "采用可变的默认模型版本或把特征重要性解释为因果。"
+      ],
+      "fallback": [
+        "使用已授权的本地训练基准。不能把别的本地模型版本标为 V4。"
+      ],
+      "references": [
+        {
+          "title": "Prior Labs, Introducing TabPFN-4, 1 December 2026",
+          "url": "https://priorlabs.ai/blog-posts/tabpfn-4",
+          "checked_at": "2026-12-26",
+          "evidence": "verified_primary",
+          "checked_scope": "正式发布范围、样本权重与 API 提供方式。未引用其评测为本题性能。"
+        },
+        {
+          "title": "Prior Labs, Get Started with TabPFN-4",
+          "url": "https://docs.priorlabs.ai/cookbook/tabpfn_4_vs_baselines",
+          "checked_at": "2026-12-26",
+          "evidence": "verified_primary",
+          "checked_scope": "官方 Python 分类器和固定版本的比较方式。"
+        },
+        {
+          "title": "Prior Labs API reference",
+          "url": "https://docs.priorlabs.ai/api-reference/overview",
+          "checked_at": "2026-12-26",
+          "evidence": "verified_primary",
+          "checked_scope": "托管 API 与本地运行库边界。"
+        }
+      ],
+      "knowledge_level": "THEORY_GUIDE_REVIEWED",
+      "implementation_evidence": {
+        "python": {
+          "status": "NOT_RUN"
+        },
+        "matlab": {
+          "status": "NOT_RUN"
+        }
+      },
+      "card_source": "mcm-modeling-machine-learning/references/supplemental-cards.json",
+      "card_source_sha256": "3a4aa50ad37be69f31c6b0453b657f3ac743b048f2d960cdfe3221f2f16e9e61"
+    },
+    {
+      "id": "mech-discharge-cutoff",
+      "name": "分段放电的首次截止事件与续航下界",
+      "family": "mechanisms",
+      "kind": "method",
+      "aliases": [
+        "time to empty",
+        "time-to-empty",
+        "TTE",
+        "电池续航",
+        "电量耗尽",
+        "截止电压",
+        "电池耗电",
+        "battery drain",
+        "battery life"
+      ],
+      "purpose": "给定负载情景，计算可用电量或端电压首次触及阈值的时刻，也能识别观测期内尚未关机的情况。",
+      "minimum_data": [
+        "每段持续秒数及放电电流 A，初始 SOC 与极化电压，容量 Ah，串联电阻、RC 参数、开路电压截距和斜率及截止电压。"
+      ],
+      "assumptions": [
+        "仅放电或休息，温度和参数固定。开路电压 a+bz 满足 b≥0，I≥0 为放电，效率取 1。",
+        "给定功率时还需解电流与端电压的关系。仅有屏幕使用时长时先建立可验证的功率或电流映射。"
+      ],
+      "mathematics": {
+        "notation": [
+          "z 是 SOC 比例，Q 以 Ah 计，t 以秒计，τ=R₁C₁，Vₚ 为极化电压，Vmin 为允许最低电压。"
+        ],
+        "core": [
+          "z(t)=z₀−It/(3600Q)，Vₚ(t)=IR₁+(Vₚ₀−IR₁)exp(−t/τ)。",
+          "V(t)=a+bz(t)−IR₀−Vₚ(t)。T=inf{t≥0 | z(t)≤0 或 V(t)≤Vmin}。",
+          "先查负载跳变。恒流段 V 为下降函数或凹函数，最小值在端点。先截到零电量时刻，端点跨阈时二分查首个电压事件。"
+        ],
+        "objective_constraints": [
+          "无成本目标。严守电量守恒与用户给出的终止条件，未触发即右删失，不能将最后记录时刻当作关机时刻。"
+        ]
+      },
+      "algorithm_steps": [
+        "校准电量、内阻与电压关系，检查已知工况。",
+        "从前一段末态解析传播，每次电流跳变先检端电压。",
+        "留出不同负载段，比较电压、SOC、事件时间和删失标记。"
+      ],
+      "python": {
+        "apis": [
+          "scripts/battery_cutoff.py → battery_cutoff"
+        ],
+        "dependencies": [
+          "Python 标准库"
+        ],
+        "implementation_notes": [
+          "不接收充电段。若只知道额定功率，需先做单位和电流转换的独立验证。"
+        ]
+      },
+      "matlab": {
+        "apis": [
+          "scripts/battery_cutoff.m → battery_cutoff"
+        ],
+        "dependencies": [
+          "MATLAB 基础运算"
+        ],
+        "implementation_notes": [
+          "时间从零开始，轨迹各列单位见函数说明。"
+        ]
+      },
+      "baseline": "恒流、无电压提前截止时 T=3600Qz₀/I。I=0 时单独检验初态与电压松弛。",
+      "verification": [
+        {
+          "check": "电量守恒",
+          "method": "独立求和各段 IΔt/3600。",
+          "expected": "与 Q 乘以 SOC 降幅一致。"
+        },
+        {
+          "check": "跳变和删失",
+          "method": "突增电流与全程静置分别试算。",
+          "expected": "允许非零 SOC 截止，未触发时不给出伪精确 T。"
+        }
+      ],
+      "failure_modes": [
+        "温度或老化参数显著变化。",
+        "电流来源缺失或未验证，开路电压强非线性导致端点判别失效。"
+      ],
+      "fallback": [
+        "可报告可核验的电量基准与情景区间。热耦合和非线性扩展转 mech-battery-soc-rc-thermal 并重新验证事件检测。"
+      ],
+      "references": [
+        {
+          "title": "Thevenin model description",
+          "url": "https://thevenin.readthedocs.io/stable/user_guide/model_description.html",
+          "checked_at": "2026-12-26",
+          "evidence": "verified_primary",
+          "checked_scope": "SOC、电流约定、RC 与端电压。仿射开路电压、分段解析事件规则由本包推导。"
+        }
+      ],
+      "knowledge_level": "REFERENCE_IMPL_TESTED",
+      "implementation_evidence": {
+        "python": {
+          "status": "PASS",
+          "scope": "Isothermal affine-OCV discharge and voltage/charge stopping events only. No thermal, aging or charging validation.",
+          "report": "tests/battery_cutoff_evidence.json",
+          "source_sha256": "2fcd0579ceb36e3699d2a826ebd1f5446a58439f1c418f6dc6354de951088fd2",
+          "tests": 10,
+          "tested_at": "2026-12-26"
+        },
+        "matlab": {
+          "status": "STATIC_NOT_EXECUTED",
+          "path": "scripts/battery_cutoff.m",
+          "source_sha256": "cb9dba8983cdbc08e43b52fe8b6c84f1132d7f8cbb196e0c8bb597238a9cc3fa",
+          "limitation": "MATLAB 未运行。GNU Octave 兼容性检查单列，不能替代 MATLAB 运行证据。"
+        }
+      },
+      "reference_implementation": "scripts/battery_cutoff.py",
+      "card_source": "mcm-modeling-mechanisms/references/supplemental-cards.json",
+      "card_source_sha256": "6ad6205e2452282dd2474274ca8097fd62736a34d653a4d9c139f3faaae66c52"
+    },
+    {
+      "id": "mech-weak-sindy",
+      "name": "弱形式稀疏动力系统辨识（Weak SINDy）",
+      "family": "mechanisms",
+      "kind": "method",
+      "aliases": [
+        "WSINDy",
+        "Weak SINDy",
+        "弱形式辨识",
+        "方程发现",
+        "稀疏系统辨识",
+        "sparse dynamics identification"
+      ],
+      "purpose": "由连续状态观测筛出可解释的候选微分方程，在采样噪声明显时避免直接对观测值求导。",
+      "minimum_data": [
+        "同一实验内严格递增的时间 t、状态矩阵 X 和逐行对齐的候选项 Θ(X,u)。",
+        "能覆盖不同状态的激励和独立轨迹或留出时间段。"
+      ],
+      "assumptions": [
+        "导数可由有限候选库近似，观测能区分所选项。状态缺失、误差与外力会影响估计。",
+        "窗口不跨实验或留出边界。时间单位、状态量和项的系数单位匹配。"
+      ],
+      "mathematics": {
+        "notation": [
+          "每行一次观测，X 为 n×d，Θ 为 n×p，Ξ 为 p×d。φ 在窗口端点为零。"
+        ],
+        "core": [
+          "Ẋ ≈ ΘΞ。分部积分得到 Gₖⱼ=∫φₖΘⱼ dt，Bₖₗ=−∫φ′ₖ(Xₗ−Xₗ,起点)dt，GΞ≈B。",
+          "窗口归一化到 s∈[0,1]，φ=[4s(1−s)]³。对实际时间用梯形求积，φ′ 要除以窗口时长。",
+          "逐状态标准化 G 列和 B 列后最小二乘，删除绝对系数小于阈值的项并重拟合至支撑集稳定，最后还原物理系数。"
+        ],
+        "objective_constraints": [
+          "参考实现为低维固定窗口、无权重的顺序阈值最小二乘。秩亏时停止，近共线时另查奇异值与阈值敏感性。"
+        ]
+      },
+      "algorithm_steps": [
+        "先列守恒、符号和已知作用项，再定义有物理意义的小库。",
+        "按独立轨迹拆分。只在训练内选择窗口宽度、步长和阈值。",
+        "核查列秩、量纲和方向，前向积分预测未用于拟合的轨迹。"
+      ],
+      "python": {
+        "apis": [
+          "scripts/weak_sindy.py → weak_sindy"
+        ],
+        "dependencies": [
+          "NumPy"
+        ],
+        "implementation_notes": [
+          "window、stride 以采样点计。输入真实时间，建议同时换窗口与阈值复算。"
+        ]
+      },
+      "matlab": {
+        "apis": [
+          "scripts/weak_sindy.m → weak_sindy"
+        ],
+        "dependencies": [
+          "MATLAB 基础运算"
+        ],
+        "implementation_notes": [
+          "每列一个状态或候选项，返回与原变量尺度一致的系数。"
+        ]
+      },
+      "baseline": "已知的一阶平衡方程或少参数机理拟合，单独验证其外推误差。",
+      "verification": [
+        {
+          "check": "衰减特例",
+          "method": "用 x=2 exp(−0.35t) 和常数、x、x² 三项。",
+          "expected": "保留线性项且系数接近 −0.35。"
+        },
+        {
+          "check": "识别失败",
+          "method": "加入 x 与 2x。",
+          "expected": "报告不可识别。增加正则化无法增加独立数据。"
+        },
+        {
+          "check": "预测检验",
+          "method": "在未训练工况前向积分并检查状态与守恒。",
+          "expected": "用实测误差和失效范围限制结论。"
+        }
+      ],
+      "failure_modes": [
+        "观测不足或隐含强迫导致项混淆。",
+        "噪声、尺度或窗口一变，选中项就剧烈变化。"
+      ],
+      "fallback": [
+        "缩小到可识别项或固定已知机制。高维张量列车扩展 TT-WSINDy 需另核逼近秩和计算误差，本实现未覆盖。"
+      ],
+      "references": [
+        {
+          "title": "Messenger & Bortz, Weak SINDy: Galerkin-Based Data-Driven Model Selection",
+          "url": "https://arxiv.org/abs/2005.04339",
+          "checked_at": "2026-12-26",
+          "evidence": "verified_primary",
+          "checked_scope": "弱形式、紧支撑测试函数与求积。这里给出简化的独立实现。"
+        },
+        {
+          "title": "Houser, Dukic & Bortz, Tensor-Train Weak SINDy (2026)",
+          "url": "https://arxiv.org/abs/2609.09434",
+          "checked_at": "2026-12-26",
+          "evidence": "verified_primary",
+          "checked_scope": "作者预印本摘要所述高维扩展范围。未复现张量算法。"
+        }
+      ],
+      "knowledge_level": "REFERENCE_IMPL_TESTED",
+      "implementation_evidence": {
+        "python": {
+          "status": "PASS",
+          "scope": "Low-dimensional weak ODE regression with fixed test windows. Scalar decay, rescaling, coupled oscillator, rank and input guards. No tensor or adaptive GLS implementation.",
+          "report": "tests/weak_sindy_evidence.json",
+          "source_sha256": "4ddd146f3e488c6da2e7d63959e3e7e2e387d1d140c1d869edac88dcc6cd61ba",
+          "tests": 11,
+          "tested_at": "2026-12-26"
+        },
+        "matlab": {
+          "status": "STATIC_NOT_EXECUTED",
+          "path": "scripts/weak_sindy.m",
+          "source_sha256": "6c2d5289d7c15b6b54f886de875395c6813a9ee757fb9ed8618bc7f3642b3ae2",
+          "limitation": "MATLAB 未运行。GNU Octave 兼容性检查单列，不能替代 MATLAB 运行证据。"
+        }
+      },
+      "reference_implementation": "scripts/weak_sindy.py",
+      "card_source": "mcm-modeling-mechanisms/references/supplemental-cards.json",
+      "card_source_sha256": "6ad6205e2452282dd2474274ca8097fd62736a34d653a4d9c139f3faaae66c52"
+    },
+    {
+      "id": "opt-calibrated-box",
+      "name": "联合预测盒下的稳健成本选择",
+      "family": "optimization",
+      "kind": "method",
+      "aliases": [
+        "conformal robust optimization",
+        "predict then optimize",
+        "盒不确定集",
+        "稳健成本",
+        "预测后优化",
+        "区间成本",
+        "robust cost"
+      ],
+      "purpose": "把同时覆盖多个成本系数的预测集合传给同一批可行决策，独立核算每个方案最不利端点与最坏成本。",
+      "minimum_data": [
+        "在同一时点可用的成本上下界、候选方案的有符号系数及各方案独立可行性。"
+      ],
+      "assumptions": [
+        "成本 cᵀx 线性，所有方案面向同一成本向量。端点可独立变动时盒集的角点计算才精确。",
+        "若盒来自共形校准，训练、校准、决策和最终评估要隔离，遵守校准单元可交换条件。"
+      ],
+      "mathematics": {
+        "notation": [
+          "U=[l,u] 为 d 个成本量的联合盒，xᵢⱼ 为方案 i 对成本 j 的暴露，正负均允许。"
+        ],
+        "core": [
+          "max_{c∈U} cᵀxᵢ=Σⱼ max(lⱼxᵢⱼ,uⱼxᵢⱼ)。正暴露选上界，负暴露选下界。",
+          "m=(u+l)/2，r=(u−l)/2，则最坏值=mᵀxᵢ+rᵀ|xᵢ|。"
+        ],
+        "objective_constraints": [
+          "选给定可行候选集合中最小最坏损失的所有并列方案。随机容量、联合可行概率和固定费用另建模。"
+        ]
+      },
+      "algorithm_steps": [
+        "用 stat-conformal-box 或有依据的情景构造成本盒。",
+        "逐项核对单位、索引顺序和方案约束。",
+        "重算最坏端点与实际留出损失，给出保守代价及方案切换界。"
+      ],
+      "python": {
+        "apis": [
+          "scripts/robust_box.py → robust_box"
+        ],
+        "dependencies": [
+          "NumPy"
+        ],
+        "implementation_notes": [
+          "只对给定方案评分。下界与上界应为一维向量。"
+        ]
+      },
+      "matlab": {
+        "apis": [
+          "scripts/robust_box.m → robust_box"
+        ],
+        "dependencies": [
+          "MATLAB 基础运算"
+        ],
+        "implementation_notes": [
+          "返回全部并列最小最坏成本行号，从 1 起。"
+        ]
+      },
+      "baseline": "同一可行方案集合上的名义点成本最小方案。",
+      "verification": [
+        {
+          "check": "符号",
+          "method": "对小维盒枚举全部角点。",
+          "expected": "与逐项取端点一致。"
+        },
+        {
+          "check": "联合覆盖",
+          "method": "在留出单元上逐行检查全部坐标和实际成本。",
+          "expected": "分开报告系数向量同时覆盖、实际代价及约束违反。"
+        }
+      ],
+      "failure_modes": [
+        "把每维 90% 覆盖当全向量 90%。",
+        "可行域依赖随机量却只改目标。",
+        "用盒近似相关集合，却不说明额外保守性。"
+      ],
+      "fallback": [
+        "无法校准联合盒时明确列出压力情景。需要概率加权时先查情景来源再用 opt-scenario-cvar。"
+      ],
+      "references": [
+        {
+          "title": "Johnson, Cox & Johnstone, Generating Uncertainty Sets Using Conformal Prediction for Robust Optimization in Minimum Cost Flow (2026)",
+          "url": "https://proceedings.mlr.press/v329/johnson26a.html",
+          "checked_at": "2026-12-26",
+          "evidence": "verified_primary",
+          "checked_scope": "已核对论文摘要的任务和限制。这里独立推导有限方案的线性盒示例，未复现原论文实验。"
+        },
+        {
+          "title": "Diquigiovanni, Fontana & Vantini, Conformal Prediction Bands for Multivariate Functional Data",
+          "url": "https://arxiv.org/abs/2106.01792",
+          "checked_at": "2026-12-26",
+          "evidence": "verified_primary",
+          "checked_scope": "多元联合覆盖的抽样单位条件。"
+        }
+      ],
+      "knowledge_level": "REFERENCE_IMPL_TESTED",
+      "implementation_evidence": {
+        "python": {
+          "status": "PASS",
+          "scope": "Exact worst-case linear costs for a fixed finite menu and a rectangular cost set. Includes synthetic conformal box handoff.",
+          "report": "tests/robust_box_evidence.json",
+          "source_sha256": "8274cbae1a0d9ed6f3a6c521c1794f88fab3914e7fb2cdfa4bd56c20dd3f9bd0",
+          "tests": 7,
+          "tested_at": "2026-12-26"
+        },
+        "matlab": {
+          "status": "STATIC_NOT_EXECUTED",
+          "path": "scripts/robust_box.m",
+          "source_sha256": "a201be8d4e81d10a7d27aa690e2e7d9a90467694d908318abdcfc4bfd956bc6c",
+          "limitation": "MATLAB 未运行。GNU Octave 兼容性检查单列，不能替代 MATLAB 运行证据。"
+        }
+      },
+      "reference_implementation": "scripts/robust_box.py",
+      "card_source": "mcm-modeling-optimization/references/supplemental-cards.json",
+      "card_source_sha256": "13644149c4da5da9802fe296dce4d330eec9677da037e4dfda052473e34f67cb"
+    },
+    {
+      "id": "opt-scenario-cvar",
+      "name": "有权情景的条件风险价值（CVaR）",
+      "family": "optimization",
+      "kind": "method",
+      "aliases": [
+        "CVaR",
+        "expected shortfall",
+        "conditional value at risk",
+        "尾部损失",
+        "尾部风险",
+        "tail risk",
+        "最坏分位平均损失"
+      ],
+      "purpose": "把高损失尾部的平均严重程度与均值分开，比较同一组可行决策在有概率依据的联合情景下的表现。",
+      "minimum_data": [
+        "行对应同一事前方案，列对应联合情景。损失矩阵、概率向量和事先确定的 α∈(0,1)。"
+      ],
+      "assumptions": [
+        "损失越大越差，p≥0、Σp=1，概率和相关结构有依据。",
+        "对同一个方案保留所有情景，硬约束单独验收。"
+      ],
+      "mathematics": {
+        "notation": [
+          "Lₛ(x) 是方案 x 的情景损失，q 是左 α 分位数，η 是自由阈值，uₛ 是超额损失。"
+        ],
+        "core": [
+          "VaRα=inf{q | Σ pₛ 1[Lₛ≤q] ≥ α}。CVaRα=minη [η+Σpₛ max(Lₛ−η,0)/(1−α)]。",
+          "离散情景从大到小取恰好 1−α 的概率质量，边界原子仅取所需份额。"
+        ],
+        "objective_constraints": [
+          "线性情景损失时加入 uₛ≥Lₛ(x)−η、uₛ≥0，按题目指定最小尾损、风险上限或均值权衡。已有方案的评分不证明全域最优。"
+        ]
+      },
+      "algorithm_steps": [
+        "先过滤不可行方案，冻结概率、损失单位和风险偏好。",
+        "同一批联合情景上计算均值、VaR 与 CVaR。",
+        "独立最小化分段线性表达式，换尾部水平和情景权重检查排序。"
+      ],
+      "python": {
+        "apis": [
+          "scripts/scenario_cvar.py → scenario_cvar"
+        ],
+        "dependencies": [
+          "NumPy"
+        ],
+        "implementation_notes": [
+          "每行输出 mean、var、cvar，此处 var 表示分位数 VaR。"
+        ]
+      },
+      "matlab": {
+        "apis": [
+          "scripts/scenario_cvar.m → scenario_cvar"
+        ],
+        "dependencies": [
+          "MATLAB 基础运算"
+        ],
+        "implementation_notes": [
+          "输出三列分别为均值、左分位数与上尾平均损失。"
+        ]
+      },
+      "baseline": "给出相同可行域上的名义、均值和最坏损失对照。",
+      "verification": [
+        {
+          "check": "边界质量",
+          "method": "损失 0、10、100，概率 .75、.20、.05，α=.90。",
+          "expected": "均值 7，VaR 10，CVaR 55。"
+        },
+        {
+          "check": "可行性",
+          "method": "对每个事前决策单独重算硬约束。",
+          "expected": "不能用平均低成本抵消硬约束违反。"
+        }
+      ],
+      "failure_modes": [
+        "把尾部条件写成对所有 ≥VaR 的情景简单求均值。",
+        "把无概率的压力情景默认等概率。",
+        "单独取各变量边缘分位数后擅自拼接联合情景。"
+      ],
+      "fallback": [
+        "缺少概率依据时列压力情景和最坏损失，或在有依据的集合内用 opt-robust。"
+      ],
+      "references": [
+        {
+          "title": "Rockafellar & Uryasev, Conditional Value-at-Risk for General Loss Distributions",
+          "url": "https://sites.math.washington.edu/~rtr/papers/rtr187-CVaR2.pdf",
+          "checked_at": "2026-12-26",
+          "evidence": "verified_primary",
+          "checked_scope": "离散分布与最小化表达式。"
+        }
+      ],
+      "knowledge_level": "REFERENCE_IMPL_TESTED",
+      "implementation_evidence": {
+        "python": {
+          "status": "PASS",
+          "scope": "Weighted empirical upper-tail score for a declared finite menu of feasible plans. No continuous optimization or probability estimation.",
+          "report": "tests/scenario_cvar_evidence.json",
+          "source_sha256": "d9c97b41462a70833f0fb411c18d894b50372a67c6d254951b211539e1acc108",
+          "tests": 18,
+          "tested_at": "2026-12-26"
+        },
+        "matlab": {
+          "status": "STATIC_NOT_EXECUTED",
+          "path": "scripts/scenario_cvar.m",
+          "source_sha256": "9085002875156df6af4f7fd713a02fb133c9942bd1a93b42bcb8189842a1eb53",
+          "limitation": "MATLAB 未运行。GNU Octave 兼容性检查单列，不能替代 MATLAB 运行证据。"
+        }
+      },
+      "reference_implementation": "scripts/scenario_cvar.py",
+      "card_source": "mcm-modeling-optimization/references/supplemental-cards.json",
+      "card_source_sha256": "13644149c4da5da9802fe296dce4d330eec9677da037e4dfda052473e34f67cb"
+    },
+    {
+      "id": "stat-conformal-box",
+      "name": "分割共形预测与多目标联合预测盒",
+      "family": "statistics",
+      "kind": "method",
+      "aliases": [
+        "共形预测",
+        "保形预测",
+        "split conformal",
+        "conformal prediction",
+        "CQR",
+        "联合预测区间",
+        "simultaneous prediction bands",
+        "预测集合"
+      ],
+      "purpose": "校准单目标或多目标预测区间，对一整个新样本的输出向量建立可检查的预测集合。",
+      "minimum_data": [
+        "互相隔离的训练与校准数据。每行一份可交换单元的真实结果、基础上下预测以及新单元的基础上下预测。",
+        "可选正尺度 wⱼ，在训练阶段确定。"
+      ],
+      "assumptions": [
+        "拟合、调参、选择预测器和坐标尺度都不能使用校准结果。在固定训练信息下，校准单元与新单元可交换。",
+        "基础区间上下端有序，点预测可将两个端点设为相同值。"
+      ],
+      "mathematics": {
+        "notation": [
+          "n 为校准单元数，d 为响应维度，α 是容许失覆盖率。区间端点 L、U 与响应同单位。"
+        ],
+        "core": [
+          "sᵢ=maxⱼ max(Lᵢⱼ−yᵢⱼ,yᵢⱼ−Uᵢⱼ,0)/wⱼ。k=ceil((n+1)(1−α))。按升序取第 k 个分数 q，k>n 时 q=+∞。",
+          "新向量区间为各坐标 [Lⱼ−q wⱼ,Uⱼ+q wⱼ] 的笛卡尔积。分数截断到 0 的版本只扩不缩，区别于允许负分数的原始 CQR。"
+        ],
+        "objective_constraints": [
+          "在可交换条件下对新向量给出边际同时覆盖下界 1−α。不能推出每一群组的条件覆盖或任意漂移序列上的同等保证。"
+        ]
+      },
+      "algorithm_steps": [
+        "按预测部署单元划分，训练内拟合基模型。",
+        "每行仅产生一个最大偏差分数，在未参与调参的校准集上取次序统计量。",
+        "用留出样本评估整体覆盖、逐维覆盖和宽度，给出命中数、样本数与不足。"
+      ],
+      "python": {
+        "apis": [
+          "scripts/conformal_box.py → conformal_box"
+        ],
+        "dependencies": [
+          "NumPy"
+        ],
+        "implementation_notes": [
+          "形状为 n×d，单个新向量给 1×d。UNBOUNDED 时上下界为空。"
+        ]
+      },
+      "matlab": {
+        "apis": [
+          "scripts/conformal_box.m → conformal_box"
+        ],
+        "dependencies": [
+          "MATLAB 基础运算"
+        ],
+        "implementation_notes": [
+          "单响应使用列向量。保持与 Python 相同的次序统计量和无穷半径状态。"
+        ]
+      },
+      "baseline": "比较未经校准的基础区间和点预测绝对残差的共形区间。",
+      "verification": [
+        {
+          "check": "离散秩",
+          "method": "在 10 个等可能位置逐一留一，α=.2，分数彼此不同。",
+          "expected": "8 个测试位置被覆盖。"
+        },
+        {
+          "check": "样本过少",
+          "method": "2 个校准样本，α=.05。",
+          "expected": "无有限半径，不能截成样本最大值。"
+        },
+        {
+          "check": "跨目标尺度",
+          "method": "不同单位由独立训练集给定正尺度。",
+          "expected": "换单位并同步换尺度，覆盖判断不变。"
+        }
+      ],
+      "failure_modes": [
+        "用随机拆行掩盖同一主体依赖。",
+        "按测试效果挑 α、模型或校准分数。",
+        "对重叠时间窗口直接宣称有限样本联合覆盖。"
+      ],
+      "fallback": [
+        "时序相关或分布变化时按起点逐跨度回测，报告经验覆盖。多步自适应共形须处理延迟反馈和额外定理假设。"
+      ],
+      "references": [
+        {
+          "title": "Romano, Patterson & Candès, Conformalized Quantile Regression",
+          "url": "https://arxiv.org/abs/1905.03222",
+          "checked_at": "2026-12-26",
+          "evidence": "verified_primary",
+          "checked_scope": "校准分割、分数与有限样本秩。这里约束区间只扩不缩。"
+        },
+        {
+          "title": "Diquigiovanni, Fontana & Vantini, Conformal Prediction Bands for Multivariate Functional Data",
+          "url": "https://arxiv.org/abs/2106.01792",
+          "checked_at": "2026-12-26",
+          "evidence": "verified_primary",
+          "checked_scope": "多目标同时预测带及可交换条件。本包为有限维固定尺度实现。"
+        },
+        {
+          "title": "Hallberg Szabadváry, Adaptive Conformal Inference for Multi-Step Ahead Time-Series Forecasting Online",
+          "url": "https://proceedings.mlr.press/v230/hallberg-szabadvary24a.html",
+          "checked_at": "2026-12-26",
+          "evidence": "verified_primary",
+          "checked_scope": "多步在线校准的独立方法，未在本参考函数中实施。"
+        }
+      ],
+      "knowledge_level": "REFERENCE_IMPL_TESTED",
+      "implementation_evidence": {
+        "python": {
+          "status": "PASS",
+          "scope": "Exchangeable-unit expansion-only split conformal, empirical order statistic and joint scaled box. No guarantee under time drift.",
+          "report": "tests/conformal_box_evidence.json",
+          "source_sha256": "fc72c50b80f52e5081b04343e40be9439a82d4ca6d4f66d68c367e0aeacfbe22",
+          "tests": 16,
+          "tested_at": "2026-12-26"
+        },
+        "matlab": {
+          "status": "STATIC_NOT_EXECUTED",
+          "path": "scripts/conformal_box.m",
+          "source_sha256": "45cedf1c86493b9a4297a5306a4a0bbe779709b545a2d73b3f91db0e49406b68",
+          "limitation": "MATLAB 未运行。GNU Octave 兼容性检查单列，不能替代 MATLAB 运行证据。"
+        }
+      },
+      "reference_implementation": "scripts/conformal_box.py",
+      "card_source": "mcm-modeling-statistics/references/supplemental-cards.json",
+      "card_source_sha256": "ed27d32b2e038d6bfb5a94cf2295cfc645c15a7dbe0a378443e5db610d06827c"
+    },
+    {
+      "id": "ts-chronos3",
+      "name": "Chronos-3 时序基础模型与按可知时间回测",
+      "family": "time-series",
+      "kind": "model",
+      "aliases": [
+        "Chronos",
+        "Chronos-3",
+        "Chronos 3 Tiny",
+        "Chronos3",
+        "时序基础模型",
+        "时间序列基础模型",
+        "零样本预测",
+        "time series foundation model",
+        "zero shot forecasting"
+      ],
+      "purpose": "在允许预训练权重且历史信息可复原时，比较零样本分位预测与相同起点的朴素及季节基准。",
+      "minimum_data": [
+        "时间频率、预测期、观测值和每个值的首次可知时间，固定版本的可用权重。",
+        "外生量须区分已知未来、仅历史和情景值。本包演示限定单序列，无文本和协变量。"
+      ],
+      "assumptions": [
+        "目标定义和采样周期稳定。跨序列共享需要同一预测信息边界，本例关闭跨序列学习。",
+        "核准题面数据权限和预训练权重来源。若只允许题给数据且外部训练先验适用性未确认，保留本题数据基准，外部权重待定。"
+      ],
+      "mathematics": {
+        "notation": [
+          "k 为预测起点。允许输入集 Hₖ={yᵢ | i≤k 且 availableᵢ≤k}。最后可用时点 ℓ≤k，发布空档 g=k−ℓ。"
+        ],
+        "core": [
+          "编码器对时间片及系列间关系建模。Q̂τ(k+h)=fθ(Hₖ,g+h,τ)，τ∈{.1,.5,.9}，取中位数作点预测。",
+          "分位损失 ρτ(e)=max(τe,(τ−1)e)，e=y−Q̂τ。按 h 分别比较 MAE、上下分位损失、经验覆盖和平均宽度。"
+        ],
+        "objective_constraints": [
+          "权重保持冻结。起点间可共享相同已知历史，不能用发布延迟或验证未来构成模型输入。逐时分位数相加一般不等于总量分位数。"
+        ]
+      },
+      "algorithm_steps": [
+        "确定频率、外部权重使用条件和评估单元。",
+        "先运行朴素基准。以相同可见前缀预测 g+H 步，跳过前 g 步，检查分位次序和时间索引。",
+        "比较留出损失、区间宽度与下游代价。变化超过预算或没有可靠改进时保留基准。"
+      ],
+      "python": {
+        "apis": [
+          "scripts/forecast_check.py → evaluate / offline_tiny",
+          "chronos.Chronos3Pipeline.predict_quantiles"
+        ],
+        "dependencies": [
+          "基准只需 Python 标准库",
+          "可选依赖见 assets/requirements-chronos.txt 和 Amazon Tiny 权重"
+        ],
+        "implementation_notes": [
+          "固定权重及配置 SHA，CPU 推理且禁用跨系列学习。tests/chronos_tiny_run.json 记载独立离线推理。"
+        ]
+      },
+      "matlab": {
+        "apis": [
+          "scripts/forecast_baselines.m → forecast_baselines"
+        ],
+        "dependencies": [
+          "MATLAB 基础运算"
+        ],
+        "implementation_notes": [
+          "仅实现同信息集滚动基准，未实现 Chronos 推理。比较外部预测时按零基时间索引与跨度对齐。"
+        ]
+      },
+      "baseline": "最后已知值和同季节最近一次可得值。在延迟时必须同步平移基准。",
+      "verification": [
+        {
+          "check": "未来扰动",
+          "method": "改变 k 时尚未公布的所有值，重复同一起点。",
+          "expected": "预测不变，观测评分可以变化。"
+        },
+        {
+          "check": "季节反例",
+          "method": "以固定周规律比较 8 个不重叠预测起点。",
+          "expected": "季节基准可达零误差，预训练模型没有必胜保证。"
+        },
+        {
+          "check": "区间核查",
+          "method": "逐跨度统计 10% 至 90% 区间的命中数、总数与宽度。",
+          "expected": "报告样本口径，不推断未来条件覆盖。"
+        }
+      ],
+      "failure_modes": [
+        "时间戳有缺口或修订版本但只保留最终表。",
+        "将晚发布的协变量、文本或其他组成员未来值带入批次。",
+        "权重未核准、不可得或评估表与预训练集可能重叠。"
+      ],
+      "fallback": [
+        "回到 ts-naive、ts-seasonal-naive、ETS 或训练内验证的回归。外部先验受限时仅采用许可数据训练。"
+      ],
+      "references": [
+        {
+          "title": "Amazon, Chronos-3 Tiny model card",
+          "url": "https://huggingface.co/amazon/chronos-3-tiny",
+          "checked_at": "2026-12-26",
+          "evidence": "verified_primary",
+          "checked_scope": "模型架构、可用预测任务和权重入口。实际验证仅为指定版本 Tiny CPU。"
+        },
+        {
+          "title": "Amazon, chronos-forecasting 3.0.0",
+          "url": "https://pypi.org/project/chronos-forecasting/3.0.0/",
+          "checked_at": "2026-12-26",
+          "evidence": "verified_primary",
+          "checked_scope": "公开包元数据和本次安装包内的 predict_quantiles 接口及跨系列行为。"
+        }
+      ],
+      "knowledge_level": "REFERENCE_IMPL_TESTED",
+      "implementation_evidence": {
+        "python": {
+          "status": "PASS",
+          "scope": "Release-aware rolling origin baselines and quantile score mechanics. The optional CPU Chronos-3 Tiny inference run has a separate file and checkpoint binding.",
+          "report": "tests/forecast_check_evidence.json",
+          "source_sha256": "3c99ed3bfddaa9a39776a06a4ef9aa8c5fabe3aa7653e9d2903d068f10f9d99c",
+          "tests": 15,
+          "tested_at": "2026-12-26"
+        },
+        "matlab": {
+          "status": "STATIC_NOT_EXECUTED",
+          "path": "scripts/forecast_baselines.m",
+          "source_sha256": "9bfee629858732c93df7ddcd34983ac8428669850a8775023c115e97bac3c74e",
+          "limitation": "MATLAB 未运行。GNU Octave 兼容性检查单列，不能替代 MATLAB 运行证据。"
+        }
+      },
+      "reference_implementation": "scripts/forecast_check.py",
+      "card_source": "mcm-modeling-time-series/references/supplemental-cards.json",
+      "card_source_sha256": "ba99b86028dd995040b2b5bd89a283019baeb948ff4167491f03c77ac23a027b"
     }
   ],
   "counts": {
-    "cards": 198,
+    "cards": 207,
     "families": {
       "control": 5,
-      "discrete": 12,
+      "discrete": 13,
       "evaluation": 11,
       "games": 7,
-      "inverse": 4,
-      "machine-learning": 42,
-      "mechanisms": 10,
+      "inverse": 5,
+      "mechanisms": 12,
+      "machine-learning": 43,
       "numerical": 14,
-      "optimization": 20,
+      "optimization": 22,
       "signals-images": 18,
       "simulation": 14,
-      "statistics": 25,
-      "time-series": 16
+      "statistics": 26,
+      "time-series": 17
     },
     "kinds": {
-      "model": 106,
-      "method": 90,
+      "model": 109,
+      "method": 96,
       "auxiliary": 2
     },
     "knowledge_levels": {
-      "THEORY_GUIDE_REVIEWED": 188,
-      "REFERENCE_IMPL_TESTED": 10
+      "THEORY_GUIDE_REVIEWED": 189,
+      "REFERENCE_IMPL_TESTED": 18
     }
   },
-  "portable_scope": "198 bundled knowledge cards: 188 theory guides and 10 bounded original Python reference implementations. The 3 former indexed-only cards now contain scoped theory definitions; no new execution or original corpus reproduction is claimed.",
+  "portable_scope": "207 cards. The current content includes 189 theory guides and 18 cards with bounded Python tests. Pretrained weights and external services are optional. No general MATLAB execution or full real-case claim.",
   "guide_completion_date": "2026-10-04"
 }

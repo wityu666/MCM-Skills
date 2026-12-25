@@ -24,4 +24,4 @@ description: "为 MCM A、B、C 题学习、设计和验证状态空间、PID、
 
 Python/MATLAB接口是实现方向，按宿主版本与依赖核对。无运行证据只交付设计/静态审阅，不声明控制性能通过。输出对象/观测器/控制律合同、时间切分、参数来源与可复核指标；改变采样、模型、Q/R、控制参数或验证场景后更新冻结与相关失效链。
 
-知识与实现核验范围见 [本模块验证记录](references/validation_report.json)；来源状态以卡中的references与本机一手文档记录为准。
+[历史核验记录](references/validation_report.json)只对应当时版本。当前来源与实现范围按所选卡的 references 和 implementation_evidence 查看。

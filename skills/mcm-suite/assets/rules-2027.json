@@ -2,38 +2,38 @@
   "schema_version": 1,
   "contest": "MCM",
   "year": 2027,
-  "checked_at": "2026-10-02",
+  "checked_at": "2026-12-26",
   "verification": "reference_snapshot",
   "sources": [
     {
       "id": "S1",
       "url": "https://www.contest.comap.com/undergraduate/contests/mcm/instructions.html",
       "title": "2027 Contest Rules",
-      "accessed_at": "2026-10-02"
+      "accessed_at": "2026-12-26"
     },
     {
       "id": "S2",
       "url": "https://www.contest.comap.com/undergraduate/contests/",
       "title": "Official problem types",
-      "accessed_at": "2026-10-02"
+      "accessed_at": "2026-12-26"
     },
     {
       "id": "S3",
       "url": "https://www.contest.comap.com/undergraduate/contests/mcm/faq.php",
       "title": "Official FAQ",
-      "accessed_at": "2026-10-02"
+      "accessed_at": "2026-12-26"
     },
     {
       "id": "S4",
       "url": "https://contest.comap.com/undergraduate/contests/mcm/flyer/Contest_AI_Policy.pdf",
       "title": "COMAP AI Policy v102025",
-      "accessed_at": "2026-10-02"
+      "accessed_at": "2026-12-26"
     },
     {
       "id": "S5",
       "url": "https://contest.comap.com/undergraduate/contests/mcm/flyer/MCM-ICM_SubProcess.pdf",
       "title": "Submission Walk Through",
-      "accessed_at": "2026-10-02"
+      "accessed_at": "2026-12-26"
     }
   ],
   "claims": {
@@ -58,8 +58,8 @@
     "summary_max_pages": {
       "value": 1,
       "status": "verified",
-      "source_id": "S1",
-      "note": "2027 annual baseline; recheck before live use."
+      "source_id": "S3",
+      "note": "Official FAQ on keeping the summary on one page. Recheck with the current statement."
     },
     "english_required": {
       "value": true,
@@ -172,6 +172,12 @@
       "status": "verified",
       "source_id": "S2",
       "note": "2027 annual baseline; recheck before live use."
+    },
+    "no_public_sharing_during_contest": {
+      "value": true,
+      "status": "verified",
+      "source_id": "S1",
+      "note": "Section IV, Rule 6. Avoid publishing or sharing the statement, solution process, or partial work during the contest."
     }
   },
   "problem_specific_requirements_status": "not_yet_published",
@@ -195,8 +201,9 @@
     }
   ],
   "notes": [
-    "2027 A-C statements not yet published on checked date.",
     "25 pages already stated in 2026 problem statements.",
-    "Only the AI use report is excluded from main page count."
+    "Only the AI use report is excluded from main page count.",
+    "2027 problem-specific requirements remain unknown at this reference check. Recheck the actual statement and annual rules during the contest.",
+    "This snapshot is a reference only. The English publication checks and local bilingual handoff are separate."
   ]
 }

@@ -1,4 +1,4 @@
 interface:
   display_name: "MCM 中英论文行文"
-  short_description: "服务MCM A–C完整中英论文行文，保持模型、数字与结论对应"
-  default_prompt: "使用 $mcm-modeling-paper-writing，依据 MCM A–C 题面、模型与真实结果改进完整中文和英文论文行文，核对术语、公式、数字和结论一致。"
+  short_description: "按美赛题意调整中英文论文的论证顺序，核对跨语言数字和结论"
+  default_prompt: "请用 $mcm-modeling-paper-writing 依据当前 MCM 题面和已核验结果精修中英文稿，逐节对应术语、公式、关键数字和结论，保留证据限制。"

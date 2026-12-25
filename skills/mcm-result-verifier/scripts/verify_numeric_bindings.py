@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Compare a numeric binding registry with real CSV/JSON files, using stdlib only.
 
-CSV row indexes count data rows from zero. JSON keys are strings or nonnegative
+CSV row indexes count data rows from zero. A where selector instead matches
+exactly one row by raw string values. JSON keys are strings or nonnegative
 array indexes. Source paths (including symlink targets) must remain under --root.
 Exit 0 only when every binding passes; malformed input produces an ERROR report.
 """
@@ -92,27 +93,49 @@ def read_source(root: Path, file: str, selector: Any, result: dict) -> Decimal:
     if not isinstance(selector, dict):
         raise ValueError("selector must be an object")
     if path.suffix.lower() == ".csv":
-        if set(selector) != {"row", "column"}:
-            raise ValueError("CSV selector must contain only row and column")
-        row, column = selector["row"], selector["column"]
-        if isinstance(row, bool) or not isinstance(row, int) or row < 0:
+        keys = set(selector) - {"unit_column"}
+        if keys not in ({"row", "column"}, {"where", "column"}):
+            raise ValueError("CSV selector needs column and exactly one of row or where")
+        row, column = selector.get("row"), selector["column"]
+        where = selector.get("where")
+        if "row" in selector and (type(row) is not int or row < 0):
             raise ValueError("CSV row must be a nonnegative data-row index")
+        if "where" in selector and (
+                not isinstance(where, dict) or not where or not all(
+                    isinstance(k, str) and k.strip() and isinstance(v, str) and v.strip()
+                    for k, v in where.items())):
+            raise ValueError("CSV where needs nonempty header names and exact string values")
         if not isinstance(column, str) or not column:
             raise ValueError("CSV column must be a nonempty header name")
+        unit_col = selector.get("unit_column")
+        if "unit_column" in selector and (not isinstance(unit_col, str) or not unit_col.strip()
+                                          or unit_col == column):
+            raise ValueError("CSV unit_column must name a separate header")
+        if where and column in where:
+            raise ValueError("A result column cannot also be a row selection key")
         reader = csv.DictReader(io.StringIO(data.decode("utf-8-sig"), newline=""), strict=True)
         headers = reader.fieldnames or []
         if len(headers) != len(set(headers)):
             raise ValueError("CSV headers must be unique")
         if headers.count(column) != 1:
             raise ValueError("CSV column must exist exactly once in the header")
+        if (where and not where.keys() <= set(headers)) or (unit_col and unit_col not in headers):
+            raise ValueError("Missing CSV selection or unit column")
         selected = None
         for index, record in enumerate(reader):
             if None in record or any(value is None for value in record.values()):
                 raise ValueError("CSV record width does not match the header")
-            if index == row:
+            if index == row or (where and all(record[k] == v for k, v in where.items())):
+                if selected is not None:
+                    raise ValueError("Ambiguous CSV selector matches multiple rows")
                 selected = record[column]
+                result["matched_row"] = index
+                if unit_col is not None:
+                    result["actual_unit"] = record[unit_col]
         if selected is None:
             raise ValueError("CSV row is absent or selected cell is missing")
+        if unit_col is not None and result["actual_unit"] != result["unit"]:
+            raise ValueError("CSV source unit differs from declared unit")
         try:
             actual = Decimal(selected.strip())
         except InvalidOperation as exc:
@@ -186,6 +209,8 @@ def verify_binding(root: Path, binding: Any, duplicates: set[str], index: int) -
             raise ValueError("file must be a nonempty path string")
         if not isinstance(binding["unit"], str):
             raise ValueError("unit must be a string (empty is allowed for dimensionless)")
+        if binding["unit"] and not binding["unit"].strip():
+            raise ValueError("unit cannot be whitespace")
         actual = read_source(root, binding["file"], binding["selector"], result)
         result.update({"actual": report_number(actual), "actual_decimal": str(actual)})
         expected = finite_number(binding["expected"], "expected")
@@ -228,6 +253,7 @@ def verify_binding(root: Path, binding: Any, duplicates: set[str], index: int) -
 
 
 def verify(root: Path, registry_path: Path) -> dict:
+    root = root.resolve()
     report: dict[str, Any] = {
         "schema_version": 1,
         "checked_at": datetime.now(timezone.utc).isoformat(),

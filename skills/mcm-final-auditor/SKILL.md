@@ -23,10 +23,10 @@ description: "整合 MCM A–C 同一冻结版本的结果、英文论文及逐�
 执行[静态检查](../mcm-suite/scripts/audit_delivery.py)：
 
 ```sh
-python <mcm-suite>/scripts/audit_delivery.py --root PROJECT --pdf paper/NUMBER.pdf --review verification/layout_review.json --output verification/static_audit.json
+python3 "${CODEX_HOME:-$HOME/.codex}/skills/mcm-suite/scripts/audit_delivery.py" --root "${MCM_PROJECT:?请设置美赛工作目录}" --pdf "${MCM_PDF:?请设置工作目录内的实际论文 PDF 相对路径}" --review verification/layout_review.json --output verification/static_audit.json
 ```
 
-把 `<mcm-suite>` 替换为入口技能目录真实路径。PRECHECK_PASS 只完成静态预检；人工整合结果/论文/排版同版本链，复核年度页数边界、Summary Sheet、英文、匿名、字号、Control Number、专项材料、AI 披露与文件大小后，才可写 `verification/final_audit.json`。
+运行前将 `MCM_PROJECT` 设为美赛项目根目录，`MCM_PDF` 设为相对于该目录的最终英文 PDF 路径。PRECHECK_PASS 只完成静态预检；人工整合结果/论文/排版同版本链，复核年度页数边界、Summary Sheet、英文、匿名、字号、Control Number、专项材料、AI 披露与文件大小后，才可写 `verification/final_audit.json`。
 
 在 `checks` 单列当前 PDF 的主张—证据与跨段一致性审阅，记录页码、证据文件/位置和实际判断。没有结果或验证时不能补造摘要优点；训练拟合、参数扫描、启发式候选或预测解释不能升级为样本外、随机仿真、全局最优或因果结论。语义上未解决的实质冲突为未完成或失败，并回传相应上游；静态语言/声明链接检查不解除它，也不替代独立数学结果复核。
 
@@ -35,7 +35,7 @@ python <mcm-suite>/scripts/audit_delivery.py --root PROJECT --pdf paper/NUMBER.p
 默认中英两版交付另按[双语约定](../mcm-paper-writer/references/bilingual-delivery.md)核对完整中文/英文源稿和 PDF、当前哈希、中文逐页证据与 `bilingual_review.json`，并运行[双语静态预检](../mcm-suite/scripts/audit_bilingual_delivery.py)：
 
 ```sh
-python <mcm-suite>/scripts/audit_bilingual_delivery.py --root PROJECT --review verification/bilingual_review.json --result-manifest results/run_manifest.json --output verification/bilingual_preflight.json
+python3 "${CODEX_HOME:-$HOME/.codex}/skills/mcm-suite/scripts/audit_bilingual_delivery.py" --root "${MCM_PROJECT:?请设置美赛工作目录}" --review verification/bilingual_review.json --result-manifest results/run_manifest.json --output verification/bilingual_preflight.json
 ```
 
 双语 `PRECHECK_PASS` 说明文件绑定与审阅记录通过静态检查，仍需人工确认内容对应与真实逐页审阅；它不替代独立数学复核或英文终审。`LOCAL_DELIVERY_PASS` 和单一 `pdf_sha256` 保持英文提交链含义；中文缺失或对应检查未完成时，应分别报告英文状态与中文缺项，不能宣称中英整体交付完成。

@@ -6,7 +6,7 @@
 
 `inputs/`原始副本，`contracts/`问题/模型，`sources/`来源，`data/`派生数据，`code/`源码，`results/`冻结结果，`verification/`复核，`paper/en/`英文提交版、`paper/zh/`完整中文复核版，`logs/`决策/AI使用。两版分别保留用户所选路线的一份可编辑源与一份 PDF。
 
-`context.json`：`schema_version:1,contest:"MCM",year`整数，`mode:live|practice|reproduce,problem:A|B|C|null,team_control_number`字符串或null，`working_language:"zh",paper_language:"en",implementation:python|matlab|undecided`。未选题保持null；正式终审需真实题号与 Control Number。
+`context.json` 使用 `schema_version:1,contest:"MCM"`，`mode:live|practice|reproduce,problem:A|B|C|null`，`team_control_number` 是字符串或 null，`working_language:"zh",paper_language:"en",implementation:python|matlab|undecided`。正式与复现模式的 `year` 为实际年份。没有年份的练习可省略初始化的 `--year`，两份记录的年份均为 null，规则未核实，不能作年度合规判断。未选题保持 null，正式终审需真实题号与 Control Number。
 
 `paper_language:"en"` 表示正式上传语言；完整用户交付默认包含 zh/en 两版，遵循[双语交接](../../mcm-paper-writer/references/bilingual-delivery.md)。现有英文提交字段和脚本含义不变，不能用 `paper_language` 推断中文版不必交付。
 
@@ -36,6 +36,8 @@
 
 CSV row为从0开始的数据行；JSON selector=`{"keys":["metrics","mae"]}`。引用限项目内，数值与容差有限且容差非负，必填unit字符串（空字符串表示无量纲）。registry可带freeze_id/run_id。检查器记录registry与真实来源文件的SHA。论文显示取整另说明，不能用容差掩盖结论改变。图表绑定源ID和生成代码。
 
+同一 CSV 含多方案或时点时，`selector` 可按业务键唯一匹配。示例为 `{"where":{"plan":"A","h":"2"},"column":"mae","unit_column":"unit"}`。键值全部用字符串原样匹配。数值列与定位列分开，`unit_column` 可选，声明后核对来源单位。每个核心数字在中英两版引用同一个 ID 和同一个情景。
+
 ## 复核与论文
 
 `verification/result_review.json`：`status:PASS|FAIL|INCOMPLETE|STALE,freeze_id,manifest_sha256,checks:[{id,method,evidence,expected,actual,tolerance,status}],task_coverage,unresolved`。关键量独立重算/小样本手核、约束不变量、边界与敏感性按风险选择；原程序重跑只证明重复性。
@@ -49,6 +51,8 @@ CSV row为从0开始的数据行；JSON selector=`{"keys":["metrics","mae"]}`。
 `verification/layout_review.json`：`status:PASS|FAIL|INCOMPLETE|STALE,pdf_sha256,page_count,main_page_count,ai_report_start_page`（物理页从1开始或null），`ai_used`必须根据真实日志明确为true或false，模板为null；`main_pages_verified,summary_first_page_verified,english_verified,anonymous_verified,control_number_each_page_verified,minimum_font_verified,visual_all_pages_verified,ai_report_appropriate_verified,citations_verified,task_coverage_verified,unresolved,evidence`。模板检查布尔值全为false。英文、匿名、字体、任务覆盖必须实际检查；最终PDF逐页视觉复核，不能仅靠文本抽取。只有AI报告页可按确认规则排除。
 
 `verification/final_audit.json`：`status:LOCAL_DELIVERY_PASS|FAIL|INCOMPLETE,pdf_sha256,manifest_sha256,checks,unresolved,official_submission:"NOT_SUBMITTED"`。自动静态检查最多给PRECHECK_PASS；真实接收凭证另存。
+
+英文排版记录用 `page_evidence` 按物理页逐页登记，与中文 `zh_page_evidence` 共用条目格式。页眉中的页码和队号分别用 `page_number_each_page_verified` 和 `control_number_each_page_verified` 确认。旧项目可从已保存、与当前 PDF 哈希一致的逐页审阅记录迁移，缺页时补看缺少的页面。即使 AI 报告可免计主解答页数，其页面仍需审阅。声明没有使用 AI 的项目不以 AI 报告名义排除页面。
 
 上述 layout/final 字段保持英文提交链含义。中文版不填写 `english_verified:true`，其完整性、排版与对应审阅由双语记录单独说明；给用户的两版交付状态与英文可提交状态分别报告，英文通过不能隐藏中文缺项。
 

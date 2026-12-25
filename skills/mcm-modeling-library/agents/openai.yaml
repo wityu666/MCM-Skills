@@ -1,4 +1,4 @@
 interface:
   display_name: "MCM 数学建模模型库"
-  short_description: "服务 MCM A–C 模型学习与匹配，连接数学、双语言实现和验证"
-  default_prompt: "使用 $mcm-modeling-library 根据 MCM A–C 问题与数据选择模型，并给出数学、实现和验证方案，采用中文协作与英文论文表达。"
+  short_description: "按美赛 A–C 的问题结构选方法，区分理论、参考实现与复现证据"
+  default_prompt: "请用 $mcm-modeling-library 为 MCM A–C 当前小问从内置库选择基准和候选，按证据等级比较假设、实现与验证，用中文解释并给出英文术语。"

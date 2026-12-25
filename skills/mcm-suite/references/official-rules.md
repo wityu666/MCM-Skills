@@ -1,10 +1,11 @@
 # 年度官方规则核验
 
-MCM A–C；核对日期2026-10-02。赛时必须刷新，历年练习使用对应年度规则。快照不替代现场核验。
+MCM A–C；核对日期2026-12-26。赛时必须刷新，历年练习使用对应年度规则。快照不替代现场核验。
 
 - [2027年度主规则](https://www.contest.comap.com/undergraduate/contests/mcm/instructions.html)
 - [赛事首页及当年题面入口](https://www.contest.comap.com/undergraduate/contests/mcm/)
 - [官方题型介绍](https://www.contest.comap.com/undergraduate/contests/)
+- [官方常见问题与单页摘要说明](https://www.contest.comap.com/undergraduate/contests/mcm/faq.php)
 - [AI政策（v102025）](https://contest.comap.com/undergraduate/contests/mcm/flyer/Contest_AI_Policy.pdf)
 - [当前官方提交指引](https://contest.comap.com/undergraduate/contests/mcm/flyer/MCM-ICM_SubProcess.pdf)
 
@@ -20,7 +21,11 @@ AI政策涵盖生成AI、翻译、软件内嵌AI和补全。真实生成内容�
 
 当前公布停止工作为`2027-02-01T20:00:00-05:00`，上传截止为`2027-02-01T21:00:00-05:00`（北京时间2月2日09:00和10:00）。后一小时只上传冻结文件，不可继续改进解答。训练模式不受真实赛时窗口约束。
 
-2027 A–C题面尚未发布，memo/letter/数据许可等专项要求待实际题面确认，不能由2026题面推断。2026 B的letter、C的memo以及A的开放数据要求均仅限对应题设。
+核对时尚未取得 2027 A–C 正式题面，memo/letter/数据许可等专项要求待实际题面确认，不能由2026题面推断。2026 B的letter、C的memo以及A的开放数据要求均仅限对应题设。
+
+## 赛时共享与模型部署
+
+年度主规则第四部分第 6 条限制赛时公开或分享题面、解题过程和阶段成果。核对外部服务是否会接收这些内容。预训练模型先查题面数据范围、权重来源、处理位置与披露要求，逐项记录。使用本地推理并不会自动解决题面只允许给定数据的限制。仅在部署和数据使用均有依据时进入实际比较。
 
 ## 冲突处理
 

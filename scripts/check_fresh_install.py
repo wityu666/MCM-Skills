@@ -59,6 +59,44 @@ def check_fresh_install():
         review = json.loads((workspace / 'verification/bilingual_review.json').read_text())
         if review.get('status') != 'INCOMPLETE':
             raise ValueError('Unreviewed bilingual workspace must remain incomplete')
+        # Confirm that the installed, self-contained route table and optional
+        # forecasting adapter work without access to the checkout or weights.
+        project_file = workspace / 'contracts/problem.json'
+        contract = json.loads(project_file.read_text())
+        contract['tasks'] = [
+            dict(id='F', kind='model', request='预测未来两周并说明区间，真实数字迟一周发布',
+                 deliverables=['需求预测'], acceptance=['按可知时点验证'], dependencies=[],
+                 method_facts={'pretrained_allowed':False}),
+            dict(id='D', kind='model', request='三条运输路线按整车发运，中转仓周三停运',
+                 deliverables=['排程'], acceptance=['逐日检查车次'], dependencies=['F'],
+                 method_facts={'integer_decisions':True, 'divisible_flow':False}),
+            dict(id='R', kind='analysis', request='比较正常和故障时的成本与延迟',
+                 deliverables=['情景比较'], acceptance=['分别核算'], dependencies=['D'],
+                 method_facts={'scenario_probabilities':False}),
+            dict(id='M', kind='communication', request='给经理一页备忘录',
+                 deliverables=['memo'], acceptance=['一页'], dependencies=['R']),
+        ]
+        project_file.write_text(json.dumps(contract), encoding='utf-8')
+        screened = subprocess.run([
+            sys.executable, '-B', str(destination / 'mcm-modeling-library/scripts/match_tasks.py'),
+            '--root', str(workspace),
+        ], cwd=temp, check=True, capture_output=True, text=True)
+        plan = json.loads(screened.stdout)
+        f, d, r, memo = plan['tasks']
+        excluded = {c['card_id'] for task in [f, r] for route in task['routes']
+                    for c in route['candidates'] if c['disposition']=='REJECTED'}
+        if (not {'forecast','intervals','availability'} <= {x['topic'] for x in f['routes']}
+                or not {'integer','transport'} <= {x['topic'] for x in d['routes']}
+                or not {'ts-chronos3','opt-scenario-cvar'} <= excluded
+                or memo['routes'] or f['affected_if_changed'] != ['D','R','M']):
+            raise ValueError('Installed multi-task screening did not preserve task boundaries')
+        ts = destination/'mcm-modeling-time-series'
+        seasonal = subprocess.run([
+            sys.executable, '-B', str(ts/'scripts/forecast_check.py'), str(ts/'assets/quarterly-example.json'),
+        ], cwd=temp, check=True, capture_output=True, text=True)
+        first = json.loads(seasonal.stdout)['rows'][0]
+        if (first['last_known'],first['target_step'],first['seasonal']) != (7,9,24):
+            raise ValueError('Installed forecast did not respect the publication delay')
         preflight = subprocess.run([
             sys.executable, '-B', str(destination / 'mcm-suite/scripts/audit_bilingual_delivery.py'),
             '--root', str(workspace), '--review', 'verification/bilingual_review.json',
@@ -73,7 +111,8 @@ def check_fresh_install():
             raise ValueError('Empty bilingual workspace did not report controlled missing evidence')
     return {'status': 'PASS', 'scope': 'TEMPORARY_FRESH_INSTALL_AND_READBACK',
             'modules': len(EXPECTED_SKILLS), 'precheck': initial['status'],
-            'identical_reinstall': 'REUSED', 'installed_cli_checks': 3,
+            'identical_reinstall': 'REUSED', 'installed_cli_checks': 5,
+            'forecast_calendar': 'PASS', 'four_task_screening': 'PASS',
             'bilingual_workspace': 'INITIALIZED', 'empty_delivery': 'REJECTED'}
 
 

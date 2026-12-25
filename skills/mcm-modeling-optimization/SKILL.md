@@ -3,11 +3,13 @@ name: mcm-modeling-optimization
 description: "为 MCM A、B、C 题比较数学规划与随机搜索，先定义目标、决策域和硬约束，再核最优性依据；用于模型设计和风险定向复核。"
 ---
 
-# MCM mcm-modeling-optimization 建模指南
+# MCM 优化与不确定性决策
 
 本技能用于 MCM A、B、C 题的赛时建模、历年题训练与指定材料复现。默认中文协作，完整中英两版论文交付沿用 `mcm-suite` 约定，英文版用于正式提交；Python 与 MATLAB 按当前主路线选择；年度规则、数据许可、冻结与交付由 `mcm-suite` 及当前题目合同负责。
 
-先读 [共享合同](../mcm-modeling-library/references/contracts.md)，再按任务需要从 [模型卡](references/cards.json) 选择，不一次加载全部20卡。LP/MILP/QP/NLP、KKT、多目标、随机/模糊/鲁棒规划；GA/SA/PSO/ACO/ABC/鱼群/GP/NSGA-II以及训练/局部优化方法。
+先读 [共享合同](../mcm-modeling-library/references/contracts.md)，再按任务需要从 [模型卡](references/cards.json) 选择，按需读取补充卡与公式。LP/MILP/QP/NLP、KKT、多目标、随机/模糊/鲁棒规划；GA/SA/PSO/ACO/ABC/鱼群/GP/NSGA-II以及训练/局部优化方法。
+
+[风险决策补充卡](references/supplemental-cards.json)区分带概率的联合情景与有依据的成本盒。前者可用 CVaR 的 [Python](scripts/scenario_cvar.py) 和 [MATLAB](scripts/scenario_cvar.m) 实现，后者可用最坏成本的 [Python](scripts/robust_box.py) 和 [MATLAB](scripts/robust_box.m) 实现。两者只比较给定方案，硬约束需分别核验。
 
 把求解器状态、启发式最好值、可行性和全局最优性分开。参考检查器不默认非负变量，不以相对容差放宽整数性。
 

@@ -77,6 +77,28 @@ class BilingualMatchingTest(unittest.TestCase):
     def test_unrelated_unknown_word_does_not_gain_acronym_matches(self):
         self.assertEqual(ids('zxqvunknown'), [])
 
+    def test_chinese_task_and_domain_queries_recover_useful_candidates(self):
+        cases = [('有周周期的需求预测', 'ts-seasonal-naive'),
+                 ('图像分割', 'sig-otsu'), ('电池续航时间', 'mech-discharge-cutoff'),
+                 ('票数反推', 'inverse-share-bounds'), ('负权边最短路径', 'disc-bellman-ford'),
+                 ('条件风险价值', 'opt-scenario-cvar'), ('最小费用流', 'disc-mincost-flow'),
+                 ('整车运输时间', 'opt-milp'), ('支持向量机', 'ml-svc'),
+                 ('校准共形预测区间', 'stat-conformal-box')]
+        for text, expected in cases:
+            with self.subTest(text=text):
+                self.assertIn(expected, ids(text, limit=3))
+
+    def test_negative_and_nonnegative_are_distinct(self):
+        self.assertEqual(ids('最短路，非负权边')[0], 'disc-dijkstra')
+        self.assertEqual(ids('shortest path with negative edges')[0], 'disc-bellman-ford')
+        self.assertNotIn('disc-dijkstra', ids('最短路径中有负权边'))
+
+    def test_explicit_version_cannot_be_substituted_by_family_match(self):
+        self.assertNotIn('ts-chronos3', ids('Chronos-2'))
+        self.assertNotIn('ml-tabpfn4', ids('TabPFN 3.5'))
+        self.assertEqual(ids('Chronos-3')[0], 'ts-chronos3')
+        self.assertEqual(ids('TabPFN-4')[0], 'ml-tabpfn4')
+
 
 if __name__ == '__main__':
     unittest.main()

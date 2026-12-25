@@ -47,6 +47,7 @@ class BilingualDeliveryTests(unittest.TestCase):
                 layout[key] = True
         layout.update(status='PASS', pdf_sha256=digest(self.root / 'paper/en/report.pdf'),
                       page_count=1, main_page_count=1, ai_used=False,
+                      page_evidence=[dict(page=1, evidence=['Synthetic page fixture'])],
                       evidence=['SYNTHETIC TEST INPUT; not an actual visual review'])
         layout_path.write_text(json.dumps(layout), encoding='utf-8')
         (self.root / 'paper/zh/chapter.tex').write_text('SYNTHETIC Chinese chapter dependency', encoding='utf-8')
@@ -185,6 +186,14 @@ class BilingualDeliveryTests(unittest.TestCase):
         qa['zh_page_count'] = True
         self.save_review(qa)
         self.assertIn('ZH_PAGE_COUNT', self.failed_checks())
+
+    def test_empty_structured_review_cannot_pass_for_either_language(self):
+        qa = self.fixture()
+        qa['zh_page_evidence'][1]['evidence'] = [{'page':2,'finding':' '}]
+        qa['evidence'] = [{'ok':True}]
+        self.save_review(qa)
+        failures = self.failed_checks()
+        self.assertTrue({'ZH_ALL_PAGE_RECORDS', 'BILINGUAL_REVIEW_EVIDENCE'} <= failures)
 
     def test_sources_must_be_editable_not_pdf_or_pdf_renamed_to_tex(self):
         qa = self.fixture()

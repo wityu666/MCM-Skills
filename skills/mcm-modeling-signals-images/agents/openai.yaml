@@ -1,4 +1,4 @@
 interface:
   display_name: "MCM 信号图像与计算几何"
-  short_description: "服务 MCM A–C 信号图像建模，核对采样、变换和输出解释"
-  default_prompt: "使用 $mcm-modeling-signals-images 分析当前 MCM A–C 信号或图像任务，说明方法前提、输出与独立检查，采用中文协作与英文论文表达。"
+  short_description: "核对美赛信号或图像处理参数，检查采样、噪声和重建偏差"
+  default_prompt: "请用 $mcm-modeling-signals-images 针对 MCM 给定信号或图像校验采样条件，对比原始与处理后结果，检查边界伪影并给出英文指标说明。"

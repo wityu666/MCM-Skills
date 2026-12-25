@@ -1,0 +1,229 @@
+[
+  {
+    "id": "opt-scenario-cvar",
+    "name": "有权情景的条件风险价值（CVaR）",
+    "family": "optimization",
+    "kind": "method",
+    "aliases": [
+      "CVaR",
+      "expected shortfall",
+      "conditional value at risk",
+      "尾部损失",
+      "尾部风险",
+      "tail risk",
+      "最坏分位平均损失"
+    ],
+    "purpose": "把高损失尾部的平均严重程度与均值分开，比较同一组可行决策在有概率依据的联合情景下的表现。",
+    "minimum_data": [
+      "行对应同一事前方案，列对应联合情景。损失矩阵、概率向量和事先确定的 α∈(0,1)。"
+    ],
+    "assumptions": [
+      "损失越大越差，p≥0、Σp=1，概率和相关结构有依据。",
+      "对同一个方案保留所有情景，硬约束单独验收。"
+    ],
+    "mathematics": {
+      "notation": [
+        "Lₛ(x) 是方案 x 的情景损失，q 是左 α 分位数，η 是自由阈值，uₛ 是超额损失。"
+      ],
+      "core": [
+        "VaRα=inf{q | Σ pₛ 1[Lₛ≤q] ≥ α}。CVaRα=minη [η+Σpₛ max(Lₛ−η,0)/(1−α)]。",
+        "离散情景从大到小取恰好 1−α 的概率质量，边界原子仅取所需份额。"
+      ],
+      "objective_constraints": [
+        "线性情景损失时加入 uₛ≥Lₛ(x)−η、uₛ≥0，按题目指定最小尾损、风险上限或均值权衡。已有方案的评分不证明全域最优。"
+      ]
+    },
+    "algorithm_steps": [
+      "先过滤不可行方案，冻结概率、损失单位和风险偏好。",
+      "同一批联合情景上计算均值、VaR 与 CVaR。",
+      "独立最小化分段线性表达式，换尾部水平和情景权重检查排序。"
+    ],
+    "python": {
+      "apis": [
+        "scripts/scenario_cvar.py → scenario_cvar"
+      ],
+      "dependencies": [
+        "NumPy"
+      ],
+      "implementation_notes": [
+        "每行输出 mean、var、cvar，此处 var 表示分位数 VaR。"
+      ]
+    },
+    "matlab": {
+      "apis": [
+        "scripts/scenario_cvar.m → scenario_cvar"
+      ],
+      "dependencies": [
+        "MATLAB 基础运算"
+      ],
+      "implementation_notes": [
+        "输出三列分别为均值、左分位数与上尾平均损失。"
+      ]
+    },
+    "baseline": "给出相同可行域上的名义、均值和最坏损失对照。",
+    "verification": [
+      {
+        "check": "边界质量",
+        "method": "损失 0、10、100，概率 .75、.20、.05，α=.90。",
+        "expected": "均值 7，VaR 10，CVaR 55。"
+      },
+      {
+        "check": "可行性",
+        "method": "对每个事前决策单独重算硬约束。",
+        "expected": "不能用平均低成本抵消硬约束违反。"
+      }
+    ],
+    "failure_modes": [
+      "把尾部条件写成对所有 ≥VaR 的情景简单求均值。",
+      "把无概率的压力情景默认等概率。",
+      "单独取各变量边缘分位数后擅自拼接联合情景。"
+    ],
+    "fallback": [
+      "缺少概率依据时列压力情景和最坏损失，或在有依据的集合内用 opt-robust。"
+    ],
+    "references": [
+      {
+        "title": "Rockafellar & Uryasev, Conditional Value-at-Risk for General Loss Distributions",
+        "url": "https://sites.math.washington.edu/~rtr/papers/rtr187-CVaR2.pdf",
+        "checked_at": "2026-12-26",
+        "evidence": "verified_primary",
+        "checked_scope": "离散分布与最小化表达式。"
+      }
+    ],
+    "knowledge_level": "REFERENCE_IMPL_TESTED",
+    "implementation_evidence": {
+      "python": {
+        "status": "PASS",
+        "scope": "Weighted empirical upper-tail score for a declared finite menu of feasible plans. No continuous optimization or probability estimation.",
+        "report": "tests/scenario_cvar_evidence.json",
+        "source_sha256": "d9c97b41462a70833f0fb411c18d894b50372a67c6d254951b211539e1acc108",
+        "tests": 18,
+        "tested_at": "2026-12-26"
+      },
+      "matlab": {
+        "status": "STATIC_NOT_EXECUTED",
+        "path": "scripts/scenario_cvar.m",
+        "source_sha256": "9085002875156df6af4f7fd713a02fb133c9942bd1a93b42bcb8189842a1eb53",
+        "limitation": "MATLAB 未运行。GNU Octave 兼容性检查单列，不能替代 MATLAB 运行证据。"
+      }
+    },
+    "reference_implementation": "scripts/scenario_cvar.py"
+  },
+  {
+    "id": "opt-calibrated-box",
+    "name": "联合预测盒下的稳健成本选择",
+    "family": "optimization",
+    "kind": "method",
+    "aliases": [
+      "conformal robust optimization",
+      "predict then optimize",
+      "盒不确定集",
+      "稳健成本",
+      "预测后优化",
+      "区间成本",
+      "robust cost"
+    ],
+    "purpose": "把同时覆盖多个成本系数的预测集合传给同一批可行决策，独立核算每个方案最不利端点与最坏成本。",
+    "minimum_data": [
+      "在同一时点可用的成本上下界、候选方案的有符号系数及各方案独立可行性。"
+    ],
+    "assumptions": [
+      "成本 cᵀx 线性，所有方案面向同一成本向量。端点可独立变动时盒集的角点计算才精确。",
+      "若盒来自共形校准，训练、校准、决策和最终评估要隔离，遵守校准单元可交换条件。"
+    ],
+    "mathematics": {
+      "notation": [
+        "U=[l,u] 为 d 个成本量的联合盒，xᵢⱼ 为方案 i 对成本 j 的暴露，正负均允许。"
+      ],
+      "core": [
+        "max_{c∈U} cᵀxᵢ=Σⱼ max(lⱼxᵢⱼ,uⱼxᵢⱼ)。正暴露选上界，负暴露选下界。",
+        "m=(u+l)/2，r=(u−l)/2，则最坏值=mᵀxᵢ+rᵀ|xᵢ|。"
+      ],
+      "objective_constraints": [
+        "选给定可行候选集合中最小最坏损失的所有并列方案。随机容量、联合可行概率和固定费用另建模。"
+      ]
+    },
+    "algorithm_steps": [
+      "用 stat-conformal-box 或有依据的情景构造成本盒。",
+      "逐项核对单位、索引顺序和方案约束。",
+      "重算最坏端点与实际留出损失，给出保守代价及方案切换界。"
+    ],
+    "python": {
+      "apis": [
+        "scripts/robust_box.py → robust_box"
+      ],
+      "dependencies": [
+        "NumPy"
+      ],
+      "implementation_notes": [
+        "只对给定方案评分。下界与上界应为一维向量。"
+      ]
+    },
+    "matlab": {
+      "apis": [
+        "scripts/robust_box.m → robust_box"
+      ],
+      "dependencies": [
+        "MATLAB 基础运算"
+      ],
+      "implementation_notes": [
+        "返回全部并列最小最坏成本行号，从 1 起。"
+      ]
+    },
+    "baseline": "同一可行方案集合上的名义点成本最小方案。",
+    "verification": [
+      {
+        "check": "符号",
+        "method": "对小维盒枚举全部角点。",
+        "expected": "与逐项取端点一致。"
+      },
+      {
+        "check": "联合覆盖",
+        "method": "在留出单元上逐行检查全部坐标和实际成本。",
+        "expected": "分开报告系数向量同时覆盖、实际代价及约束违反。"
+      }
+    ],
+    "failure_modes": [
+      "把每维 90% 覆盖当全向量 90%。",
+      "可行域依赖随机量却只改目标。",
+      "用盒近似相关集合，却不说明额外保守性。"
+    ],
+    "fallback": [
+      "无法校准联合盒时明确列出压力情景。需要概率加权时先查情景来源再用 opt-scenario-cvar。"
+    ],
+    "references": [
+      {
+        "title": "Johnson, Cox & Johnstone, Generating Uncertainty Sets Using Conformal Prediction for Robust Optimization in Minimum Cost Flow (2026)",
+        "url": "https://proceedings.mlr.press/v329/johnson26a.html",
+        "checked_at": "2026-12-26",
+        "evidence": "verified_primary",
+        "checked_scope": "已核对论文摘要的任务和限制。这里独立推导有限方案的线性盒示例，未复现原论文实验。"
+      },
+      {
+        "title": "Diquigiovanni, Fontana & Vantini, Conformal Prediction Bands for Multivariate Functional Data",
+        "url": "https://arxiv.org/abs/2106.01792",
+        "checked_at": "2026-12-26",
+        "evidence": "verified_primary",
+        "checked_scope": "多元联合覆盖的抽样单位条件。"
+      }
+    ],
+    "knowledge_level": "REFERENCE_IMPL_TESTED",
+    "implementation_evidence": {
+      "python": {
+        "status": "PASS",
+        "scope": "Exact worst-case linear costs for a fixed finite menu and a rectangular cost set. Includes synthetic conformal box handoff.",
+        "report": "tests/robust_box_evidence.json",
+        "source_sha256": "8274cbae1a0d9ed6f3a6c521c1794f88fab3914e7fb2cdfa4bd56c20dd3f9bd0",
+        "tests": 7,
+        "tested_at": "2026-12-26"
+      },
+      "matlab": {
+        "status": "STATIC_NOT_EXECUTED",
+        "path": "scripts/robust_box.m",
+        "source_sha256": "a201be8d4e81d10a7d27aa690e2e7d9a90467694d908318abdcfc4bfd956bc6c",
+        "limitation": "MATLAB 未运行。GNU Octave 兼容性检查单列，不能替代 MATLAB 运行证据。"
+      }
+    },
+    "reference_implementation": "scripts/robust_box.py"
+  }
+]

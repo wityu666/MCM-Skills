@@ -25,8 +25,51 @@ def test_real_bundle_is_valid():
     result = validate(REPOSITORY)
     assert result['status'] == 'PASS', result['errors']
     assert result['counts']['skills'] == 26
-    assert result['counts']['cards'] == 198
-    assert result['counts']['implementation_bindings'] == 10
+    assert result['counts']['cards'] == 207
+    assert result['counts']['implementation_bindings'] == 18
+    assert result['counts']['source_records'] == 326
+    assert result['counts']['task_routes'] == 36
+
+
+@pytest.mark.parametrize('path', [
+    'mcm-modeling-library/scripts/query_models.py',
+    'mcm-modeling-library/scripts/match_tasks.py',
+    'mcm-modeling-paper-writing/scripts/check_claims.py',
+    'mcm-modeling-time-series/tests/verify_chronos_tiny.py',
+    'mcm-modeling-mechanisms/scripts/battery_cutoff.m',
+])
+def test_changed_tool_or_reference_is_not_certified_by_old_reports(private_package, path):
+    p = private_package / 'skills' / path
+    p.write_bytes(p.read_bytes() + b'\n')
+    result = validate(private_package)
+    assert result['status'] == 'FAIL'
+    assert any('hash mismatch' in e['error'] for e in result['errors'])
+
+
+def test_contradictory_matching_prerequisites_fail(private_package):
+    p = private_package / 'skills/mcm-modeling-library/assets/task-routes.json'
+    data = json.loads(p.read_text())
+    route = next(r for r in data['routes'] if r['id']=='transport')
+    next(m for m in route['methods'] if m['card']=='opt-milp')['requires'].remove('linearizable')
+    p.write_text(json.dumps(data))
+    assert any('Inconsistent route conditions' in e['error'] for e in validate(private_package)['errors'])
+
+
+def test_source_level_cannot_overstate_guide(private_package):
+    p = private_package / 'skills/mcm-modeling-library/assets/source-coverage.json'
+    data = json.loads(p.read_text())
+    record = next(r for r in data['records'] if r['guide_card_ids'])
+    record['guide_levels'][record['guide_card_ids'][0]] = 'REAL_CASE_REPRODUCED'
+    p.write_text(json.dumps(data))
+    assert any('guide level mismatch' in e['error'] for e in validate(private_package)['errors'])
+
+
+def test_unrelated_source_hash_does_not_replace_offline_run(private_package):
+    p = private_package / 'skills/mcm-modeling-time-series/tests/chronos_tiny_run.json'
+    data = json.loads(p.read_text())
+    data['adapter_sha256'] = '0' * 64
+    p.write_text(json.dumps(data))
+    assert any('offline inference evidence' in e['error'] for e in validate(private_package)['errors'])
 
 
 @pytest.mark.parametrize('text,expected', [

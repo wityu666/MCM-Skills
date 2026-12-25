@@ -11,6 +11,8 @@ description: "为 MCM A、B、C 题建立动力系统、守恒、分室、热扩
 
 模型知识、公式、实现方向和已有原创参考脚本随本技能集发布，无需作者机器或原资料目录。来源标签只作溯源；带 `HISTORICAL_METADATA_ONLY` 的旧证据不验收当前包，运行状态以当前源码对应的新报告为准。
 
+[补充卡](references/supplemental-cards.json)包括首次截止事件和弱形式方程辨识。分段放电可用 [Python](scripts/battery_cutoff.py) 或 [MATLAB](scripts/battery_cutoff.m) 解析传播，分别报告电压先截止、容量耗尽、观测结束仍未触发。由状态数据发现方程时，用 [Python](scripts/weak_sindy.py) 或 [MATLAB](scripts/weak_sindy.m) 核候选列秩和独立轨迹，保留低阶守恒基准。
+
 ## 选择与建模
 
 - 定义状态、输入、通量、参数、单位、初边值、观察方程与输出；原资料示例参数只能作情景。分清ODE、PDE、代数平衡及观测误差。
@@ -31,4 +33,4 @@ description: "为 MCM A、B、C 题建立动力系统、守恒、分室、热扩
 
 教学输出假设—方程—解法—验证链；实际任务交付符合上层或共享格式的模型合同、参数/单位表、运行与独立检查证据。知识等级不能高于卡中实际证据。改变输入、机理假设、初边值、参数或代码时使相关结果/验证/结论失效，重新冻结并复核受影响链。
 
-知识与实现核验范围见 [本模块验证记录](references/validation_report.json)；来源状态以卡中的references与本机一手文档记录为准。
+[历史核验记录](references/validation_report.json)只对应当时版本。当前来源与实现范围按所选卡的 references 和 implementation_evidence 查看。

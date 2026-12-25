@@ -6,6 +6,7 @@ Only files under the repository's skills directory are inspected.
 """
 import argparse
 from collections import Counter
+from datetime import date
 import hashlib
 import json
 import math
@@ -106,6 +107,118 @@ def evidence_bindings(report, base, skills, identifier, require_tested):
                 bound_sources.add(bound_path)
             count += 1
     return bound_sources, count
+
+
+def has_text(value):
+    return isinstance(value, str) and bool(value.strip())
+
+
+def text_list(values):
+    return isinstance(values, list) and bool(values) and all(map(has_text, values))
+
+
+def check_guide(card):
+    """Every guide must support inspection, even when there is no runnable model."""
+    key = card['id']
+    if not has_text(card.get('baseline')):
+        raise ValueError(key + ' lacks a baseline')
+    for field in ('minimum_data', 'assumptions', 'algorithm_steps', 'failure_modes'):
+        if not text_list(card.get(field)):
+            raise ValueError(key + ' incomplete ' + field)
+    math_fields = card.get('mathematics')
+    if not isinstance(math_fields, dict):
+        raise ValueError(key + ' lacks mathematics')
+    for example in [card.get('fallback')] + [math_fields.get(f) for f in ('notation','core','objective_constraints')]:
+        if not (has_text(example) or text_list(example)):
+            raise ValueError(key + ' has incomplete mathematics or fallback')
+    for language in ('python','matlab'):
+        info = card.get(language)
+        if not isinstance(info, dict) or not all(text_list(info.get(k)) for k in
+                                                 ('apis', 'dependencies', 'implementation_notes')):
+            raise ValueError(key + ' lacks concrete ' + language + ' implementation guidance')
+    for field in ('verification', 'references'):
+        if not isinstance(card.get(field), list) or not card[field]:
+            raise ValueError(key + ' lacks ' + field)
+    for row in card['verification']:
+        if not isinstance(row, dict) or not all(has_text(row.get(k)) for k in ('check','method','expected')):
+            raise ValueError(key + ' has an incomplete verification procedure')
+    for row in card['references']:
+        if not isinstance(row, dict) or not has_text(row.get('title')):
+            raise ValueError(key + ' lacks a reference title')
+        if row.get('evidence') == 'verified_primary':
+            if not has_text(row.get('checked_at')) or not has_text(row.get('url')):
+                raise ValueError(key + ' verified reference lacks URL or date')
+            date.fromisoformat(row['checked_at'])
+        elif row.get('evidence') != 'reference_only' or row.get('checked_at') is not None:
+            raise ValueError(key + ' unsupported or misdated reference claim')
+        elif not (has_text(row.get('url')) or has_text(row.get('source_label'))):
+            raise ValueError(key + ' reference has no source')
+
+
+def check_routes(skills, cards):
+    """Cross-check data-driven retrieval without executing code from the bundle."""
+    library = skills / 'mcm-modeling-library/assets'
+    data = read_json(library/'task-routes.json', skills)
+    patterns = resolve_resource(skills, 'mcm-method-retriever/references/pattern-cards.md', skills)
+    valid_patterns = set(re.findall(r'^## (P\d+) ', patterns.read_text(encoding='utf-8'), re.M))
+    if not isinstance(data, dict) or data.get('schema_version') != 1:
+        raise ValueError('Invalid task route schema')
+    facts, routes = data.get('facts'), data.get('routes')
+    if not isinstance(facts, dict) or not facts or not all(map(has_text, facts.values())):
+        raise ValueError('Invalid task condition definitions')
+    if not isinstance(routes, list) or not routes:
+        raise ValueError('Empty task route list')
+    registered = set()
+    requirements = {}
+    for row in routes:
+        if not isinstance(row, dict) or not all(has_text(row.get(k)) for k in ('id','baseline','check','fallback')):
+            raise ValueError('Incomplete route definition')
+        key = row['id']
+        if key in registered or not text_list(row.get('signals')):
+            raise ValueError('Invalid or repeated route ' + key)
+        registered.add(key)
+        if not isinstance(row.get('pattern_ids'), list) or not set(row['pattern_ids']) <= valid_patterns:
+            raise ValueError('Unknown method pattern for ' + key)
+        if not isinstance(row.get('methods'), list) or not row['methods']:
+            raise ValueError('Missing route methods for ' + key)
+        seen = set()
+        for item in row['methods']:
+            cid = item.get('card') if isinstance(item, dict) else None
+            if cid not in cards or cid in seen:
+                raise ValueError('Unknown or duplicate route card in ' + key)
+            seen.add(cid)
+            req = item.get('requires')
+            if not isinstance(req, list) or not set(req) <= facts.keys():
+                raise ValueError('Unknown task condition in ' + key)
+            mode = item.get('role', 'candidate')
+            if mode not in {'candidate','baseline','diagnostic','contrast','relaxation'}:
+                raise ValueError('Unknown route role in ' + key)
+            identity = (cid, mode)
+            if requirements.setdefault(identity, set(req)) != set(req):
+                raise ValueError('Inconsistent route conditions for ' + cid)
+    if not {'integer_decisions','continuous_only','continuous_mechanism','trip_rules',
+            'nonnegative_edges','transfer_calendar','linearizable','divisible_flow'} <= facts.keys():
+        raise ValueError('Missing condition for the task screening logic')
+    return len(registered)
+
+
+def check_coverage(skills, cards):
+    base = skills/'mcm-modeling-library/assets'
+    source = read_json(base/'material-index.json', skills)['candidate_records']
+    records = read_json(base/'source-coverage.json', skills)
+    names = {s['candidate_id']:s['name'] for s in source}
+    rows = records['records']
+    ids = {r['candidate_id'] for r in rows}
+    if not names or len(source) != len(names) or ids != names.keys() or len(ids) != len(rows):
+        raise ValueError('Source and coverage IDs differ or repeat')
+    if dict(Counter(r['coverage_state'] for r in rows)) != records.get('counts'):
+        raise ValueError('Source coverage totals differ')
+    for row in rows:
+        key = row['candidate_id']
+        expected = {name:cards[name][0]['knowledge_level'] for name in row['guide_card_ids']}
+        if names[key] != row['name'] or expected != row['guide_levels']:
+            raise ValueError('Source and guide level mismatch for ' + key)
+    return len(ids)
 
 
 def validate(root):
@@ -229,14 +342,7 @@ def validate(root):
                 if card['knowledge_level'] not in {'INDEXED_ONLY', 'THEORY_GUIDE_REVIEWED',
                                                    'REFERENCE_IMPL_TESTED', 'REAL_CASE_REPRODUCED'}:
                     raise ValueError(identifier + ' has an unknown knowledge level')
-                if not isinstance(card.get('mathematics'), dict) or not card['mathematics'].get('core'):
-                    raise ValueError(identifier + ' needs core mathematics')
-                for key in ['minimum_data', 'assumptions', 'algorithm_steps', 'verification', 'failure_modes']:
-                    if not isinstance(card.get(key), list) or not card[key]:
-                        raise ValueError(identifier + ' needs a nonempty ' + key + ' array')
-                for key in ['python', 'matlab']:
-                    if not isinstance(card.get(key), dict):
-                        raise ValueError(identifier + ' needs ' + key + ' implementation guidance')
+                check_guide(card)
                 family_cards[identifier] = (card, path)
                 implementation = card.get('reference_implementation')
                 if implementation is not None:
@@ -284,6 +390,17 @@ def validate(root):
                             if claims_tested:
                                 if implementation_source not in bound_sources:
                                     raise ValueError(identifier + ' tested report does not bind its ' + language + ' implementation source')
+                                if 'tests' in item and (type(item['tests']) is not int or item['tests'] != report['tests']):
+                                    raise ValueError(identifier + ' card and report test counts differ')
+                                if identifier == 'ts-chronos3':
+                                    binding = report.get('offline_inference', {})
+                                    proof = resolve_resource(path.parent.parent, binding.get('path'), skills)
+                                    detail = read_json(proof, skills)
+                                    if (binding.get('sha256') != digest(proof) or detail.get('status') != 'PASS'
+                                            or detail.get('adapter_sha256') != digest(implementation_source)
+                                            or detail.get('script_sha256') != digest(resolve_resource(
+                                                path.parent.parent, 'tests/verify_chronos_tiny.py', skills))):
+                                        raise ValueError('Stale or missing offline inference evidence')
                                 tested_languages.add(language)
                         declared_hash = item.get('source_sha256')
                         if declared_hash is not None:
@@ -291,8 +408,46 @@ def validate(root):
                                 raise ValueError(identifier + ' implementation source hash mismatch')
                 if card['knowledge_level'] in {'REFERENCE_IMPL_TESTED', 'REAL_CASE_REPRODUCED'} and not tested_languages:
                     raise ValueError(identifier + ' tested knowledge level needs current tested implementation evidence')
-        except (OSError, ValueError, TypeError, RecursionError) as error:
+        except (OSError, ValueError, TypeError, AttributeError, RecursionError) as error:
             record(path, error)
+
+    for name in ['mcm-modeling-library','mcm-modeling-paper-writing']:
+        report_path = skills / name / 'tests/release_evidence.json'
+        try:
+            details = read_json(report_path, skills)
+            if (not isinstance(details, dict) or details.get('status') != 'PASS'
+                    or type(details.get('tests')) is not int or details['tests'] <= 0):
+                raise ValueError('Invalid tool regression evidence')
+            evidence_bindings(details, skills/name, skills, name, True)
+            for key, glob in [('source_files','scripts/*.py'), ('test_files','tests/test_*.py')]:
+                required = {p.relative_to(skills/name).as_posix() for p in (skills/name).glob(glob)}
+                if not required <= {entry['path'] for entry in details[key]}:
+                    raise ValueError('Tool evidence omits a bundled source or regression test')
+        except (OSError, ValueError, TypeError, RecursionError) as error:
+            record(report_path, error)
+
+    for name, filename, checker in [('task_routes','task-routes.json',check_routes),
+                                    ('source_records','source-coverage.json',check_coverage)]:
+        try:
+            counts[name] = checker(skills, family_cards)
+        except (OSError, ValueError, TypeError, AttributeError, KeyError, RecursionError) as error:
+            record(skills/'mcm-modeling-library/assets'/filename, error)
+
+    compatibility = skills/'mcm-modeling-library/tests/octave_compatibility.json'
+    try:
+        report = read_json(compatibility, skills)
+        if (report.get('status') != 'PASS' or not report.get('runtime','').startswith('GNU OCTAVE ')
+                or report.get('matlab_status') != 'NOT_EXECUTED' or not text_list(report.get('tests'))):
+            raise ValueError('Unexpected Octave compatibility record')
+        for relative, expected in report['files_sha256'].items():
+            path = resolve_resource(skills, relative, skills)
+            if path.suffix != '.m' or digest(path) != expected:
+                raise ValueError('Octave compatibility file hash mismatch: ' + relative)
+        if not report['files_sha256']:
+            raise ValueError('No files bound to Octave compatibility record')
+        counts['octave_files'] = len(report['files_sha256'])
+    except (OSError, ValueError, TypeError, AttributeError, KeyError, RecursionError) as error:
+        record(compatibility, error)
 
     catalog_path = skills / 'mcm-modeling-library/assets/catalog.json'
     try:

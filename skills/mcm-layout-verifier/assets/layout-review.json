@@ -19,5 +19,7 @@
     "Narrative consistency and claim-strength review of the current PDF has not been performed; record page-bound evidence and unresolved reasoning issues."
   ],
   "evidence": [],
+  "page_evidence": [],
+  "page_number_each_page_verified": false,
   "ai_used": null
 }

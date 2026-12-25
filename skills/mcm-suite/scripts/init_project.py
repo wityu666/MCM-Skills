@@ -19,8 +19,9 @@ def write_json(path, value):
 
 
 def initialize(root, year, mode, problem=None, inputs=(), implementation='undecided'):
-    if type(year) is not int or not 1985 <= year <= 9999:
-        raise ValueError('Invalid contest year: an integer is required')
+    if not (year is None and mode == 'practice') and (
+            type(year) is not int or not 1985 <= year <= 9999):
+        raise ValueError('Give a real contest year for live or reproduction mode')
     if mode not in ['live', 'practice', 'reproduce'] or not isinstance(mode, str):
         raise ValueError('Invalid MCM mode')
     if problem is not None and problem not in ['A', 'B', 'C']:
@@ -42,7 +43,7 @@ def initialize(root, year, mode, problem=None, inputs=(), implementation='undeci
         raise ValueError('Input basenames collide; rename working copies first')
     assets = Path(__file__).resolve().parents[1] / 'assets'
     asset = assets / f'rules-{year}.json'
-    if asset.exists():
+    if year is not None and asset.exists():
         rules = read_json(asset)
         if (not isinstance(rules, dict) or type(rules.get('schema_version')) is not int
                 or rules['schema_version'] != 1 or rules.get('contest') != 'MCM'
@@ -61,11 +62,12 @@ def initialize(root, year, mode, problem=None, inputs=(), implementation='undeci
                    'summary_first_page_verified', 'english_verified', 'anonymous_verified',
                    'control_number_each_page_verified', 'minimum_font_verified',
                    'visual_all_pages_verified', 'ai_report_appropriate_verified',
-                   'citations_verified', 'task_coverage_verified'}
+                   'citations_verified', 'task_coverage_verified', 'page_number_each_page_verified',
+                   'page_evidence'}
     if (not isinstance(layout, dict) or not layout_keys <= layout.keys()
             or layout.get('status') != 'INCOMPLETE'
             or layout.get('ai_used') is not None
-            or layout.get('unresolved') != [] or layout.get('evidence') != []
+            or layout.get('unresolved') != [] or layout.get('evidence') != [] or layout['page_evidence'] != []
             or any(value is not False for key, value in layout.items() if key.endswith('_verified'))):
         raise ValueError('Invalid unreviewed layout template')
     bilingual = read_json(assets.parent.parent / 'mcm-paper-writer/assets/bilingual-review.json')
@@ -113,7 +115,7 @@ def initialize(root, year, mode, problem=None, inputs=(), implementation='undeci
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root', required=True)
-    parser.add_argument('--year', type=int, required=True)
+    parser.add_argument('--year', type=int, help='Required for live and reproduce. Omit for an undated practice task')
     parser.add_argument('--mode', choices=['live', 'practice', 'reproduce'], required=True)
     parser.add_argument('--problem', choices=['A', 'B', 'C'])
     parser.add_argument('--implementation', choices=['python', 'matlab', 'undecided'], default='undecided')

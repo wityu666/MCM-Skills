@@ -9,6 +9,8 @@ description: "为 MCM A、B、C 题按频率、预测起点和动态结构选择
 
 先读[共享合同](../mcm-modeling-library/references/contracts.md)，按当前问题读取[相关模型卡](references/cards.json)。INDEXED_ONLY的灰色变体/来源不冒充已核验模型；卡中API方向未运行不升级为实现通过。
 
+多步预测优先跑[按可知时间滚动回测](scripts/forecast_check.py)，同步对齐最后值、季节基准及可选 Chronos-3 Tiny。参见[输入、合成试验与可选权重](references/chronos-check.md)和[完整模型卡](references/supplemental-cards.json)。只使用当前起点可获数据，对迟报值做扰动复查。
+
 先冻结观测频率、发生时间/可知时间、预测起点、跨度、对象群组与数据边界。原序列、差分、对数、季节/外生变量及缺期处理各有单位与还原规则。预测只能消费该起点可用信息，未来外生量未知时给条件情景，不用事后实际值。
 
 - 建立naive/seasonal-naive；历史移动平均不同于ARMA的MA创新项。再按均值、方差、季节、多序列或协整目标选ARMA/ARIMA/SARIMA、ETS、GARCH、VAR/VECM等，不单凭AIC或p值决定。
@@ -16,7 +18,7 @@ description: "为 MCM A、B、C 题按频率、预测起点和动态结构选择
 - 使用expanding/rolling起点和任务匹配的留出，调参及缩放/插补/特征选择只用各训练窗口。报告逐跨度误差、区间与baseline，区别一步拟合和真正多步闭环预测；需要群组隔离时同时执行。
 - ADF/Ljung–Box是条件诊断，零假设、lag/model_df和确定项要一致；不拒绝不证明模型或独立性。
 
-可用[原创朴素与划分辅助函数](scripts/seasonal_naive.py)并运行[手核/边界测试](scripts/test_seasonal_naive.py)。它们只覆盖该函数与数字时点分割检查，不证明全套时序模型或每个特征的可知时间。本轮MATLAB只给实现方向。
+可用[原创朴素与划分辅助函数](scripts/seasonal_naive.py)并运行[手核/边界测试](scripts/test_seasonal_naive.py)。它们只覆盖该函数与数字时点分割检查，不证明全套时序模型或每个特征的可知时间。[MATLAB 滚动基准](scripts/forecast_baselines.m)可对齐发布时点，预训练推理仅提供 Python 接口。
 
 交付公式、符号域、基准、预测信息集、拟合/预测步骤和验收证据。Kalman/状态空间主卡归control，NARX/LSTM/HMM主卡归ML，MDP/MCMC/观测Markov归simulation，通过引用交接。输入、切分、参数或代码改变后按上层合同使受影响验证失效。
 

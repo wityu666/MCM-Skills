@@ -1,11 +1,11 @@
 {
   "status": "PASS",
-  "scope": "Catalog lookup and structural/data-boundary CLI/API checks; not model suitability or mathematical proof.",
-  "release": "github-portable-1.0.0",
-  "tests": 10,
-  "entrypoint": "scripts/run_tests.py",
+  "scope": "Catalog, exact and bilingual lookup, task contract screening, role and delay constraints, change propagation and learning-contract mechanics. No certification of a model choice.",
+  "release": "mcm-portable-1.1.0",
+  "tests": 41,
+  "entrypoint": "python3 -B -m pytest -q -p no:cacheprovider --import-mode=importlib skills/mcm-modeling-library/tests",
   "execution_context": "This repository; actual source and test hashes below",
-  "test_date": "2026-10-04",
+  "test_date": "2026-12-26",
   "runtime": {
     "python": "3.13.5",
     "numpy": "2.1.3",
@@ -13,21 +13,45 @@
   },
   "source_files": [
     {
+      "path": "scripts/match_tasks.py",
+      "sha256": "a6061417c7d78901fd5f895d3b86830307be086a3a2132b6588801c8de605b43"
+    },
+    {
       "path": "scripts/query_models.py",
-      "sha256": "dd1e51c6c1b89a42eac889030b3c37845087c0986df22c6432e7d581de09f738"
+      "sha256": "51126002cee07172e12dec906f6eef3dcace1ebcf5c64043cb1fbb07f604aab5"
     },
     {
       "path": "scripts/validate_model_contract.py",
       "sha256": "2d76a08a04e3a73bad345dfdf5cd0f5f5d5fa70af1751cd69ccce59810bee8eb"
+    },
+    {
+      "path": "assets/task-routes.json",
+      "sha256": "088f9dc9b080397011dc52009de38cc9f844857df9419036822c56cf61e71fc5"
+    },
+    {
+      "path": "assets/catalog.json",
+      "sha256": "e77f31f67d9d258abd2a4ba49bf58d579c40916958e965a23338e7dae1858c13"
+    },
+    {
+      "path": "assets/model-contract.json",
+      "sha256": "1c472f92ffb26946aa7a2815c07a168dfbdf8527905d6d2729921b6c383c51e8"
     }
   ],
   "test_files": [
+    {
+      "path": "tests/test_match_tasks.py",
+      "sha256": "bd3789e8ba1d8d5d14b138a735368bd77e892231dda15f301f1aa1c5c3755940"
+    },
+    {
+      "path": "tests/test_query_models.py",
+      "sha256": "25847f475e0810ecb77ab4fb37519ab00473654483a2d9fcaf4dcfdbd2fe9290"
+    },
     {
       "path": "tests/test_tools.py",
       "sha256": "775db13c7a04dfa5a3a45912f19df66c2b32dc941290bf0366f548a87844e15f"
     }
   ],
-  "previous_report_sha256": "700f8f0471a346ed7ab7edd8d367643a00755aefc009888275805306dd23860e",
+  "previous_report_sha256": "5aa0d13e3df4a447f7fca88d9808fbdd681c26a16c0df92b02d71db13be2d49e",
   "matlab_status": "NOT_EXECUTED",
   "real_case_reproduced": false
 }

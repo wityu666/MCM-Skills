@@ -1,4 +1,4 @@
 interface:
   display_name: "MCM 逆问题与可识别性"
-  short_description: "服务 MCM A–C 逆问题与校准，核验稳定性、识别和预测范围"
-  default_prompt: "使用 $mcm-modeling-inverse 建立当前 MCM A–C 逆问题或校准合同，并核验稳定性、可识别性与独立预测，采用中文协作与英文论文表达。"
+  short_description: "从美赛观测数据识别可估参数，检验噪声敏感性与留出误差"
+  default_prompt: "请用 $mcm-modeling-inverse 为 MCM 问题明确正向关系和待估量，用扰动与留出检验区分可识别参数和多解，附英文符号说明。"

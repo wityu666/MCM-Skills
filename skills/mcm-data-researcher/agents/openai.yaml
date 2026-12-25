@@ -1,4 +1,4 @@
 interface:
   display_name: "MCM 数据研究"
-  short_description: "核验美赛题设与外部资料，保留来源、时间口径、单位许可及数据缺口"
-  default_prompt: "使用 $mcm-data-researcher 核验这道 MCM 题的数据与外部资料，建立可复查的来源清单。"
+  short_description: "建立 MCM 数据与资料来源清单，核对使用权限、时间和单位"
+  default_prompt: "请用 $mcm-data-researcher 核查本题所需数据的原始出处、获取时间、口径、缺失和许可，给出可复查清单，分开题给数据与外部资料。"

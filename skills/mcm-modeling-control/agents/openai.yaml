@@ -1,4 +1,4 @@
 interface:
   display_name: "MCM 控制与系统辨识"
-  short_description: "服务 MCM A–C 控制建模，区分对象、观测与控制律并核验稳定性"
-  default_prompt: "使用 $mcm-modeling-control 设计当前 MCM A–C 系统的模型、估计器或控制策略，并制定独立验证，采用中文协作与英文论文表达。"
+  short_description: "按美赛约束建立控制和估计模型，核查闭环稳定性与扰动响应"
+  default_prompt: "请用 $mcm-modeling-control 针对当前 MCM 小问定义状态、观测与控制约束，对照基准检验扰动响应和稳定性，附英文变量定义。"

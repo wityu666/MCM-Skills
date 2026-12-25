@@ -1,0 +1,439 @@
+#!/usr/bin/env python3
+"""Read existing MCM problem/model contracts and explain candidate routes per task.
+
+This is a read-only planning aid. It does not infer data permission from a
+problem letter, certify a mathematical model, run models or modify contracts.
+"""
+import argparse
+import hashlib
+import json
+import math
+from pathlib import Path
+import re
+import sys
+
+from query_models import (match_routes, named_cards, reject_constant, route_index, search,
+                          unique_object, validate_cards, version_conflict)
+
+
+LIBRARY = Path(__file__).resolve().parents[1]
+COMMUNICATION = re.compile(r'\b(?:memo(?:randum)?|letter|briefing)\b|备忘录|建议书|建议信|致信', re.I)
+MECHANISM_ONLY_EXCLUDES = {'time-series', 'machine-learning', 'statistics'}
+SCOPE = 'MCM A-C task and candidate screening only. No model adopted or validated.'
+
+
+def read_data(path):
+    raw = Path(path).read_bytes()
+
+    def finite(s):
+        number = float(s)
+        if not math.isfinite(number):
+            raise ValueError('Nonfinite JSON value')
+        return number
+
+    data = json.loads(raw.decode('utf-8-sig'), object_pairs_hook=unique_object,
+                      parse_constant=reject_constant, parse_float=finite)
+    return data, hashlib.sha256(raw).hexdigest()
+
+
+def nonblank(s):
+    return isinstance(s, str) and bool(s.strip())
+
+
+def human_text(value):
+    if isinstance(value, str):
+        return value.strip()
+    if isinstance(value, list):
+        return ' '.join(filter(None, (human_text(v) for v in value)))
+    if isinstance(value, dict):
+        return human_text(list(value.values()))
+    return ''
+
+
+def task_id(item):
+    key = item.get('id') if isinstance(item, dict) else None
+    if not nonblank(key) or key.strip() != key:
+        raise ValueError('Each task requires an unambiguous nonblank string id')
+    return key
+
+
+def dependencies(task):
+    rows = task.get('dependencies', [])
+    if not isinstance(rows, list):
+        raise ValueError(f'{task_id(task)} dependencies must be a list')
+    result = []
+    for row in rows:
+        key = row.get('task_id', row.get('id')) if isinstance(row, dict) else row
+        if not nonblank(key) or key in result:
+            raise ValueError(f'{task_id(task)} has an invalid or repeated dependency')
+        result.append(key)
+    return result
+
+
+def dependency_plan(tasks):
+    """Separate strongly coupled tasks from ordinary downstream consumers."""
+    graph = {name: dependencies(item) for name, item in tasks.items()}
+    unknown = {u for edges in graph.values() for u in edges} - tasks.keys()
+    if unknown:
+        raise ValueError('Unknown upstream task(s): ' + ', '.join(sorted(unknown)))
+
+    def upstream(start):
+        seen, pending = set(), list(graph[start])
+        while pending:
+            node = pending.pop()
+            if node not in seen:
+                pending.extend(graph[node])
+                seen.add(node)
+        return seen
+
+    ancestors = {name: upstream(name) for name in tasks}
+    groups, used = [], set()
+    for key in tasks:
+        if key in ancestors[key] and key not in used:
+            group = [n for n in tasks if n in ancestors[key] and key in ancestors[n]]
+            groups.append(group)
+            used.update(group)
+    return graph, ancestors, groups
+
+
+def facts_for(task, definitions):
+    facts = task.get('method_facts', {})
+    if not isinstance(facts, dict):
+        raise ValueError(f'{task_id(task)} method_facts must be an object')
+    for key, value in facts.items():
+        if key not in definitions or (value is not None and type(value) is not bool):
+            raise ValueError(f'{task_id(task)} unknown fact or non-boolean value: {key}')
+    facts = dict(facts)
+    if facts.get('integer_decisions') is True:
+        if facts.get('continuous_only') is True:
+            raise ValueError(f'{task_id(task)} executable integer and continuous-only requirements conflict')
+        facts['continuous_only'] = False
+    return facts
+
+
+def route_card(card, required, facts, role, labels):
+    missing = [labels[k] for k in required if facts.get(k) is None]
+    failed = [labels[k] for k in required if facts.get(k) is False]
+    if facts.get('continuous_mechanism') is True and card['family'] in MECHANISM_ONLY_EXCLUDES:
+        role = 'support_only'
+    state = 'REJECTED' if failed else 'CONDITIONAL' if missing else 'REVIEW'
+    return {'card_id': card['id'], 'name': card['name'], 'kind': card['kind'], 'level': card['knowledge_level'],
+            'role': role, 'disposition': state, 'missing': missing, 'failed': failed}
+
+
+def task_routes(task, index, cards):
+    labels = route_index()['facts']
+    facts = facts_for(task, labels)
+    request = human_text(task.get('request'))
+    deliverable = human_text(task.get('deliverables'))
+    acceptance = human_text(task.get('acceptance'))
+    kind = task.get('kind')
+    if kind not in (None, 'model', 'analysis', 'communication', 'mixed'):
+        raise ValueError(f'{task_id(task)} unknown task kind')
+    text = ' '.join((request, deliverable)).strip()
+    communication = kind in ('communication', 'mixed') or bool(COMMUNICATION.search(text))
+    gaps = []
+    for field, value in [('request', request), ('deliverables', deliverable), ('acceptance', acceptance)]:
+        if not value:
+            gaps.append('缺少 ' + field)
+    if 'dependencies' not in task:
+        gaps.append('待确认 dependencies，独立任务可写空数组')
+    if kind == 'communication':
+        matches = []
+    else:
+        matches = match_routes(text)
+    if not kind and communication and matches:
+        gaps.append('确认文稿只消费已有结果，还是还需独立计算。可用 kind 标明 communication 或 mixed')
+    if kind != 'communication' and facts.get('continuous_mechanism') and not any(
+            rule['id'] in ('ode', 'battery', 'discovery', 'thermal') for rule, _ in matches):
+        matches += match_routes('连续时间')
+    if kind not in ('communication', 'analysis') and facts.get('ordered_history') is True and '预测' in text:
+        if not any(r['id'] in ('battery', 'forecast', 'seasonal', 'counts') for r, _ in matches):
+            matches += match_routes('时间序列')
+    if any(r['id'] == 'shortest-negative' for r, _ in matches):
+        if facts.get('nonnegative_edges') is True:
+            gaps.append('文本涉及负权，结构字段称非负。先核对边表和问题语境')
+        elif facts.get('nonnegative_edges') is None:
+            gaps.append('核实负权边是否实际存在，Dijkstra 只作前提对照')
+    if facts.get('nonnegative_edges') is False and any(rule['id'] == 'shortest' for rule, _ in matches):
+        matches = [(r, h) for r, h in matches if r['id'] != 'shortest'] + match_routes('负权边')
+    if facts.get('integer_decisions') and not any(rule['id'] == 'integer' for rule, _ in matches) and kind not in ('analysis', 'communication'):
+        matches += match_routes('整数决策')
+    if kind != 'communication' and 'scenario_probabilities' in facts and not any(
+            rule['id'] in ('risk','scenario-comparison','monte-carlo','decision') for rule, _ in matches):
+        matches += match_routes('情景比较')
+    if kind != 'communication' and ('transfer_calendar' in facts or 'static_flow' in facts) and not any(
+            rule['id'] in ('flow', 'transport') for rule, _ in matches):
+        matches += match_routes('分期运输')
+    if kind == 'communication' or (not kind and communication and matches):
+        # No model should be assigned to a communication artifact by accident.
+        matches = []
+    routes = []
+    for rule, triggers in matches:
+        options = []
+        for method in rule['methods']:
+            card = index[method['card']]
+            if version_conflict(text, card['id']):
+                gaps.append('指定版本与 ' + card['id'] + ' 不同，须另核接口与证据')
+                continue
+            role = method.get('role', 'candidate')
+            if card['id'] == 'opt-lp' and facts.get('integer_decisions') is True:
+                role = 'relaxation'
+            required = method['requires']
+            if card['id'] == 'disc-time-expanded-flow' and (
+                    facts.get('integer_decisions') is True or facts.get('divisible_flow') is False):
+                role = 'integer_dispatch'
+                required = ['transfer_calendar', 'trip_rules', 'linearizable']
+            if role == 'relaxation':
+                required = [key for key in required if key != 'continuous_only']
+            options.append(route_card(card, required, facts, role, labels))
+        baseline, check = rule['baseline'], rule['check']
+        if rule['id'] in ('risk', 'scenario-comparison', 'monte-carlo', 'decision'):
+            if facts.get('scenario_probabilities') is not True:
+                baseline = '保持同一事前决策，逐情景列可行性、损失及最坏情景，暂不计算概率加权量。'
+                check = '核情景来源、发生时点、持续期及补救权限。先重算一组联合不利情景的硬约束。'
+                if facts.get('scenario_probabilities') is None:
+                    check += '另核联合概率是否有依据。'
+        if rule['id'] == 'seasonal' and facts.get('complete_season') is not True:
+            baseline = '先检查可知历史，有可用历史时用最后已知值。完整周期未确认前不报季节结果。'
+        if rule['id'] in ('forecast', 'seasonal', 'availability') and facts.get('ordered_history') is False:
+            baseline = '无法还原有序历史，先核可重建的截面和观测单位。'
+            check = '查发布日历和历史版本。缺少可还原信息集时保留条件情景。'
+        if rule['id'] in ('table', 'classification', 'regression', 'support-vector') and facts.get('labels') is False:
+            baseline = '先列无标签时能回答的描述量，监督模型缺少训练依据。'
+            check = '核实标签定义与独立取得方式，不能以聚类编号替代真实标签。'
+        if rule['id'] == 'votes' and (facts.get('single_elimination') is False or facts.get('additive_score') is False):
+            baseline = '按实际名次、并列、多淘汰或救援规则构造可行分配，先核一个手算反例。'
+        if rule['id'] == 'transport' and (facts.get('divisible_flow') is False
+                                          or facts.get('integer_decisions') is True):
+            baseline = '按时空节点连接各段，在每段绑定整数车次和载荷，先给满足停运与库存限制的排程。'
+            check = '手算一次跨停运期中转，逐期核对整数车次、出发、到货、留存及节点关闭范围。'
+        routes.append(dict(topic=rule['id'], patterns=rule['pattern_ids'], matched=triggers,
+                           baseline=baseline, candidates=options,
+                           first_check=check, fallback=rule['fallback']))
+    if kind != 'communication' and (kind is not None or not communication):
+        mentions = named_cards(cards, text)
+        listed = {c['card_id'] for r in routes for c in r['candidates']}
+        additional = []
+        for cid in mentions:
+            if cid in listed:
+                continue
+            prereqs = set()
+            for rule in route_index()['routes']:
+                for method in rule['methods']:
+                    if method['card'] == cid and method.get('role') not in ('contrast', 'relaxation'):
+                        prereqs.update(method['requires'])
+            if cid in ('ml-lstm', 'ml-rnn', 'ml-narx'):
+                prereqs.update(['ordered_history', 'labels'])
+            if cid in ('ml-xgboost', 'ml-lightgbm', 'ml-gradient-boosting', 'ml-knn'):
+                prereqs.add('labels')
+            if cid == 'opt-lp' and facts.get('integer_decisions') is True:
+                prereqs.discard('continuous_only')
+            role = 'relaxation' if cid == 'opt-lp' and facts.get('integer_decisions') else 'mentioned'
+            additional.append(route_card(index[cid], sorted(prereqs), facts, role, labels))
+        if additional:
+            routes.append(dict(topic='mentioned', patterns=[], matched=[mentions[c['card_id']] for c in additional],
+                               baseline=None, candidates=additional,
+                               first_check='对照题面确认该方法是指定、对照还是禁用。读取完整卡，核查适用条件。',
+                               fallback='指定版本无法使用时说明缺口，未经授权不得替换。'))
+        for cid in ('ts-chronos3', 'ml-tabpfn4'):
+            if version_conflict(text, cid) and not any(cid in gap for gap in gaps):
+                gaps.append('指定版本与 ' + cid + ' 不同，须另核接口与证据')
+    else:
+        mentions = {}
+    if not routes and not communication and text:
+        found = search(cards, request, limit=3) if request else []
+        if found:
+            routes.append(dict(topic='lexical', patterns=[], matched=[], baseline=None,
+                               candidates=[route_card(c, [], facts, 'lookup_only', labels) for c in found],
+                               first_check='核对卡片公式、输入和失败边界，关键词仅供查找。', fallback=None))
+        if kind != 'analysis' or found:
+            gaps.append('需人工核对输出对象与输入条件，当前未匹配到结构化路线')
+        else:
+            gaps.append('未匹配到模型路线，按本分析任务的实际验收要求核对，纯定性任务无需增加模型')
+    return {'task_id': task_id(task), 'kind': kind or ('communication_review' if communication else 'unspecified'),
+            'request': task.get('request'), 'deliverables': task.get('deliverables'),
+            'acceptance': task.get('acceptance'), 'source_anchor': task.get('source_anchor'),
+            'dependencies': task.get('dependencies', []), 'declared_facts': task.get('method_facts', {}),
+            'communication_output': communication, 'mentions': mentions, 'routes': routes, 'gaps': gaps}
+
+
+def review_project(root):
+    """Consume the existing project, retaining unknowns and localizing affected tasks."""
+    root = Path(root).expanduser().resolve(strict=True)
+
+    def local(name):
+        if not nonblank(name) or Path(name).is_absolute() or '..' in Path(name).parts:
+            raise ValueError('Project-relative input required')
+        path = (root/name).resolve()
+        if not path.is_relative_to(root):
+            raise ValueError('Input leaves the selected project')
+        return path
+
+    context, context_hash = read_data(local('context.json'))
+    if (not isinstance(context, dict) or context.get('contest') != 'MCM'
+            or 'problem' not in context
+            or context.get('problem') not in ('A', 'B', 'C', None)
+            or context.get('mode') not in ('practice', 'live', 'reproduce')
+            or 'year' not in context
+            or not ((context['mode'] == 'practice' and context['year'] is None)
+                    or (type(context['year']) is int and 1985 <= context['year'] <= 9999))):
+        raise ValueError('Expected MCM A-C context with year and mode')
+    problem, fingerprint = read_data(local('contracts/problem.json'))
+    if (not isinstance(problem, dict) or type(problem.get('schema_version')) is not int
+            or problem['schema_version'] != 1 or problem.get('status') not in ('DRAFT', 'FROZEN', 'STALE')
+            or not isinstance(problem.get('tasks'), list)):
+        raise ValueError('Invalid problem contract')
+    if not isinstance(problem.get('unresolved', []), list):
+        raise ValueError('Problem unresolved must be a list')
+    warnings = []
+    if context['year'] is None:
+        warnings.append('未指定年份的练习，年度规则待核实')
+    if not problem['tasks']:
+        warnings.append('尚无题面任务，先按可验收交付拆题')
+    if problem['status'] != 'FROZEN':
+        warnings.append('问题合同尚未冻结或已失效，只作候选分析')
+    elif not nonblank(problem.get('freeze_id')):
+        warnings.append('问题声明已冻结但缺少 freeze_id')
+    if context.get('problem') is None:
+        warnings.append('题号尚未选定')
+    files = problem.get('statement_files', [])
+    if not isinstance(files, list):
+        raise ValueError('statement_files must be a list')
+    if not files:
+        warnings.append('未登记题面副本，保留题面位置与来源核验缺口')
+    for row in files:
+        if not isinstance(row, dict):
+            raise ValueError('Invalid statement file entry')
+        p = local(row.get('path'))
+        if p.is_file():
+            with p.open('rb') as stream:
+                valid_file = hashlib.file_digest(stream, 'sha256').hexdigest() == row.get('sha256')
+        else:
+            valid_file = False
+        if not valid_file:
+            warnings.append('题面或附件缺失或已变化，复核影响范围后再使用旧合同 ' + row['path'])
+    tasks = {}
+    for item in problem['tasks']:
+        key = task_id(item)
+        if key in tasks:
+            raise ValueError('Duplicate task id: ' + key)
+        tasks[key] = item
+    graph, ancestors, groups = dependency_plan(tasks)
+    coupled = {n for block in groups for n in block}
+    catalog, catalog_hash = read_data(LIBRARY / 'assets/catalog.json')
+    cards = catalog['cards']
+    validate_cards(cards)
+    index = {c['id']: c for c in cards}
+    output = [task_routes(t, index, cards) for t in tasks.values()]
+    for row in output:
+        key = row['task_id']
+        row['depends_on'] = graph[key]
+        row['affected_if_changed'] = [k for k in tasks if k != key and key in ancestors[k]]
+        if key in coupled:
+            row['gaps'].append('检测到耦合或循环，明确共同求解或反馈时序后再安排顺序')
+    model_path = local('contracts/model.json')
+    model_info = None
+    if model_path.exists():
+        model, model_hash = read_data(model_path)
+        if not isinstance(model, dict) or not isinstance(model.get('models'), list):
+            raise ValueError('Invalid model contract')
+        linked = model.get('problem_sha256') == fingerprint
+        mapped = []
+        for entry in model['models']:
+            if not isinstance(entry, dict):
+                raise ValueError('Model entry must be an object')
+            key = entry.get('task_id')
+            if not nonblank(key) or key not in tasks:
+                warnings.append('现有模型缺少有效的任务 ID，需核对任务映射')
+            else:
+                mapped.append(key)
+        if model.get('status') == 'FROZEN':
+            if not linked:
+                warnings.append('模型绑定的问题合同已变化，不能复用旧冻结结论')
+            for row in output:
+                if row['kind'] in ('model', 'mixed') and row['task_id'] not in mapped:
+                    row['gaps'].append('冻结模型缺少此任务的明确映射')
+        model_info = dict(status=model.get('status'), sha256=model_hash,
+                          matches_problem_sha256=linked, declared_task_ids=mapped)
+    return {'status':'NEEDS_REVIEW' if warnings or groups or problem.get('unresolved')
+            or any(row['gaps'] for row in output) else 'CANDIDATES_ONLY',
+            'scope':SCOPE, 'contest':'MCM', 'year':context['year'], 'problem':context.get('problem'),
+            'context_sha256':context_hash, 'problem_sha256':fingerprint, 'catalog_sha256':catalog_hash,
+            'task_routes_sha256':hashlib.sha256((LIBRARY/'assets/task-routes.json').read_bytes()).hexdigest(),
+            'model':model_info, 'coupled_tasks':groups, 'unresolved':problem.get('unresolved',[]),
+            'warnings':warnings, 'tasks':output}
+
+
+def brief(report):
+    """A compact human view, never a substitute for the underlying task file."""
+    lines = ['# MCM 逐问选模简报', '', '本次只筛选路线，采用前核题面、输入与验证依据。',
+             '', '问题合同 SHA-256 为 ' + report['problem_sha256'], '']
+    for warning in report['warnings']:
+        lines.append('- ' + warning)
+    for unknown in report['unresolved']:
+        lines.append('- 待核 ' + (human_text(unknown) or json.dumps(unknown, ensure_ascii=False)))
+    for row in report['tasks']:
+        lines.extend(['', '## ' + row['task_id'] + '　' + human_text(row['request']), ''])
+        lines.append('交付 ' + (human_text(row['deliverables']) or '待确认'))
+        lines.append('验收 ' + (human_text(row['acceptance']) or '待确认'))
+        if row['depends_on']:
+            lines.append('依赖 ' + '、'.join(row['depends_on']))
+        if row['affected_if_changed']:
+            lines.append('变化后复核 ' + '、'.join(row['affected_if_changed']))
+        if row['communication_output']:
+            lines.append('单列受众、篇幅、结论依据及行动建议。')
+        lines.extend('- ' + issue for issue in row['gaps'])
+        if row['mentions']:
+            lines.append('题面提及 ' + '、'.join(row['mentions']) + '，需核指定、对照或禁用语境。')
+        seen = set()
+        for route in row['routes']:
+            lines.append('')
+            if route['baseline']:
+                lines.append('**基准建议**  ' + route['baseline'])
+            grouped = {}
+            for method in route['candidates']:
+                key = (method['card_id'],method['role'],method['disposition'])
+                if key in seen:
+                    continue
+                seen.add(key)
+                issue = method['failed'] or method['missing']
+                status = {'REJECTED':'排除', 'CONDITIONAL':'待核', 'REVIEW':'可比较'}[method['disposition']]
+                role = {'candidate':'候选', 'support_only':'仅辅助', 'baseline':'基准',
+                        'integer_dispatch':'整数车次', 'contrast':'反例对照', 'relaxation':'仅作松弛界',
+                        'mentioned':'原文提及', 'lookup_only':'仅供检索',
+                        'diagnostic':'诊断'}[method['role']]
+                message = ('未满足 ' if method['failed'] else '待确认 ') + '、'.join(issue) if issue else ''
+                grouped.setdefault((status, role, message), []).append(method['name'])
+            if grouped:
+                lines.append('')
+            for (status, role, message), names in grouped.items():
+                lines.append('- ' + status + ' · ' + role + '　' + '、'.join(names)
+                             + ('。' + message if message else ''))
+            lines.extend(['', '**首检**  ' + route['first_check']])
+            if route['fallback']:
+                lines.append('**回退**  ' + route['fallback'])
+    return '\n'.join(line + ('  ' if line and not line.startswith(('#', '-')) else '')
+                      for line in lines).rstrip()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    group = parser.add_mutually_exclusive_group(required=True)
+    group.add_argument('--root', type=Path, help='Project containing context.json and contracts/problem.json')
+    group.add_argument('--facts', action='store_true', help='List optional tri-state facts')
+    parser.add_argument('--brief', action='store_true', help='Print a Chinese Markdown brief for --root')
+    args = parser.parse_args()
+    if args.brief and args.facts:
+        parser.error('--brief requires --root')
+    try:
+        value = route_index()['facts'] if args.facts else review_project(args.root)
+        print(brief(value) if args.brief else json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False))
+        return 0
+    except (ValueError, KeyError, OSError, TypeError, RecursionError, RuntimeError) as exc:
+        print(json.dumps(dict(status='ERROR', error=str(exc)), ensure_ascii=False), file=sys.stderr)
+        return 2
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

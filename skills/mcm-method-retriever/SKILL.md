@@ -11,6 +11,8 @@ description: "根据 MCM A、B、C 题的结构与数据匹配 baseline 和候�
 
 核对 `context.json` 的 MCM A/B/C 范围、模式和年份，读取 `contracts/problem.json` 及实际可用数据。问题合同尚为 `DRAFT` 时可以提出条件性候选，明确其依赖；不得替它补造题面或宣称路线已冻结。A/B/C 默认标签不能直接决定算法。
 
+已有多问合同时，按[逐问筛选说明](../mcm-modeling-library/references/task-screening.md)运行[匹配工具](../mcm-modeling-library/scripts/match_tasks.py)。按 `failed`、`missing` 和角色复查候选，不根据检索次序决定采用。核对原文否定和比较语境。对照[历年题拆解示例](references/contest-cases.md)检查连续时间、延迟、隐藏份额、数据限制及专项文稿。
+
 ## 默认建议与交接
 
 完成必要前提筛选后，先说推荐的baseline/工作路线、当前可做程度及决定性的条件，再给任务/交付/关键数据与未决条件的首个具体检查；已有同版本有效检查就引用后交下一阶段，不造重复检查。信息不够可推荐取得证据的步骤或条件支线，不为了“有建议”强行选模型。明确失败/不支持时换哪条已许可路线或补哪项输入，不把未执行的检查写成通过。

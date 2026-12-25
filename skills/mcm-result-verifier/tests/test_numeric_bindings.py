@@ -64,6 +64,37 @@ class NumericBindingsTest(unittest.TestCase):
         self.assertEqual(report["status"], "FAIL")
         self.assertEqual(report["results"][0]["status"], "FAIL")
 
+    def test_exact_scenario_horizon_and_units_survive_row_reordering(self):
+        p = self.root / 'values.csv'
+        selector = {'where':{'route':'01','h':'2'},'column':'mae','unit_column':'unit'}
+        binding = self.binding(selector=selector)
+        rows = ['01,2,1.5,kg','1,2,3.2,kg','01,3,2.0,kg']
+        for order, expected_row in [(rows,0),(rows[::-1],2)]:
+            p.write_text('route,h,mae,unit\n'+'\n'.join(order)+'\n')
+            proc, report = self.run_registry({'bindings':[binding]})
+            self.assertEqual(proc.returncode,0)
+            self.assertEqual(report['results'][0]['matched_row'],expected_row)
+            self.assertEqual(report['results'][0]['actual_unit'],'kg')
+        p.write_text('route,h,mae,unit\n01,2,1.5,lb\n')
+        proc, report = self.run_registry({'bindings':[binding]})
+        self.assertNotEqual(proc.returncode,0)
+        self.assertIn('unit differs',report['results'][0]['message'])
+
+    def test_ambiguous_or_missing_row_keys_and_duplicate_matches_fail(self):
+        (self.root/'values.csv').write_text('route,h,mae,unit\nA,2,1.5,kg\nA,2,1.5,kg\n')
+        for keys in [{'route':'A','h':'2'},{'route':'B'},{},{'h':2},{'mae':'1.5'},{'no-header':'x'}]:
+            with self.subTest(keys=keys):
+                proc, result = self.run_registry({'bindings':[self.binding(selector={'where':keys,'column':'mae'})]})
+                self.assertNotEqual(proc.returncode,0)
+                self.assertEqual(result['status'],'ERROR')
+
+    def test_legacy_row_can_also_check_declared_units(self):
+        (self.root/'values.csv').write_text('x,unit\n1.5,kg\n')
+        for label, expected in [('kg','PASS'),('g','ERROR')]:
+            _, result = self.run_registry({'bindings':[self.binding(unit=label,
+                selector={'row':0,'column':'x','unit_column':'unit'})]})
+            self.assertEqual(result['status'],expected)
+
     def test_declared_relative_and_absolute_tolerance(self):
         result, report = self.run_registry({"bindings": [self.binding(expected=1.5001, abs_tol=.0002),
             self.binding(id="N-2", expected=1.51, rel_tol=.01)]})

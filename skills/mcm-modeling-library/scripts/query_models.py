@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Search supplied model knowledge; never open original private materials."""
 import argparse
+from functools import lru_cache
 import json
 import math
 import re
@@ -8,7 +9,7 @@ from pathlib import Path
 
 HINTS={'optimization':['优化','规划','约束','容量','资源','目标函数','整数',
                        'optimization','constraint','capacity','resource','allocation','integer','binary'],
-       'discrete':['图','路径','网络流','背包','动态规划','组合',
+       'discrete':['图论','有向图','无向图','最短路','路径','网络流','背包','动态规划','组合',
                    'graph','path','network flow','knapsack','dynamic programming','combinatorial'],
        'evaluation':['评价','排名','排序','权重','指标','evaluation','ranking','weight','criterion'],
        'statistics':['回归','检验','置信','关联','分布','统计','效应',
@@ -40,7 +41,7 @@ QUERY_TRANSLATIONS={
     'capacity':('容量',), 'constraint':('约束',),
     'optimization':('优化',), 'regression':('回归',),
     'classification':('分类',), 'clustering':('聚类',),
-    'svm':('支持向量',), 'support vector machine':('支持向量',),
+    'svm':('支持向量',), 'support vector machine':('支持向量',), '支持向量机':('支持向量',),
     'calibration':('校准',), 'identifiability':('可识别',),
     'conservation':('守恒',), 'simulation':('仿真','模拟'),
     'ranking':('排名','排序'), 'interpolation':('插值',),
@@ -59,6 +60,93 @@ def contains_phrase(text,phrase):
         return re.search(pattern,text.lower()) is not None
     normalized=normalize(phrase)
     return bool(normalized) and normalized in normalize(text)
+
+
+@lru_cache(maxsize=1)
+def route_index():
+    path = Path(__file__).resolve().parents[1] / 'assets/task-routes.json'
+    return json.loads(path.read_text(encoding='utf-8'), object_pairs_hook=unique_object,
+                      parse_constant=reject_constant)
+
+
+def match_routes(query):
+    """Find topics, not facts. A negation or mention is not a verified condition."""
+    hits = []
+    for rule in route_index()['routes']:
+        if any(contains_phrase(query, term) for term in rule.get('unless', [])):
+            continue
+        found = [term for term in rule['signals'] if contains_phrase(query, term)]
+        if found:
+            hits.append((rule, found))
+    topics = {rule['id'] for rule, _ in hits}
+    if 'shortest-negative' in topics:
+        hits = [(rule, found) for rule, found in hits if rule['id'] != 'shortest']
+    if 'integer' in topics:
+        hits = [(rule, found) for rule, found in hits if rule['id'] != 'allocation']
+    return hits
+
+
+def route_priority(query):
+    score = {'ts-naive': 172, 'ml-preprocessing-validation': 171,
+             'stat-intervals': 170} if query.strip() == '预测' else {}
+    for rule, hits in match_routes(query):
+        # Full method names outrank topic discovery. Rank within each route by
+        # specificity and role, not alphabetic order of every card in a family.
+        specificity = min(8, max(len(normalize(term)) for term in hits))
+        if rule['id'] in {'integer', 'shortest-negative', 'seasonal', 'battery', 'votes'}:
+            specificity += 15
+        for position, method in enumerate(rule['methods']):
+            if method.get('role') == 'contrast':
+                continue
+            points = 170 + specificity + min(3, len(hits)) - 12 * position
+            name = method['card']
+            score[name] = max(score.get(name, 0), points)
+    return score
+
+
+def version_conflict(query, card_id):
+    # A name shared by two generations does not make packages interchangeable.
+    for card, base, supported in [('ts-chronos3', 'chronos', '3'), ('ml-tabpfn4', 'tabpfn', '4')]:
+        if card_id == card:
+            versions = re.findall(r'(?<![a-z0-9])' + base + r'[-_ ]*v?(\d+(?:\.\d+)?)', query.lower())
+            return bool(versions) and not any(v in {supported, supported + '.0'} for v in versions)
+    return False
+
+
+def named_cards(cards, text):
+    """Preserve explicitly mentioned methods, even outside the route shortlist.
+
+    A mention may be an exclusion or a comparator. No adoption is inferred.
+    Short acronyms use ASCII boundaries, including when surrounded by Chinese.
+    """
+    found = {}
+    aliases = {'ts-sarima':['SARIMA'], 'ts-gm11':['GM(1,1)'], 'ts-gm1n':['GM(1,N)'],
+               'ts-gm21':['GM(2,1)'], 'ml-random-forest':['random forest','RF'],
+               'opt-milp':['mixed integer linear programming'], 'opt-lp':['linear programming'],
+               'stat-logit':['logistic regression'], 'ml-kmeans':['k-means'],
+               'ml-gradient-boosting':['gradient boosting'], 'stat-ols':['OLS'],
+               'stat-negative-binomial':['negative binomial'], 'ml-gaussian-process':['Gaussian process']}
+    tokens = {}
+    for card in cards:
+        for term in re.findall(r'[A-Za-z][A-Za-z0-9]{2,}', card['name']):
+            if term.isupper() or (term[0].isupper() and term.upper() != 'WEAK'):
+                tokens.setdefault(term.lower(), set()).add(card['id'])
+    for card in cards:
+        cid = card['id']
+        if version_conflict(text, cid):
+            continue
+        name = card['name']
+        terms = [cid, name, *card.get('aliases', []), *aliases.get(cid, [])]
+        terms += [token for token, ids in tokens.items() if ids == {cid}]
+        for term in terms:
+            if len(normalize(term)) < 3 and not (term.isupper() and len(term) == 2):
+                continue
+            if contains_phrase(text, term):
+                found[cid] = term
+                break
+    if 'opt-milp' in found and found.get('opt-lp') == 'linear programming':
+        found.pop('opt-lp')
+    return found
 
 
 def validate_cards(cards):
@@ -111,27 +199,35 @@ def search(cards,query='',family=None,identifier=None,limit=10):
     query=query.strip(); nq=normalize(query); terms=re.findall(r'[a-zA-Z][a-zA-Z0-9_-]*',query.lower())
     translated={word for phrase,words in QUERY_TRANSLATIONS.items()
                 if contains_phrase(query,phrase) for word in words}
+    ranked = route_priority(query) if query else {}
     scored=[]
     for card in cards:
         if family and card['family']!=family:continue
+        if version_conflict(query, card['id']):continue
         names=[card['name'],card['id']]+card.get('aliases',[])
         score=0
         if not query:score=1
         else:
             for name in names:
                 nn=normalize(name)
-                if nq==nn:score=max(score,100)
+                if nq and nq==nn:score=max(score,500)
                 elif nq and nn and contains_phrase(name,query):score=max(score,70)
-                elif len(nn)>=2 and contains_phrase(query,name):score=max(score,60)
-            body=' '.join(names+[card['purpose'],' '.join(card['assumptions'])])
+                elif len(nn)>=2 and contains_phrase(query,name):score=max(score,220)
+            body=' '.join(names+[card['purpose'],' '.join(card.get('assumptions',[]))])
             if nq and contains_phrase(body,query):score=max(score,35)
-            score+=sum(8 for term in terms if contains_phrase(body,term))
-            score+=sum(4 for hint in HINTS.get(card['family'],[]) if contains_phrase(query,hint))
+            score+=sum(8 for term in set(terms) if contains_phrase(body,term))
+            # Broad families only suggest a fallback for a query with no
+            # identified route. Avoid filling a precise hit with alphabetic noise.
+            if not ranked:
+                score+=sum(4 for hint in HINTS.get(card['family'],[]) if contains_phrase(query,hint))
+            bonus=0
             for word in translated:
                 # An explicit translated title outranks an incidental mention
                 # in a different model's prose (e.g. RBF is not RBF-SVM).
-                if any(contains_phrase(name,word) for name in names):score+=60
-                elif contains_phrase(body,word):score+=8
+                if any(contains_phrase(name,word) for name in names):bonus+=60
+                elif contains_phrase(body,word):bonus+=8
+            score+=min(80,bonus)
+            score=max(score,ranked.get(card['id'],0))
         if score:scored.append((score,card))
     return [c for score,c in sorted(scored,key=lambda pair:(-pair[0],pair[1]['id']))[:limit]]
 

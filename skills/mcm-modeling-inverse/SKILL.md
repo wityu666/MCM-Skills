@@ -11,6 +11,8 @@ description: "为 MCM A、B、C 题建立和核验正则化逆问题、截断 SV
 
 模型知识、公式、实现方向和已有原创参考脚本随本技能集发布，无需作者机器或原资料目录。来源标签只作溯源；带 `HISTORICAL_METADATA_ONLY` 的旧证据不验收当前包，运行状态以当前源码对应的新报告为准。
 
+[未知份额的可行界](references/supplemental-cards.json)用于加总分制下单人淘汰。可用 [Python](scripts/share_bounds.py) 或 [MATLAB](scripts/share_bounds.m) 为每个上下界给出不同的可行见证。名次合成、评委救援及绝对数量需要额外信息或不同约束。
+
 ## 设计
 
 - 写清前向模型`y=F(theta)+noise`或`b=A*x+noise`、参数域、观测单位、误差结构、可测条件和先验来源；情景真值只用于合成验收。
@@ -25,4 +27,4 @@ description: "为 MCM A、B、C 题建立和核验正则化逆问题、截断 SV
 
 输出前向/逆映射、假设、噪声/先验、正则或截断选择、解/区间及未识别方向。观测、模型、先验、参数域或正则选择改变后，新建冻结并使相关验证、参数解释和预测失效。
 
-知识与实现核验范围见 [本模块验证记录](references/validation_report.json)；来源状态以卡中的references与本机一手文档记录为准。
+[历史核验记录](references/validation_report.json)只对应当时版本。当前来源与实现范围按所选卡的 references 和 implementation_evidence 查看。

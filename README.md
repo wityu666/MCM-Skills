@@ -1,8 +1,15 @@
 # MCM Skills
 
-面向 **MCM A、B、C** 的数学建模技能集：中文协作、完整中文与英文两版论文，英文版用于正式提交，支持 Python 和 MATLAB。模型知识、选型规则、论文行文、模板、原创参考代码与测试均编入本仓库，克隆后不需要作者的原资料目录或工作区。
+这套技能只处理 **MCM A、B、C**。用中文协作，支持 Python 与 MATLAB 两条实现路线，正式成稿交付完整中文版和英文版，英文版用于正式提交。模型卡、选型规则、论文模板、原创参考代码和测试都在仓库内，克隆后无需原始资料盘。
 
-包含 11 个解题核心技能和 15 个模型、行文支持技能。198 张模型卡覆盖 13 个数学方法家族，逐卡给出适用任务、最低数据、假设、数学定义、算法步骤、Python/MATLAB 实现方向、验证和降级条件。目前 188 张为理论指南，10 张具有限定的参考实现测试证据；这些等级不等于所有变体或真实赛题均已复现。
+26 个技能覆盖 13 个数学方法家族。207 张卡中有 189 张理论指南和 18 张有特定范围的参考实现测试证据。每张卡列出适用条件、最低数据、数学定义、求解思路、可行基准和验证方法。实际题目的参数和结论仍由本题证据决定。
+
+| 需要解决的问题 | 从这里开始 |
+|---|---|
+| 一道题含预测、决策、解释和专项文稿 | [逐问筛选与交接](skills/mcm-modeling-library/references/task-screening.md)，可直接读取问题合同，输出中文简报 |
+| 需要判断假设和数据限制 | [2025、2026 年 A–C 六道历史题示例](skills/mcm-method-retriever/references/contest-cases.md) |
+| 需要可运行的样例 | [Python 和 MATLAB 接口](skills/mcm-modeling-library/references/reference-examples.md)，覆盖弱形式方程辨识、电池截止、时空运输、份额反推、尾部风险、预测盒和稳健成本 |
+| 比较近期预测模型与简单基准 | [按可知时间回测](skills/mcm-modeling-time-series/references/chronos-check.md)，默认本地基准，可选 Chronos-3 Tiny。TabPFN-4 提供选型指南，未运行其托管服务 |
 
 ## 安装
 
@@ -44,13 +51,24 @@ python3 -m pip install -r requirements.txt
 只使用我已经提供并复核的模型、数字和结论。
 ```
 
-检索模型卡也可直接运行：
+在仓库根目录可直接试用检索和内置的季度预测例子。
 
 ```sh
 python3 skills/mcm-modeling-library/scripts/query_models.py --query "整数规划"
 python3 skills/mcm-modeling-library/scripts/query_models.py --query "time series forecasting"
 python3 skills/mcm-modeling-library/scripts/query_models.py --id ts-gm1n --full
+python3 skills/mcm-modeling-library/scripts/query_models.py --query "中转仓停运，按整车发运"
+python3 skills/mcm-modeling-time-series/scripts/forecast_check.py skills/mcm-modeling-time-series/assets/quarterly-example.json
 ```
+
+已有项目时，把 `MCM_PROJECT` 设为包含 `context.json` 和 `contracts/problem.json` 的根目录，运行下列命令。初始问题合同需先按实际题面拆出任务。没有年份的自拟练习可在初始化时省略 `--year`。程序不会生成虚构的题面或替用户冻结模型。
+
+```sh
+python3 skills/mcm-modeling-library/scripts/match_tasks.py --root "$MCM_PROJECT" --brief
+python3 skills/mcm-modeling-library/scripts/match_tasks.py --facts
+```
+
+匹配工具有 36 类任务提示和 41 项可选前提。按实际输入填写，未知前提保持待核。看到“整车”时核对车次和满载规则，遇到“故障情景但没有概率”时逐情景比较，遇到“只用给定数据”时核实外部先验是否允许。工具只筛选候选，仍要逐问确定数据、假设和验证边界。
 
 | 阶段 | 技能 |
 |---|---|
@@ -66,7 +84,7 @@ python3 skills/mcm-modeling-library/scripts/query_models.py --id ts-gm1n --full
 
 默认同时交付[完整中文版大纲对应的论文](skills/mcm-paper-writer/assets/paper-outline-zh.md)与英文版，各保留可编辑源和 PDF。两版共享模型、数字、公式与图表数据，并做[双语对应复核](skills/mcm-paper-writer/references/bilingual-delivery.md)；英文用于官方上传，中文供阅读复核，不将两版拼成一个提交 PDF。英文终审通过与中英两版全部交付完成分别记录。
 
-项目初始化会建立 `paper/zh/`、`paper/en/` 和未完成的双语复核模板。成稿后可检查两版源稿/PDF、共享结果清单和审阅证据是否对应当前文件：
+项目初始化建立 `paper/zh/`、`paper/en/` 和未完成的双语复核模板。两版分别登记每一物理页的证据。旧项目用与当前 PDF 哈希一致的审阅记录补齐英文 `page_evidence` 和页码核对项，缺失页面重新查看。多情景 CSV 可[按业务键和单位追踪论文数字](skills/mcm-result-verifier/SKILL.md)。成稿后可检查源稿、PDF、共享结果及审阅记录是否一致。
 
 ```sh
 python3 skills/mcm-suite/scripts/audit_bilingual_delivery.py --root /path/to/project --review verification/bilingual_review.json --output verification/bilingual_preflight.json
@@ -83,7 +101,7 @@ python3 scripts/run_tests.py
 python3 scripts/check_fresh_install.py
 ```
 
-本轮 Python 3.13 环境实际通过 222 项测试，并完成全新 `CODEX_HOME` 下的安装与全部文件回读，实际初始化中英工作区并确认空交付不能通过预检。CI 配置覆盖 Python 3.11 和 3.13；远程 CI 的状态以 GitHub Actions 实际运行记录为准。MATLAB 源码保留静态审查范围，本轮未重新运行 MATLAB。
+当前版本的测试范围见[验证记录](verification/release_checks.json)。全新安装检查覆盖文件回读、相同版本重装、模型检索、带发布日期的滚动基准、四问筛选、双语初始化和空交付拒绝。CI 配置覆盖 Python 3.11 和 3.13，实际状态见 [GitHub Actions](https://github.com/wityu666/MCM-Skills/actions)。MATLAB 源码通过静态分析，另有 [GNU Octave 兼容性试验](skills/mcm-modeling-library/tests/octave_compatibility.json)。本次未在 MATLAB 本身运行。
 
 来源记录是资料名称、内容哈希和静态发现的摘要，不是必需外部文件。历史测试摘要明确保留其历史范围；当前发布验证使用本仓库的实际命令和相对资源。仓库不附第三方教材、原始优秀论文、商业源码包或个人机器目录。
 

@@ -28,4 +28,4 @@ description: "为 MCM A、B、C 题学习、选择及验证 AHP、TOPSIS、熵�
 
 交付指标字典、变换、权重来源、聚合公式、排序/分数及敏感性；源数据、参数、样本集合或目标解释变化后重验相关证据。知识等级不能由一个脚本测试推广到整个评价家族，只有完成实际任务验证才能用于定稿结论。
 
-知识与实现核验范围见 [本模块验证记录](references/validation_report.json)；来源状态以卡中的references与本机一手文档记录为准。
+[历史核验记录](references/validation_report.json)只对应当时版本。当前来源与实现范围按所选卡的 references 和 implementation_evidence 查看。

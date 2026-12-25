@@ -1,6 +1,6 @@
 interface:
   display_name: "MCM 离散与图建模"
-  short_description: "服务 MCM A–C 离散建模，按状态与图结构选择方法并复核约束"
-  default_prompt: "使用 $mcm-modeling-discrete 为当前 MCM A–C 任务选择可复核的baseline与模型，写清数学、适用条件和独立验证，采用中文协作与英文论文表达。"
+  short_description: "将美赛情境转为网络或组合结构，用小例验证约束、路径与成本"
+  default_prompt: "请用 $mcm-modeling-discrete 把 MCM 题意映射到图或组合结构，给出规模和复杂度，用可枚举小例检查路径、计数及代价，附英文记号。"
 policy:
   allow_implicit_invocation: true

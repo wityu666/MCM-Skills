@@ -47,6 +47,31 @@ class ClaimsTest(unittest.TestCase):
         self.assertIn('Evidence contents', result['scope'])
         self.assertEqual(json.loads((self.root / 'reports/check.json').read_text()), result)
 
+    def test_unrelated_documents_and_inputs_are_preserved(self):
+        note = self.root / 'existing.md'
+        note.write_text('working notes')
+        (self.root/'inputs').mkdir()
+        for name in ['existing.md', 'inputs/other.json']:
+            with self.subTest(name=name):
+                self.assertEqual(self.cli(output=name)[0], 2)
+        self.assertEqual(note.read_text(), 'working notes')
+        self.assertFalse((self.root/'inputs/other.json').exists())
+
+    def test_refresh_changes_binding_and_respects_readonly_freeze(self):
+        name = 'reports/claim-review.json'
+        first_code, first = self.cli(output=name)
+        self.assertEqual(first_code, 0)
+        other = copy.deepcopy(self.ledger)
+        other['claims'][0]['evidence_ids'] = ['NO_SUCH_RESULT']
+        code, second = self.cli(other, output=name)
+        self.assertEqual(code, 1)
+        self.assertNotEqual(first['ledger_sha256'], second['ledger_sha256'])
+        target = self.root/name
+        self.assertEqual(json.loads(target.read_text())['status'], 'FAIL')
+        target.chmod(0o444)
+        self.assertEqual(self.cli(output=name)[0], 2)
+        self.assertEqual(json.loads(target.read_text()), second)
+
     def test_nan_inf_and_duplicate_json_key_fail(self):
         for number in (float('nan'), float('inf')):
             ledger = copy.deepcopy(self.ledger)

@@ -1,4 +1,4 @@
 interface:
   display_name: "MCM 机理与动力系统建模"
-  short_description: "服务 MCM A–C 机理建模，连接假设、方程、参数与独立验证"
-  default_prompt: "使用 $mcm-modeling-mechanisms 为当前 MCM A–C 问题建立机理模型，明确假设、方程、参数与独立验证，采用中文协作与英文论文表达。"
+  short_description: "从美赛机制假设推导数学方程，用单位、边界和数据核对推论"
+  default_prompt: "请用 $mcm-modeling-mechanisms 从 MCM 题面推导可检验的机理方程，核对量纲、参数来源和极限情形，整理可用于英文稿的假设表。"

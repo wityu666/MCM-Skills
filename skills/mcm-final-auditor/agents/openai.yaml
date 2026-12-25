@@ -1,4 +1,4 @@
 interface:
   display_name: "MCM 终审与交付"
-  short_description: "整合同版本MCM结果、论文和排版证据并区分本地交付与官方提交状态"
-  default_prompt: "请使用 $mcm-final-auditor 审核当前 MCM 的同版本证据链，生成准确的本地交付结论与提交状态。"
+  short_description: "核查 MCM 双版交付、年度规则与同版本证据，区分本地完成和提交"
+  default_prompt: "请用 $mcm-final-auditor 逐项核对年度要求、双版论文、同版本计算和版面证据，区分本地交付、待解决问题与实际提交状态。"

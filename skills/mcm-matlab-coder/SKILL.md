@@ -5,13 +5,15 @@ description: 为 MCM A、B、C 题把冻结模型实现为可批处理、可复�
 
 # MCM MATLAB 编码
 
-协作用中文，论文正文、图表标题与图例用英文，除非用户另有要求。MATLAB 与 Python 是可选分支；不为满足流程而强制重复实现。
+中文协作。为中英两版论文保留一套图源数据、变量和绘图参数，标题、轴标签、图例与图注按语言切换。英文版用于正式提交。MATLAB 与 Python 是可选分支；不为满足流程而强制重复实现。
 
 ## 前置与范围
 
 先读 [共享合同](../mcm-suite/references/contracts.md)，核对 `context.json`、本年度 `rules.json`、`contracts/problem.json` 和 `contracts/model.json`。仅处理 MCM A/B/C；`live` 模式必须遵守已核验的当届规则与 AI 披露要求。规则未明时可盘点环境和本地输入，不把未经规则确认的 AI 求解当成可提交成果。
 
 需要有效 `freeze_id`、明确的小问、字段/单位、公式与约束、输出和 `verification_plan`。影响答案的缺项回传模型设计；先继续不依赖缺项的读取与环境诊断。`reproduce` 模式保留用户指定的原模型、参数和代码，兼容修复单独登记。原始题面与数据只读。
+
+需要双路线对照时按[接口与示例](../mcm-modeling-library/references/reference-examples.md)核对索引、时间和单位。兼容环境或静态检查可保留各自证据，MATLAB 本身的运行状态据实填写。
 
 ## 环境与实现
 
@@ -27,9 +29,9 @@ description: 为 MCM A、B、C 题把冻结模型实现为可批处理、可复�
 
 按 [共享合同](../mcm-suite/references/contracts.md) 生成 `results/run_manifest.json`，记录当前 `freeze_id`（有 `run_id` 时一并记录）、输入/源码/配置/环境/输出的实际路径与 SHA-256、版本与许可记录、seed、复现命令、日志和降级说明。每次运行保留独立目录，不覆盖旧冻结结果。
 
-保存机器可读的 CSV/JSON 指标与结果；`.mat` 可以保留完整状态，但论文数字应能通过公开字段提取。生成 `results/numeric_bindings.json`，登记核心数字的 `id/file/selector/expected/abs_tol/rel_tol/unit`；CSV 行号是从 0 开始的数据行，容差由验证计划预定。
+保存机器可读的 CSV/JSON 指标与结果。`.mat` 可保留完整状态，论文数字通过公开字段提取。在 `results/numeric_bindings.json` 登记核心数字的 `id/file/selector/expected/abs_tol/rel_tol/unit`。多情景 CSV 可按[业务键和单位](../mcm-result-verifier/SKILL.md)唯一定位，也可用从 0 开始的数据行号。容差由验证计划预定。
 
-论文图使用英文标签、单位和可读图例，以 `exportgraphics` 等方式批量导出；保留图源、绘图函数和参数，在论文尺寸检查裁切。把模型合同、清单、源码/配置、工具箱记录、日志、表图源、数值绑定和限制交给 `$mcm-result-verifier`。运行成功或 MATLAB 自报最优不能单独支持论文确定性结论。
+两版论文图使用对应语言的标签、相同单位和可读图例，以 `exportgraphics` 等方式批量导出；保留图源、绘图函数和参数，在论文尺寸检查裁切。把模型合同、清单、源码/配置、工具箱记录、日志、表图源、数值绑定和限制交给 `$mcm-result-verifier`。运行成功或 MATLAB 自报最优不能单独支持论文确定性结论。
 
 ## 失败与失效传播
 

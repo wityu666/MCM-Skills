@@ -52,6 +52,19 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual('unresolved', rules['verification'])
         self.assertEqual({}, rules['claims'])
 
+    def test_undated_practice_never_inherits_a_real_contest_year(self):
+        other = self.base/'undated'
+        initialize(other, None, 'practice', 'B')
+        context = json.loads((other/'context.json').read_text())
+        rules = json.loads((other/'rules.json').read_text())
+        self.assertIsNone(context['year'])
+        self.assertIsNone(rules['year'])
+        self.assertEqual((rules['claims'],rules['verification']), ({}, 'unresolved'))
+        for mode in ('live','reproduce'):
+            with self.assertRaises(ValueError):
+                initialize(self.base/mode, None, mode, 'B')
+            self.assertFalse((self.base/mode).exists())
+
     def test_changed_and_missing_artifacts_invalidate_freeze(self):
         result = self.root / 'results' / 'answer.json'
         result.write_text('{"cost":20}')
@@ -89,6 +102,7 @@ class WorkflowTests(unittest.TestCase):
         main = pages if main is None else main
         qa.update(status='PASS', pdf_sha256=digest(pdf), page_count=pages, main_page_count=main,
                   ai_report_start_page=main + 1 if main < pages else None, ai_used=ai,
+                  page_evidence=[dict(page=i, evidence=['Synthetic page fixture']) for i in range(1, pages+1)],
                   evidence=['SYNTHETIC TEST INPUT, NOT A REAL REVIEW'])
         review = self.root / 'verification' / 'layout_review.json'
         review.write_text(json.dumps(qa))
@@ -105,6 +119,28 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual('PRECHECK_PASS', audit(self.root, str(pdf), str(review))['status'])
         pdf, review = self.make_pdf_fixture(25, ai=True)
         self.assertEqual('FAIL', audit(self.root, str(pdf), str(review))['status'])
+
+    def test_unclaimed_ai_cannot_hide_extra_solution_pages(self):
+        pdf, review = self.make_pdf_fixture(26, main=25, ai=False)
+        out = audit(self.root, pdf, review)
+        self.assertEqual(out['status'], 'FAIL')
+        self.assertIn('AI_PAGE_EXCLUSION', [r['id'] for r in out['checks'] if r['status']=='FAIL'])
+
+    def test_all_physical_pages_need_distinct_nonblank_records(self):
+        pdf, review = self.make_pdf_fixture(3, main=2, ai=True)
+        qa = json.loads(review.read_text())
+        good = qa['page_evidence']
+        cases = [[], good[:-1], good[:2]+[good[0]], good[:2]+[dict(page=4, evidence=['x'])],
+                 [dict(page=True, evidence=['x'])]+good[1:],
+                 good[:2]+[dict(page=3, evidence=[{'finding':'   '}])]]
+        for rows in cases:
+            with self.subTest(rows=rows):
+                review.write_text(json.dumps(dict(qa, page_evidence=rows)))
+                self.assertEqual(audit(self.root, pdf, review)['status'], 'FAIL')
+        for update in [dict(evidence=['    ']), dict(evidence=[{'checked':True}]),
+                       dict(page_number_each_page_verified=False)]:
+            review.write_text(json.dumps(dict(qa, **update)))
+            self.assertEqual(audit(self.root, pdf, review)['status'], 'FAIL')
 
     def test_reexport_invalidates_review(self):
         pdf, review = self.make_pdf_fixture()

@@ -827,3 +827,56 @@ Baseline 三角形C=1，链端C=0
 - evidence verified_primary
 - verified_scope 有向/无向图与Dijkstra/Bellman-Ford等路径接口及权重边界。
 - verification_origin shared primary_sources.json#ps-graph
+
+<!-- 2026-12 MCM methods -->
+
+## 时间扩展网络与限期运输
+
+模型ID `disc-time-expanded-flow`　类别 `model`　知识等级 `REFERENCE_IMPL_TESTED`
+
+在多段运输、在途时滞和逐期运力限制下，比较限期可交付量、成本和瓶颈。
+
+### 输入和适用条件
+
+- 节点、按期出发的弧容量、正整数旅行期、单位费用、起终点、初始货量和截止期。
+- 同质可按数量计的货物，非负费用，库存无损且可等待，当期可转运。可另加整数车次约束。
+- 逐弧车辆彼此独立。共享车队、回程车辆、跨弧联动、有限库存或损耗需增加约束。
+
+### 数学核心
+
+- 节点 (v,t)，t=0,…,H。弧 e=(u,v) 的旅行时长 dₑ≥1，出发量 xₑₜ，期末留存 Iᵥₜ。
+- 运输弧 (u,t)→(v,t+dₑ) 仅在 t+dₑ≤H 时建立，0≤xₑₜ≤Uₑₜ。留存弧 (v,t)→(v,t+1) 传递库存。
+- 时空节点的流出减流入等于供需向量 b。源点第 0 期为 D，汇点第 H 期为 −D，其余为零。
+- 连续模型 min Σ cₑxₑₜ。若按趟收费，加非负整数 nₑₜ≤Nₑₜ、费用 Fₑnₑₜ 和 xₑₜ≤载重ₑ nₑₜ。必须满载时改为等式，以期末精确交付为硬约束。求最短工期时在相同日历与可延后存储条件下比较期限，先验证可行性随 H 单调。
+
+### 求解和实现
+
+- 将产能折算到出发周期并标清设施范围。
+- 按正时滞建弧。禁发关闭本期出发弧，禁收还要按旅行期关闭此前的相关入站班次。暂存权限单列。
+- 先查吞吐量和最短旅行时间下界，再求 LP 或 MILP，逐期独立盘点到货、发货和留存。
+
+Python 可用 scripts/timed_flow.py → timed_flow、scipy.optimize.linprog / milp。依赖为NumPy、SciPy。节点和时间从 0 起，容量可为标量或 H 个值。默认限制时间扩展规模，可按预算调节。
+
+MATLAB 可用 scripts/timed_flow.m → timed_flow。依赖为Optimization Toolbox 的 linprog / intlinprog 或显式选择 Octave GLPK。节点和弧从 1 起，时间从 0 起。GLPK 兼容性测试不能代替 MATLAB 运行。
+
+[Python 接口](../scripts/timed_flow.py)、[MATLAB 源码](../scripts/timed_flow.m)和[Python 测试范围](../tests/timed_flow_evidence.json)。MATLAB 未运行。GNU Octave 兼容性检查单列，不能替代 MATLAB 运行证据。
+
+### 验证和回退
+
+比较纯路径运力下界和不超容量的可执行排程，再检查混合运输。
+
+- 瓶颈。两段旅行期均为 1，下游每期可送 2，共需 5。 H=3 不可行，若上游足量则 H=4 可行。
+- 停运。第二段中断时独立核对中转库存。 不能重复记到货或把出发量当到货量。
+- 成本核对。在小规模整数实例枚举可行排程。 与费用及限期约束比较。
+
+- 把系统年运力重复乘站点数。
+- 只计第一段或忽略初末库存。
+- 连续货流并不能直接给出整数发射次数。
+- 设施启用或共享车队转 opt-milp，另核车辆守恒。规模过大时粗化时段并查时间误差，保留严格可行上界和松弛下界。
+
+### 来源与范围
+
+- [Fleischer & Skutella, Quickest Flows Over Time](https://epubs.siam.org/doi/10.1137/S0097539703427215)。动态流与时间展开的基本原理。这里给出固定期限的单商品线性规划。
+- [SciPy linprog](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.linprog.html)。线性目标、等式和边界及求解状态。
+- [SciPy milp](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.milp.html)。整数变量域、求解状态和相对间隙。
+- [MathWorks intlinprog](https://www.mathworks.com/help/optim/ug/intlinprog.html)。MATLAB 整数变量索引与约束接口。未在 MATLAB 执行。

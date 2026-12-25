@@ -2849,3 +2849,53 @@ Baseline 训练均值/多数类，或任务相符线性模型
 - url https://arxiv.org/pdf/1603.02754
 - checked_at 2026-10-04
 - evidence verified_primary
+
+<!-- 2026-12 MCM methods -->
+
+## TabPFN-4 表格基础模型
+
+模型ID `ml-tabpfn4`　类别 `model`　知识等级 `THEORY_GUIDE_REVIEWED`
+
+在许可、标签、版本和算力条件都明确的表格分类或回归中，比较预训练上下文预测与任务内训练的基准。
+
+### 输入和适用条件
+
+- 训练特征、标签和未见查询特征，实体、时点、缺失与划分规则。
+- 可明确指定的版本、部署方式、允许的数据范围及预训练条件，必要时有依据的非负样本权重。
+- 评估单位符合真实部署场景，验证标签和测试主体信息不会进入上下文。
+- 托管版本会向服务方传输数据。未经明确授权、赛时共享限制或许可不明时仅作方法比较，不上传题面、数据或团队工作。
+
+### 数学核心
+
+- Dₖ 是当前折允许的训练上下文，x* 为查询行，θ 表示指定版本的固定预训练参数。
+- 分类输出 pθ(y=c | x*,Dₖ)，应满足各类非负及概率和为 1。回归关注预测值或分位数，核对实际 API 的返回定义。
+- 分类可用 −Σᵢlog pθ(yᵢ|xᵢ,Dₖ)/n 与 Brier 分数，回归按任务使用 MAE 或分位损失。这里只定义可核的预测和评价接口。
+- 按组或时间分割，所有预处理与选择只用训练数据。没有标签或要识别因果效应时，监督预测不能独自完成目标。
+
+### 求解和实现
+
+- 先比多数类或训练中位数与 GLM、树模型。
+- 保留独立划分，冻结模型版本、输入列、权重和推理设置。
+- 按同一划分检查误差、概率校准、延迟、成本、超时与外部分布，必要时分组报告。
+
+Python 可用 tabpfn_client.TabPFNClassifier.create_default_for_version、tabpfn_client.api_models.ModelVersion.V4。依赖为可选的 tabpfn-client 与已授权的 V4 服务。官方示例为托管接口。默认模型可能漂移，固定 V4 并记录实际返回版本。没有调用服务。
+
+MATLAB 可用 按同一折比较 fitglm / fitrensemble 或已许可的预测结果表。依赖为按实际方法核验 Statistics and Machine Learning Toolbox。MATLAB 中的基准比较不代表原生运行过 TabPFN-4。
+
+### 验证和回退
+
+同折的 Logistic/线性或计数 GLM、树模型和常数基准，保留可解释参数。
+
+- 泛化。新地区应用按地区留出，未来应用按发布时间留出。 训练上下文不能包含未来标签或未允许主体。
+- 增益。比较同折损失、耗时及稳定性。 无本题证据不声称超过基准。
+
+- 无权发送数据或未获有效部署许可。
+- 将发布方排行榜成绩移植为本题结果。
+- 采用可变的默认模型版本或把特征重要性解释为因果。
+- 使用已授权的本地训练基准。不能把别的本地模型版本标为 V4。
+
+### 来源与范围
+
+- [Prior Labs, Introducing TabPFN-4, 1 December 2026](https://priorlabs.ai/blog-posts/tabpfn-4)。正式发布范围、样本权重与 API 提供方式。未引用其评测为本题性能。
+- [Prior Labs, Get Started with TabPFN-4](https://docs.priorlabs.ai/cookbook/tabpfn_4_vs_baselines)。官方 Python 分类器和固定版本的比较方式。
+- [Prior Labs API reference](https://docs.priorlabs.ai/api-reference/overview)。托管 API 与本地运行库边界。

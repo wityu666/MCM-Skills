@@ -14,6 +14,8 @@ description: "拆解 MCM A、B、C 题，核验题面与附件、当年规则、
 - 收集题面、附件、官方更正和用户约束。已有合同先核对版本与文件哈希，只重做受影响部分。
 - 沿用上层数据许可、AI政策和停止工作边界；`live`按当年`rules.json`及实际题面执行，不从题型标签、往届题面或资料包推断授权。
 
+同一问若含计算和 memo/letter，分别标出可独立验收的任务。可在原任务增加 `kind`、`source_anchor` 和有证据的 `method_facts`，缺失前提保持未知。按需使用[逐问筛选](../mcm-modeling-library/references/task-screening.md)核任务 ID、真实依赖及变更影响。遇到容量、因果、数据许可或计分规则歧义，可对照[历年题拆解示例](../mcm-method-retriever/references/contest-cases.md)。
+
 ## 默认交接先给下一步
 
 先完成必要的范围与证据核对，再给读者当前能采取的路线，而非按下列检查清单逐项长篇复述：

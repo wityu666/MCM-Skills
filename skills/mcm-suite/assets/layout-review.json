@@ -7,6 +7,8 @@
   "ai_used": null,
   "unresolved": [],
   "evidence": [],
+  "page_evidence": [],
+  "page_number_each_page_verified": false,
   "main_pages_verified": false,
   "summary_first_page_verified": false,
   "english_verified": false,

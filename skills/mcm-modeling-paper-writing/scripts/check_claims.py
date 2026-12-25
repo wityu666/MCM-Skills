@@ -7,6 +7,8 @@ import math
 import re
 from pathlib import Path
 
+REPORT_KIND = 'mcm_claim_precheck'
+
 NEEDS={'validated':{'out_of_sample','independent_validation','analytic_check'},
        'global_optimal':{'optimality_certificate','complete_enumeration'},
        'causal':{'causal_identification'},'significant':{'hypothesis_test'},
@@ -46,6 +48,27 @@ def safe(root,value):
     path=(root/value).resolve()
     if not path.is_relative_to(root):raise ValueError('Evidence path escapes work root')
     return path
+
+
+def write_report(root, target, result, protected):
+    """Use the suite's atomic writer with an explicit report type."""
+    # Resolve from this installation even when the working directory is elsewhere.
+    from importlib.util import module_from_spec, spec_from_file_location
+    path = Path(__file__).resolve().parents[2] / 'mcm-suite/scripts/artifact_safety.py'
+    spec = spec_from_file_location('mcm_claim_artifacts', path)
+    safety = module_from_spec(spec)
+    spec.loader.exec_module(safety)
+
+    def previous_report(existing):
+        try:
+            old = safety.read_json(existing)
+            return (isinstance(old, dict) and old.get('report_kind') == REPORT_KIND
+                    and old.get('status') in ['CLAIM_PRECHECK_PASS', 'FAIL']
+                    and isinstance(old.get('errors'), list))
+        except (OSError, ValueError, RecursionError):
+            return False
+
+    safety.write_json_output(root, target, result, protected, previous_report)
 
 
 def check(root,ledger):
@@ -92,7 +115,7 @@ def check(root,ledger):
             if needed and not types&needed:issues.append('Claim strength exceeds declared evidence type')
             if strength=='significant' and (not all(isinstance(claim.get(k),str) and claim[k].strip() for k in ['test_method','sample_scope']) or not all(present(claim.get(k)) for k in ['effect_size','threshold'])):
                 issues.append('Significance needs test/effect/threshold/sample scope')
-            if strength=='robust' and not claim.get('perturbed_factors'):issues.append('Robustness needs actually tested factors/ranges')
+            if strength=='robust' and not present(claim.get('perturbed_factors')):issues.append('Robustness needs actually tested factors/ranges')
         else:
             if strength not in ['goal','proposal','hypothesis']:issues.append('Unreported statement must remain a goal/proposal/hypothesis')
         rows.append({'id':identifier,'status':'FAIL' if issues else 'PASS','issues':issues})
@@ -104,16 +127,18 @@ def check(root,ledger):
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--root',required=True,type=Path);p.add_argument('--ledger',required=True,type=Path);p.add_argument('--output',type=Path);a=p.parse_args()
     try:
-        root=a.root.resolve();source=safe(root,str(a.ledger));payload=json.loads(source.read_text(),object_pairs_hook=unique_object,parse_constant=reject_constant);result=check(root,payload)
+        root=a.root.resolve()
+        source=safe(root,str(a.ledger))
+        raw=source.read_bytes()
+        payload=json.loads(raw.decode('utf-8-sig'),object_pairs_hook=unique_object,parse_constant=reject_constant)
+        result=check(root,payload)
+        result.update(report_kind=REPORT_KIND,ledger_sha256=hashlib.sha256(raw).hexdigest())
         if a.output:
-            target=safe(root,str(a.output))
-            if target==source:raise ValueError('Output cannot overwrite ledger')
             targets={safe(root,e['file']) for e in (payload.get('evidence',[]) if isinstance(payload,dict) and isinstance(payload.get('evidence'),list) else []) if isinstance(e,dict) and isinstance(e.get('file'),str)}
-            if target in targets:raise ValueError('Output cannot overwrite evidence')
-            if target.exists() and any(target.samefile(p) for p in targets|{source} if p.exists()):raise ValueError('Output is a hardlink to an input')
-            target.parent.mkdir(parents=True,exist_ok=True);target.write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n')
+            if source.read_bytes()!=raw:raise ValueError('Ledger changed during precheck')
+            write_report(root,a.output,result,targets|{source})
         print(json.dumps(result,ensure_ascii=False,indent=2));return 0 if result['status']=='CLAIM_PRECHECK_PASS' else 1
-    except (OSError,ValueError,TypeError,KeyError,RecursionError) as exc:
+    except (OSError,ValueError,TypeError,KeyError,RecursionError,RuntimeError,ImportError) as exc:
         print(json.dumps({'status':'ERROR','error':str(exc)},ensure_ascii=False));return 2
 
 

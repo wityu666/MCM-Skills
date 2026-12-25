@@ -1,4 +1,4 @@
 interface:
   display_name: "MCM 方法匹配"
-  short_description: "匹配美赛任务的基线与候选方法，明确数据假设、验证办法和降级路线"
-  default_prompt: "使用 $mcm-method-retriever 为当前 MCM 任务比较 baseline 和候选方法，并说明适用边界。"
+  short_description: "按 MCM 问题特征对照基准与候选方法，说明适用条件与局限"
+  default_prompt: "请用 $mcm-method-retriever 依据当前问题合同检索方法卡，比较基准与备选路线，逐一列出适用条件、排除理由和优先验证项。"

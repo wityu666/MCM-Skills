@@ -3,7 +3,7 @@ name: mcm-modeling-games
 description: "为 MCM A、B、C 题写清收益、联盟与信息规则，选择 Nash、先后、合作分配或演化机制；用于模型设计和风险定向复核。"
 ---
 
-# MCM mcm-modeling-games 建模指南
+# MCM 博弈建模
 
 本技能用于 MCM A、B、C 题的赛时建模、历年题训练与指定材料复现。默认中文协作，完整中英两版论文交付沿用 `mcm-suite` 约定，英文版用于正式提交；Python 与 MATLAB 按当前主路线选择；年度规则、数据许可、冻结与交付由 `mcm-suite` 及当前题目合同负责。
 

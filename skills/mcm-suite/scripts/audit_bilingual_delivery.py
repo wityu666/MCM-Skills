@@ -9,7 +9,7 @@ from zipfile import BadZipFile, ZipFile
 import xml.etree.ElementTree as ET
 
 from artifact_safety import read_json, safe_path, snapshot, write_json_output
-from audit_delivery import audit as audit_english
+from audit_delivery import audit as audit_english, evidence_present, page_records
 from freeze_artifacts import digest, validate_manifest, verify
 
 
@@ -46,13 +46,6 @@ def validate_review(data, template=False):
                      or data['evidence'] != [] or data['zh_page_evidence'] != []
                      or not data['unresolved']):
         raise ValueError('Invalid unreviewed bilingual template')
-
-
-def evidence_present(value):
-    return isinstance(value, list) and bool(value) and all(
-        isinstance(item, (str, dict)) and bool(item) and (not isinstance(item, str) or bool(item.strip()))
-        for item in value
-    )
 
 
 def binding_path(root, row):
@@ -200,15 +193,7 @@ def audit_bilingual(root, review='verification/bilingual_review.json',
     check('ZH_PAGE_COUNT', type(qa.get('zh_page_count')) is int
           and zh_count is not None and zh_count > 0 and qa['zh_page_count'] == zh_count,
           f'Chinese review must match actual physical pages: {zh_count}')
-    page_rows = qa['zh_page_evidence']
-    page_evidence_ok = zh_count is not None and all(
-        isinstance(row, dict) and type(row.get('page')) is int
-        and evidence_present(row.get('evidence')) for row in page_rows
-    )
-    if page_evidence_ok:
-        pages = [row['page'] for row in page_rows]
-        page_evidence_ok = len(pages) == zh_count and set(pages) == set(range(1, zh_count + 1))
-    check('ZH_ALL_PAGE_RECORDS', page_evidence_ok,
+    check('ZH_ALL_PAGE_RECORDS', page_records(qa['zh_page_evidence'], zh_count),
           'Record actual visual review evidence for every Chinese PDF page once')
     for name in FLAGS:
         check(name.upper(), qa[name] is True, 'Human review declaration; not inferred by this tool')

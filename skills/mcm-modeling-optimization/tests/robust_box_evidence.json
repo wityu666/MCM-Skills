@@ -1,0 +1,30 @@
+{
+  "status": "PASS",
+  "test_date": "2026-12-26",
+  "scope": "Exact worst-case linear costs for a fixed finite menu and a rectangular cost set. Includes synthetic conformal box handoff.",
+  "tests": 7,
+  "entrypoint": "python3 scripts/run_tests.py",
+  "runtime": {
+    "python": "3.13.5",
+    "numpy": "2.1.3",
+    "scipy": "1.15.3"
+  },
+  "source_files": [
+    {
+      "path": "scripts/robust_box.py",
+      "sha256": "8274cbae1a0d9ed6f3a6c521c1794f88fab3914e7fb2cdfa4bd56c20dd3f9bd0"
+    },
+    {
+      "path": "../mcm-modeling-statistics/scripts/conformal_box.py",
+      "sha256": "fc72c50b80f52e5081b04343e40be9439a82d4ca6d4f66d68c367e0aeacfbe22"
+    }
+  ],
+  "test_files": [
+    {
+      "path": "tests/test_robust_box.py",
+      "sha256": "4b1a34ba52994e93252d317c2d70d22cb461f9dd4bef97367860d7c75b3dcc3c"
+    }
+  ],
+  "matlab_status": "NOT_EXECUTED",
+  "real_case_reproduced": false
+}

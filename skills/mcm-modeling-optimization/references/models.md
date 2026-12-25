@@ -1424,3 +1424,100 @@ Baseline 确定性保守情景+简单补救规则
 - checked_at None
 - evidence reference_only
 - verified_scope 链接尚未核对全文；不声称原文复核或运行
+
+<!-- 2026-12 MCM methods -->
+
+## 有权情景的条件风险价值（CVaR）
+
+模型ID `opt-scenario-cvar`　类别 `method`　知识等级 `REFERENCE_IMPL_TESTED`
+
+把高损失尾部的平均严重程度与均值分开，比较同一组可行决策在有概率依据的联合情景下的表现。
+
+### 输入和适用条件
+
+- 行对应同一事前方案，列对应联合情景。损失矩阵、概率向量和事先确定的 α∈(0,1)。
+- 损失越大越差，p≥0、Σp=1，概率和相关结构有依据。
+- 对同一个方案保留所有情景，硬约束单独验收。
+
+### 数学核心
+
+- Lₛ(x) 是方案 x 的情景损失，q 是左 α 分位数，η 是自由阈值，uₛ 是超额损失。
+- VaRα=inf{q | Σ pₛ 1[Lₛ≤q] ≥ α}。CVaRα=minη [η+Σpₛ max(Lₛ−η,0)/(1−α)]。
+- 离散情景从大到小取恰好 1−α 的概率质量，边界原子仅取所需份额。
+- 线性情景损失时加入 uₛ≥Lₛ(x)−η、uₛ≥0，按题目指定最小尾损、风险上限或均值权衡。已有方案的评分不证明全域最优。
+
+### 求解和实现
+
+- 先过滤不可行方案，冻结概率、损失单位和风险偏好。
+- 同一批联合情景上计算均值、VaR 与 CVaR。
+- 独立最小化分段线性表达式，换尾部水平和情景权重检查排序。
+
+Python 可用 scripts/scenario_cvar.py → scenario_cvar。依赖为NumPy。每行输出 mean、var、cvar，此处 var 表示分位数 VaR。
+
+MATLAB 可用 scripts/scenario_cvar.m → scenario_cvar。依赖为MATLAB 基础运算。输出三列分别为均值、左分位数与上尾平均损失。
+
+[Python 接口](../scripts/scenario_cvar.py)、[MATLAB 源码](../scripts/scenario_cvar.m)和[Python 测试范围](../tests/scenario_cvar_evidence.json)。MATLAB 未运行。GNU Octave 兼容性检查单列，不能替代 MATLAB 运行证据。
+
+### 验证和回退
+
+给出相同可行域上的名义、均值和最坏损失对照。
+
+- 边界质量。损失 0、10、100，概率 .75、.20、.05，α=.90。 均值 7，VaR 10，CVaR 55。
+- 可行性。对每个事前决策单独重算硬约束。 不能用平均低成本抵消硬约束违反。
+
+- 把尾部条件写成对所有 ≥VaR 的情景简单求均值。
+- 把无概率的压力情景默认等概率。
+- 单独取各变量边缘分位数后擅自拼接联合情景。
+- 缺少概率依据时列压力情景和最坏损失，或在有依据的集合内用 opt-robust。
+
+### 来源与范围
+
+- [Rockafellar & Uryasev, Conditional Value-at-Risk for General Loss Distributions](https://sites.math.washington.edu/~rtr/papers/rtr187-CVaR2.pdf)。离散分布与最小化表达式。
+
+## 联合预测盒下的稳健成本选择
+
+模型ID `opt-calibrated-box`　类别 `method`　知识等级 `REFERENCE_IMPL_TESTED`
+
+把同时覆盖多个成本系数的预测集合传给同一批可行决策，独立核算每个方案最不利端点与最坏成本。
+
+### 输入和适用条件
+
+- 在同一时点可用的成本上下界、候选方案的有符号系数及各方案独立可行性。
+- 成本 cᵀx 线性，所有方案面向同一成本向量。端点可独立变动时盒集的角点计算才精确。
+- 若盒来自共形校准，训练、校准、决策和最终评估要隔离，遵守校准单元可交换条件。
+
+### 数学核心
+
+- U=[l,u] 为 d 个成本量的联合盒，xᵢⱼ 为方案 i 对成本 j 的暴露，正负均允许。
+- max_{c∈U} cᵀxᵢ=Σⱼ max(lⱼxᵢⱼ,uⱼxᵢⱼ)。正暴露选上界，负暴露选下界。
+- m=(u+l)/2，r=(u−l)/2，则最坏值=mᵀxᵢ+rᵀ|xᵢ|。
+- 选给定可行候选集合中最小最坏损失的所有并列方案。随机容量、联合可行概率和固定费用另建模。
+
+### 求解和实现
+
+- 用 stat-conformal-box 或有依据的情景构造成本盒。
+- 逐项核对单位、索引顺序和方案约束。
+- 重算最坏端点与实际留出损失，给出保守代价及方案切换界。
+
+Python 可用 scripts/robust_box.py → robust_box。依赖为NumPy。只对给定方案评分。下界与上界应为一维向量。
+
+MATLAB 可用 scripts/robust_box.m → robust_box。依赖为MATLAB 基础运算。返回全部并列最小最坏成本行号，从 1 起。
+
+[Python 接口](../scripts/robust_box.py)、[MATLAB 源码](../scripts/robust_box.m)和[Python 测试范围](../tests/robust_box_evidence.json)。MATLAB 未运行。GNU Octave 兼容性检查单列，不能替代 MATLAB 运行证据。
+
+### 验证和回退
+
+同一可行方案集合上的名义点成本最小方案。
+
+- 符号。对小维盒枚举全部角点。 与逐项取端点一致。
+- 联合覆盖。在留出单元上逐行检查全部坐标和实际成本。 分开报告系数向量同时覆盖、实际代价及约束违反。
+
+- 把每维 90% 覆盖当全向量 90%。
+- 可行域依赖随机量却只改目标。
+- 用盒近似相关集合，却不说明额外保守性。
+- 无法校准联合盒时明确列出压力情景。需要概率加权时先查情景来源再用 opt-scenario-cvar。
+
+### 来源与范围
+
+- [Johnson, Cox & Johnstone, Generating Uncertainty Sets Using Conformal Prediction for Robust Optimization in Minimum Cost Flow (2026)](https://proceedings.mlr.press/v329/johnson26a.html)。已核对论文摘要的任务和限制。这里独立推导有限方案的线性盒示例，未复现原论文实验。
+- [Diquigiovanni, Fontana & Vantini, Conformal Prediction Bands for Multivariate Functional Data](https://arxiv.org/abs/2106.01792)。多元联合覆盖的抽样单位条件。

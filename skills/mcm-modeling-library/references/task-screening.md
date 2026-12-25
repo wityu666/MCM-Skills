@@ -1,0 +1,63 @@
+# 逐问筛选与交接
+
+已有项目时，在套件的 `mcm-modeling-library` 目录执行下列命令。工具读取现有题目合同、题面副本和可选的模型合同，把 JSON 输出到标准输出。无需上传任何文件或填写额外表格。
+
+```sh
+python3 scripts/match_tasks.py --root "$MCM_PROJECT"
+python3 scripts/match_tasks.py --root "$MCM_PROJECT" --brief
+python3 scripts/match_tasks.py --facts
+python3 scripts/query_models.py --id disc-time-expanded-flow --full
+```
+
+将 `MCM_PROJECT` 设为项目根目录。新的简短任务也可以直接查 `query_models.py --query`。选题咨询只需说明目前可做的部分和能改变判断的首个检查。
+
+`--brief` 输出中文 Markdown 简报。原文提到的方法保留在 `mentions`，包括未进入默认候选表的具名方法。核对指定、比较或禁止使用的语境。文本中的提及或排除理由不足以代替原题或真实数据。
+
+## 先读原问题
+
+从题面和附件逐条提取可独立验收的输出。保留已有 `id/request/deliverables/acceptance/dependencies`。在一个小问里，预测和调度若可分开检验则拆成两个任务，由后者引用前者。预处理、标定、求解可在同一任务内完成。将“还要写一页信”登记为独立交付，注明受众、篇幅与依赖。没有题面时不补造事实。
+
+可选的 `source_anchor` 指题面页码或具体字段。`kind` 可为 `model`、`analysis`、`communication` 或 `mixed`。只写信或摘要时用 `communication`，不会增加模型章节。一个交付既需新计算也需行文时优先拆开，确有共同验收要求时用 `mixed`。未指定类型的混合文稿会提示人工核对，防止无意遗漏计算。
+
+`dependencies` 中可以给任务 ID，也可以用对象保留上游 `task_id`、`artifact`、`unit`、`as_of` 和 `uncertainty`。同一份数据支撑两问不意味着两问串行。循环会单列在 `coupled_tasks` 中，需判断是否应联立求解、按期反馈或修正任务 ID。`affected_if_changed` 列出所有下游任务，结合真实字段变化决定重算范围。
+
+## 如何使用可选前提
+
+只登记能用本题证据支撑的 `method_facts`。已确认写 true，已否定写 false，未知写 null 或省略。在 `decisions`、题面定位或来源表保留判断依据。程序不会从 A、B、C 字母、模型名称、检索命中或安装状态推断数据许可。用 `--facts` 查看字段解释。
+
+以下片段演示同一项决策的交接。合成输入只用于说明接口。
+
+```json
+{
+  "id": "D",
+  "kind": "model",
+  "request": "按容量做整数分配，比较尾部风险",
+  "deliverables": ["整数排程", "可行性和压力情景"],
+  "acceptance": ["逐期核容量", "用同一方案重算不利情景"],
+  "dependencies": [
+    {"task_id":"F","artifact":"demand_scenarios","unit":"items/day","as_of":"decision time","uncertainty":"unweighted scenarios"}
+  ],
+  "method_facts": {"integer_decisions":true,"linearizable":true,"scenario_probabilities":false}
+}
+```
+
+该任务可比较 `opt-milp`，连续松弛只提供界。缺少有依据的联合概率时排除当前 CVaR 解释，保留压力情景表。若仅知道概率尚未核实，则保持条件待定。需求区间不自动转换为离散情景概率。
+
+| 输出字段 | 如何使用 |
+|---|---|
+| `matched`、`patterns` | 仅标出触发词及 P01–P12 教学模式。检查语境和否定词，原题优先。 |
+| `baseline`、`first_check`、`fallback` | 先核输入与硬约束，再决定是否执行小例。未执行的检查仍待执行。 |
+| `REVIEW` | 目前没有触发已登记的排除项。仍须读卡、查假设与核验实际环境。 |
+| `CONDITIONAL`、`REJECTED` | 分别查看 `missing` 和 `failed`。已否定的前提优先于缺项。 |
+| `role` | `baseline` 是基准，`relaxation` 只作界，`integer_dispatch` 要核实逐弧车次和满载规则，`support_only` 辅助机理，`diagnostic` 用于复核，`lookup_only` 仅作检索。 |
+| `NEEDS_REVIEW`、`CANDIDATES_ONLY` | 前者有合同、版本或映射缺口。后者仅输出候选，两者都不表示采用、冻结或验证成功。 |
+
+结果记录实际问题合同、模型合同、目录和规则表的 SHA-256。只把实质选型及排除原因写入已有 `contracts/methods.md`。模型冻结仍用 `contracts/model.json`。局部学习草稿的 `validate_model_contract.py` 有不同的数据结构，不要把它当作正式合同检查器。
+
+## 常见误配
+
+- 题面明确要求连续模型时，保留机理方程、状态量与单位。数据模型只辅助估计或误差检查。
+- 观察记录存在晚发布字段时，按可知时点重建每个预测起点。缺失期间不能用未来信息补齐。
+- 若未知量只能识别为集合，把完整可行向量传给下游。分别取每一坐标的最大值会拼出不可行输入。
+- 有负权边先查负环与可达性。最短路、最大流、最低费用流和跨期到货是四个不同目标。
+- 现成规则只覆盖部分词汇。未命中、命中多种结构、指定版本不在库中或文本存在否定时，人工复核原文并查 [问题到模型协议](problem-to-model-protocol.md)，不要凭排序自动换模型。

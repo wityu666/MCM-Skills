@@ -1,4 +1,4 @@
 interface:
   display_name: "MCM Python 编码"
-  short_description: "把 MCM 冻结模型实现为 Python 可复现求解、结果与论文图"
-  default_prompt: "使用 $mcm-python-coder 按当前 MCM A/B/C 模型合同实现 Python 求解，并交付可复现结果与复核输入。"
+  short_description: "用 Python 实现 MCM 冻结方案并交付可重跑的脚本和证据"
+  default_prompt: "请用 $mcm-python-coder 按已确认的 MCM 方案运行 Python，记录环境、输入版本、命令和结果，给出复现入口与待核验项。"

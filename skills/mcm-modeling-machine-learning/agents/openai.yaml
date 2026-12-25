@@ -1,4 +1,4 @@
 interface:
   display_name: "MCM 机器学习模型与验证"
-  short_description: "服务 MCM A–C 机器学习建模，核对目标、分割和样本外验证"
-  default_prompt: "请使用 $mcm-modeling-machine-learning 为当前 MCM A–C 任务设计基准与候选模型，明确损失、分割和独立验证，采用中文协作与英文论文表达。"
+  short_description: "为美赛预测任务制定防泄漏验证，比较基准误差和模型泛化能力"
+  default_prompt: "请用 $mcm-modeling-machine-learning 按 MCM 题目中的真实预测场景确定标签与训练边界，对比简单模型和候选模型，报告误差及英文指标定义。"

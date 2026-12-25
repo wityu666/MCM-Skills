@@ -1,4 +1,4 @@
 interface:
   display_name: "MCM 问题分析"
-  short_description: "拆解美赛题面、核验年度规则与附件，冻结可交接的任务和交付合同"
-  default_prompt: "使用 $mcm-problem-analyst 分析这道 MCM 题及其附件，建立任务、规则证据和交付合同。"
+  short_description: "核验 MCM 年度规则、题号、附件与提交要求，整理小问依赖关系"
+  default_prompt: "请用 $mcm-problem-analyst 从当届 MCM 题面和附件核对 A–C 范围，把每个小问对应到输入、输出、规则证据和待确认事项。"
