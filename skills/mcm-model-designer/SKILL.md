@@ -5,6 +5,8 @@ description: "把 MCM A、B、C 题的任务、数据与候选方法转为可实
 
 # MCM 模型设计
 
+在首次锁定方案前，写明什么结果会让当前建议失效。为模拟保留一个不利条件联合变化的检验。预测按真实提前期和独立单位留出，给基准与候选相同信息。预警、分类和区间分别定义评分和失败后的处理。涉及团队计数、首次事件或只有时间聚合数据的影响分析，先核[分母、可见时点和识别条件](../mcm-result-verifier/references/forecast-evaluation.md)。
+
 先读 [共享合同](../mcm-suite/references/contracts.md)。用问题合同、真实数据与来源证据设计模型，输出可供 Python／MATLAB 实现的合同；不靠设计文本把未运行结果标为成功。
 
 参照[问题到模型协议](../mcm-modeling-library/references/problem-to-model-protocol.md)消费上游分析；保留现有model.json字段与冻结链，不把旁表的READY_FOR_DESIGN或匹配置信当模型已验证。

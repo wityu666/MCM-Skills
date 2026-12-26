@@ -24,6 +24,8 @@ disp(result.upper)
 
 ## 预测与决策
 
+[事件级预警](../../mcm-result-verifier/references/event-alerts.md)和[区间、组成及分类评分](../../mcm-result-verifier/references/forecast-evaluation.md)提供 Python 与 MATLAB 两套入口。预警的阈值选择和同预算随机对照只在 Python 版中提供。固定方案余量和联合整数预测见[决策检查](../../mcm-modeling-optimization/references/decision-checks.md)。
+
 | 数学问题 | Python | MATLAB | 必查条件 |
 |---|---|---|---|
 | 按发布时间回测 | [forecast_check.py](../../mcm-modeling-time-series/scripts/forecast_check.py) | [forecast_baselines.m](../../mcm-modeling-time-series/scripts/forecast_baselines.m) | 时间步都从 0 开始。MATLAB 对照两个朴素基准。可选推理见 [Chronos-3 指引](../../mcm-modeling-time-series/references/chronos-check.md)。 |
@@ -84,5 +86,11 @@ test_conformal_box
 test_robust_box
 test_scenario_cvar
 test_forecast_baselines
+addpath(fullfile('skills','mcm-result-verifier','scripts'),fullfile('skills','mcm-result-verifier','tests'))
+test_event_alerts
+test_forecast_scores
+addpath(fullfile('skills','mcm-modeling-simulation','scripts'),fullfile('skills','mcm-modeling-simulation','tests'))
+test_stress_menu
+test_check_operations
 test_timed_flow('linprog')
 ```

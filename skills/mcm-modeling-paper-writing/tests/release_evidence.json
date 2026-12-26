@@ -1,10 +1,10 @@
 {
   "status": "PASS",
-  "scope": "Claim scope, declared evidence integrity, safe writes, stale inputs and report refresh. No validation of prose or mathematical truth.",
-  "release": "mcm-portable-1.1.0",
+  "scope": "Claim scope, evidence integrity, safe writes, stale inputs and report refresh. No validation of prose or mathematical truth.",
+  "release": "mcm-portable-1.2.0",
   "tests": 12,
   "entrypoint": "python3 -B -m pytest -q -p no:cacheprovider --import-mode=importlib skills/mcm-modeling-paper-writing/tests",
-  "execution_context": "This repository; actual source and test hashes below",
+  "execution_context": "This repository. Captured results checked from JUnit XML.",
   "test_date": "2026-12-26",
   "runtime": {
     "python": "3.13.5",
@@ -27,7 +27,7 @@
       "sha256": "0f0bcaa460e10a03d20ad7746697d83468cb647e14c8162c30333782d2381001"
     }
   ],
-  "previous_report_sha256": "2c53596292efac3701fc22d591ba70db5dba4e918172c781bf28158bd1c33330",
+  "previous_report_sha256": "dac3da8044c34d60d244bda0f03a9bb06d92b1f98d648a6e64d7a6d8a9900ff6",
   "matlab_status": "NOT_EXECUTED",
   "real_case_reproduced": false
 }

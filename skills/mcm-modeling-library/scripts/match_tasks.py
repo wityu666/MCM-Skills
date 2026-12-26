@@ -12,12 +12,20 @@ from pathlib import Path
 import re
 import sys
 
-from query_models import (match_routes, named_cards, reject_constant, route_index, search,
+from query_models import (contains_phrase, knowledge_gaps, match_routes, named_cards, reject_constant, route_index, search,
                           unique_object, validate_cards, version_conflict)
 
 
 LIBRARY = Path(__file__).resolve().parents[1]
-COMMUNICATION = re.compile(r'\b(?:memo(?:randum)?|letter|briefing)\b|备忘录|建议书|建议信|致信', re.I)
+COMMUNICATION = re.compile(
+    r'\b(?:memo(?:randum)?|briefing|letter\s+(?:to|for|addressed)|'
+    r'(?:write|draft|prepare|compose|page|formal|cover|business|advisory)\s+'
+    r'(?:(?:an?|the|short|brief|formal|separate|signed)\s+)*letter)\b|^letter$|备忘录|建议书|建议信|致信', re.I)
+SENSITIVITY = ('敏感性', '灵敏度', '敏感度', '参数扰动', '改变参数', '影响程度', '变化对',
+               '对结果的影响', '固定策略', '调整比例', '重选方案', '不同情景', '改变占比',
+               'sensitivity', 'perturbation', 'perturbations', 'dependence on', 'effect of',
+               'effects of', 'affect performance', 'vary', 'stress test', 'retuned',
+               'what if', 'change in', 'increasing share', 'alternative assumptions')
 MECHANISM_ONLY_EXCLUDES = {'time-series', 'machine-learning', 'statistics'}
 SCOPE = 'MCM A-C task and candidate screening only. No model adopted or validated.'
 
@@ -121,7 +129,26 @@ def route_card(card, required, facts, role, labels):
             'role': role, 'disposition': state, 'missing': missing, 'failed': failed}
 
 
-def task_routes(task, index, cards):
+def comparison_order(routes, has_gap=False):
+    """Round-robin across requested outputs. Never promote a mere lookup."""
+    if has_gap:
+        return []
+    groups = [[m for m in route['candidates']
+               if m['role'] in ('candidate','integer_dispatch','baseline')
+               and m['disposition'] != 'REJECTED'] for route in routes]
+    result, used = [], set()
+    for position in range(max(map(len, groups), default=0)):
+        for route, methods in zip(routes, groups):
+            if len(methods) <= position:
+                continue
+            item = methods[position]
+            if item['card_id'] not in used:
+                used.add(item['card_id'])
+                result.append(dict(topic=route['topic'], **item))
+    return result
+
+
+def task_routes(task, index, cards, upstream=()):
     labels = route_index()['facts']
     facts = facts_for(task, labels)
     request = human_text(task.get('request'))
@@ -130,9 +157,23 @@ def task_routes(task, index, cards):
     kind = task.get('kind')
     if kind not in (None, 'model', 'analysis', 'communication', 'mixed'):
         raise ValueError(f'{task_id(task)} unknown task kind')
-    text = ' '.join((request, deliverable)).strip()
-    communication = kind in ('communication', 'mixed') or bool(COMMUNICATION.search(text))
-    gaps = []
+    # A short, auditable mathematical restatement is useful for long English
+    # narratives. Retain the original request, keep facts strictly separate.
+    structure = task.get('structure')
+    if structure is not None and not nonblank(structure):
+        raise ValueError(f'{task_id(task)} structure must be a nonempty string')
+    text = ' '.join((request, deliverable, structure or '')).strip()
+    communication = kind in ('communication', 'mixed') or bool(
+        COMMUNICATION.search(request) or COMMUNICATION.search(deliverable))
+    outputs = task.get('output_types', [])
+    available = route_index()['outputs']
+    if (not isinstance(outputs, list) or any(not isinstance(s,str) or s not in available for s in outputs)
+            or len(outputs) != len(set(outputs))):
+        raise ValueError(f'{task_id(task)} output_types must list distinct supported output types')
+    missing_mechanisms = [] if kind == 'communication' else knowledge_gaps(text)
+    gaps = list(missing_mechanisms)
+    if kind == 'communication' and outputs:
+        gaps.append('纯文稿任务不据 output_types 新增模型。需要新计算时请单独拆问。')
     for field, value in [('request', request), ('deliverables', deliverable), ('acceptance', acceptance)]:
         if not value:
             gaps.append('缺少 ' + field)
@@ -142,13 +183,44 @@ def task_routes(task, index, cards):
         matches = []
     else:
         matches = match_routes(text)
+        if outputs:
+            rules = {r['id']: r for r in route_index()['routes']}
+            direct = {r['id']: h for r,h in matches}
+            wanted = list(dict.fromkeys(k for label in outputs for k in available[label]))
+            # A multistage decision should not become a descriptive ranking
+            # or a statistical location forecast because both mention places.
+            if 'siting' in direct and 'event-location' in wanted:
+                wanted.remove('event-location')
+                wanted.insert(0, 'siting')
+            if 'budget-portfolio' in direct and 'finite_assignment' in outputs:
+                wanted.insert(0, 'budget-portfolio')
+            if 'renewal' in direct and 'stock_trajectory' in outputs:
+                wanted.insert(0, 'renewal')
+            if 'first-occurrence' in direct and 'future_event' in outputs and 'event-warning' not in direct:
+                wanted = ['first-occurrence'] + [k for k in wanted if k != 'event-warning']
+            if 'descriptive_evidence' in outputs:
+                wanted = [k for k in ('intervention','composition-shift','response-patterns',
+                                      'paired-performance') if k in direct] + wanted
+            if 'monitoring-measures' in direct and 'preference_order' in outputs:
+                wanted.insert(0, 'monitoring-measures')
+            if 'ecological-coupling' in direct and 'minimum_units' in outputs and 'capacity-assignment' not in direct:
+                wanted = ['ecological-coupling'] + [k for k in wanted if k != 'capacity-assignment']
+                gaps.append('先核数量是投入决策还是解释变量。若要估计响应阈值，不应直接做最少设备配置。')
+            wanted = list(dict.fromkeys(wanted))
+            if 'shortest-negative' in direct and 'shortest' in wanted:
+                wanted.remove('shortest')
+            matches = [(rules[k], direct.get(k, [])) for k in wanted] + [
+                (r,h) for r,h in matches if r['id'] not in wanted]
     if not kind and communication and matches:
         gaps.append('确认文稿只消费已有结果，还是还需独立计算。可用 kind 标明 communication 或 mixed')
     if kind != 'communication' and facts.get('continuous_mechanism') and not any(
-            rule['id'] in ('ode', 'battery', 'discovery', 'thermal') for rule, _ in matches):
+            rule['id'] in ('ode', 'battery', 'discovery', 'thermal', 'balance', 'tracking', 'first-passage')
+            for rule, _ in matches):
         matches += match_routes('连续时间')
     if kind not in ('communication', 'analysis') and facts.get('ordered_history') is True and '预测' in text:
-        if not any(r['id'] in ('battery', 'forecast', 'seasonal', 'counts') for r, _ in matches):
+        if not any(r['id'] in ('battery', 'forecast', 'seasonal', 'counts', 'event-warning',
+                               'classification', 'future-reports', 'composition','first-occurrence',
+                               'misclassification','tracking','space-time-spread') for r, _ in matches):
             matches += match_routes('时间序列')
     if any(r['id'] == 'shortest-negative' for r, _ in matches):
         if facts.get('nonnegative_edges') is True:
@@ -159,7 +231,8 @@ def task_routes(task, index, cards):
         matches = [(r, h) for r, h in matches if r['id'] != 'shortest'] + match_routes('负权边')
     if facts.get('integer_decisions') and not any(rule['id'] == 'integer' for rule, _ in matches) and kind not in ('analysis', 'communication'):
         matches += match_routes('整数决策')
-    if kind != 'communication' and 'scenario_probabilities' in facts and not any(
+    if kind != 'communication' and 'scenario_probabilities' in facts and (not matches or
+            any(contains_phrase(text, s) for s in ('情景', '场景', 'scenario', 'scenarios'))) and not any(
             rule['id'] in ('risk','scenario-comparison','monte-carlo','decision') for rule, _ in matches):
         matches += match_routes('情景比较')
     if kind != 'communication' and ('transfer_calendar' in facts or 'static_flow' in facts) and not any(
@@ -168,6 +241,66 @@ def task_routes(task, index, cards):
     if kind == 'communication' or (not kind and communication and matches):
         # No model should be assigned to a communication artifact by accident.
         matches = []
+    topics = {rule['id'] for rule, _ in matches}
+    if kind != 'communication' and (kind is not None or not communication):
+        if 'classification' in topics and facts.get('labels') is False:
+            gaps.append('外部类别标签不可用。可以在训练集内构造带明确定义的代理分档，验证时保留原分界及众数基准。')
+        if 'first-occurrence' in topics:
+            if any(facts.get(k) is not True for k in ('at_risk', 'supported_history')):
+                gaps.append('需核预测前已参加但无事件的风险集。未参加、缺失和历史零值分开。')
+        if 'intervention' in topics:
+            if any(facts.get(k) is not True for k in ('intervention_timing','identification')):
+                gaps.append('干预时间或识别依据不足，不能声称已估计因果贡献。可比较注明假设的条件情景。')
+        if 'composition-shift' in topics and facts.get('conserved_total') is not True:
+            gaps.append('核对共同预算和分配守恒，重算情景差异前先分开构成变化与规模变化。')
+        if 'response-patterns' in topics and facts.get('stable_denominators') is not True:
+            gaps.append('核对曝光、观察时长与互动分母，先报告可直接复算的描述量。')
+        if 'monitoring-measures' in topics and facts.get('outcome_time') is not True:
+            gaps.append('尚未明确要预测的后续结果和记录时点，先按冗余与可解释性比较。')
+        if 'event-warning' in topics:
+            if facts.get('event_clock') is not True:
+                gaps.append('要预测事件，先定义当时可见的预警起点、提前期、去重方式与随访终点。')
+        if 'composition' in topics:
+            if facts.get('simplex') is not True:
+                gaps.append('先核各档是否互斥完备且分母一致。未知或多选占比不能直接归一。')
+    # A sensitivity task can refer to a parent without repeating its domain.
+    # Reuse direct structural matches only, never import a parent's facts,
+    # inferred permissions, lexical suggestions or already rejected methods.
+    reused = {}
+    reusing = any(contains_phrase(text, s) for s in (
+        'use your model', 'using your model', 'use the model', 'apply the model', 'based on your model',
+        '沿用上问', '利用上述模型', '利用你的模型', '使用前述模型', '根据已有模型'))
+    if kind == 'analysis' and upstream and (reusing or any(contains_phrase(text, s) for s in SENSITIVITY)):
+        known = {rule['id'] for rule, _ in matches}
+        rules = {r['id']: r for r in route_index()['routes']}
+        for parent in upstream:
+            for route in parent['routes']:
+                topic = route['topic']
+                if topic not in rules:
+                    continue
+                if topic in known or topic in reused:
+                    break
+                allowed = {m['card_id'] for m in route['candidates']
+                           if m['disposition'] != 'REJECTED' and m['role'] in ('candidate', 'baseline')}
+                methods = [m for m in rules[topic]['methods'] if m['card'] in allowed]
+                if methods:
+                    reused[topic] = parent['task_id']
+                    matches.append(({**rules[topic], 'methods': methods}, []))
+                    break
+    # A task-dependent constraint follows the same card on every hit of this
+    # task. Another topic must not turn a rejection into an admissible option.
+    extra_conditions = {'event-warning':['event_clock'],'sample-total':['sample_design'],
+                        'shape-design':['physical_domain'],'siting':['network_sites'],
+                        'unique-assignment':['feasible_labels'],'partition':['feasible_labels'],
+                        'state-budget':['energy_model'],'first-occurrence':['at_risk','supported_history'],
+                        'composition-shift':['conserved_total'],
+                        'response-patterns':['stable_denominators']}
+    task_requirements = {}
+    for rule, _ in matches:
+        if rule['id'] in extra_conditions:
+            for method in rule['methods']:
+                if method.get('role') not in ('contrast', 'relaxation', 'diagnostic'):
+                    task_requirements.setdefault(method['card'], set()).update(extra_conditions[rule['id']])
     routes = []
     for rule, triggers in matches:
         options = []
@@ -179,27 +312,48 @@ def task_routes(task, index, cards):
             role = method.get('role', 'candidate')
             if card['id'] == 'opt-lp' and facts.get('integer_decisions') is True:
                 role = 'relaxation'
-            required = method['requires']
+            required = list(method['requires'])
+            if card['id'] == 'mech-heat-diffusion-cn' and missing_mechanisms:
+                role = 'contrast'
+            if rule['id'] == 'space-time-spread' and missing_mechanisms:
+                role = 'support_only'
+            if rule['id'] == 'intervention' and card['id'] != 'inverse-identifiability':
+                role = 'diagnostic'
+            if rule['id'] == 'monitoring-measures' and card['id']=='stat-elasticnet':
+                required.append('outcome_time')
+            if rule['id']=='composition' and card['id']=='stat-ridge':
+                required.append('simplex')
+            if rule['id']=='first-occurrence' and role=='diagnostic':
+                required.extend(('at_risk','supported_history'))
+            if ('intervention' in topics and
+                    card['id'] in ('stat-panel-fixed-effects','stat-mixed-effects','stat-ols','stat-correlation')
+                    and not (facts.get('intervention_timing') and facts.get('identification'))):
+                role = 'diagnostic'
             if card['id'] == 'disc-time-expanded-flow' and (
                     facts.get('integer_decisions') is True or facts.get('divisible_flow') is False):
                 role = 'integer_dispatch'
                 required = ['transfer_calendar', 'trip_rules', 'linearizable']
             if role == 'relaxation':
                 required = [key for key in required if key != 'continuous_only']
+            if role not in ('contrast', 'relaxation', 'diagnostic'):
+                required.extend(sorted(task_requirements.get(card['id'],set()).difference(required)))
             options.append(route_card(card, required, facts, role, labels))
         baseline, check = rule['baseline'], rule['check']
-        if rule['id'] in ('risk', 'scenario-comparison', 'monte-carlo', 'decision'):
+        if rule['id'] in ('risk', 'scenario-comparison', 'monte-carlo'):
             if facts.get('scenario_probabilities') is not True:
                 baseline = '保持同一事前决策，逐情景列可行性、损失及最坏情景，暂不计算概率加权量。'
                 check = '核情景来源、发生时点、持续期及补救权限。先重算一组联合不利情景的硬约束。'
                 if facts.get('scenario_probabilities') is None:
                     check += '另核联合概率是否有依据。'
+        if rule['id'] == 'decision' and facts.get('scenario_probabilities') is not True:
+            baseline = '给出确定性的一步状态更新、可选动作与终止条件，再比较事前固定的动作和合法反馈。'
+            check = '核转移顺序、状态信息和可达范围。无概率时先做确定性或逐情景检查，不求期望价值。'
         if rule['id'] == 'seasonal' and facts.get('complete_season') is not True:
             baseline = '先检查可知历史，有可用历史时用最后已知值。完整周期未确认前不报季节结果。'
         if rule['id'] in ('forecast', 'seasonal', 'availability') and facts.get('ordered_history') is False:
             baseline = '无法还原有序历史，先核可重建的截面和观测单位。'
             check = '查发布日历和历史版本。缺少可还原信息集时保留条件情景。'
-        if rule['id'] in ('table', 'classification', 'regression', 'support-vector') and facts.get('labels') is False:
+        if rule['id'] in ('table', 'classification', 'regression', 'support-vector','misclassification') and facts.get('labels') is False:
             baseline = '先列无标签时能回答的描述量，监督模型缺少训练依据。'
             check = '核实标签定义与独立取得方式，不能以聚类编号替代真实标签。'
         if rule['id'] == 'votes' and (facts.get('single_elimination') is False or facts.get('additive_score') is False):
@@ -208,7 +362,17 @@ def task_routes(task, index, cards):
                                           or facts.get('integer_decisions') is True):
             baseline = '按时空节点连接各段，在每段绑定整数车次和载荷，先给满足停运与库存限制的排程。'
             check = '手算一次跨停运期中转，逐期核对整数车次、出发、到货、留存及节点关闭范围。'
+        parent = reused.get(rule['id'])
+        if parent:
+            if reusing:
+                baseline = '先核上游 ' + parent + ' 实际采用的模型、输入单位和拟合范围，按新的目标或期限复算。'
+                check = '核查新期限、对象和信息时点是否超出上游证据，另做边界情景并标明外推。'
+            else:
+                baseline = '核实上游 ' + parent + ' 实际采用的方程或规则，只改变本问指定条件。有决策时分别列固定策略与重新选优的结果。'
+                check = '核对上游模型、量纲和可操作时点。再核一组同时不利的变化，报告最小约束余量或响应变化。'
+        declared = [name for name in outputs if rule['id'] in available[name]]
         routes.append(dict(topic=rule['id'], patterns=rule['pattern_ids'], matched=triggers,
+                           output_types=declared, upstream_task=parent,
                            baseline=baseline, candidates=options,
                            first_check=check, fallback=rule['fallback']))
     if kind != 'communication' and (kind is not None or not communication):
@@ -241,7 +405,7 @@ def task_routes(task, index, cards):
                 gaps.append('指定版本与 ' + cid + ' 不同，须另核接口与证据')
     else:
         mentions = {}
-    if not routes and not communication and text:
+    if not routes and not communication and text and not missing_mechanisms:
         found = search(cards, request, limit=3) if request else []
         if found:
             routes.append(dict(topic='lexical', patterns=[], matched=[], baseline=None,
@@ -251,7 +415,35 @@ def task_routes(task, index, cards):
             gaps.append('需人工核对输出对象与输入条件，当前未匹配到结构化路线')
         else:
             gaps.append('未匹配到模型路线，按本分析任务的实际验收要求核对，纯定性任务无需增加模型')
+    compare = comparison_order(routes, bool(missing_mechanisms))
+    if missing_mechanisms and kind=='analysis' and dependencies(task):
+        # A missing constitutive law blocks a numerical answer. A downstream
+        # recurrence can still be derived conditionally on the law or input.
+        propagation = [r for r in routes if r['topic']=='cumulative-loss']
+        if propagation:
+            gaps.append('可先做有条件的逐段递推。上游物理量未核实前只给符号关系，不能报告实测阈值。')
+            for route in propagation:
+                for method in route['candidates']:
+                    if facts.get('transfer_law') is False:
+                        method['failed'].append(labels['transfer_law'])
+                        method['disposition']='REJECTED'
+                    elif facts.get('transfer_law') is None:
+                        method['missing'].append(labels['transfer_law'])
+                        if method['disposition'] != 'REJECTED':
+                            method['disposition']='CONDITIONAL'
+            compare = comparison_order(propagation)
+    if 'intervention' in topics and not (facts.get('identification') and facts.get('intervention_timing')):
+        # Lack of attribution cannot preclude a conditional decision model.
+        # Retain independent planning/constraint tasks and their own gates.
+        compare = [r for r in compare if r['card_id']=='inverse-identifiability' or
+                   index[r['card_id']]['family'] in ('optimization','discrete','control','mechanisms')]
+    if 'classification' in topics and facts.get('labels') is False:
+        compare = [r for r in compare if r['topic']!='association']
+    if routes and not compare and not gaps and kind in ('model', 'mixed'):
+        gaps.append('没有通过前提筛选的主候选，先核输出定义、所缺资料和可验证的基准。')
     return {'task_id': task_id(task), 'kind': kind or ('communication_review' if communication else 'unspecified'),
+            'comparison_order':compare, 'knowledge_gaps':missing_mechanisms,
+            'structure': structure, 'output_types':outputs,
             'request': task.get('request'), 'deliverables': task.get('deliverables'),
             'acceptance': task.get('acceptance'), 'source_anchor': task.get('source_anchor'),
             'dependencies': task.get('dependencies', []), 'declared_facts': task.get('method_facts', {}),
@@ -325,7 +517,13 @@ def review_project(root):
     cards = catalog['cards']
     validate_cards(cards)
     index = {c['id']: c for c in cards}
-    output = [task_routes(t, index, cards) for t in tasks.values()]
+    direct = {key: task_routes(t, index, cards) for key, t in tasks.items()}
+    output = []
+    for key, task in tasks.items():
+        parents = [direct[n] for n in graph[key] if n not in coupled and
+                   direct[n]['kind'] in ('model', 'mixed') and not direct[n]['communication_output']]
+        output.append(task_routes(task, index, cards, parents) if parents and key not in coupled
+                      and task.get('kind') == 'analysis' else direct[key])
     for row in output:
         key = row['task_id']
         row['depends_on'] = graph[key]
@@ -377,6 +575,10 @@ def brief(report):
         lines.extend(['', '## ' + row['task_id'] + '　' + human_text(row['request']), ''])
         lines.append('交付 ' + (human_text(row['deliverables']) or '待确认'))
         lines.append('验收 ' + (human_text(row['acceptance']) or '待确认'))
+        if row.get('structure'):
+            lines.append('数学重述（需对照原文） ' + row['structure'])
+        if row.get('output_types'):
+            lines.append('待交付的量 ' + '、'.join(row['output_types']))
         if row['depends_on']:
             lines.append('依赖 ' + '、'.join(row['depends_on']))
         if row['affected_if_changed']:
@@ -386,6 +588,10 @@ def brief(report):
         lines.extend('- ' + issue for issue in row['gaps'])
         if row['mentions']:
             lines.append('题面提及 ' + '、'.join(row['mentions']) + '，需核指定、对照或禁用语境。')
+        if row['comparison_order']:
+            options = [m['name'] + ('（待核）' if m['disposition']=='CONDITIONAL' else '')
+                       for m in row['comparison_order'][:3]]
+            lines.append('可先比较 ' + '、'.join(options) + '。前提和对照见下文。')
         seen = set()
         for route in row['routes']:
             lines.append('')
@@ -422,12 +628,19 @@ def main():
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument('--root', type=Path, help='Project containing context.json and contracts/problem.json')
     group.add_argument('--facts', action='store_true', help='List optional tri-state facts')
+    group.add_argument('--outputs', action='store_true', help='List optional output types and topic baselines')
     parser.add_argument('--brief', action='store_true', help='Print a Chinese Markdown brief for --root')
     args = parser.parse_args()
-    if args.brief and args.facts:
+    if args.brief and (args.facts or args.outputs):
         parser.error('--brief requires --root')
     try:
-        value = route_index()['facts'] if args.facts else review_project(args.root)
+        if args.outputs:
+            data = route_index()
+            rules = {r['id']: r for r in data['routes']}
+            value = {k: [dict(topic=t,baseline=rules[t]['baseline']) for t in topics]
+                     for k, topics in data['outputs'].items()}
+        else:
+            value = route_index()['facts'] if args.facts else review_project(args.root)
         print(brief(value) if args.brief else json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False))
         return 0
     except (ValueError, KeyError, OSError, TypeError, RecursionError, RuntimeError) as exc:

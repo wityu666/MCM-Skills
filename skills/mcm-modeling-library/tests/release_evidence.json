@@ -1,10 +1,10 @@
 {
   "status": "PASS",
-  "scope": "Catalog, exact and bilingual lookup, task contract screening, role and delay constraints, change propagation and learning-contract mechanics. No certification of a model choice.",
-  "release": "mcm-portable-1.1.0",
-  "tests": 41,
+  "scope": "Catalog, bilingual retrieval, task outputs, dependency handoff and fact screening. No automatic certification of a model choice.",
+  "release": "mcm-portable-1.2.0",
+  "tests": 110,
   "entrypoint": "python3 -B -m pytest -q -p no:cacheprovider --import-mode=importlib skills/mcm-modeling-library/tests",
-  "execution_context": "This repository; actual source and test hashes below",
+  "execution_context": "This repository. Captured results checked from JUnit XML.",
   "test_date": "2026-12-26",
   "runtime": {
     "python": "3.13.5",
@@ -14,11 +14,11 @@
   "source_files": [
     {
       "path": "scripts/match_tasks.py",
-      "sha256": "a6061417c7d78901fd5f895d3b86830307be086a3a2132b6588801c8de605b43"
+      "sha256": "24d8a2cbc9a754b5ae280eba638eadb1833789b2e6d8e0bd96915c60016a8463"
     },
     {
       "path": "scripts/query_models.py",
-      "sha256": "51126002cee07172e12dec906f6eef3dcace1ebcf5c64043cb1fbb07f604aab5"
+      "sha256": "4e2c04589bf38629152711f901b54f22b7fae52ef94becf5a4f49f878bc7446f"
     },
     {
       "path": "scripts/validate_model_contract.py",
@@ -26,7 +26,7 @@
     },
     {
       "path": "assets/task-routes.json",
-      "sha256": "088f9dc9b080397011dc52009de38cc9f844857df9419036822c56cf61e71fc5"
+      "sha256": "43f5adca7ab703287b5c427947027fadf1b05fb2b133820da7ad14618a4adb59"
     },
     {
       "path": "assets/catalog.json",
@@ -43,6 +43,10 @@
       "sha256": "bd3789e8ba1d8d5d14b138a735368bd77e892231dda15f301f1aa1c5c3755940"
     },
     {
+      "path": "tests/test_practice_tasks.py",
+      "sha256": "f83a2d92de8c2ab1e421ac4a67b055d186f8385779a0a8d17edbabd10226f546"
+    },
+    {
       "path": "tests/test_query_models.py",
       "sha256": "25847f475e0810ecb77ab4fb37519ab00473654483a2d9fcaf4dcfdbd2fe9290"
     },
@@ -51,7 +55,7 @@
       "sha256": "775db13c7a04dfa5a3a45912f19df66c2b32dc941290bf0366f548a87844e15f"
     }
   ],
-  "previous_report_sha256": "5aa0d13e3df4a447f7fca88d9808fbdd681c26a16c0df92b02d71db13be2d49e",
+  "previous_report_sha256": "4f8ff4a70d11d5e8df70a3de70c89cba3573c514e2787af5bd0c18b1b3f3b200",
   "matlab_status": "NOT_EXECUTED",
   "real_case_reproduced": false
 }

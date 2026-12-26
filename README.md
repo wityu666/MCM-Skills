@@ -10,6 +10,11 @@
 | 需要判断假设和数据限制 | [2025、2026 年 A–C 六道历史题示例](skills/mcm-method-retriever/references/contest-cases.md) |
 | 需要可运行的样例 | [Python 和 MATLAB 接口](skills/mcm-modeling-library/references/reference-examples.md)，覆盖弱形式方程辨识、电池截止、时空运输、份额反推、尾部风险、预测盒和稳健成本 |
 | 比较近期预测模型与简单基准 | [按可知时间回测](skills/mcm-modeling-time-series/references/chronos-check.md)，默认本地基准，可选 Chronos-3 Tiny。TabPFN-4 提供选型指南，未运行其托管服务 |
+| 报警是否真有用，联动窗口会不会重复算命中 | [事件去重与阈值复核](skills/mcm-result-verifier/references/event-alerts.md)，验证组定阈值，整组留出，比较同等提示预算 |
+| 要交区间、分类、占比或首次获奖概率 | [指标与分母核查](skills/mcm-result-verifier/references/forecast-evaluation.md)，含 Python 和 MATLAB 函数 |
+| 训练中遇到模型失效或旧年份计页不同 | [五题复盘](skills/mcm-method-retriever/references/practice-lessons.md)和[历史分段计页](skills/mcm-suite/references/practice-pages.md) |
+| 优化策略贴近约束边界，或整数预测加总错误 | [固定方案的联合扰动和整数决策表](skills/mcm-modeling-optimization/references/decision-checks.md) |
+| 两种语言可能抄错同一个公式或样本数 | [从真实 CSV 复算并检查两版成稿](skills/mcm-result-verifier/references/reported-values.md) |
 
 ## 安装
 
@@ -66,9 +71,11 @@ python3 skills/mcm-modeling-time-series/scripts/forecast_check.py skills/mcm-mod
 ```sh
 python3 skills/mcm-modeling-library/scripts/match_tasks.py --root "$MCM_PROJECT" --brief
 python3 skills/mcm-modeling-library/scripts/match_tasks.py --facts
+python3 skills/mcm-modeling-library/scripts/match_tasks.py --outputs
+python3 skills/mcm-result-verifier/scripts/event_alerts.py skills/mcm-result-verifier/assets/alerts-demo.json
 ```
 
-匹配工具有 36 类任务提示和 41 项可选前提。按实际输入填写，未知前提保持待核。看到“整车”时核对车次和满载规则，遇到“故障情景但没有概率”时逐情景比较，遇到“只用给定数据”时核实外部先验是否允许。工具只筛选候选，仍要逐问确定数据、假设和验证边界。
+匹配工具有 83 类任务提示、59 种可选输出类型和 68 项可选前提。保留英文原题，在 `structure` 用一句话说明要估计、安排或检验的量，需要时给出 `output_types`。工具按输出交替列出可比较候选。逐问核对原文、假设、许可与验证边界。纯摘要与信件不套模型。已明确依赖的敏感性分析能复用上游路线，仍须确认上游实际模型。没有可靠的专用机理时应报告缺口。
 
 | 阶段 | 技能 |
 |---|---|

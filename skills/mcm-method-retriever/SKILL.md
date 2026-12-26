@@ -5,6 +5,8 @@ description: "根据 MCM A、B、C 题的结构与数据匹配 baseline 和候�
 
 # MCM 方法匹配
 
+长题先查 `match_tasks.py --outputs`，把每问交付量与具体类别对齐。先用题干单独筛一次，再复核重述后多出和消失的路线。词面命中不足、前提冲突或清单以诊断卡为主时，回到数学关系。缺专用机理时注明缺失的方程及验证数据。参阅[历年试用中的反例](references/practice-lessons.md)。
+
 先读 [共享合同](../mcm-suite/references/contracts.md)；[问题到模型协议](../mcm-modeling-library/references/problem-to-model-protocol.md) 按当前疑问读对应节。从真实任务及数据边界抽取问题签名；需要模式匹配时再读 [原创方法卡](references/pattern-cards.md)，只选与当前任务有关的卡。默认先给可行动简报，可用 [简报模板](../mcm-modeling-library/assets/model-selection-brief.md)；[任务—方法旁表](../mcm-modeling-library/assets/task-method-analysis.json) 仅在详细机器交接确有需要时使用，它引用现有合同，不另造冻结链或新必填要求。
 
 ## 前置

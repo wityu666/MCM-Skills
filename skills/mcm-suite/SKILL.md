@@ -5,6 +5,8 @@ description: 协调 MCM 美赛 A、B、C 题的选题、建模、数据检索、
 
 # MCM 美赛技能集入口
 
+历年实战先保留题面与数据副本。按对应题面拆出可验收的量和单独沟通任务，用[输出类型和数学重述](../mcm-modeling-library/references/task-screening.md)逐问筛选。先锁模型、基准和验证口径，再看评估结果，保留负结果。复用同一测试段的改动属于事后诊断。可按[实测反例](../mcm-method-retriever/references/practice-lessons.md)补做独立检验。历史题的分段页数见[练习计页](references/practice-pages.md)，正式比赛仍走年度终审。
+
 中文协作，给用户完整中文与英文两版论文；英文版用于正式提交，中文版供阅读和复核，两版同结构、同模型、同结果。遵循[双语交付约定](../mcm-paper-writer/references/bilingual-delivery.md)及用户当前数据、路线与已有授权。A 连续、B 离散、C 数据洞察是初始标签，真实题设决定模型。本套件仅处理 MCM A–C；正式提交要求依据当年 COMAP 规则与当前题设。
 
 模型、方法检索与论文行文支持使用本套件的 `mcm-modeling-*` 兄弟技能；所有技能调用与本地资源引用都在同一 MCM 安装包内解析。

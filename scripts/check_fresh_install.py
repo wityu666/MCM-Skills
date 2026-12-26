@@ -97,6 +97,22 @@ def check_fresh_install():
         first = json.loads(seasonal.stdout)['rows'][0]
         if (first['last_known'],first['target_step'],first['seasonal']) != (7,9,24):
             raise ValueError('Installed forecast did not respect the publication delay')
+        output_map = subprocess.run([
+            sys.executable, '-B', str(destination / 'mcm-modeling-library/scripts/match_tasks.py'),
+            '--outputs'], cwd=temp, check=True, capture_output=True, text=True)
+        declared = json.loads(output_map.stdout)
+        if (declared['future_event'][0]['topic'] != 'event-warning' or
+                declared['first_occurrence'][0]['topic'] != 'first-occurrence'):
+            raise ValueError('Installed output map confuses event alerts and first events')
+        verifier = destination/'mcm-result-verifier'
+        alerts = subprocess.run([
+            sys.executable, '-B', str(verifier/'scripts/event_alerts.py'),
+            str(verifier/'assets/alerts-demo.json')], cwd=temp, check=True,
+            capture_output=True, text=True)
+        scored = json.loads(alerts.stdout)
+        if (scored['validation']['cutoff'] != .7 or scored['test']['hits'] != 0
+                or scored['test']['false_alarms'] != 1 or scored['test']['missed'] != 1):
+            raise ValueError('Installed event evaluator lost the held-out failure')
         preflight = subprocess.run([
             sys.executable, '-B', str(destination / 'mcm-suite/scripts/audit_bilingual_delivery.py'),
             '--root', str(workspace), '--review', 'verification/bilingual_review.json',
@@ -111,7 +127,8 @@ def check_fresh_install():
             raise ValueError('Empty bilingual workspace did not report controlled missing evidence')
     return {'status': 'PASS', 'scope': 'TEMPORARY_FRESH_INSTALL_AND_READBACK',
             'modules': len(EXPECTED_SKILLS), 'precheck': initial['status'],
-            'identical_reinstall': 'REUSED', 'installed_cli_checks': 5,
+            'identical_reinstall': 'REUSED', 'installed_cli_checks': 7,
+            'output_types': len(declared), 'event_alerts': 'PASS',
             'forecast_calendar': 'PASS', 'four_task_screening': 'PASS',
             'bilingual_workspace': 'INITIALIZED', 'empty_delivery': 'REJECTED'}
 

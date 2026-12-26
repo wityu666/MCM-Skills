@@ -6,6 +6,7 @@
 python3 scripts/match_tasks.py --root "$MCM_PROJECT"
 python3 scripts/match_tasks.py --root "$MCM_PROJECT" --brief
 python3 scripts/match_tasks.py --facts
+python3 scripts/match_tasks.py --outputs
 python3 scripts/query_models.py --id disc-time-expanded-flow --full
 ```
 
@@ -22,6 +23,28 @@ python3 scripts/query_models.py --id disc-time-expanded-flow --full
 `dependencies` 中可以给任务 ID，也可以用对象保留上游 `task_id`、`artifact`、`unit`、`as_of` 和 `uncertainty`。同一份数据支撑两问不意味着两问串行。循环会单列在 `coupled_tasks` 中，需判断是否应联立求解、按期反馈或修正任务 ID。`affected_if_changed` 列出所有下游任务，结合真实字段变化决定重算范围。
 
 ## 如何使用可选前提
+
+优先明确需要给出的量。保留英文请求和具体交付，在 `structure` 写一句数学重述，不放算法名、结论和未确认事实。必要时填 `output_types` 字符串数组，可用值由 --outputs 列举。从原题抽取的标签只补充结构线索。保留空数组是合理的，遇到专用机理缺口不要为命中硬贴标签。一个任务的多个输出可以分别验收时应拆开。
+
+| 题面真正要交付的量 | 可选输出类型 |
+|---|---|
+| 状态轨迹、首次触底、空间分布 | stock_trajectory、threshold_time、spatial_field |
+| 地点选择、下一事件位置、轨迹估计 | facility_sites、region_of_future_event、location_trajectory |
+| 每人或每时段指派、三维分箱、库存与费用 | finite_assignment、time_slots、packed_coordinates、cost_and_flow |
+| 服务过程、最少设施、多个目标 | operating_performance、minimum_units、multiple_objectives |
+| 总量预测、计数率、区间、事件风险 | numerical_forecast、count_rate、uncertainty_band、future_event |
+| 各档占比、单项占比的影响因素、标签与泛化 | category_shares、explanatory_share、class_label、generalization |
+| 有待识别的量、组间差异、仅描述其他发现 | unknown_parameters、between_group_effects、descriptive_evidence |
+| 首次发生、干预效应、总量不变的构成变化 | first_occurrence、intervention_effect、fixed_budget_comparison |
+| 变量关系、监测指标、同口径策略比较 | association_patterns、monitoring_measures、strategy_comparison |
+
+首次获奖、首购等问题先识别截至起点尚未发生事件的主体。明确参与状态、历史覆盖和分组变化。只有需在流式记录中反复决定是否发报的任务才使用 future_event。题面说“可能由某措施导致”时，要求独立的实施对象、时间和同期间对照证据。缺这些条件时保留条件差额，不能用相关系数补因果解释。
+
+已有明确上游的敏感性分析会附上直接来源 `upstream_task`，只考虑上游首条可用结构路线。事实、外发授权和已拒绝卡片不会从上游复制。实际采用的模型仍须回查模型合同。不进入循环依赖或纯文稿任务推断。若清单为空或只有辅助、对照项，说明缺少的机理、参数或可识别证据，再决定可回答的范围。未知物理领域不一定被自动识别。
+
+查看 `comparison_order` 后，仍须检查每条原始路线。将“达到一个临界条件所需的时间”写作 threshold_time，将“哪些主体会从无到有”写作 first_occurrence。把设施的决策选址与未知事件地点的统计预测分开。纯描述任务可以只给分组图和有分母的观察，无需为了得到推荐清单加上不相干的计算。
+
+例如同一份日报既要预测下一月的总量，又要预测构成并分级，先拆成总量、组成、类别三问，分别用相同提前期、同一分母下的历史组成和训练内众数作基准。只在第三问实际消费第二问时声明依赖。报告和建议单独作为 communication。参阅[评估规则](../../mcm-result-verifier/references/forecast-evaluation.md)。
 
 只登记能用本题证据支撑的 `method_facts`。已确认写 true，已否定写 false，未知写 null 或省略。在 `decisions`、题面定位或来源表保留判断依据。程序不会从 A、B、C 字母、模型名称、检索命中或安装状态推断数据许可。用 `--facts` 查看字段解释。
 
@@ -46,6 +69,8 @@ python3 scripts/query_models.py --id disc-time-expanded-flow --full
 | 输出字段 | 如何使用 |
 |---|---|
 | `matched`、`patterns` | 仅标出触发词及 P01–P12 教学模式。检查语境和否定词，原题优先。 |
+| `comparison_order` | 各路线轮流提供基准或主候选，前提待核者保留缺项。只供检索、对照、诊断及排除项不作主候选。 |
+| `knowledge_gaps` | 已识别的专用机理缺口。通常不自动给优先比较顺序。有明确上游的逐段损耗分析可列条件递推，必须另核传递关系。空数组不保证资料齐备。 |
 | `baseline`、`first_check`、`fallback` | 先核输入与硬约束，再决定是否执行小例。未执行的检查仍待执行。 |
 | `REVIEW` | 目前没有触发已登记的排除项。仍须读卡、查假设与核验实际环境。 |
 | `CONDITIONAL`、`REJECTED` | 分别查看 `missing` 和 `failed`。已否定的前提优先于缺项。 |

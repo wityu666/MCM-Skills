@@ -5,6 +5,8 @@ description: "整合 MCM A–C 同一冻结版本的结果、英文论文及逐�
 
 # MCM 终审与交付
 
+历年题按当年题面核正文和专项页。单独的[练习计页报告](../mcm-suite/references/practice-pages.md)只能支持其声明的数字，不能替代正式终审。
+
 先读[交接合同](../mcm-suite/references/contracts.md)和[年度规则](../mcm-suite/references/official-rules.md)。这是内部终审，不是 COMAP 接收或获奖判定。只审 MCM A–C，训练/复现模式不虚构 Control Number、赛时截止或接收凭证。
 
 使用 [$mcm-modeling-paper-writing](../mcm-modeling-paper-writing/SKILL.md) 的[论证协议](../mcm-modeling-paper-writing/references/narrative-protocol.md)审查同版本论文的意思与证据。历史获奖身份、结构完整、文字流畅或语言静态预检均不判定本稿数学通过。

@@ -1,0 +1,46 @@
+{
+  "horizon": 4,
+  "cooldown": 4,
+  "cap": 2,
+  "thresholds": [
+    0.3,
+    0.5,
+    0.7
+  ],
+  "validation": [
+    {
+      "group": "A",
+      "at": 1,
+      "p": 0.4,
+      "hit_at": null,
+      "observed_until": 5,
+      "terminal": false
+    },
+    {
+      "group": "A",
+      "at": 3,
+      "p": 0.8,
+      "hit_at": 6,
+      "observed_until": 7,
+      "terminal": false
+    }
+  ],
+  "test": [
+    {
+      "group": "B",
+      "at": 1,
+      "p": 0.6,
+      "hit_at": 4,
+      "observed_until": 5,
+      "terminal": false
+    },
+    {
+      "group": "B",
+      "at": 5,
+      "p": 0.8,
+      "hit_at": null,
+      "observed_until": 9,
+      "terminal": false
+    }
+  ]
+}

@@ -16,6 +16,8 @@
 
 ## 问题与模型
 
+任务可附 `kind`、`source_anchor`、`structure`、`output_types` 和 `method_facts`。见[逐问筛选](../../mcm-modeling-library/references/task-screening.md)。先保留原文、数据限制和验收，再由分析者用明确的目标量补充可选输出类型。模型采用、冻结版本、求解证据和评估证据彼此区分。
+
 `contracts/problem.json`：`schema_version,status:DRAFT|FROZEN|STALE,freeze_id,statement_files:[{path,sha256}],tasks:[{id,request,deliverables,acceptance,dependencies}],problem_specific_requirements,unresolved,decisions`。题设memo/letter等专项输出也列任务。影响目标/解释的缺项先解决或明示假设；无关缺项不阻碍分析。
 
 `contracts/model.json`：`schema_version,status:DRAFT|FROZEN|STALE,freeze_id,problem_sha256,assumptions:[{id,text,type,evidence,sensitivity}],models:[{task_id,baseline,variables,equations,constraints,objective,method,parameters,outputs}],verification_plan,decisions,fallback`。`type`区分事实/文献参数/建模假设/情景；约定单位、时间范围、目标方向、容差。problem_sha256引用实际问题合同字节。

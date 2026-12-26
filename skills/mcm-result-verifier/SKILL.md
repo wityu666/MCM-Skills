@@ -5,6 +5,8 @@ description: 对 MCM A、B、C 题的冻结 Python 或 MATLAB 结果做风险定
 
 # MCM 结果复核
 
+预测任务先按[区间、组成、分类与首次事件检查](references/forecast-evaluation.md)核对可见时点和分母。可用[评分函数](scripts/forecast_scores.py)从逐行真值与预测重新计算。若有预警行动，再读[按事件评分](references/event-alerts.md)，运行[预警工具](scripts/event_alerts.py)。把重复提示、随访不足、零分母和提醒预算分开。测试失利时保留原表，再以未参与调参的批次验证修订。
+
 用中文协作，复核证据支持同一冻结结果的完整中英两版论文。复核检查答案、约束和结论；重复运行同一脚本只能说明可复现，不能单独证明模型或实现正确。不强制用 Python 和 MATLAB 分别重写验证实现、固定轮次或全量跨设备重跑。
 
 ## 前置与输入
@@ -30,6 +32,8 @@ description: 对 MCM A、B、C 题的冻结 Python 或 MATLAB 结果做风险定
 若复现性本身不确定，按清单在新进程重跑并比较字段与关键值；随机/跨环境差异按事前容差和分布解释。排名、方案选择或可行性改变属于结论差异，不能只用浮点容差消解。
 
 ## 真实文件数值追踪
+
+登记值与来源一致后，另核两种语言的实际成稿。用[数字表达式核对](scripts/verify_reported_values.py)从 CSV 重算指定样本数、计数或总和，依次审查正文、摘要或简单算式。见[输入及边界](references/reported-values.md)。没有登记的公式项和图中文字仍需查看。
 
 使用 [verify_numeric_bindings.py](scripts/verify_numeric_bindings.py) 从实际 CSV/JSON 结果读取数字并比较登记值：
 

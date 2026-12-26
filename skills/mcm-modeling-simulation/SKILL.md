@@ -5,6 +5,10 @@ description: "为 MCM A、B、C 题定义随机机制与决策时间，按分布
 
 # MCM 随机仿真
 
+对单次服务的事件轨迹可用 [Python](scripts/check_operations.py) 的 operation_window(arrival, release, departure, start, stop)，或 [MATLAB](scripts/check_operations.m) 的 check_operations([arrival, release, departure], startTime, stopTime)。每行按同一对象对齐到达、放行和离开，缺少的后续事件分别传 None 或 NaN。按左闭右开窗口计数，期初和期末取边界时刻事件之前，峰值取同时事件处理之后。Python 的 paired_changes 用同一随机种子键配对。多次访问或转站另建事件台账。
+
+对关口、排队或流程改造，先对齐进入时点、服务、放行、完整路径和统计出口。相同输入配对，另用新种子评价。每次核期初存量加进入减退出等于期末存量。比较总量相同的平稳和集中输入，记录峰值、尾部等待与未完成量，撤掉对候选最有利的机制再测一次。参考[模拟试验](../mcm-method-retriever/references/practice-lessons.md)。
+
 本技能用于 MCM A、B、C 题的赛时建模、历年题训练与指定材料复现。默认中文协作，完整中英两版论文交付沿用 `mcm-suite` 约定，英文版用于正式提交；Python 与 MATLAB 按当前主路线选择；年度规则、数据许可、冻结与交付由 `mcm-suite` 及当前题目合同负责。
 
 先读 [共享合同](../mcm-modeling-library/references/contracts.md)，再按任务需要从 [模型卡](references/cards.json) 选择，不一次加载全部14卡。Monte Carlo/方差缩减、observed Markov/MDP、MCMC/MH/Gibbs、事件、开放/有限源/有限容量队列、元胞/Brownian/主体。HMM主卡在machine-learning。

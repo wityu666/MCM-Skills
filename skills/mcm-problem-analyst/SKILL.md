@@ -5,6 +5,8 @@ description: "拆解 MCM A、B、C 题，核验题面与附件、当年规则、
 
 # MCM 问题分析
 
+遇到英文长题干，保留每问原文和页码。先用一句中文写出对象、交付量、约束和可见时间，再查[按输出拆题](../mcm-modeling-library/references/task-screening.md)。将重述记入可选的 `structure`，能区分时按实际交付填写 `output_types`。待核条件只写入 `method_facts`，不要由输出类型推断。分别验收预测、决策、反事实、误差和专项文稿。
+
 先读 [共享合同](../mcm-suite/references/contracts.md)，以其中的字段、状态和目录约定交接；[问题到模型协议](../mcm-modeling-library/references/problem-to-model-protocol.md) 按当前疑问读对应节，不默认加载或复述全部教学。本模块输出题目要求与输入边界，不提前把候选算法当成已采用模型。默认先交紧凑可行动简报，可按需用 [简报模板](../mcm-modeling-library/assets/model-selection-brief.md)；[任务—方法旁表](../mcm-modeling-library/assets/task-method-analysis.json) 仅在跨阶段/多人交接需要详细分析时使用，引用现有任务ID与合同哈希，不另建冻结状态，也不成为新必填表。
 
 ## 前置与范围

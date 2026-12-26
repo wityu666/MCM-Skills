@@ -174,8 +174,14 @@ def check_routes(skills, cards):
         if not isinstance(row, dict) or not all(has_text(row.get(k)) for k in ('id','baseline','check','fallback')):
             raise ValueError('Incomplete route definition')
         key = row['id']
-        if key in registered or not text_list(row.get('signals')):
+        if (key in registered or not text_list(row.get('signals'))
+                or len(set(row['signals']))!=len(row['signals'])):
             raise ValueError('Invalid or repeated route ' + key)
+        for field in ('unless', 'context_any'):
+            if field in row and not text_list(row[field]):
+                raise ValueError('Invalid signal filter for ' + key)
+        if set(row['signals']).intersection(row.get('context_any', [])):
+            raise ValueError('A context cue cannot repeat a trigger for ' + key)
         registered.add(key)
         if not isinstance(row.get('pattern_ids'), list) or not set(row['pattern_ids']) <= valid_patterns:
             raise ValueError('Unknown method pattern for ' + key)
@@ -196,10 +202,30 @@ def check_routes(skills, cards):
             identity = (cid, mode)
             if requirements.setdefault(identity, set(req)) != set(req):
                 raise ValueError('Inconsistent route conditions for ' + cid)
-    if not {'integer_decisions','continuous_only','continuous_mechanism','trip_rules',
+    outputs = data.get('outputs')
+    if not isinstance(outputs, dict) or not outputs:
+        raise ValueError('Missing output types')
+    for key, types in outputs.items():
+        if (not has_text(key) or not text_list(types) or not set(types) <= registered
+                or len(types)!=len(set(types))):
+            raise ValueError('Unresolved modeling output type ' + key)
+    gaps = data.get('gaps', [])
+    if not isinstance(gaps, list):
+        raise ValueError('Knowledge gaps must be a list')
+    for gap in gaps:
+        if (not isinstance(gap, dict) or not has_text(gap.get('id')) or gap['id'] in registered
+                or not has_text(gap.get('note')) or not text_list(gap.get('signals'))
+                or not text_list(gap.get('context_any'))):
+            raise ValueError('Invalid knowledge gap')
+        registered.add(gap['id'])
+    if not {'outcome_time','stable_denominators','transfer_law','pair_results',
+            'event_clock','sample_design','physical_domain','network_sites','feasible_labels',
+            'energy_model','at_risk','supported_history','identification','intervention_timing',
+            'conserved_total','simplex','ordered_history','scenario_probabilities',
+            'integer_decisions','continuous_only','continuous_mechanism','trip_rules',
             'nonnegative_edges','transfer_calendar','linearizable','divisible_flow'} <= facts.keys():
         raise ValueError('Missing condition for the task screening logic')
-    return len(registered)
+    return len(routes)
 
 
 def check_coverage(skills, cards):
@@ -439,6 +465,9 @@ def validate(root):
         if (report.get('status') != 'PASS' or not report.get('runtime','').startswith('GNU OCTAVE ')
                 or report.get('matlab_status') != 'NOT_EXECUTED' or not text_list(report.get('tests'))):
             raise ValueError('Unexpected Octave compatibility record')
+        expected_files = {p.relative_to(skills).as_posix() for p in skills.glob('mcm-*/*/*.m')}
+        if set(report['files_sha256']) != expected_files:
+            raise ValueError('Octave report must bind each bundled MATLAB file')
         for relative, expected in report['files_sha256'].items():
             path = resolve_resource(skills, relative, skills)
             if path.suffix != '.m' or digest(path) != expected:

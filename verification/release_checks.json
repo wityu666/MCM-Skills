@@ -1,10 +1,11 @@
 {
   "status": "PASS",
+  "release": "mcm-portable-1.2.0",
   "date": "2026-12-26",
-  "scope": "Self-contained MCM A-C skills. Python tests and bounded numerical references, not general suitability or contest certification.",
+  "scope": "Portable MCM A-C utilities. Regression and reference behavior only. No assertion of contest standing.",
   "models": 207,
   "skill_modules": 26,
-  "python_tests": 371,
+  "python_tests": 544,
   "python_version": "3.13.5",
   "entrypoints": [
     "scripts/validate.py",
@@ -15,45 +16,52 @@
   "matlab_runtime_status": "NOT_EXECUTED",
   "matlab_static_analysis": {
     "analyzer": "MathWorks mlint R2026a",
-    "files": 18,
+    "files": 26,
     "diagnostics": 0
   },
   "octave_compatibility": {
     "runtime": "GNU OCTAVE 11.3.0",
-    "test_groups": 9,
-    "backend": "GLPK",
+    "test_groups": 13,
+    "backend": "GLPK for LP and MIP",
     "report": "skills/mcm-modeling-library/tests/octave_compatibility.json"
   },
   "optional_inference": {
-    "chronos_3_tiny": "Synthetic CPU inference only. See skills/mcm-modeling-time-series/tests/chronos_tiny_run.json",
+    "chronos_3_tiny": "Previously verified synthetic CPU trial. See the bound time-series report. Not used for historical contest evaluation.",
     "tabpfn_4": "THEORY_GUIDE_ONLY_NO_REMOTE_INFERENCE"
   },
   "module_cases": {
     "mcm-modeling-discrete": 32,
     "mcm-modeling-evaluation": 14,
     "mcm-modeling-inverse": 9,
-    "mcm-modeling-library": 41,
+    "mcm-modeling-library": 110,
     "mcm-modeling-mechanisms": 34,
     "mcm-modeling-numerical": 13,
-    "mcm-modeling-optimization": 34,
+    "mcm-modeling-optimization": 58,
     "mcm-modeling-paper-writing": 12,
+    "mcm-modeling-simulation": 7,
     "mcm-modeling-statistics": 16,
     "mcm-modeling-time-series": 39,
-    "mcm-result-verifier": 31,
-    "mcm-suite": 50,
-    "repository": 46
+    "mcm-result-verifier": 85,
+    "mcm-suite": 64,
+    "repository": 51
   },
   "checks": {
     "skills": 26,
     "cards": 207,
-    "relative_links": 241,
+    "relative_links": 291,
     "skill_calls": 77,
     "implementation_bindings": 18,
     "evidence_bindings": 38,
-    "task_routes": 36,
+    "task_routes": 83,
     "source_records": 326,
-    "octave_files": 18
+    "octave_files": 26
   },
-  "installed_cli_checks": 5,
-  "previous_report_sha256": "5fe04cbe60bd1c81f92e01675582214c15efa85cc77f5031034fcb8e1dbf89f6"
+  "screening": {
+    "routes": 83,
+    "output_types": 59,
+    "facts": 68,
+    "known_mechanism_gaps": 5
+  },
+  "installed_cli_checks": 7,
+  "previous_report_sha256": "e9b7ed6eb4d741060fb04334624c491506a99ab76969e72f504bc4e278cdfdb6"
 }

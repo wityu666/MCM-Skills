@@ -1,6 +1,6 @@
 {
   "status": "PASS",
-  "scope": "GNU Octave compatibility only. MATLAB itself and its Optimization Toolbox backends were not run. Old test_heat_cn console labels describe the test name, not the runtime.",
+  "scope": "GNU Octave compatibility only. MATLAB itself and its Optimization Toolbox backends were not run. Previous heat test output labels are method names only.",
   "runtime": "GNU OCTAVE 11.3.0",
   "test_date": "2026-12-26",
   "backend": "GLPK for LP and MIP",
@@ -14,7 +14,11 @@
     "test_scenario_cvar",
     "test_robust_box",
     "test_forecast_baselines",
-    "test_timed_flow('glpk')"
+    "test_timed_flow('glpk')",
+    "test_event_alerts",
+    "test_forecast_scores",
+    "test_check_operations",
+    "test_stress_menu"
   ],
   "files_sha256": {
     "mcm-modeling-discrete/scripts/timed_flow.m": "d0f9a3358f92cf48c97921a1e8754a07bbdcce3ddc7cbda7bf7c9e17a4e1eee9",
@@ -29,11 +33,19 @@
     "mcm-modeling-mechanisms/tests/test_weak_sindy.m": "8be582ef6bcecc9b63d582066984009156d63122b18104cdc1ef1988c8bef794",
     "mcm-modeling-optimization/scripts/robust_box.m": "a201be8d4e81d10a7d27aa690e2e7d9a90467694d908318abdcfc4bfd956bc6c",
     "mcm-modeling-optimization/scripts/scenario_cvar.m": "9085002875156df6af4f7fd713a02fb133c9942bd1a93b42bcb8189842a1eb53",
+    "mcm-modeling-optimization/scripts/stress_menu.m": "b7706280a9473dd8190faec1ae93b90da6b3a0e50567373526a1597d271139ea",
     "mcm-modeling-optimization/tests/test_robust_box.m": "d8785d445e286fb14358461cfcae949c20358ba2781278a7bae071db52985c90",
     "mcm-modeling-optimization/tests/test_scenario_cvar.m": "b5bdac676e22091ed647cdb6a75c8794028e70f5f9636f329baf1d6f3cc7b7e7",
+    "mcm-modeling-optimization/tests/test_stress_menu.m": "1401a2f914567bae8fc9fa96b0a203e57c6055d929ae5b8949c30f5b1e12260d",
+    "mcm-modeling-simulation/scripts/check_operations.m": "143b1b2ee1be36481bc59daccddd22c10f89cfbe9d9bd424f63bf2e231ac3a51",
+    "mcm-modeling-simulation/tests/test_check_operations.m": "deb2bc906a4eba0fc42c5d8cca7983ebdd07c280403880f5a8221d5626cd0a92",
     "mcm-modeling-statistics/scripts/conformal_box.m": "45cedf1c86493b9a4297a5306a4a0bbe779709b545a2d73b3f91db0e49406b68",
     "mcm-modeling-statistics/tests/test_conformal_box.m": "d33d9a7530178cd03d46986c5440f7d57aa020edc656a54720fd78702be8d56e",
     "mcm-modeling-time-series/scripts/forecast_baselines.m": "9bfee629858732c93df7ddcd34983ac8428669850a8775023c115e97bac3c74e",
-    "mcm-modeling-time-series/tests/test_forecast_baselines.m": "f785f6ea5198efaf17a92606e855a3bd44033b54bcb11348faf734219a3f16b6"
+    "mcm-modeling-time-series/tests/test_forecast_baselines.m": "f785f6ea5198efaf17a92606e855a3bd44033b54bcb11348faf734219a3f16b6",
+    "mcm-result-verifier/scripts/event_alerts.m": "8e6f963b8fc33998fb3bc6149760543faf2da98f9619c8ea27681369e9cc2978",
+    "mcm-result-verifier/scripts/forecast_scores.m": "b985a08c06d33ef01a54da43bb5fd3c0ea1a2e040904252f45fdbfc8c99831a7",
+    "mcm-result-verifier/tests/test_event_alerts.m": "47c5e9283ee8aac5efaec89c4c392583d9df346696e4e37369c8855476515d28",
+    "mcm-result-verifier/tests/test_forecast_scores.m": "3e96ac0da4c6ad84fee03dea324fd7f77b319a6d1535f76522171c029b069f27"
   }
 }

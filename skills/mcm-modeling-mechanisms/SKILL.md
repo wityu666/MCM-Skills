@@ -5,6 +5,8 @@ description: "为 MCM A、B、C 题建立动力系统、守恒、分室、热扩
 
 # MCM 机理与动力系统建模
 
+涉及空间差异先做整体系特例，再划分区域并检验内部通量成对抵消。随容积变化用总存量求导，首次充满、溢流、切换与动作前后分别检查。均值和最大同时差分开报告。用独立积分或解析解查数值误差，参数标定另需实测。见[恒定流入练习](../mcm-method-retriever/references/practice-lessons.md)。
+
 本技能用于 MCM A、B、C 题的赛时建模、历年题训练与指定材料复现。默认中文协作，完整中英两版论文交付沿用 `mcm-suite` 约定，英文版用于正式提交；Python 与 MATLAB 按当前主路线选择；年度规则、数据许可、冻结与交付由 `mcm-suite` 及当前题目合同负责。
 
 先读 [共享合同](../mcm-modeling-library/references/contracts.md)。按任务读取 [模型卡](references/cards.json)，由守恒关系、可观测量和尺度选择模型；题型标签或现成求解器不决定机理。

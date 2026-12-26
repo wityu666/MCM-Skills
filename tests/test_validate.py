@@ -28,7 +28,7 @@ def test_real_bundle_is_valid():
     assert result['counts']['cards'] == 207
     assert result['counts']['implementation_bindings'] == 18
     assert result['counts']['source_records'] == 326
-    assert result['counts']['task_routes'] == 36
+    assert result['counts']['task_routes'] == 83
 
 
 @pytest.mark.parametrize('path', [
@@ -53,6 +53,22 @@ def test_contradictory_matching_prerequisites_fail(private_package):
     next(m for m in route['methods'] if m['card']=='opt-milp')['requires'].remove('linearizable')
     p.write_text(json.dumps(data))
     assert any('Inconsistent route conditions' in e['error'] for e in validate(private_package)['errors'])
+
+
+@pytest.mark.parametrize('kind,expected',[
+    ('output','Unresolved modeling output type'),('context','Invalid signal filter'),
+    ('gap','Invalid knowledge gap'), ('duplicated','Invalid or repeated route'),
+    ('fact','Missing condition')])
+def test_broken_topic_index_is_rejected(private_package,kind,expected):
+    p = private_package/'skills/mcm-modeling-library/assets/task-routes.json'
+    data = json.loads(p.read_text())
+    if kind=='output':data['outputs']['new']=['sentinel-missing']
+    if kind=='context':data['routes'][0]['context_any']=[]
+    if kind=='gap':data['gaps'][0]['note']=' '
+    if kind=='duplicated':data['routes'][0]['signals'].append(data['routes'][0]['signals'][0])
+    if kind=='fact':del data['facts']['intervention_timing']
+    p.write_text(json.dumps(data))
+    assert any(expected in e['error'] for e in validate(private_package)['errors'])
 
 
 def test_source_level_cannot_overstate_guide(private_package):

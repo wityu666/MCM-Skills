@@ -5,6 +5,10 @@ description: "为 MCM A、B、C 题比较数学规划与随机搜索，先定义
 
 # MCM 优化与不确定性决策
 
+对固定候选的联合扰动使用余量复核的 [Python 版](scripts/stress_menu.py)或 [MATLAB 版](scripts/stress_menu.m)。对总量与子项均受限的计数，区分均值、逐项中位数和[整数决策表](scripts/coherent_counts.py)。两者的输入、公式与可验证范围见[决策检查](references/decision-checks.md)。
+
+先区分事前固定的方案、可依据当时观测调整的策略和已知情景后重新求出的界。无概率只报告情景通过数和最小约束余量。名义方案贴边时，事先拟定同预算下最大化最小余量的对照，再用未参与选择的联合扰动复核。见[固定方案与重新选优](../mcm-method-retriever/references/practice-lessons.md)。
+
 本技能用于 MCM A、B、C 题的赛时建模、历年题训练与指定材料复现。默认中文协作，完整中英两版论文交付沿用 `mcm-suite` 约定，英文版用于正式提交；Python 与 MATLAB 按当前主路线选择；年度规则、数据许可、冻结与交付由 `mcm-suite` 及当前题目合同负责。
 
 先读 [共享合同](../mcm-modeling-library/references/contracts.md)，再按任务需要从 [模型卡](references/cards.json) 选择，按需读取补充卡与公式。LP/MILP/QP/NLP、KKT、多目标、随机/模糊/鲁棒规划；GA/SA/PSO/ACO/ABC/鱼群/GP/NSGA-II以及训练/局部优化方法。
