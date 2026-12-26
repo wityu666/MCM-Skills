@@ -238,5 +238,118 @@
         "limitation": "MATLAB 本体未运行。兼容性试验单列，不能据此认定工具箱或现场数据适用。"
       }
     }
+  },
+  {
+    "id": "stat-choice-logit",
+    "name": "变长候选集的条件 Logit",
+    "family": "statistics",
+    "kind": "method",
+    "aliases": [
+      "条件选择",
+      "分组选择",
+      "单人出局",
+      "谁会淘汰",
+      "组内单选",
+      "conditional logit",
+      "choice set",
+      "single elimination",
+      "risk-set choice",
+      "grouped softmax"
+    ],
+    "purpose": "预测每个完整候选集中恰有一个对象被选中的条件概率。允许每组人数不同。",
+    "minimum_data": [
+      "逐组连续堆叠的特征、组大小和每组恰好一个事件标记。",
+      "每列在决策时点可见，训练单元与评价按所需时间或人群隔离。"
+    ],
+    "assumptions": [
+      "选择对象互斥且完备。线性相对效用适用，候选之间未观察到的相关性不显著改变赔率。",
+      "每组公共截距抵消。全常数列及强共线不能靠正则化解释为真实可识别。"
+    ],
+    "mathematics": {
+      "notation": [
+        "Xᵢ 为候选特征，g 为选择集，yᵢ 标明该组发生的唯一事件。λ>0 为岭惩罚。"
+      ],
+      "core": [
+        "pᵢ=exp(Xᵢβ)/Σⱼ∈g exp(Xⱼβ)，优化 −Σᵢyᵢ log pᵢ+λ‖β‖²/2。",
+        "梯度为 Xᵀ(p−y)+λβ。Hessian 是逐组概率加权中心化特征的二阶矩之和加 λI。"
+      ],
+      "objective_constraints": [
+        "每次以组内最大值平移，使用回溯牛顿步。梯度未达阈值就返回错误。每组至少两名候选。"
+      ]
+    },
+    "algorithm_steps": [
+      "冻结可用特征、组边界和真实预报时点。按组划分，再在训练数据编码。",
+      "用整组概率计算对数损失与多类 Brier，另报命中。平分并列第一的得分或预先规定规则。"
+    ],
+    "python": {
+      "apis": [
+        "scripts/choice_logit.py → choice_logit"
+      ],
+      "dependencies": [
+        "NumPy"
+      ],
+      "implementation_notes": [
+        "每次以组内最大值平移，使用回溯牛顿步。梯度未达阈值就返回错误。每组至少两名候选。",
+        "两个备选时由标量方程求根，另对变长小组用通用优化器复算。"
+      ]
+    },
+    "matlab": {
+      "apis": [
+        "scripts/choice_logit.m → choice_logit"
+      ],
+      "dependencies": [
+        "MATLAB 基础运算"
+      ],
+      "implementation_notes": [
+        "每次以组内最大值平移，使用回溯牛顿步。梯度未达阈值就返回错误。每组至少两名候选。",
+        "给整组所有备选加同一特征向量并打乱行次序。"
+      ]
+    },
+    "baseline": "等概率、当期单项排序、只看已知得分的条件选择模型。",
+    "verification": [
+      {
+        "check": "独立二项方程",
+        "method": "两个备选时由标量方程求根，另对变长小组用通用优化器复算。",
+        "expected": "目标和系数符合容差。"
+      },
+      {
+        "check": "组内平移",
+        "method": "给整组所有备选加同一特征向量并打乱行次序。",
+        "expected": "映回后预测不变。"
+      }
+    ],
+    "failure_modes": [
+      "把依赖当轮真实结果的反演量放入预报。",
+      "多出局拆成相互独立的单选、漏掉没被选的成员或把可变人数当固定分类标签。"
+    ],
+    "fallback": [
+      "多选改用集合似然或有证据的逐轮选择过程。无训练结果时仅展示均匀和机制基准。"
+    ],
+    "references": [
+      {
+        "title": "变长候选集的条件 Logit的定义与独立小例",
+        "source_label": "本套件独立推导，见配套脚本和同模块 tests/test_choice_logit.py 的反例。",
+        "evidence": "reference_only",
+        "checked_at": null
+      }
+    ],
+    "knowledge_level": "REFERENCE_IMPL_TESTED",
+    "reference_implementation": "scripts/choice_logit.py",
+    "implementation_evidence": {
+      "python": {
+        "status": "PASS",
+        "scope": "Penalized conditional choice on varying set sizes. Analytic binary root, independent generic optimization, relabeling, convergence guards and disjoint prediction.",
+        "report": "tests/choice_logit_evidence.json",
+        "source_sha256": "e5ef99cefaf59b9d771cc3e6c60f005ef5cd2f723a492ce91b401d8266be39c3",
+        "tests": 15,
+        "tested_at": "2026-12-26"
+      },
+      "matlab": {
+        "status": "STATIC_NOT_EXECUTED",
+        "path": "scripts/choice_logit.m",
+        "source_sha256": "795b070481a86b6a645e95a93d69a0dd8f1809df2e479228d3e3ce850bb13594",
+        "limitation": "MATLAB 本体未运行。兼容性试验单列，不能据此认定工具箱或现场数据适用。"
+      }
+    }
   }
 ]

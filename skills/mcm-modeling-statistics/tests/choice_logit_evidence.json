@@ -1,0 +1,26 @@
+{
+  "status": "PASS",
+  "scope": "Penalized conditional choice on varying set sizes. Analytic binary root, independent generic optimization, relabeling, convergence guards and disjoint prediction.",
+  "tests": 15,
+  "entrypoint": "python3 -B -m pytest -q -p no:cacheprovider --import-mode=importlib skills/mcm-modeling-statistics/tests/test_choice_logit.py",
+  "test_date": "2026-12-26",
+  "runtime": {
+    "python": "3.13.5",
+    "numpy": "2.1.3",
+    "scipy": "1.15.3"
+  },
+  "source_files": [
+    {
+      "path": "scripts/choice_logit.py",
+      "sha256": "e5ef99cefaf59b9d771cc3e6c60f005ef5cd2f723a492ce91b401d8266be39c3"
+    }
+  ],
+  "test_files": [
+    {
+      "path": "tests/test_choice_logit.py",
+      "sha256": "a4da0c19e313f000fb3cf2104b7991da9aac5ff7e5819b83ebef418b67baa292"
+    }
+  ],
+  "matlab_status": "NOT_EXECUTED",
+  "real_case_reproduced": false
+}

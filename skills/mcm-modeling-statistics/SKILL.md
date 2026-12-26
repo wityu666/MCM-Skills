@@ -5,6 +5,8 @@ description: "为 MCM A、B、C 题依据响应域、抽样结构与估计目标
 
 # MCM 统计模型与推断
 
+如果每组名单不同且仅一名对象被选，用[条件选择与整组评分](../mcm-modeling-inverse/references/rules-and-choices.md)处理组内归一。未发生、退赛或多选组须单列。解释因素时分开结果、估计隐变量和未来预报。
+
 有完整事件清单时，按[整段事件核对](../mcm-modeling-library/references/decision-kernels.md)分别列全事件与可预警事件的召回率。只有窗口标签时保留分母限制。不要把每个重叠窗口当作一次独立试验。
 
 同一对象多条记录时按真正独立的单位或同长度时间块[检查配对损失](../mcm-result-verifier/references/paired-evidence.md)。先报告原单位差和有效样本数，再给适用条件下的不确定性。若组内与总体方向相反，先核权重和人群变化。

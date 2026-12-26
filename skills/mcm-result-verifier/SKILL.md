@@ -5,6 +5,8 @@ description: 对 MCM A、B、C 题的冻结 Python 或 MATLAB 结果做风险定
 
 # MCM 结果复核
 
+遇到隐变量与可变候选集时，先分清[条件一致性与独立预测](../mcm-modeling-inverse/references/rules-and-choices.md)。稀少路线的零抽样命中要再查精确支持数。评估规则稳定性时，在同一组可行输入上同时寻找能改变结果和维持结果的两个例子。
+
 比较两个方案时，核对同一对象和可见时点。用[配对损失与留出检查](references/paired-evidence.md)分别算逐行、逐组、最差组，避免平均改善掩盖关键组损失。写入建议的改进要超过数据误差或数值误差能解释的范围。证据只能支持已测情景时保留原限定。
 
 预测任务先按[区间、组成、分类与首次事件检查](references/forecast-evaluation.md)核对可见时点和分母。可用[评分函数](scripts/forecast_scores.py)从逐行真值与预测重新计算。若有预警行动，再读[按事件评分](references/event-alerts.md)，运行[预警工具](scripts/event_alerts.py)。把重复提示、随访不足、零分母和提醒预算分开。测试失利时保留原表，再以未参与调参的批次验证修订。

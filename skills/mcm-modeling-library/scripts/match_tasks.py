@@ -205,6 +205,22 @@ def specialize(matches, outputs, text, facts, upstream):
     if 'reservation-limit' in ids and not set(outputs).difference({
             'reservation_limit','uncertain_cost','finite_assignment','service_counterfactual'}):
         matches.sort(key=lambda r:r[0]['id']!='reservation-limit')
+    if 'attendance-demand' in ids and not set(outputs).difference({
+            'reservation_limit','attendance_distribution','uncertain_cost','finite_assignment','service_counterfactual'}):
+        # Replacement seats in a booking problem do not automatically imply
+        # an inter-node network flow. Retain an explicit transportation output.
+        matches=[(r,h)for r,h in matches if not (
+            r['id']=='transport' and h==['运力'] and not cue('中转','运输','航线网络','库存'))]
+        matches.sort(key=lambda r:r[0]['id'] not in {'attendance-demand','reservation-limit'})
+    if not outputs:
+        # Match the actual output first. On an explicit multi-output task
+        # preserve the order chosen by the analyst.
+        if 'same-ballots' in ids and cue('compare','contrast','alternative','replay','对比','比较','回放','改制'):
+            matches.sort(key=lambda r:r[0]['id']!='same-ballots')
+        if 'participant-factors' in ids and cue('effect','effects','impact','influence','影响','归因'):
+            matches.sort(key=lambda r:r[0]['id']!='participant-factors')
+        if 'conditional-choice' in ids and cue('predict','forecast','probability','预测','概率'):
+            matches.sort(key=lambda r:r[0]['id']!='conditional-choice')
     preferred = {'observed-onset','observed-crossing','local-stability','population-response'}
     if facts.get('continuous_mechanism') is True:
         preferred.discard('observed-crossing')
@@ -310,7 +326,7 @@ def task_routes(task, index, cards, upstream=()):
     if kind not in ('communication', 'analysis') and facts.get('ordered_history') is True and '预测' in text:
         if not any(r['id'] in ('battery', 'forecast', 'seasonal', 'counts', 'event-warning',
                                'classification', 'future-reports', 'composition','first-occurrence',
-                               'misclassification','tracking','space-time-spread') for r, _ in matches):
+                               'misclassification','tracking','space-time-spread','conditional-choice') for r, _ in matches):
             matches += match_routes('时间序列')
     if any(r['id'] == 'shortest-negative' for r, _ in matches):
         if facts.get('nonnegative_edges') is True:
@@ -333,6 +349,12 @@ def task_routes(task, index, cards, upstream=()):
         matches = []
     topics = {rule['id'] for rule, _ in matches}
     if kind != 'communication' and (kind is not None or not communication):
+        if topics & {'votes','rank-exit','same-ballots'}:
+            gaps.append('区分由已知出局结果反演的条件一致性、独立预测和同名单规则回放。没有总量锚点只能给份额。')
+        if 'conditional-choice' in topics:
+            gaps.append('每个候选集一起封存、评分与留出。不能用当轮结果反演的特征预测当轮答案。')
+        if 'participant-factors' in topics:
+            gaps.append('在择配和存活选择下只报关联。另做去掉整列因素的跨期比较及反演误差传播。')
         if 'reservation-limit' in topics:
             gaps.append('先按售票时掌握的信息确定统一上限。分别报告净额最大、服务限制、无座概率和平均无座人数，固定成本与边际成本分列。')
         if 'calendar-action' in topics and facts.get('cost_calendar') is not True:
@@ -443,6 +465,12 @@ def task_routes(task, index, cards, upstream=()):
             if card['id'] == 'opt-lp' and facts.get('integer_decisions') is True:
                 role = 'relaxation'
             required = list(method['requires'])
+            if (card['id']=='inverse-share-bounds' and topics & {'rank-exit','same-ballots'}
+                    and not (facts.get('additive_score') and facts.get('single_elimination'))):
+                role='contrast'
+            if ('conditional-choice' in topics and card['id']=='ml-probability-calibration'
+                    and rule['id']=='conditional-choice'):
+                role='diagnostic'
             if 'calendar-action' in topics and card['id'] in ('disc-dp','sim-mdp','opt-stochastic'):
                 if facts.get('nonanticipative_law') is not True:
                     role='support_only'

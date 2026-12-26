@@ -102,6 +102,10 @@ def match_routes(query):
         if any(contains_phrase(query, term) for term in rule.get('unless', [])):
             continue
         found = [term for term in rule['signals'] if contains_phrase(query, term)]
+        if rule['id']=='rank-exit' and found and all(t in ('last two','last place')for t in found):
+            if not any(contains_phrase(query,t) for t in ('eliminated','elimination','judges save','contestant',
+                    'contestants','fan votes','bottom two','rank sum','combined rank')):
+                continue
         if rule['id']=='reservation-limit' and found and all(term in ('no shows','no show','多订') for term in found):
             if not any(contains_phrase(query, t) for t in ('capacity','reservation','reservations',
                     'show up','bookings','airline','seats','ticket','compensation','容量','限额','预约','座位','票')):
@@ -125,6 +129,9 @@ def match_routes(query):
             hits.append((rule, found))
     hits = narrow_context(hits)
     topics = {rule['id'] for rule, _ in hits}
+    if 'conditional-choice' in topics and not any(contains_phrase(query,t) for t in
+            ('time series','seasonal forecast','demand forecast','sales forecast','时间序列','销售预测','季节预测')):
+        hits = [(r,h)for r,h in hits if r['id']!='forecast']
     if 'shortest-negative' in topics:
         hits = [(rule, found) for rule, found in hits if rule['id'] != 'shortest']
     if 'integer' in topics:
@@ -182,7 +189,8 @@ def route_priority(query):
                           'space-time-spread', 'geometric-packing', 'event-frequency', 'share-association',
                           'observed-onset', 'observed-crossing', 'local-stability', 'population-response',
                           'calendar-action', 'frontier-switch', 'fixed-regret',
-                          'ordered-departures','episode-audit','reservation-limit'}:
+                          'ordered-departures','episode-audit','reservation-limit',
+                          'conditional-choice','rank-exit','participant-factors','same-ballots'}:
             specificity += 15
         if rule['id'] in {g['route'] for g in route_index()['gaps']}:
             specificity += 22

@@ -96,9 +96,382 @@
     "orthogonal_outline": "平面对象均为轴对齐矩形、圆盘或圆角矩形，计入外沿",
     "episode_list": "完整过程内所有真实事件与各可发报起点均记录，结束时点和删失可区分",
     "attendance_model": "需求上限、分状态到场概率和自愿概率有依据，组内独立或已明确这是情景假设",
-    "recourse_terms": "确认缺席、售票退款、服务和分层补救成本、名额及优先顺序"
+    "recourse_terms": "确认缺席、售票退款、服务和分层补救成本、名额及优先顺序",
+    "full_choice_sets": "每组候选完整，缺席和中途退出已单列，组成员在决策时已知",
+    "single_choice": "每个纳入拟合和评分的组恰有一人被选，未把多人或无人事件拆作独立单选",
+    "rank_rule": "有公开评分秩和观众严格次序的名次和规则，并列、方向、末位或末二的含义明确",
+    "focal_exit": "已知单一关注对象，只检验其落在末位或末二的可能性",
+    "joint_shares": "每次有一整组归一票向量，名单固定并复用同一向量，明确并列和救援假设"
   },
   "routes": [
+    {
+      "id": "conditional-choice",
+      "pattern_ids": [
+        "P05",
+        "P07"
+      ],
+      "signals": [
+        "single elimination",
+        "single exit",
+        "eliminated this week",
+        "which contestant",
+        "who will leave",
+        "who is eliminated",
+        "who will be eliminated",
+        "one winner per",
+        "conditional logit",
+        "choice set",
+        "exactly one alternative",
+        "one choice per",
+        "conditional choice",
+        "one candidate per",
+        "who gets voted off",
+        "single loser",
+        "本周出局",
+        "谁会淘汰",
+        "谁会晋级",
+        "谁会出局",
+        "单人淘汰",
+        "组内选择",
+        "每组恰好一个",
+        "条件选择模型",
+        "条件 Logit",
+        "谁被选中",
+        "从候选者中选择一名"
+      ],
+      "context_any": [
+        "estimate",
+        "predict",
+        "predicting",
+        "check",
+        "forecast",
+        "outcome",
+        "probabilities",
+        "probability",
+        "likelihood",
+        "selected",
+        "elimination",
+        "choice",
+        "preference",
+        "candidate",
+        "group",
+        "选中",
+        "预测",
+        "预报",
+        "风险",
+        "概率",
+        "当周",
+        "退出",
+        "名次",
+        "候选",
+        "似然",
+        "赛季"
+      ],
+      "baseline": "以组为单位，先用组内等概率、最低或最高公开分。锁定当时可用的选择集、输入和只能用先前组得知的系数。",
+      "methods": [
+        {
+          "card": "stat-choice-logit",
+          "requires": [
+            "full_choice_sets",
+            "single_choice",
+            "labels"
+          ]
+        },
+        {
+          "card": "ml-probability-calibration",
+          "requires": [
+            "calibration_pairs"
+          ]
+        }
+      ],
+      "check": "按组先导出完整概率向量再揭示真值。核组内和为一，报整组对数损失、Brier 和首选命中，并列预先定口径。",
+      "fallback": "多人事件须改用集合似然或有证据的连续轮次。未发生一人出局时不要填造唯一标签。"
+    },
+    {
+      "id": "rank-exit",
+      "pattern_ids": [
+        "P03",
+        "P05"
+      ],
+      "signals": [
+        "bottom two",
+        "last two",
+        "last place",
+        "judges save",
+        "rank aggregation",
+        "combined rank",
+        "rank sum",
+        "rank based",
+        "ranked last",
+        "rank scoring",
+        "possible orders",
+        "名次和",
+        "名次制",
+        "秩和计分",
+        "评委救援",
+        "末两名",
+        "倒数两名",
+        "倒二",
+        "可行票序",
+        "观众排名"
+      ],
+      "context_any": [
+        "vote",
+        "votes",
+        "fan",
+        "fans",
+        "voting",
+        "contestant",
+        "contestants",
+        "judge",
+        "judges",
+        "eliminated",
+        "elimination",
+        "judge scores",
+        "rank",
+        "ranks",
+        "评委",
+        "观众",
+        "得票",
+        "投票",
+        "淘汰",
+        "出局",
+        "排名",
+        "合成"
+      ],
+      "baseline": "固定公开名次与同分约定，先枚举小组全部票序。只知道淘汰人时，末位与末二成员资格是两种条件。",
+      "methods": [
+        {
+          "card": "inverse-rank-support",
+          "requires": [
+            "rank_rule",
+            "focal_exit"
+          ]
+        },
+        {
+          "card": "inverse-identifiability",
+          "requires": []
+        }
+      ],
+      "check": "逐个关注名次计算可行排列数。全体末位支持和为 n!，末二和为 2n!。并列顺序改变时重算。",
+      "fallback": "抽样零命中不能代替无解证明。多人淘汰、决赛完整顺序和未确认并列需另建约束。"
+    },
+    {
+      "id": "same-ballots",
+      "pattern_ids": [
+        "P05",
+        "P11"
+      ],
+      "signals": [
+        "percentage and rank",
+        "percentage or rank",
+        "rank and percentage",
+        "rank and percent",
+        "rank versus percentage",
+        "combining rules",
+        "combine judge",
+        "voting methods",
+        "vote aggregation",
+        "alternative voting",
+        "relative weights of votes",
+        "same votes",
+        "same ballots",
+        "vote vectors",
+        "judge and fan",
+        "fan and judge",
+        "名次和百分比",
+        "名次与百分比",
+        "名次法与百分比法",
+        "合并规则",
+        "计分方式",
+        "投票机制",
+        "投票制度",
+        "同一票向量",
+        "评委救援",
+        "裁判和观众",
+        "比重变化"
+      ],
+      "context_any": [
+        "vote",
+        "votes",
+        "ballots",
+        "voting",
+        "fan",
+        "fans",
+        "judge",
+        "judges",
+        "aggregation",
+        "voters",
+        "contestants",
+        "elimination",
+        "评委",
+        "观众",
+        "票数",
+        "选手",
+        "得票",
+        "投票",
+        "淘汰"
+      ],
+      "baseline": "固定实际名单和同一组完整份额，分别按名次、百分比及可说明的救援规则重排。先检查等权与两端，再明确提案的代价。",
+      "methods": [
+        {
+          "card": "inverse-vote-replay",
+          "requires": [
+            "joint_shares"
+          ]
+        },
+        {
+          "card": "inverse-identifiability",
+          "requires": []
+        },
+        {
+          "card": "opt-multiobjective",
+          "requires": []
+        }
+      ],
+      "check": "一人淘汰核身份，多人核集合，决赛核冠军与全序。按赛季分母汇总，不把已条件化的命中当外推验证。",
+      "fallback": "无法观察改制后的后续名单时，只作单轮反事实。分开可行性、先验假设与实证。"
+    },
+    {
+      "id": "participant-factors",
+      "pattern_ids": [
+        "P05",
+        "P11"
+      ],
+      "signals": [
+        "pro dancers",
+        "professional partner",
+        "pro dancer",
+        "ballroom partner",
+        "professional dancers",
+        "celebrity characteristics",
+        "industry and age",
+        "age and industry",
+        "age industry",
+        "partner effects",
+        "effect of partner",
+        "individual and group effects",
+        "partner contribution",
+        "舞伴",
+        "职业搭档",
+        "选手特征",
+        "行业年龄",
+        "年龄和职业",
+        "年龄与行业"
+      ],
+      "context_any": [
+        "effects",
+        "effect",
+        "relative impact",
+        "influence",
+        "explain",
+        "impact",
+        "differ",
+        "scores",
+        "performance",
+        "placement",
+        "placements",
+        "votes",
+        "outcome",
+        "results",
+        "影响",
+        "分析",
+        "差异",
+        "评分",
+        "结果",
+        "成效",
+        "表现",
+        "淘汰",
+        "名次"
+      ],
+      "baseline": "把最终成绩、公开评分与反演变量分开，按实际组别检查重复选手、搭档、赛季与稀少类别的支持量。",
+      "methods": [
+        {
+          "card": "stat-mixed-effects",
+          "requires": [
+            "grouping",
+            "panel"
+          ]
+        },
+        {
+          "card": "stat-ridge",
+          "requires": [
+            "labels"
+          ]
+        },
+        {
+          "card": "stat-bootstrap",
+          "requires": [
+            "resampling_units"
+          ]
+        }
+      ],
+      "check": "按独立批次留出，删去一个特征组再比较。若输入来自反演，每次传入同一整组向量并更换先验。",
+      "fallback": "非随机分配时只述条件关联。配对稀少或方向随先验改变时不作因果或人员排名。"
+    },
+    {
+      "id": "attendance-demand",
+      "pattern_ids": [
+        "P05",
+        "P11"
+      ],
+      "signals": [
+        "reservations",
+        "bookings",
+        "attendance",
+        "arrival rate",
+        "show up",
+        "ticket holders",
+        "demand model",
+        "到场概率",
+        "到场人数",
+        "到场率",
+        "出勤率",
+        "预订量",
+        "订票",
+        "售票量",
+        "预约需求"
+      ],
+      "context_any": [
+        "revenue",
+        "conditional demand",
+        "no shows",
+        "show rate",
+        "capacity limit",
+        "who arrives",
+        "unserved",
+        "overbook",
+        "available seats",
+        "票款",
+        "购票",
+        "未到",
+        "超额",
+        "空座",
+        "分流",
+        "销售",
+        "运力",
+        "接待能力",
+        "取消率",
+        "需求上限"
+      ],
+      "baseline": "先把潜在需求、已售名额和到场者分开。比较固定需求、独立到场与共同冲击下的条件分布。",
+      "methods": [
+        {
+          "card": "opt-reservation-menu",
+          "requires": [
+            "attendance_model",
+            "recourse_terms",
+            "scenario_probabilities"
+          ]
+        },
+        {
+          "card": "sim-events",
+          "requires": []
+        }
+      ],
+      "check": "识别售罄导致的需求截断。比较先按条件算尾概率与先混合到场率的差别。核替代服务和退款成本。",
+      "fallback": "参数缺失时报告条件菜单。若共享出行者仍相关，改用成组到场或逐组情景。"
+    },
     {
       "id": "plane-heat",
       "pattern_ids": [
@@ -6705,7 +7078,17 @@
         "scenario comparison",
         "scenario analysis",
         "outage scenario",
-        "without probabilities"
+        "without probabilities",
+        "under alternative conditions",
+        "under different conditions",
+        "compare the chosen rule",
+        "service safeguard",
+        "service guardrails",
+        "stress the chosen policy",
+        "不同运营条件",
+        "既定方案压力测试",
+        "服务保障线",
+        "服务限制下的方案"
       ],
       "baseline": "同一事前方案逐情景核算成本、延迟和可行性，逐项列差额及最坏值。",
       "methods": [
@@ -7195,6 +7578,21 @@
     ],
     "reservation_limit": [
       "reservation-limit"
+    ],
+    "single_choice_probability": [
+      "conditional-choice"
+    ],
+    "rank_exit_support": [
+      "rank-exit"
+    ],
+    "rule_replay": [
+      "same-ballots"
+    ],
+    "participant_effects": [
+      "participant-factors"
+    ],
+    "attendance_distribution": [
+      "attendance-demand"
     ]
   }
 }

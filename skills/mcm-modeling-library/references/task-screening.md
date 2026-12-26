@@ -106,6 +106,8 @@ python3 scripts/query_models.py --id disc-time-expanded-flow --full
 
 ## 常见误配
 
+- 候选数逐周改变时，`single_choice_probability` 需 `full_choice_sets`、`single_choice` 和有效训练标签。仅含一人的已知退出资格用 `rank_exit_support`，核 `rank_rule` 与 `focal_exit`。保持同一组输入比较计分方式用 `rule_replay` 和 `joint_shares`，跨组因素分析另标 `participant_effects`。见[四个任务的区别](../../mcm-modeling-inverse/references/rules-and-choices.md)。
+
 - 优先服务和排班共存时先按时间重放。若行程有固定先后，`ordered_starts` 要核 `ordered_motion` 与 `shift_invariant`。不能从“顺序”一词直接推出相邻约束充分。
 - 统一预约上限可用 `reservation_limit`，受 `attendance_model`、`recourse_terms` 与 `scenario_probabilities` 三项制约。两段式决策不可在看见当日到场人数后回改预售数量。
 - `timed_actions` 要核 `ordered_history`、`cost_calendar` 与 `switching_account`。另有 `nonanticipative_law` 证明当时可用的状态转移时才把动态规划列为主方案。

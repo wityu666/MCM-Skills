@@ -119,5 +119,226 @@
       }
     },
     "reference_implementation": "scripts/share_bounds.py"
+  },
+  {
+    "id": "inverse-rank-support",
+    "name": "合并名次下的精确排序计数",
+    "family": "inverse",
+    "kind": "method",
+    "aliases": [
+      "末两名",
+      "评委救援",
+      "合并名次",
+      "排名制可行性",
+      "rank support",
+      "bottom two",
+      "last-place permutations",
+      "judges save"
+    ],
+    "purpose": "观察一个对象出局时，计算使该对象排在合成末位或末二的观众严格排序数，保留各个可能观众名次的计数。",
+    "minimum_data": [
+      "裁判名次含并列约定，关注对象，合成同分打破规则，2 至 18 个候选。"
+    ],
+    "assumptions": [
+      "输入名次越小越优，裁判名次为整数或半整数，观众无并列。按名次和比较。",
+      "救援只要求出局者属于末二，未假设具体救谁。"
+    ],
+    "mathematics": {
+      "notation": [
+        "n 个对象，t 为关注对象的观众名次。aᵢ 为比其合成成绩好的可用名次数，按升序排列。"
+      ],
+      "core": [
+        "固定 t 后，各对手较好的可用名次构成嵌套前缀。依次分配得到末位排列数 Lₜ=∏ᵢ max(0,aᵢ−i+1)。",
+        "令 Lₜ,₋ᵢ 为免除第 i 人限制的排列数。末二排列数为 Σᵢ Lₜ,₋ᵢ−(n−2)Lₜ。末位在总和内被重复计算 n−1 次，倒数第二只出现一次。"
+      ],
+      "objective_constraints": [
+        "分名次求和。只有严格排序等可能时，计数除以 n! 才是该假设下的概率。兼容范围限制 n≤18。"
+      ]
+    },
+    "algorithm_steps": [
+      "核名次方向和打破并列办法，针对每个候选观众名次重新计算允许集合。",
+      "记录零支持、正支持、可行观众名次和允许救援的影响。"
+    ],
+    "python": {
+      "apis": [
+        "scripts/rank_support.py → rank_support"
+      ],
+      "dependencies": [
+        "Python 标准库"
+      ],
+      "implementation_notes": [
+        "分名次求和。只有严格排序等可能时，计数除以 n! 才是该假设下的概率。兼容范围限制 n≤18。",
+        "逐个排列排序，分别核首选观众和首选评委。"
+      ]
+    },
+    "matlab": {
+      "apis": [
+        "scripts/rank_support.m → rank_support"
+      ],
+      "dependencies": [
+        "MATLAB 基础运算"
+      ],
+      "implementation_notes": [
+        "分名次求和。只有严格排序等可能时，计数除以 n! 才是该假设下的概率。兼容范围限制 n≤18。",
+        "依次把每个人视为出局者，汇总末位和末二计数。"
+      ]
+    },
+    "baseline": "小规模枚举全部严格排列，对照是否能解释已观察到的淘汰。",
+    "verification": [
+      {
+        "check": "独立枚举",
+        "method": "逐个排列排序，分别核首选观众和首选评委。",
+        "expected": "逐名次计数完全相同。"
+      },
+      {
+        "check": "全体守恒",
+        "method": "依次把每个人视为出局者，汇总末位和末二计数。",
+        "expected": "分别为 n! 和 2n!。"
+      }
+    ],
+    "failure_modes": [
+      "用抽样零命中宣布不可能。",
+      "把末二当作确认被救或确切票数。"
+    ],
+    "fallback": [
+      "多出局、决赛完整排序和非严格票序须单独重建约束。"
+    ],
+    "references": [
+      {
+        "title": "合并名次下的精确排序计数的定义与独立小例",
+        "source_label": "本套件独立推导，见配套脚本和同模块 tests/test_rank_support.py 的反例。",
+        "evidence": "reference_only",
+        "checked_at": null
+      }
+    ],
+    "knowledge_level": "REFERENCE_IMPL_TESTED",
+    "reference_implementation": "scripts/rank_support.py",
+    "implementation_evidence": {
+      "python": {
+        "status": "PASS",
+        "scope": "Nested prefix matching counts for strict orders. Exhaustive comparison, tie alternatives, permutation partitions and small arithmetic limit.",
+        "report": "tests/rank_support_evidence.json",
+        "source_sha256": "de75d0839a79e46b9f05fa181441de6b0e4d60480fb7119351dfc6b36b61d990",
+        "tests": 24,
+        "tested_at": "2026-12-26"
+      },
+      "matlab": {
+        "status": "STATIC_NOT_EXECUTED",
+        "path": "scripts/rank_support.m",
+        "source_sha256": "3517572a9916303091af014bae6b108e94c58b1477a6730379632cdb4b9aa92c",
+        "limitation": "MATLAB 本体未运行。兼容性试验单列，不能据此认定工具箱或现场数据适用。"
+      }
+    }
+  },
+  {
+    "id": "inverse-vote-replay",
+    "name": "固定候选集上的合成规则回放",
+    "family": "inverse",
+    "kind": "method",
+    "aliases": [
+      "名次与百分比",
+      "两种合并规则",
+      "末二救援",
+      "名次合成",
+      "相同票向量",
+      "rank and percentage",
+      "combining rules",
+      "voting methods",
+      "vote aggregation",
+      "fixed-roster replay"
+    ],
+    "purpose": "把相同的完整份额向量传入名次、百分比和末二裁判选择的代理规则，保留单轮结果差异。",
+    "minimum_data": [
+      "非负评分总量向量，逐行完整且和为 1 的非负票份额，出局数量、权重与并列办法。"
+    ],
+    "assumptions": [
+      "本轮候选集合不变。观众严格排序，裁判取平均秩。救援假设为淘汰末二中裁判分更低者，裁判同分沿用合成顺序。"
+    ],
+    "mathematics": {
+      "notation": [
+        "Jᵢ 为公开评分归一值，vᵢ 为潜在份额，a 为公开评委权重。"
+      ],
+      "core": [
+        "比例制按 aJᵢ+(1−a)vᵢ 从高到低排列。名次制按两方名次和由小到大排。",
+        "同分以指定一方名次打破。对末 m 名按集合比较，单人出局时另算末二救援。"
+      ],
+      "objective_constraints": [
+        "不能从发生过的淘汰条件推断真实票数或另一个名单的未来表现。没有唯一淘汰者时不运行单人救援。"
+      ]
+    },
+    "algorithm_steps": [
+      "事先约定末位、末二与并列，保留每个完整排序。",
+      "在相同向量上改变一项规则，另在不以结果为条件的分布重跑，标注分母与未知总量。"
+    ],
+    "python": {
+      "apis": [
+        "scripts/vote_replay.py → vote_replay"
+      ],
+      "dependencies": [
+        "NumPy"
+      ],
+      "implementation_notes": [
+        "不能从发生过的淘汰条件推断真实票数或另一个名单的未来表现。没有唯一淘汰者时不运行单人救援。",
+        "同时置换两份输入的列，将结果编号映回。"
+      ]
+    },
+    "matlab": {
+      "apis": [
+        "scripts/vote_replay.m → vote_replay"
+      ],
+      "dependencies": [
+        "MATLAB 基础运算"
+      ],
+      "implementation_notes": [
+        "不能从发生过的淘汰条件推断真实票数或另一个名单的未来表现。没有唯一淘汰者时不运行单人救援。",
+        "对小组全排列，独立对照精确末位计数。"
+      ]
+    },
+    "baseline": "完全相同的周名单和同一票向量，先看两种方法是否给同一名出局者。",
+    "verification": [
+      {
+        "check": "候选重编号",
+        "method": "同时置换两份输入的列，将结果编号映回。",
+        "expected": "出局集合与规则分歧不变。"
+      },
+      {
+        "check": "枚举核查",
+        "method": "对小组全排列，独立对照精确末位计数。",
+        "expected": "逐人支持数与解析解一致。"
+      }
+    ],
+    "failure_modes": [
+      "混用分别产生的潜在票向量，或将每个人可行上界拼为一行。",
+      "把规则一致性得分当作未知票数恢复精度。"
+    ],
+    "fallback": [
+      "若规则依赖过程或多人救援时点不清，保留固定名单的单轮对照，补足信息后再做整程分析。"
+    ],
+    "references": [
+      {
+        "title": "固定候选集上的合成规则回放的定义与独立小例",
+        "source_label": "本套件独立推导，见配套脚本和同模块 tests/test_vote_replay.py 的反例。",
+        "evidence": "reference_only",
+        "checked_at": null
+      }
+    ],
+    "knowledge_level": "REFERENCE_IMPL_TESTED",
+    "reference_implementation": "scripts/vote_replay.py",
+    "implementation_evidence": {
+      "python": {
+        "status": "PASS",
+        "scope": "Ordinal and share aggregation, specified tie breaking, single-exit proxy save, simultaneous exit sets. Checks condition on the input lineup.",
+        "report": "tests/vote_replay_evidence.json",
+        "source_sha256": "e3fac5a2bedabc12d503042d4f2ad117b08c06d5604759d69be3d6872cdb0de6",
+        "tests": 14,
+        "tested_at": "2026-12-26"
+      },
+      "matlab": {
+        "status": "STATIC_NOT_EXECUTED",
+        "path": "scripts/vote_replay.m",
+        "source_sha256": "c08d7d498b14b7f86e586620895eb6a71e9cd7241c111ac9bcb2b6afe811b216",
+        "limitation": "MATLAB 本体未运行。兼容性试验单列，不能据此认定工具箱或现场数据适用。"
+      }
+    }
   }
 ]

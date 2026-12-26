@@ -1,11 +1,11 @@
 {
   "status": "PASS",
-  "release": "mcm-portable-1.3.0",
+  "release": "mcm-portable-1.3.1",
   "date": "2026-12-26",
   "scope": "Portable MCM A-C utilities. Regression and reference behavior only. No assertion of contest standing.",
-  "models": 219,
+  "models": 222,
   "skill_modules": 26,
-  "python_tests": 934,
+  "python_tests": 1014,
   "python_version": "3.13.5",
   "entrypoints": [
     "scripts/validate.py",
@@ -16,12 +16,12 @@
   "matlab_runtime_status": "NOT_EXECUTED",
   "matlab_static_analysis": {
     "analyzer": "MathWorks mlint R2026a",
-    "files": 51,
+    "files": 57,
     "diagnostics": 0
   },
   "octave_compatibility": {
     "runtime": "GNU OCTAVE 11.3.0",
-    "test_groups": 25,
+    "test_groups": 28,
     "backend": "GLPK for LP and MIP",
     "report": "skills/mcm-modeling-library/tests/octave_compatibility.json"
   },
@@ -33,14 +33,14 @@
     "mcm-data-researcher": 30,
     "mcm-modeling-discrete": 46,
     "mcm-modeling-evaluation": 14,
-    "mcm-modeling-inverse": 9,
-    "mcm-modeling-library": 210,
+    "mcm-modeling-inverse": 47,
+    "mcm-modeling-library": 237,
     "mcm-modeling-mechanisms": 102,
     "mcm-modeling-numerical": 40,
     "mcm-modeling-optimization": 104,
     "mcm-modeling-paper-writing": 12,
     "mcm-modeling-simulation": 24,
-    "mcm-modeling-statistics": 31,
+    "mcm-modeling-statistics": 46,
     "mcm-modeling-time-series": 39,
     "mcm-result-verifier": 146,
     "mcm-suite": 70,
@@ -48,21 +48,21 @@
   },
   "checks": {
     "skills": 26,
-    "cards": 219,
-    "relative_links": 384,
+    "cards": 222,
+    "relative_links": 399,
     "skill_calls": 77,
-    "implementation_bindings": 30,
-    "evidence_bindings": 62,
-    "task_routes": 100,
+    "implementation_bindings": 33,
+    "evidence_bindings": 68,
+    "task_routes": 105,
     "source_records": 326,
-    "octave_files": 51
+    "octave_files": 57
   },
   "screening": {
-    "routes": 100,
-    "output_types": 77,
-    "facts": 96,
+    "routes": 105,
+    "output_types": 82,
+    "facts": 101,
     "known_mechanism_gaps": 5
   },
   "installed_cli_checks": 9,
-  "previous_report_sha256": "5f6fd715c2a6a32537eca03dfba96dc25babf38dd645dd5703bcc4fec13d9338"
+  "previous_report_sha256": "8b8607c055bec58cbd19c05c27a5bd49c8012008808c5a9c73d8d7cc43e83e0d"
 }

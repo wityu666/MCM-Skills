@@ -25,13 +25,13 @@ def test_real_bundle_is_valid():
     result = validate(REPOSITORY)
     assert result['status'] == 'PASS', result['errors']
     assert result['counts']['skills'] == 26
-    assert result['counts']['cards'] == 219
-    assert result['counts']['implementation_bindings'] == 30
+    assert result['counts']['cards'] == 222
+    assert result['counts']['implementation_bindings'] == 33
     assert result['counts']['source_records'] == 326
-    assert result['counts']['task_routes'] == 100
-    assert result['counts']['octave_files'] == 51
+    assert result['counts']['task_routes'] == 105
+    assert result['counts']['octave_files'] == 57
     resources = json.loads((REPOSITORY/'skills/mcm-modeling-library/assets/task-routes.json').read_text())
-    assert len(resources['outputs']) == 77 and len(resources['facts']) == 96
+    assert len(resources['outputs']) == 82 and len(resources['facts']) == 101
     assert resources['outputs']['review_priority'] != resources['outputs']['class_label']
     assert resources['outputs']['within_unit_trend'] != resources['outputs']['monitoring_measures']
     assert resources['outputs']['observed_onset'] != resources['outputs']['first_occurrence']
