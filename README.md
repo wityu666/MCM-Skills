@@ -15,6 +15,8 @@
 | 训练中遇到模型失效或旧年份计页不同 | [五题复盘](skills/mcm-method-retriever/references/practice-lessons.md)和[历史分段计页](skills/mcm-suite/references/practice-pages.md) |
 | 优化策略贴近约束边界，或整数预测加总错误 | [固定方案的联合扰动和整数决策表](skills/mcm-modeling-optimization/references/decision-checks.md) |
 | 两种语言可能抄错同一个公式或样本数 | [从真实 CSV 复算并检查两版成稿](skills/mcm-result-verifier/references/reported-values.md) |
+| 题面地区和实表不同，或长表重复列出分母 | [逐期计数与首报检查](skills/mcm-data-researcher/references/panel.md)，逐对象区分缺报、首期已达和完整未达 |
+| 比较局部稳定性和离散更新时间步 | [局部稳定性检查](skills/mcm-modeling-numerical/references/stability.md)，核平衡残差、谱余量与数值临界点 |
 
 ## 安装
 

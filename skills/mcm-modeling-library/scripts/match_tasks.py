@@ -12,7 +12,7 @@ from pathlib import Path
 import re
 import sys
 
-from query_models import (contains_phrase, knowledge_gaps, match_routes, named_cards, reject_constant, route_index, search,
+from query_models import (contains_phrase, knowledge_gaps, match_routes, named_cards, narrow_context, reject_constant, route_index, search,
                           unique_object, validate_cards, version_conflict)
 
 
@@ -148,6 +148,53 @@ def comparison_order(routes, has_gap=False):
     return result
 
 
+def specialize(matches, outputs, text, facts, upstream):
+    """Resolve which time direction, unit or system a terse question refers to."""
+    ids = {r['id'] for r, _ in matches}
+    rules = {r['id']: r for r in route_index()['routes']}
+    def cue(*terms):
+        return any(contains_phrase(text, t) for t in terms)
+    # Only a direct, usable parent and a population-specific follow-up can
+    # disambiguate a terse effect question. Never inherit the parent's facts.
+    if 'population-response' not in ids and upstream and cue(
+            'population', 'populations', 'species', '种群', '物种') and cue(
+            'benefits', 'advantages', 'disadvantages', 'costs', 'persistence',
+            'survival', 'effects', '得失', '生存', '利弊', '收益', '代价'):
+        for parent in upstream:
+            eligible = {c['card_id'] for c in parent['comparison_order']
+                        if c['topic'] in {'ecological-coupling','population-response'}}
+            rule = rules['population-response']
+            shared = [m for m in rule['methods'] if m['card'] in eligible]
+            if shared:
+                matches.insert(0, ({**rule, 'methods':shared, 'response_parent':parent['task_id']}, []))
+                break
+    # A declared output is intentional even where the weak textual reading
+    # was filtered. Do not erase explicitly requested objectives or shares.
+    keep = {k for label in outputs for k in route_index()['outputs'][label]}
+    retained = {r['id'] for r,_ in narrow_context(matches)}
+    matches = [(r,h) for r,h in matches if r['id'] in retained or r['id'] in keep]
+    ids = {r['id'] for r, _ in matches}
+    # Identification of earlier records and prediction of future geography
+    # require different baselines, even when both mention locations.
+    if 'observed-onset' in ids and not (set(outputs) & {'region_of_future_event','future_event'} or
+            cue('future','next year','in the next','未来','下一期','下年度')):
+        matches = [(r,h) for r,h in matches if r['id'] not in ('event-location','first-occurrence')]
+    if 'observed-crossing' in ids and facts.get('continuous_mechanism') is not True:
+        if not cue('continuous time','continuous model','continuous trajectory','连续时间','连续轨迹'):
+            matches = [(r,h) for r,h in matches if r['id'] != 'first-passage']
+    preferred = {'observed-onset','observed-crossing','local-stability','population-response'}
+    if facts.get('continuous_mechanism') is True:
+        preferred.discard('observed-crossing')
+    # A generic label should not hide a more specific task. Preserve the
+    # user's order between explicit, independent outputs.
+    if not outputs or set(outputs) <= {'first_occurrence','spatial_locations','threshold_time',
+            'region_of_future_event','continuous_response','regional_differences',
+            'observed_onset','reported_threshold_time','population_response',
+            'interaction_dynamics','equilibrium_stability'}:
+        matches.sort(key=lambda z: z[0]['id'] not in preferred)
+    return matches
+
+
 def task_routes(task, index, cards, upstream=()):
     labels = route_index()['facts']
     facts = facts_for(task, labels)
@@ -211,6 +258,7 @@ def task_routes(task, index, cards, upstream=()):
                 wanted.remove('shortest')
             matches = [(rules[k], direct.get(k, [])) for k in wanted] + [
                 (r,h) for r,h in matches if r['id'] not in wanted]
+        matches = specialize(matches, outputs, text, facts, upstream)
     if not kind and communication and matches:
         gaps.append('确认文稿只消费已有结果，还是还需独立计算。可用 kind 标明 communication 或 mixed')
     if kind != 'communication' and facts.get('continuous_mechanism') and not any(
@@ -243,6 +291,17 @@ def task_routes(task, index, cards, upstream=()):
         matches = []
     topics = {rule['id'] for rule, _ in matches}
     if kind != 'communication' and (kind is not None or not communication):
+        if topics & {'observed-onset', 'observed-crossing', 'panel-change'}:
+            if facts.get('reporting_scope') is not True:
+                gaps.append('核题面、字典与数据的范围差集，按实际覆盖对象列缺期。重复出现的分母只能计一次。')
+        if 'observed-onset' in topics:
+            gaps.append('最早记录不等于真实起源。标明首期已有、报告延迟和观察窗外的可能性。')
+        if topics & {'observed-onset','observed-crossing'} and facts.get('at_risk') is not True:
+            gaps.append('建模首达风险前按每期可观测且此前未达的对象建风险集，首期已有记录需另列。')
+        if 'observed-crossing' in topics:
+            gaps.append('先确认事件阈值、统计期和分母。按期观测的首次超限不可直接插值为连续时刻。')
+        if 'local-stability' in topics and facts.get('local_operator') is not True:
+            gaps.append('先核时间尺度、平衡点残差和线性化矩阵。临界谱与数值不稳定情况保留未定。')
         if 'classification' in topics and facts.get('labels') is False:
             gaps.append('外部类别标签不可用。可以在训练集内构造带明确定义的代理分档，验证时保留原分界及众数基准。')
         if 'first-occurrence' in topics:
@@ -266,7 +325,7 @@ def task_routes(task, index, cards, upstream=()):
     # A sensitivity task can refer to a parent without repeating its domain.
     # Reuse direct structural matches only, never import a parent's facts,
     # inferred permissions, lexical suggestions or already rejected methods.
-    reused = {}
+    reused = {r['id']:r['response_parent'] for r,_ in matches if 'response_parent' in r}
     reusing = any(contains_phrase(text, s) for s in (
         'use your model', 'using your model', 'use the model', 'apply the model', 'based on your model',
         '沿用上问', '利用上述模型', '利用你的模型', '使用前述模型', '根据已有模型'))
@@ -294,7 +353,9 @@ def task_routes(task, index, cards, upstream=()):
                         'unique-assignment':['feasible_labels'],'partition':['feasible_labels'],
                         'state-budget':['energy_model'],'first-occurrence':['at_risk','supported_history'],
                         'composition-shift':['conserved_total'],
-                        'response-patterns':['stable_denominators']}
+                        'response-patterns':['stable_denominators'],
+                        'observed-onset':['reporting_scope','observation_window','ordered_history'],
+                        'observed-crossing':['reporting_scope','observation_window','ordered_history']}
     task_requirements = {}
     for rule, _ in matches:
         if rule['id'] in extra_conditions:
@@ -319,6 +380,10 @@ def task_routes(task, index, cards, upstream=()):
                 role = 'support_only'
             if rule['id'] == 'intervention' and card['id'] != 'inverse-identifiability':
                 role = 'diagnostic'
+            if rule['id']=='local-stability' and card['id']=='mech-ode-ivp':
+                role = 'diagnostic'
+            if topics & {'observed-onset','observed-crossing'} and card['id']=='stat-discrete-time-survival':
+                required.append('at_risk')
             if rule['id'] == 'monitoring-measures' and card['id']=='stat-elasticnet':
                 required.append('outcome_time')
             if rule['id']=='composition' and card['id']=='stat-ridge':
@@ -363,7 +428,9 @@ def task_routes(task, index, cards, upstream=()):
             baseline = '按时空节点连接各段，在每段绑定整数车次和载荷，先给满足停运与库存限制的排程。'
             check = '手算一次跨停运期中转，逐期核对整数车次、出发、到货、留存及节点关闭范围。'
         parent = reused.get(rule['id'])
-        if parent:
+        if rule.get('response_parent'):
+            baseline = '核对上游 ' + parent + ' 采用的群体与资源定义。' + baseline
+        elif parent:
             if reusing:
                 baseline = '先核上游 ' + parent + ' 实际采用的模型、输入单位和拟合范围，按新的目标或期限复算。'
                 check = '核查新期限、对象和信息时点是否超出上游证据，另做边界情景并标明外推。'
@@ -439,6 +506,22 @@ def task_routes(task, index, cards, upstream=()):
                    index[r['card_id']]['family'] in ('optimization','discrete','control','mechanisms')]
     if 'classification' in topics and facts.get('labels') is False:
         compare = [r for r in compare if r['topic']!='association']
+    incompatible = (facts.get('reporting_scope') is False and
+                    topics & {'panel-change','observed-onset','observed-crossing','space-time-spread'})
+    unknown_periods = (facts.get('observation_window') is False and
+                       topics & {'observed-onset','observed-crossing'})
+    if incompatible or unknown_periods:
+        gaps.append('覆盖范围或报告窗口冲突。先给分地区描述，暂缓联合推断。')
+        compare = []
+    if 'observed-onset' in topics:
+        # A spread map alone cannot locate a source prior to observation.
+        compare = [r for r in compare if r['topic']!='space-time-spread'
+                   or 'spatial_evolution' in outputs]
+    if 'local-stability' in topics:
+        # Keep diagnostics and model construction in the detailed list.
+        # Promote them only for a separately declared output.
+        keep_topics = {k for label in outputs for k in available[label]}
+        compare = [r for r in compare if r['topic']=='local-stability' or r['topic'] in keep_topics]
     if routes and not compare and not gaps and kind in ('model', 'mixed'):
         gaps.append('没有通过前提筛选的主候选，先核输出定义、所缺资料和可验证的基准。')
     return {'task_id': task_id(task), 'kind': kind or ('communication_review' if communication else 'unspecified'),

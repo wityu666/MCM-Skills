@@ -218,7 +218,8 @@ def check_routes(skills, cards):
                 or not text_list(gap.get('context_any'))):
             raise ValueError('Invalid knowledge gap')
         registered.add(gap['id'])
-    if not {'outcome_time','stable_denominators','transfer_law','pair_results',
+    if not {'reporting_scope','observation_window','transition_evidence','local_operator',
+            'outcome_time','stable_denominators','transfer_law','pair_results',
             'event_clock','sample_design','physical_domain','network_sites','feasible_labels',
             'energy_model','at_risk','supported_history','identification','intervention_timing',
             'conserved_total','simplex','ordered_history','scenario_probabilities',
@@ -437,8 +438,11 @@ def validate(root):
         except (OSError, ValueError, TypeError, AttributeError, RecursionError) as error:
             record(path, error)
 
-    for name in ['mcm-modeling-library','mcm-modeling-paper-writing']:
-        report_path = skills / name / 'tests/release_evidence.json'
+    for name in ['mcm-modeling-library','mcm-modeling-paper-writing',
+                 'mcm-data-researcher','mcm-modeling-numerical']:
+        diagnostic = name in {'mcm-data-researcher','mcm-modeling-numerical'}
+        report_path = skills / name / 'tests' / (
+            'diagnostic_evidence.json' if diagnostic else 'release_evidence.json')
         try:
             details = read_json(report_path, skills)
             if (not isinstance(details, dict) or details.get('status') != 'PASS'

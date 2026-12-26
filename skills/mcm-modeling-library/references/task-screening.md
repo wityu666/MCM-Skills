@@ -37,6 +37,12 @@ python3 scripts/query_models.py --id disc-time-expanded-flow --full
 | 有待识别的量、组间差异、仅描述其他发现 | unknown_parameters、between_group_effects、descriptive_evidence |
 | 首次发生、干预效应、总量不变的构成变化 | first_occurrence、intervention_effect、fixed_budget_comparison |
 | 变量关系、监测指标、同口径策略比较 | association_patterns、monitoring_measures、strategy_comparison |
+| 历史首报与按期超限 | observed_onset、reported_threshold_time |
+| 焦点群体响应、群体间作用、平衡点局部稳定 | population_response、interaction_dynamics、equilibrium_stability |
+
+历史记录中追溯“从何时、何地开始”，先[核对地区名单、分母与观察窗](../../mcm-data-researcher/references/panel.md)，区分首次可见与实际起源。题面、字典与观测范围不一致时写 `reporting_scope=false`。对已有缺报且无法判定风险期的任务写 `observation_window=false`，先报分组描述。观测到的季度越界按期处理，连续机理下求首次穿越另用 threshold_time。已否定的前提不能通过另一条检索路线恢复。
+
+生态问题中的利弊常指同一条件下固定组成和可变组成的差异。先比较焦点群体，再比较系统总量。确有可控行动、相互冲突的目标和约束时才另列优化。平衡点稳定性按[连续与离散两类谱判据](../../mcm-modeling-numerical/references/stability.md)核对。矩阵未经确认时不把诊断结果写成定论。
 
 首次获奖、首购等问题先识别截至起点尚未发生事件的主体。明确参与状态、历史覆盖和分组变化。只有需在流式记录中反复决定是否发报的任务才使用 future_event。题面说“可能由某措施导致”时，要求独立的实施对象、时间和同期间对照证据。缺这些条件时保留条件差额，不能用相关系数补因果解释。
 

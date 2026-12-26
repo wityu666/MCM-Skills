@@ -1,8 +1,8 @@
 {
   "status": "PASS",
   "scope": "Catalog, bilingual retrieval, task outputs, dependency handoff and fact screening. No automatic certification of a model choice.",
-  "release": "mcm-portable-1.2.0",
-  "tests": 110,
+  "release": "mcm-portable-1.2.1",
+  "tests": 146,
   "entrypoint": "python3 -B -m pytest -q -p no:cacheprovider --import-mode=importlib skills/mcm-modeling-library/tests",
   "execution_context": "This repository. Captured results checked from JUnit XML.",
   "test_date": "2026-12-26",
@@ -14,11 +14,11 @@
   "source_files": [
     {
       "path": "scripts/match_tasks.py",
-      "sha256": "24d8a2cbc9a754b5ae280eba638eadb1833789b2e6d8e0bd96915c60016a8463"
+      "sha256": "934ea60d7966ec85355643089287ca59c463abb68a7e4255043d75ce18735664"
     },
     {
       "path": "scripts/query_models.py",
-      "sha256": "4e2c04589bf38629152711f901b54f22b7fae52ef94becf5a4f49f878bc7446f"
+      "sha256": "fdf7a6c09b0f8a9fb5d9c274846e442549c40c3dc5e7112ed393815c55ba263e"
     },
     {
       "path": "scripts/validate_model_contract.py",
@@ -26,7 +26,7 @@
     },
     {
       "path": "assets/task-routes.json",
-      "sha256": "43f5adca7ab703287b5c427947027fadf1b05fb2b133820da7ad14618a4adb59"
+      "sha256": "3685ae34ea6af3528d8105464824d09bb2f72b7df60d063cd548d5551dbf8ed2"
     },
     {
       "path": "assets/catalog.json",
@@ -38,6 +38,10 @@
     }
   ],
   "test_files": [
+    {
+      "path": "tests/test_contextual_screening.py",
+      "sha256": "cce1b8441843b2f6de8f00af90121326da68cda722929274dde1c15cbd96b0a9"
+    },
     {
       "path": "tests/test_match_tasks.py",
       "sha256": "bd3789e8ba1d8d5d14b138a735368bd77e892231dda15f301f1aa1c5c3755940"
@@ -55,7 +59,7 @@
       "sha256": "775db13c7a04dfa5a3a45912f19df66c2b32dc941290bf0366f548a87844e15f"
     }
   ],
-  "previous_report_sha256": "4f8ff4a70d11d5e8df70a3de70c89cba3573c514e2787af5bd0c18b1b3f3b200",
   "matlab_status": "NOT_EXECUTED",
-  "real_case_reproduced": false
+  "real_case_reproduced": false,
+  "previous_report_sha256": "fd83b17b64fbcf92cdcebcac9ffa4782dc63912c8f0554cdd0321853533b7942"
 }

@@ -68,9 +68,471 @@
     "outcome_time": "能还原目标的记录时点，解释变量在行动日确实可见",
     "stable_denominators": "曝光量、互动机会与观测窗按对象对齐，历史缺项单列",
     "pair_results": "存在同口径两两对阵或选择结果，且比较图足以识别所需差异",
-    "transfer_law": "上游已提供有依据的逐段损耗、传递关系、噪声基准和适用范围"
+    "transfer_law": "上游已提供有依据的逐段损耗、传递关系、噪声基准和适用范围",
+    "reporting_scope": "题面、字典与数据的区域和纳入范围已对齐，记录口径可比",
+    "observation_window": "区分观察起点前已存在、期内新出现、缺报和随访结束",
+    "transition_evidence": "有足够连续序列辨别隐状态变化和观测机制，已核短序列的可识别性",
+    "local_operator": "已核对平衡点残差和相应的连续雅可比或离散一步映射导数"
   },
   "routes": [
+    {
+      "id": "observed-onset",
+      "pattern_ids": [
+        "P06",
+        "P10"
+      ],
+      "signals": [
+        "first reported",
+        "earliest reports",
+        "earliest report",
+        "first recorded",
+        "first observed",
+        "earliest recorded",
+        "first detection",
+        "first detected",
+        "earliest occurrence",
+        "first appearance",
+        "initial appearance",
+        "first appeared",
+        "began in",
+        "might have started",
+        "where it started",
+        "may have originated",
+        "最早报告",
+        "首报",
+        "首次观测",
+        "首次检出",
+        "初次记录",
+        "最早出现",
+        "首次记录",
+        "可能起源",
+        "起源地点",
+        "较早出现",
+        "最先出现",
+        "最早发现",
+        "reported earliest",
+        "earliest documented",
+        "首次上报",
+        "最早记载",
+        "origin locations",
+        "earliest observation",
+        "first registration",
+        "recorded first",
+        "first documented",
+        "最早登记",
+        "溯源地点",
+        "首个报告",
+        "首次登记"
+      ],
+      "context_any": [
+        "county",
+        "counties",
+        "district",
+        "districts",
+        "states",
+        "regions",
+        "areas",
+        "cities",
+        "locations",
+        "locations of origin",
+        "regions of origin",
+        "which area",
+        "locations over time",
+        "sites",
+        "reporting period",
+        "reports by year",
+        "records by site",
+        "地区",
+        "地点",
+        "各县",
+        "区域",
+        "地市",
+        "站点",
+        "逐年",
+        "报告期",
+        "历史记录",
+        "观察窗",
+        "which county",
+        "which region",
+        "historical records",
+        "reporting window",
+        "站点间",
+        "历史资料",
+        "historical data",
+        "region",
+        "location",
+        "site",
+        "area",
+        "county records",
+        "across years",
+        "by region",
+        "historical",
+        "first year",
+        "district records",
+        "市县",
+        "各处",
+        "年份"
+      ],
+      "unless": [
+        "shipping origins",
+        "origin destination matrix",
+        "route departure",
+        "货运起点",
+        "出发站点"
+      ],
+      "baseline": "以各地第一条可核实记录及同年并列为基准。分开观察首年已有、完整跟踪后首次、区间内缺报与期末未出现。",
+      "methods": [
+        {
+          "card": "stat-discrete-time-survival",
+          "requires": [
+            "event_clock",
+            "follow_up"
+          ]
+        },
+        {
+          "card": "ml-hmm",
+          "requires": [
+            "ordered_history",
+            "transition_evidence"
+          ]
+        },
+        {
+          "card": "inverse-identifiability",
+          "requires": [],
+          "role": "diagnostic"
+        }
+      ],
+      "check": "先对照题面地区名单、资料字典和实际代码，再确认登记开始、检测覆盖与未报告的含义。把一条首报向前移动一期，检查结论是否翻转。",
+      "fallback": "只能确认首次记载的年份或区间。观察起点前可能已有或报告制度不同，不指认真实发生地和传播方向。"
+    },
+    {
+      "id": "observed-crossing",
+      "pattern_ids": [
+        "P06",
+        "P07",
+        "P09"
+      ],
+      "signals": [
+        "threshold crossings",
+        "threshold levels",
+        "exceedance time",
+        "first crossing",
+        "threshold exceedance",
+        "cross the threshold",
+        "exceeds a threshold",
+        "exceed the threshold",
+        "reach the threshold",
+        "pass a threshold",
+        "threshold for concern",
+        "above the threshold",
+        "预警阈值",
+        "达到阈值",
+        "超出阈值",
+        "阈值的地点",
+        "首次超标",
+        "首次超限",
+        "超过警戒线",
+        "首次突破",
+        "何时越线",
+        "越过阈值",
+        "何时超出",
+        "first exceeds",
+        "exceed the specified limit",
+        "exceed the limit",
+        "threshold is reached",
+        "crosses the threshold",
+        "超过阈值",
+        "超限时间",
+        "超限的年份"
+      ],
+      "context_any": [
+        "counts",
+        "reports",
+        "events per",
+        "cases",
+        "incidents",
+        "incident totals",
+        "daily totals",
+        "reports by",
+        "annually reported",
+        "monthly totals",
+        "reported cases",
+        "number of claims",
+        "complaints",
+        "tickets per",
+        "records",
+        "identifications",
+        "各县",
+        "次数",
+        "年报",
+        "计数",
+        "按月",
+        "分区",
+        "报告数",
+        "投诉量",
+        "数量阈值",
+        "区县",
+        "季度记录",
+        "identification thresholds",
+        "annual reports",
+        "city reports",
+        "reported totals",
+        "district level",
+        "monthly data",
+        "monthly records",
+        "threshold counts",
+        "regions by year",
+        "按地区统计",
+        "年度记录",
+        "逐期记录",
+        "季度合计",
+        "观测值",
+        "月度记录",
+        "月报",
+        "站点记录",
+        "分期观测",
+        "claims",
+        "report count",
+        "quarterly observations",
+        "yearly data",
+        "by month",
+        "by year",
+        "district records",
+        "each quarter",
+        "monthly counts"
+      ],
+      "baseline": "先列固定阈值下每个对象首个可核实的超限期。明确大于或不小于，区分期初在界外、首次越界、缺期与截至末期未达。",
+      "methods": [
+        {
+          "card": "stat-discrete-time-survival",
+          "requires": [
+            "event_clock",
+            "follow_up"
+          ]
+        },
+        {
+          "card": "stat-poisson",
+          "requires": [
+            "count_outcome"
+          ]
+        },
+        {
+          "card": "stat-negative-binomial",
+          "requires": [
+            "count_outcome",
+            "overdispersion"
+          ]
+        }
+      ],
+      "check": "用同样的观测频率和提前期滚动验证。按历史可见的地区和暴露口径核对分母，避免重复加总。用多个预先说明的阈值检查地点、时段和未达比例。",
+      "fallback": "没有连续轨迹证据时只给观测期或区间。未观测、期内未超及永不发生分别说明，缺报不算零。"
+    },
+    {
+      "id": "local-stability",
+      "pattern_ids": [
+        "P01",
+        "P08"
+      ],
+      "signals": [
+        "stability",
+        "locally stable",
+        "asymptotic stability",
+        "stable equilibrium",
+        "stable fixed point",
+        "return to equilibrium",
+        "recovery after perturbation",
+        "return after a shock",
+        "local attractor",
+        "稳定性",
+        "局部稳定",
+        "恢复至平衡",
+        "受扰恢复",
+        "受扰后恢复",
+        "回到稳态",
+        "渐近稳定",
+        "趋于稳定",
+        "收敛到平衡"
+      ],
+      "context_any": [
+        "equilibrium",
+        "equilibria",
+        "fixed point",
+        "dynamics",
+        "dynamical",
+        "ecosystem",
+        "population",
+        "steady state",
+        "linearization",
+        "jacobian",
+        "perturbation",
+        "perturbations",
+        "system dynamics",
+        "continuous time",
+        "discrete time",
+        "feedback system",
+        "state transition",
+        "trajectory",
+        "ecological",
+        "平衡点",
+        "稳态",
+        "不动点",
+        "雅可比",
+        "状态方程",
+        "动态系统",
+        "递推",
+        "生态系统",
+        "种群",
+        "系统受扰",
+        "扰动",
+        "平衡态",
+        "动力系统",
+        "连续系统",
+        "离散系统",
+        "linearized",
+        "迭代系统",
+        "群落",
+        "线性化",
+        "discrete map",
+        "iterated map",
+        "step map",
+        "map derivative"
+      ],
+      "baseline": "核平衡点或不动点的方程残差。连续时间看雅可比特征值实部，离散一步更新看谱半径。说明时间步和尺度。",
+      "methods": [
+        {
+          "card": "num-eigen",
+          "requires": [
+            "local_operator"
+          ]
+        },
+        {
+          "card": "mech-ode-ivp",
+          "requires": []
+        }
+      ],
+      "check": "分别检验边界两侧和小扰动后的轨迹。连续临界实部接近零、离散特征值模接近一、谱计算不稳时保留未定。数值离散化也可能改变稳定性。",
+      "fallback": "找不到可核平衡点时给出受扰后的有限时段恢复量与情景范围，不能由单条有限轨迹声称全局稳定。"
+    },
+    {
+      "id": "population-response",
+      "pattern_ids": [
+        "P01",
+        "P09"
+      ],
+      "signals": [
+        "population growth",
+        "population dynamics",
+        "sex ratio",
+        "sex ratios",
+        "age structure",
+        "species abundance",
+        "population size",
+        "population viability",
+        "population persistence",
+        "species survival",
+        "subpopulation",
+        "species population",
+        "population recovery",
+        "ecosystem dynamics",
+        "interspecies",
+        "multiple species",
+        "community abundance",
+        "相互作用的种群",
+        "种群",
+        "性别比例",
+        "性比变化",
+        "种群数量",
+        "生物群落",
+        "物种数量",
+        "年龄结构",
+        "种群稳定",
+        "物种存续",
+        "群体数量",
+        "population carrying capacity",
+        "ecological carrying capacity",
+        "资源承载力",
+        "population level",
+        "species diversity",
+        "species composition",
+        "species performance",
+        "breeding population",
+        "stage structure",
+        "population health",
+        "individual populations",
+        "population trend",
+        "种群表现"
+      ],
+      "context_any": [
+        "benefits",
+        "disadvantages",
+        "advantages",
+        "tradeoffs",
+        "variable",
+        "growth rate",
+        "resources",
+        "resource availability",
+        "competition",
+        "interaction",
+        "interactions",
+        "habitat",
+        "ecosystem",
+        "mortality",
+        "increase",
+        "decline",
+        "adaptation",
+        "recovery",
+        "persistence",
+        "long term",
+        "sensitivity",
+        "不同条件",
+        "收益",
+        "利弊",
+        "代价",
+        "优势",
+        "劣势",
+        "资源",
+        "影响",
+        "动态",
+        "相互作用",
+        "恢复",
+        "存续",
+        "长期",
+        "承载力",
+        "可变",
+        "随时间",
+        "变化",
+        "persistent",
+        "changing",
+        "alter",
+        "under different",
+        "adverse",
+        "ecosystems",
+        "advantages and disadvantages",
+        "资源条件",
+        "environmental",
+        "species interactions",
+        "decomposition",
+        "community change"
+      ],
+      "baseline": "固定初态、资源与外部驱动，在同一时间窗比较固定组成和随条件变化的组成。分别报告焦点群体和系统总量。",
+      "methods": [
+        {
+          "card": "mech-ode-ivp",
+          "requires": []
+        },
+        {
+          "card": "sim-agent",
+          "requires": []
+        },
+        {
+          "card": "mech-logistic-growth",
+          "requires": [],
+          "role": "baseline"
+        }
+      ],
+      "check": "用无反馈或固定比例的对照看结论是否改变。核对非负性、分组加总、作用方向和参数可识别性。单一总量曲线不能识别各组的独立作用。",
+      "fallback": "缺乏作用强度或长期数据时只比较有明确定义的条件范围。先保留结构变化导致的差异，不宣称存在唯一最优策略。"
+    },
     {
       "id": "response-patterns",
       "pattern_ids": [
@@ -1696,7 +2158,21 @@
         "物种之间",
         "群落动态",
         "物种数",
-        "群落变化"
+        "群落变化",
+        "species coexistence",
+        "species competition",
+        "species interaction",
+        "interspecific interactions",
+        "interactions between species",
+        "interactions between different species",
+        "interacting species",
+        "ecological system",
+        "种间相互作用",
+        "物种相互作用",
+        "多个物种",
+        "种间竞争",
+        "种群耦合",
+        "群体间相互作用"
       ],
       "baseline": "把外部消耗与资源恢复分开。对象数固定时先用固定消耗量和再生项，只有双向作用才考虑耦合种群模型。",
       "methods": [
@@ -1721,7 +2197,7 @@
         }
       ],
       "check": "检验零消耗、零恢复、非负性和资源先耗尽情景。个体行为差异是否确有观测支持。",
-      "fallback": "缺少增长或相互作用参数时给维持人口所需的临界供给和条件范围，不给唯一长期轨迹。"
+      "fallback": "缺少增长或相互作用参数时以条件情景比较响应，列出改变结论的条件，避免给出唯一长期轨迹。"
     },
     {
       "id": "space-time-spread",
@@ -2120,7 +2596,7 @@
           ]
         }
       ],
-      "check": "核对边界变更、缺年及不可比指标。固定效应不能单独识别不随时间变的属性，少数组应展示逐组结果。",
+      "check": "对照题面、字典和实际地区名单。核边界变更、漏报、缺年和重复分母。固定效应不能单独识别不随时间变的属性，少数组应展示逐组结果。",
       "fallback": "不满足面板条件时给可比年份的描述表，解释性关联与因果效应分开。"
     },
     {
@@ -5600,6 +6076,21 @@
     ],
     "strategy_comparison": [
       "paired-performance"
+    ],
+    "observed_onset": [
+      "observed-onset"
+    ],
+    "reported_threshold_time": [
+      "observed-crossing"
+    ],
+    "population_response": [
+      "population-response"
+    ],
+    "interaction_dynamics": [
+      "ecological-coupling"
+    ],
+    "equilibrium_stability": [
+      "local-stability"
     ]
   }
 }

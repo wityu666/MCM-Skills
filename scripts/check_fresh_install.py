@@ -104,6 +104,21 @@ def check_fresh_install():
         if (declared['future_event'][0]['topic'] != 'event-warning' or
                 declared['first_occurrence'][0]['topic'] != 'first-occurrence'):
             raise ValueError('Installed output map confuses event alerts and first events')
+        if (declared['observed_onset'][0]['topic'] != 'observed-onset' or
+                declared['equilibrium_stability'][0]['topic'] != 'local-stability'):
+            raise ValueError('Installed output map lost observed onset or stability')
+        diagnostic = subprocess.run([
+            sys.executable, '-I', '-B', '-c',
+            "import sys;sys.path[:0]=sys.argv[1:];from panel_counts import audit_panel;"
+            "from local_stability import local_stability;"
+            "p=audit_panel([('Y','01',2,'a',1,2)],expected_regions=['X'],periods=[1,2],threshold=1);"
+            "q=local_stability([[-2]],time='discrete',residual=0,residual_tol=0);"
+            "print(p['status'],p['units_detail'][0]['status'],q['status'])",
+            str(destination/'mcm-data-researcher/scripts'),
+            str(destination/'mcm-modeling-numerical/scripts')],
+            cwd=temp,check=True,capture_output=True,text=True)
+        if diagnostic.stdout.strip()!='REVIEW first_seen_after_gap UNSTABLE':
+            raise ValueError('Installed panel or stability diagnostic returned the wrong status')
         verifier = destination/'mcm-result-verifier'
         alerts = subprocess.run([
             sys.executable, '-B', str(verifier/'scripts/event_alerts.py'),
@@ -127,7 +142,8 @@ def check_fresh_install():
             raise ValueError('Empty bilingual workspace did not report controlled missing evidence')
     return {'status': 'PASS', 'scope': 'TEMPORARY_FRESH_INSTALL_AND_READBACK',
             'modules': len(EXPECTED_SKILLS), 'precheck': initial['status'],
-            'identical_reinstall': 'REUSED', 'installed_cli_checks': 7,
+            'identical_reinstall': 'REUSED', 'installed_cli_checks': 8,
+            'panel_and_stability': 'PASS',
             'output_types': len(declared), 'event_alerts': 'PASS',
             'forecast_calendar': 'PASS', 'four_task_screening': 'PASS',
             'bilingual_workspace': 'INITIALIZED', 'empty_delivery': 'REJECTED'}

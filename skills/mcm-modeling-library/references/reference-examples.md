@@ -6,6 +6,8 @@
 
 | 数学问题 | Python | MATLAB | 必查条件 |
 |---|---|---|---|
+| [局部稳定性](../../mcm-modeling-numerical/references/stability.md) | [local_stability.py](../../mcm-modeling-numerical/scripts/local_stability.py) | [local_stability.m](../../mcm-modeling-numerical/scripts/local_stability.m) | 平衡残差单独给出。区分连续雅可比和离散一步导数。 |
+| [多地区计数与首报](../../mcm-data-researcher/references/panel.md) | [panel_counts.py](../../mcm-data-researcher/scripts/panel_counts.py) | [panel_counts.m](../../mcm-data-researcher/scripts/panel_counts.m) | 对齐范围、重复分母与完整时期。缺报保留未定。 |
 | 低维弱形式辨识 | [weak_sindy.py](../../mcm-modeling-mechanisms/scripts/weak_sindy.py) | [weak_sindy.m](../../mcm-modeling-mechanisms/scripts/weak_sindy.m) | 每行一个时间点，每列一个状态或候选项。实际时间严格递增，窗口不跨试验。 |
 | 首次截止事件 | [battery_cutoff.py](../../mcm-modeling-mechanisms/scripts/battery_cutoff.py) | [battery_cutoff.m](../../mcm-modeling-mechanisms/scripts/battery_cutoff.m) | 时长秒、电流 A、容量 Ah、SOC 比例。区分负载跳变和右删失。 |
 | 单人淘汰的份额可行界 | [share_bounds.py](../../mcm-modeling-inverse/scripts/share_bounds.py) | [share_bounds.m](../../mcm-modeling-inverse/scripts/share_bounds.m) | Python 从 0 编号，MATLAB 从 1 编号。结果是边界与见证，不含总票数。 |

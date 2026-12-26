@@ -18,9 +18,13 @@
     "test_event_alerts",
     "test_forecast_scores",
     "test_check_operations",
-    "test_stress_menu"
+    "test_stress_menu",
+    "test_panel_counts",
+    "test_local_stability"
   ],
   "files_sha256": {
+    "mcm-data-researcher/scripts/panel_counts.m": "783d13bcfe0f3e08eda2d56d86f35e60fa516abec82b9373debca514f30226a5",
+    "mcm-data-researcher/tests/test_panel_counts.m": "e817cd01e4b1cef09d0e30195fd841ec6d5f0e9940e2997fa8576fcbffd3e715",
     "mcm-modeling-discrete/scripts/timed_flow.m": "d0f9a3358f92cf48c97921a1e8754a07bbdcce3ddc7cbda7bf7c9e17a4e1eee9",
     "mcm-modeling-discrete/tests/test_timed_flow.m": "29ad65bcd4d4ee8c0790722ed08870504b1cc91dc00a4b0057548fcc2b9cbcb1",
     "mcm-modeling-inverse/scripts/share_bounds.m": "2826f011fd3fd0ccc357312480f35dfa90a7c178434b4a121210c90db9613cb3",
@@ -31,6 +35,8 @@
     "mcm-modeling-mechanisms/tests/test_battery_cutoff.m": "c7864286b0ff6f6d901aadfbf3f0fd659620f158e0a5b51352c86930e505cb60",
     "mcm-modeling-mechanisms/tests/test_heat_cn.m": "d0f0fcce38408a3815129e06d17314d01ac678ab3e5c4157053f4750da9cb9a9",
     "mcm-modeling-mechanisms/tests/test_weak_sindy.m": "8be582ef6bcecc9b63d582066984009156d63122b18104cdc1ef1988c8bef794",
+    "mcm-modeling-numerical/scripts/local_stability.m": "cc229a05fe3218643681ad1df3e05421853863b72a4641d80a1276956130d082",
+    "mcm-modeling-numerical/tests/test_local_stability.m": "2fb64510a31caa17db67e530d97fc399eda9a29e424bfc8b813e85c6a9b9b6e1",
     "mcm-modeling-optimization/scripts/robust_box.m": "a201be8d4e81d10a7d27aa690e2e7d9a90467694d908318abdcfc4bfd956bc6c",
     "mcm-modeling-optimization/scripts/scenario_cvar.m": "9085002875156df6af4f7fd713a02fb133c9942bd1a93b42bcb8189842a1eb53",
     "mcm-modeling-optimization/scripts/stress_menu.m": "b7706280a9473dd8190faec1ae93b90da6b3a0e50567373526a1597d271139ea",

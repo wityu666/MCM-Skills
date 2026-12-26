@@ -1,11 +1,11 @@
 {
   "status": "PASS",
-  "release": "mcm-portable-1.2.0",
+  "release": "mcm-portable-1.2.1",
   "date": "2026-12-26",
   "scope": "Portable MCM A-C utilities. Regression and reference behavior only. No assertion of contest standing.",
   "models": 207,
   "skill_modules": 26,
-  "python_tests": 544,
+  "python_tests": 641,
   "python_version": "3.13.5",
   "entrypoints": [
     "scripts/validate.py",
@@ -16,12 +16,12 @@
   "matlab_runtime_status": "NOT_EXECUTED",
   "matlab_static_analysis": {
     "analyzer": "MathWorks mlint R2026a",
-    "files": 26,
+    "files": 30,
     "diagnostics": 0
   },
   "octave_compatibility": {
     "runtime": "GNU OCTAVE 11.3.0",
-    "test_groups": 13,
+    "test_groups": 15,
     "backend": "GLPK for LP and MIP",
     "report": "skills/mcm-modeling-library/tests/octave_compatibility.json"
   },
@@ -30,12 +30,13 @@
     "tabpfn_4": "THEORY_GUIDE_ONLY_NO_REMOTE_INFERENCE"
   },
   "module_cases": {
+    "mcm-data-researcher": 30,
     "mcm-modeling-discrete": 32,
     "mcm-modeling-evaluation": 14,
     "mcm-modeling-inverse": 9,
-    "mcm-modeling-library": 110,
+    "mcm-modeling-library": 146,
     "mcm-modeling-mechanisms": 34,
-    "mcm-modeling-numerical": 13,
+    "mcm-modeling-numerical": 40,
     "mcm-modeling-optimization": 58,
     "mcm-modeling-paper-writing": 12,
     "mcm-modeling-simulation": 7,
@@ -43,25 +44,25 @@
     "mcm-modeling-time-series": 39,
     "mcm-result-verifier": 85,
     "mcm-suite": 64,
-    "repository": 51
+    "repository": 55
   },
   "checks": {
     "skills": 26,
     "cards": 207,
-    "relative_links": 291,
+    "relative_links": 307,
     "skill_calls": 77,
     "implementation_bindings": 18,
     "evidence_bindings": 38,
-    "task_routes": 83,
+    "task_routes": 87,
     "source_records": 326,
-    "octave_files": 26
+    "octave_files": 30
   },
   "screening": {
-    "routes": 83,
-    "output_types": 59,
-    "facts": 68,
+    "routes": 87,
+    "output_types": 64,
+    "facts": 72,
     "known_mechanism_gaps": 5
   },
-  "installed_cli_checks": 7,
-  "previous_report_sha256": "e9b7ed6eb4d741060fb04334624c491506a99ab76969e72f504bc4e278cdfdb6"
+  "installed_cli_checks": 8,
+  "previous_report_sha256": "3889af7a4bd44799776e4b0feec01ebda063c7f12ce144ef243b81352b7da9d6"
 }

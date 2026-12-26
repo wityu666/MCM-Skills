@@ -75,6 +75,26 @@ def knowledge_gaps(query):
             and any(contains_phrase(query, t) for t in rule['context_any'])]
 
 
+def narrow_context(hits):
+    """Filter ambiguous phrases, retaining explicit multi-output requests."""
+    topics = {r['id'] for r, _ in hits}
+    weak_tradeoffs = {'costs and benefits', 'benefits and costs', 'cost and benefit',
+                      'risks and benefits', 'benefit and risk', '风险和收益'}
+    result = []
+    for rule, found in hits:
+        topic = rule['id']
+        if topic == 'multicriteria' and topics.intersection({'population-response','ecological-coupling'}):
+            if found and set(found) <= weak_tradeoffs:
+                continue
+        if topic == 'share-association' and topics.intersection({'population-response','ecological-coupling'}):
+            # A growth rate can have units of inverse time. A share needs a denominator.
+            if found and 'rate' in found and not any(
+                    t in rule['signals'] and t != 'rate' for t in found):
+                continue
+        result.append((rule, found))
+    return result
+
+
 def match_routes(query):
     """Find topics, not facts. A negation or mention is not a verified condition."""
     hits = []
@@ -94,6 +114,7 @@ def match_routes(query):
             found += context
         if found:
             hits.append((rule, found))
+    hits = narrow_context(hits)
     topics = {rule['id'] for rule, _ in hits}
     if 'shortest-negative' in topics:
         hits = [(rule, found) for rule, found in hits if rule['id'] != 'shortest']
@@ -143,7 +164,8 @@ def route_priority(query):
         specificity = min(8, max(len(normalize(term)) for term in hits))
         if rule['id'] in {'integer', 'shortest-negative', 'seasonal', 'battery', 'votes',
                           'event-warning', 'composition', 'traffic', 'balance', 'misclassification',
-                          'space-time-spread', 'geometric-packing', 'event-frequency', 'share-association'}:
+                          'space-time-spread', 'geometric-packing', 'event-frequency', 'share-association',
+                          'observed-onset', 'observed-crossing', 'local-stability', 'population-response'}:
             specificity += 15
         for position, method in enumerate(rule['methods']):
             if method.get('role') == 'contrast':
