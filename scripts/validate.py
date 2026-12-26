@@ -212,13 +212,21 @@ def check_routes(skills, cards):
     gaps = data.get('gaps', [])
     if not isinstance(gaps, list):
         raise ValueError('Knowledge gaps must be a list')
+    available_routes = {r['id']:r for r in routes}
     for gap in gaps:
         if (not isinstance(gap, dict) or not has_text(gap.get('id')) or gap['id'] in registered
                 or not has_text(gap.get('note')) or not text_list(gap.get('signals'))
                 or not text_list(gap.get('context_any'))):
             raise ValueError('Invalid knowledge gap')
         registered.add(gap['id'])
-    if not {'review_budget','comparable_scores','comparable_windows',
+        associated = available_routes.get(gap.get('route'))
+        if (not associated or not all(associated.get(k)==gap[k] for k in ('signals','context_any'))
+                or not all(m['requires'] for m in associated['methods'])):
+            raise ValueError('Missing or inconsistent physical baseline for ' + gap['id'])
+    if not {'review_budget','comparable_scores','comparable_windows','cost_calendar',
+            'ordered_motion','shift_invariant','switching_account','nonanticipative_law',
+            'orthogonal_outline','episode_list','planar_mesh','thermal_inputs_2d',
+            'attendance_model','recourse_terms',
             'reporting_scope','observation_window','transition_evidence','local_operator',
             'outcome_time','stable_denominators','transfer_law','pair_results',
             'event_clock','sample_design','physical_domain','network_sites','feasible_labels',

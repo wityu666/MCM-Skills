@@ -7,6 +7,11 @@
 | 数学问题 | Python | MATLAB | 必查条件 |
 |---|---|---|---|
 | [局部稳定性](../../mcm-modeling-numerical/references/stability.md) | [local_stability.py](../../mcm-modeling-numerical/scripts/local_stability.py) | [local_stability.m](../../mcm-modeling-numerical/scripts/local_stability.m) | 平衡残差单独给出。区分连续雅可比和离散一步导数。 |
+| [行程模板与相邻间隔](decision-kernels.md) | [ordered_schedule.py](../../mcm-modeling-discrete/scripts/ordered_schedule.py) | [ordered_schedule.m](../../mcm-modeling-discrete/scripts/ordered_schedule.m) | 需证明保序与日期平移。 |
+| [物件间隙与外轮廓](decision-kernels.md) | [packing_witness.py](../../mcm-modeling-optimization/scripts/packing_witness.py) | [packing_witness.m](../../mcm-modeling-optimization/scripts/packing_witness.m) | 只检查固定坐标。 |
+| [统一预约上限](decision-kernels.md) | [reservation_menu.py](../../mcm-modeling-optimization/scripts/reservation_menu.py) | [reservation_menu.m](../../mcm-modeling-optimization/scripts/reservation_menu.m) | 给定状态概率，按实际接待和兜底人数核成本。 |
+| [逐期账户](decision-kernels.md) | [calendar_replay.py](../../mcm-modeling-simulation/scripts/calendar_replay.py) | [calendar_replay.m](../../mcm-modeling-simulation/scripts/calendar_replay.m) | 全仓切换，不能用上一报价成交。 |
+| [整段预警](decision-kernels.md) | [episode_recall.py](../../mcm-modeling-statistics/scripts/episode_recall.py) | [episode_recall.m](../../mcm-modeling-statistics/scripts/episode_recall.m) | 需要完整的真实事件清单。 |
 | [多地区计数与首报](../../mcm-data-researcher/references/panel.md) | [panel_counts.py](../../mcm-data-researcher/scripts/panel_counts.py) | [panel_counts.m](../../mcm-data-researcher/scripts/panel_counts.m) | 对齐范围、重复分母与完整时期。缺报保留未定。 |
 | 低维弱形式辨识 | [weak_sindy.py](../../mcm-modeling-mechanisms/scripts/weak_sindy.py) | [weak_sindy.m](../../mcm-modeling-mechanisms/scripts/weak_sindy.m) | 每行一个时间点，每列一个状态或候选项。实际时间严格递增，窗口不跨试验。 |
 | 首次截止事件 | [battery_cutoff.py](../../mcm-modeling-mechanisms/scripts/battery_cutoff.py) | [battery_cutoff.m](../../mcm-modeling-mechanisms/scripts/battery_cutoff.m) | 时长秒、电流 A、容量 Ah、SOC 比例。区分负载跳变和右删失。 |

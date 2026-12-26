@@ -5,13 +5,17 @@ description: "为 MCM A、B、C 题定义随机机制与决策时间，按分布
 
 # MCM 随机仿真
 
+报价时点与成交时点不一致时先做[带费用的逐期账户回放](../mcm-modeling-library/references/decision-kernels.md)。逐个区分当期真实报价、旧价估值、未成交和最后变现。指定交易策略时无需先假定有策略性对手。
+
+比较政策时给每个外生对象或机会固定随机输入，确保改队列顺序不会改变用来比较的需求。预定观察窗、热身和终止规则，未服务、放弃和期末积压都进入报告。用整次重复试验作配对单位，单列弱势组及尾部指标。见[决策对照](../mcm-model-designer/references/decision-experiments.md)。
+
 对单次服务的事件轨迹可用 [Python](scripts/check_operations.py) 的 operation_window(arrival, release, departure, start, stop)，或 [MATLAB](scripts/check_operations.m) 的 check_operations([arrival, release, departure], startTime, stopTime)。每行按同一对象对齐到达、放行和离开，缺少的后续事件分别传 None 或 NaN。按左闭右开窗口计数，期初和期末取边界时刻事件之前，峰值取同时事件处理之后。Python 的 paired_changes 用同一随机种子键配对。多次访问或转站另建事件台账。
 
 对关口、排队或流程改造，先对齐进入时点、服务、放行、完整路径和统计出口。相同输入配对，另用新种子评价。每次核期初存量加进入减退出等于期末存量。比较总量相同的平稳和集中输入，记录峰值、尾部等待与未完成量，撤掉对候选最有利的机制再测一次。参考[模拟试验](../mcm-method-retriever/references/practice-lessons.md)。
 
 本技能用于 MCM A、B、C 题的赛时建模、历年题训练与指定材料复现。默认中文协作，完整中英两版论文交付沿用 `mcm-suite` 约定，英文版用于正式提交；Python 与 MATLAB 按当前主路线选择；年度规则、数据许可、冻结与交付由 `mcm-suite` 及当前题目合同负责。
 
-先读 [共享合同](../mcm-modeling-library/references/contracts.md)，再按任务需要从 [模型卡](references/cards.json) 选择，不一次加载全部14卡。Monte Carlo/方差缩减、observed Markov/MDP、MCMC/MH/Gibbs、事件、开放/有限源/有限容量队列、元胞/Brownian/主体。HMM主卡在machine-learning。
+先读 [共享合同](../mcm-modeling-library/references/contracts.md)，再按任务需要从 [模型卡](references/cards.json) 和[日历回放卡](references/supplemental-cards.json)中选择。Monte Carlo/方差缩减、observed Markov/MDP、MCMC/MH/Gibbs、事件、开放/有限源/有限容量队列、元胞/Brownian/主体。HMM主卡在machine-learning。
 
 把情景与观测分开；平稳分布不等于任意初态的极限。明确源人口、容量、到达率，避免混套排队公式。
 

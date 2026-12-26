@@ -24,6 +24,20 @@ python3 scripts/query_models.py --id disc-time-expanded-flow --full
 
 ## 如何使用可选前提
 
+遇到物理边界题，`physical_baselines` 给出可直接查卡的有限子问题。前提未知或被否定时不放入主比较。核齐前提后也只让该子问题进入比较，`knowledge_gaps` 仍保留没有覆盖的现实条件。一个小问若还要排程或选形状，把这些决策列成独立下游，避免将提示的物理卡当作完整解。
+
+| 交付 | 输出类型 | 需确认的前提 |
+|---|---|---|
+| 复杂边界上的热量和温度 | edge_temperature | planar_mesh、thermal_inputs_2d |
+| 自由刚体法向冲量、转动与能量 | contact_transfer | free_impact、impact_inputs |
+| 光滑或高斯粗糙界面相干功率比 | coherent_power | lossless_interface、interface_inputs |
+| 给定相对水位的连通范围 | connected_footprint | elevation_datum、static_inundation |
+| 标定后表面退蚀的首次贯穿时间 | erosion_time | erosion_law、section_history |
+| 权重区间、跨情景最大后悔 | weight_intervals、regret_profile | feasible_menu 或 full_scenarios，以及 common_scale |
+| 逐时行动和成本回放 | timed_actions | ordered_history、cost_calendar |
+
+推演输入与实测输入分开。若用假设的无量纲情景，需在题目合同中声明其范围，不能据此报告实测量。进一步见[物理基准](../../mcm-modeling-mechanisms/references/physical-limits.md)、[权重切换](../../mcm-modeling-optimization/references/switching.md)和[配对检查](../../mcm-result-verifier/references/paired-evidence.md)。
+
 优先明确需要给出的量。保留英文请求和具体交付，在 `structure` 写一句数学重述，不放算法名、结论和未确认事实。必要时填 `output_types` 字符串数组，可用值由 --outputs 列举。从原题抽取的标签只补充结构线索。保留空数组是合理的，遇到专用机理缺口不要为命中硬贴标签。一个任务的多个输出可以分别验收时应拆开。
 
 | 题面真正要交付的量 | 可选输出类型 |
@@ -91,6 +105,11 @@ python3 scripts/query_models.py --id disc-time-expanded-flow --full
 结果记录实际问题合同、模型合同、目录和规则表的 SHA-256。只把实质选型及排除原因写入已有 `contracts/methods.md`。模型冻结仍用 `contracts/model.json`。局部学习草稿的 `validate_model_contract.py` 有不同的数据结构，不要把它当作正式合同检查器。
 
 ## 常见误配
+
+- 优先服务和排班共存时先按时间重放。若行程有固定先后，`ordered_starts` 要核 `ordered_motion` 与 `shift_invariant`。不能从“顺序”一词直接推出相邻约束充分。
+- 统一预约上限可用 `reservation_limit`，受 `attendance_model`、`recourse_terms` 与 `scenario_probabilities` 三项制约。两段式决策不可在看见当日到场人数后回改预售数量。
+- `timed_actions` 要核 `ordered_history`、`cost_calendar` 与 `switching_account`。另有 `nonanticipative_law` 证明当时可用的状态转移时才把动态规划列为主方案。
+- `packed_coordinates` 的面积背包只作松弛。几何核验另查 `orthogonal_outline`。对 `episode_recall` 核 `event_clock` 和完整事件列表 `episode_list`。任一前提不成立时回到实际任务设计专用解。
 
 - 题面明确要求连续模型时，保留机理方程、状态量与单位。数据模型只辅助估计或误差检查。
 - 观察记录存在晚发布字段时，按可知时点重建每个预测起点。缺失期间不能用未来信息补齐。

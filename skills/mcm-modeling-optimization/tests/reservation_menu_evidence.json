@@ -1,0 +1,26 @@
+{
+  "status": "PASS",
+  "scope": "Small dense finite reservation menus. Independent exhaustive passenger paths, mixture vs pooling, capped demand and remedies. No demand or price estimation.",
+  "tests": 14,
+  "entrypoint": "python3 -B -m pytest -q -p no:cacheprovider --import-mode=importlib skills/mcm-modeling-optimization/tests/test_reservation_menu.py",
+  "test_date": "2026-12-26",
+  "runtime": {
+    "python": "3.13.5",
+    "numpy": "2.1.3",
+    "scipy": "1.15.3"
+  },
+  "source_files": [
+    {
+      "path": "scripts/reservation_menu.py",
+      "sha256": "50d714eb26fbfde3b91811697714379aa253cb6acfb1340fdb91811bda9cbb62"
+    }
+  ],
+  "test_files": [
+    {
+      "path": "tests/test_reservation_menu.py",
+      "sha256": "01355468d3e5309b6d2b98590b3a249322cc4eb52d87086b19e45dfa0b77b4a0"
+    }
+  ],
+  "matlab_status": "NOT_EXECUTED",
+  "real_case_reproduced": false
+}

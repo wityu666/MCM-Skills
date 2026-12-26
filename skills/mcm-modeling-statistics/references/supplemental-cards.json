@@ -129,5 +129,114 @@
       }
     },
     "reference_implementation": "scripts/conformal_box.py"
+  },
+  {
+    "id": "stat-episode-recall",
+    "name": "完整事件序列的预警可达率与召回",
+    "family": "statistics",
+    "kind": "method",
+    "aliases": [
+      "全事件召回",
+      "可预警事件",
+      "预警预算",
+      "重复报警",
+      "episode recall",
+      "alert budget",
+      "event-level precision",
+      "missed alarms"
+    ],
+    "purpose": "用独立的完整事件清单同时计算相对于所有事件和相对于可预警事件的召回率。",
+    "minimum_data": [
+      "各可发报时点和当时可见概率、完整事件时点、真实终点、阈值、反应时限、冷却时间和发报上限。"
+    ],
+    "assumptions": [
+      "单个完整离散过程，同刻事件已按问题口径聚合。每次只预测下一事件，终止时点后无后续目标。"
+    ],
+    "mathematics": {
+      "notation": [
+        "E 为全部事件数，G 为所有允许起点能覆盖的不同首事件数，A 为按规则发出的次数，H 为去重命中。"
+      ],
+      "core": [
+        "按起点先后，在分数达到阈值且冷却期已过且预算未用尽时发报。发完再匹配 (t,min(t+h,T)] 中的第一个事件。重复命中不能顺延。",
+        "查准率 H/A，全事件召回 H/E，条件召回 H/G。对应 F1 为 2H/(A+E) 和 2H/(A+G)。"
+      ],
+      "objective_constraints": [
+        "分母为零记缺。不得利用全场最高的若干概率事后选时。禁用预警可用预算零表示。"
+      ]
+    },
+    "algorithm_steps": [
+      "先冻结事件定义和可发报时点，在历史验证组选阈值。",
+      "整场留出后计算两种分母与成本敏感性，分别报总体加总和逐场得失。"
+    ],
+    "python": {
+      "apis": [
+        "scripts/episode_recall.py → episode_recall"
+      ],
+      "dependencies": [
+        "Python 标准库"
+      ],
+      "implementation_notes": [
+        "分母为零记缺。不得利用全场最高的若干概率事后选时。禁用预警可用预算零表示。",
+        "两个起点的首事件相同，附近还有第二个事件。"
+      ]
+    },
+    "matlab": {
+      "apis": [
+        "scripts/episode_recall.m → episode_recall"
+      ],
+      "dependencies": [
+        "MATLAB 基础运算"
+      ],
+      "implementation_notes": [
+        "分母为零记缺。不得利用全场最高的若干概率事后选时。禁用预警可用预算零表示。",
+        "零发报、零可预警事件、零真实事件分开测。"
+      ]
+    },
+    "baseline": "静默、相同预算的首批机会和同发报量随机时点。对照时保留全部完整过程。",
+    "verification": [
+      {
+        "check": "反例",
+        "method": "两个起点的首事件相同，附近还有第二个事件。",
+        "expected": "后次重复预警不能获得对第二个事件的奖励。"
+      },
+      {
+        "check": "缺分母",
+        "method": "零发报、零可预警事件、零真实事件分开测。",
+        "expected": "零分母返回缺，不伪造命中率。"
+      }
+    ],
+    "failure_modes": [
+      "把所有窗口作为独立事件。",
+      "将不完整随访视为正常结束或将条件召回写成全部召回。"
+    ],
+    "fallback": [
+      "右删失时使用独立随访标记与删失分析。完整事件清单未知只能报告窗口内可检查的分母。"
+    ],
+    "references": [
+      {
+        "title": "完整事件序列的预警可达率与召回的定义与独立小例",
+        "source_label": "本套件独立推导，见配套脚本和同模块 tests/test_episode_recall.py 的反例。",
+        "evidence": "reference_only",
+        "checked_at": null
+      }
+    ],
+    "knowledge_level": "REFERENCE_IMPL_TESTED",
+    "reference_implementation": "scripts/episode_recall.py",
+    "implementation_evidence": {
+      "python": {
+        "status": "PASS",
+        "scope": "One complete episode, chronological cap and cooldown, duplicate-hit guards, full vs opportunity-set denominators. No censoring adjustment.",
+        "report": "tests/episode_recall_evidence.json",
+        "source_sha256": "fd9196f1c54e66618bb65ba03522e40eed27edd6a715f3031df4ca623ef8e6f0",
+        "tests": 15,
+        "tested_at": "2026-12-26"
+      },
+      "matlab": {
+        "status": "STATIC_NOT_EXECUTED",
+        "path": "scripts/episode_recall.m",
+        "source_sha256": "caf966e25725707d450e99b5fe6d88aee84008aecdb342fe7094feb5b9630193",
+        "limitation": "MATLAB 本体未运行。兼容性试验单列，不能据此认定工具箱或现场数据适用。"
+      }
+    }
   }
 ]

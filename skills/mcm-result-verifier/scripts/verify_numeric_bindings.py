@@ -311,6 +311,8 @@ def main(argv: list[str] | None = None) -> int:
                         help="registry path, relative to project root if not absolute")
     parser.add_argument("--output", required=True, type=Path,
                         help="report path, relative to project root if not absolute")
+    parser.add_argument("--portable", action="store_true",
+                        help="Represent the project by a dot and the registry by a relative path in successful reports.")
     args = parser.parse_args(argv)
     try:
         root = args.root.resolve()
@@ -320,6 +322,8 @@ def main(argv: list[str] | None = None) -> int:
     bindings_path = args.bindings if args.bindings.is_absolute() else root / args.bindings
     output = args.output if args.output.is_absolute() else root / args.output
     report = verify(root, bindings_path)
+    if args.portable and report["status"]=="PASS":
+        report.update(root=".", bindings_path=bindings_path.resolve().relative_to(root).as_posix())
     try:
         resolved_output = output.resolve()
         try:

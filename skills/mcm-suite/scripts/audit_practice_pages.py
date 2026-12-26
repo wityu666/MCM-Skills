@@ -15,7 +15,8 @@ from freeze_artifacts import digest
 from pypdf import PdfReader
 from pypdf.errors import PdfReadError
 
-SECTIONS = {'summary','contents','solution','letter','guide','memo','references','appendix','ai'}
+SPECIAL = {'letter','guide','memo','advertising','brief','poster','article'}
+SECTIONS = {'summary','contents','solution','references','appendix','ai'} | SPECIAL
 EXEMPTIBLE = {'references','appendix','ai'}
 
 
@@ -68,7 +69,7 @@ def count_pages(policy, labels):
             issues.append('Count out of range for ' + section)
     if 'ai' in labels and any(x!='ai' for x in labels[labels.index('ai'):]):
         issues.append('AI pages must be last')
-    for kind in ('guide','memo','letter','references','appendix'):
+    for kind in sorted(SPECIAL | {'references','appendix'}):
         if kind in labels:
             begin = labels.index(kind)
             if any(x!=kind for x in labels[begin:begin+count[kind]]):

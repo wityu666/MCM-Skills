@@ -5,6 +5,8 @@ description: 为 MCM A、B、C 题把冻结模型实现为可复现的 Python �
 
 # MCM Python 编码
 
+实现改进方案时同时保留可运行的简单对照、同输入消融和逐行差异。含时间信息的任务做未来污染反例。二维网格与其他局部机理见[接口和单位](../mcm-modeling-mechanisms/references/physical-limits.md)，配对检验见[评价接口](../mcm-result-verifier/references/paired-evidence.md)。
+
 中文协作。为中英两版论文保留一套图源数据、变量和绘图参数，标题、轴标签、图例与图注按语言切换。英文版用于正式提交。Python 与 MATLAB 是可选分支；用户选择 Python 后，不要求再用 MATLAB 重写一遍。
 
 ## 前置与范围

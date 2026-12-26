@@ -1,0 +1,112 @@
+[
+  {
+    "id": "sim-calendar-replay",
+    "name": "异步报价与交易成本逐期回放",
+    "family": "simulation",
+    "kind": "method",
+    "aliases": [
+      "交易策略",
+      "交易日历",
+      "历史回放",
+      "交易手续费",
+      "逐日买卖",
+      "trading strategy",
+      "transaction costs",
+      "calendar replay",
+      "portfolio backtest"
+    ],
+    "purpose": "用已有的逐期行动请求对齐信息、成交、结算和持仓，核实手续费、休市处理和期末现金。",
+    "minimum_data": [
+      "可成交价格面板、对齐后的逐期目标、最晚信息时标、单边费率与初始现金。"
+    ],
+    "assumptions": [
+      "只允许现金或单资产全仓，连续份额，比例收费，无借贷、冲击与利息。换仓任一步缺报价整笔取消，次日由新请求替换。"
+    ],
+    "mathematics": {
+      "notation": [
+        "i 是当前状态，j 是目标。0 表示现金。Pᵢ 为当期有效报价，fᵢ 为单边费率，q 为持有数量。"
+      ],
+      "core": [
+        "卖出得款 C=qPᵢ(1−fᵢ)，买入得 q′=C/[Pⱼ(1+fⱼ)]。现金一侧不扣费。同一状态不重复调仓。",
+        "按最近报价估值，成交必须有当期有效报价。回撤取 1−当期净值/至今峰值，峰值含初始资金。"
+      ],
+      "objective_constraints": [
+        "当期时标从 1 开始，已知信息时标不晚于上一期。留有持仓时终值可估，期末现金记缺。"
+      ]
+    },
+    "algorithm_steps": [
+      "核空行、日期缺失和休市。基于前缀另算信号，检查改变未来是否影响过去。",
+      "保留未成交请求、双边费用和每笔余额。分别重算固定动作路径与费率变化后的新信号。"
+    ],
+    "python": {
+      "apis": [
+        "scripts/calendar_replay.py → calendar_replay"
+      ],
+      "dependencies": [
+        "NumPy"
+      ],
+      "implementation_notes": [
+        "当期时标从 1 开始，已知信息时标不晚于上一期。留有持仓时终值可估，期末现金记缺。",
+        "逐期比较换仓前后净值与收费。"
+      ]
+    },
+    "matlab": {
+      "apis": [
+        "scripts/calendar_replay.m → calendar_replay"
+      ],
+      "dependencies": [
+        "MATLAB 基础运算"
+      ],
+      "implementation_notes": [
+        "当期时标从 1 开始，已知信息时标不晚于上一期。留有持仓时终值可估，期末现金记缺。",
+        "令卖出腿或买入腿当天不可成交。"
+      ]
+    },
+    "baseline": "不交易、固定持有、单资产持有分别计入入场和退出费用，用全知方案仅估上界。",
+    "verification": [
+      {
+        "check": "守恒",
+        "method": "逐期比较换仓前后净值与收费。",
+        "expected": "交易前市值等于交易后市值加费用。"
+      },
+      {
+        "check": "失去报价",
+        "method": "令卖出腿或买入腿当天不可成交。",
+        "expected": "不成交、不扣费，仍可用历史有效值估价。"
+      }
+    ],
+    "failure_modes": [
+      "用填充价成交、用当天收盘价决定当天交易、把估值写成清算现金。",
+      "把单条历史中得到的胜者外推为稳健赢家。"
+    ],
+    "fallback": [
+      "并行持仓要分账户或写明再平衡的自融资约束。不满足成交条件时保留未实现头寸。"
+    ],
+    "references": [
+      {
+        "title": "异步报价与交易成本逐期回放的定义与独立小例",
+        "source_label": "本套件独立推导，见配套脚本和同模块 tests/test_calendar_replay.py 的反例。",
+        "evidence": "reference_only",
+        "checked_at": null
+      }
+    ],
+    "knowledge_level": "REFERENCE_IMPL_TESTED",
+    "reference_implementation": "scripts/calendar_replay.py",
+    "implementation_evidence": {
+      "python": {
+        "status": "PASS",
+        "scope": "All-in proportional-fee ledger with marks, atomic blocked switches and as-of checks. Request generation and real market performance are outside the kernel.",
+        "report": "tests/calendar_replay_evidence.json",
+        "source_sha256": "30589bf491eabf6fc72a57085492b78042b0c1608b2c78aca6e03af39865d8db",
+        "tests": 17,
+        "tested_at": "2026-12-26"
+      },
+      "matlab": {
+        "status": "STATIC_NOT_EXECUTED",
+        "path": "scripts/calendar_replay.m",
+        "source_sha256": "795109ba4ece94d5cb2e6436966c9e7b7eac5b7d10a065a82c227bf269ff341c",
+        "limitation": "MATLAB 本体未运行。兼容性试验单列，不能据此认定工具箱或现场数据适用。"
+      }
+    }
+  }
+]

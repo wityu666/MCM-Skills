@@ -5,6 +5,10 @@ description: "为 MCM A、B、C 题按状态、图与容量选择离散方法，
 
 # MCM 离散与图建模
 
+行程沿固定次序前进时，先检验保序、相邻充分性和日期平移，再考虑[最早启动递推](../mcm-modeling-library/references/decision-kernels.md)。若与非相邻任务争用资源，改用显式冲突约束或增加在途状态。
+
+排程与网络可行性需要逐日逐地点的可重放见证。把起止边界、相遇、缺席和例外日放回原单位检查，用另一个小实例枚举验证冲突条件。总容量界、放松界和确有排程的下界分列，按目标方向报告差距。
+
 本技能用于 MCM A、B、C 题的赛时建模、历年题训练与指定材料复现。默认中文协作，完整中英两版论文交付沿用 `mcm-suite` 约定，英文版用于正式提交；Python 与 MATLAB 按当前主路线选择；年度规则、数据许可、冻结与交付由 `mcm-suite` 及当前题目合同负责。
 
 先读 [共享合同](../mcm-modeling-library/references/contracts.md)，再按任务需要从 [模型卡](references/cards.json) 选择，按需读取补充卡与公式。背包/阶段DP、Dijkstra/Floyd/Bellman–Ford、生成树、流/匹配、图指标/社区与组合图。

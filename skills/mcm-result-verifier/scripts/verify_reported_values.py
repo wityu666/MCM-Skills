@@ -53,7 +53,9 @@ def _bound(root, item):
 
 
 def _norm(text):
-    return re.sub(r'\s+', '', text).replace('−','-')
+    # Adjacent table cells are not a single number. Keep a separator
+    # between digits but permit spaces around units and arithmetic.
+    return re.sub(r'(?<!\d)\s+|\s+(?!\d)', '', re.sub(r'\s+', ' ', text)).replace('−','-')
 
 
 def _blocks(p, data):
@@ -198,8 +200,10 @@ def audit(root, manifest):
                 raise ValueError('Use plain {name} placeholders only')
             # Do not accept "7" inside "17", "7.1" or "7%".
             phrase=_norm(fragment)
-            left=r'(?<![0-9.,+%-])' if phrase[0].isdigit() else ''
-            right=r'(?![0-9%]|[,.][0-9])' if phrase[-1].isdigit() else ''
+            # A prose comma may directly precede a number after whitespace
+            # normalization. A thousands separator may not start a match.
+            left=r'(?<![0-9.+%-])(?<![0-9],)(?<![0-9][eE])' if phrase[0].isdigit() else ''
+            right=r'(?![0-9%]|[,.][0-9]|[eE][+-]?[0-9])' if phrase[-1].isdigit() else ''
             where=[i for i,s in enumerate(observed[doc],1) if re.search(left+re.escape(phrase)+right,s)]
             result.append(dict(id=key,document=doc,expected=fragment,blocks=where,
                                status='MATCH' if where else 'MISSING'))

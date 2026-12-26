@@ -138,5 +138,115 @@
       }
     },
     "reference_implementation": "scripts/timed_flow.py"
+  },
+  {
+    "id": "disc-ordered-schedule",
+    "name": "保序行程与相邻间隔动态规划",
+    "family": "discrete",
+    "kind": "method",
+    "aliases": [
+      "保序排程",
+      "相邻间隔",
+      "不可超越",
+      "no-passing schedule",
+      "minimum headways",
+      "ordered schedule",
+      "adjacent headways"
+    ],
+    "purpose": "在固定次序、可延后出发且相邻间隔足以判定全局可行时，最大化截止日前完成的行程数。",
+    "minimum_data": [
+      "完整可行类型、历时、首尾边界、相邻最小间隔矩阵及顺位模板。",
+      "已有固定前缀与需要兑现的其余约束。"
+    ],
+    "assumptions": [
+      "若计划按相邻关系成立，全体两两及资源约束必须成立。起点平移不改变间隔，同类型同顺位的早到状态可以等待到以后。",
+      "零间隔弧不得成环，历时是完工与出发时标之差。"
+    ],
+    "mathematics": {
+      "notation": [
+        "D 截止时标，dⱼ 历时，cᵢⱼ 最小启动间隔。Eᵣⱼ 为第 r 个任务以 j 结束时的最早启动时标。"
+      ],
+      "core": [
+        "首项允许的类型置 1，其余为正无穷。Eᵣⱼ=minᵢ(Eᵣ₋₁,ᵢ+cᵢⱼ)。",
+        "若顺位禁用或 Eᵣⱼ+dⱼ>D 则置正无穷。前缀锁定后只留最后类型和最后出发时标。"
+      ],
+      "objective_constraints": [
+        "由可延后性，较晚的同状态不能改善任一后续启动。归纳保留最早状态足够。首次全不可达前的最大顺位即模板内最大数。"
+      ]
+    },
+    "algorithm_steps": [
+      "从轨迹推出有方向的间隔。证明相邻关系足够，条件未证实前不得压缩状态。",
+      "向前递推，保留前驱回溯，按每条行程独立重放所有冲突。"
+    ],
+    "python": {
+      "apis": [
+        "scripts/ordered_schedule.py → ordered_schedule"
+      ],
+      "dependencies": [
+        "NumPy"
+      ],
+      "implementation_notes": [
+        "由可延后性，较晚的同状态不能改善任一后续启动。归纳保留最早状态足够。首次全不可达前的最大顺位即模板内最大数。",
+        "枚举小规模时间与类型组合，检查总数和终点。"
+      ]
+    },
+    "matlab": {
+      "apis": [
+        "scripts/ordered_schedule.m → ordered_schedule"
+      ],
+      "dependencies": [
+        "MATLAB 基础运算"
+      ],
+      "implementation_notes": [
+        "由可延后性，较晚的同状态不能改善任一后续启动。归纳保留最早状态足够。首次全不可达前的最大顺位即模板内最大数。",
+        "给同一时刻可离开的列车设有向先后，再引入零间隔环。"
+      ]
+    },
+    "baseline": "等间距固定模板，另以台位时间总量给放松界。",
+    "verification": [
+      {
+        "check": "独立枚举",
+        "method": "枚举小规模时间与类型组合，检查总数和终点。",
+        "expected": "计数与精确枚举一致。"
+      },
+      {
+        "check": "边界",
+        "method": "给同一时刻可离开的列车设有向先后，再引入零间隔环。",
+        "expected": "前者顺序可重放，后者拒算。"
+      }
+    ],
+    "failure_modes": [
+      "相邻不碰撞却与更前面的对象冲突。",
+      "开放日、天气或在途共享设备使日期平移失效。"
+    ],
+    "fallback": [
+      "扩充状态含在途对象与日期，或改用逐对冲突图、时间展开或整数约束。"
+    ],
+    "references": [
+      {
+        "title": "保序行程与相邻间隔动态规划的定义与独立小例",
+        "source_label": "本套件独立推导，见配套脚本和同模块 tests/test_ordered_schedule.py 的反例。",
+        "evidence": "reference_only",
+        "checked_at": null
+      }
+    ],
+    "knowledge_level": "REFERENCE_IMPL_TESTED",
+    "reference_implementation": "scripts/ordered_schedule.py",
+    "implementation_evidence": {
+      "python": {
+        "status": "PASS",
+        "scope": "Finite menu, periodic position mask, fixed initial prefix, lossless adjacency assumed. Independent exhaustive schedules and invalid lag cycles.",
+        "report": "tests/ordered_schedule_evidence.json",
+        "source_sha256": "474744046f2d759f63c32575ea1dd841d944376259dd71511f928a96055c0061",
+        "tests": 14,
+        "tested_at": "2026-12-26"
+      },
+      "matlab": {
+        "status": "STATIC_NOT_EXECUTED",
+        "path": "scripts/ordered_schedule.m",
+        "source_sha256": "53b0299379794454f71b07bc9799b4438f90c8cb78ce5d6e4c4cda39526dc307",
+        "limitation": "MATLAB 本体未运行。兼容性试验单列，不能据此认定工具箱或现场数据适用。"
+      }
+    }
   }
 ]

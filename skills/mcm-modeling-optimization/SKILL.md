@@ -5,6 +5,10 @@ description: "为 MCM A、B、C 题比较数学规划与随机搜索，先定义
 
 # MCM 优化与不确定性决策
 
+名额与需求不确定时，比较[统一预约上限和事后补救](../mcm-modeling-library/references/decision-kernels.md)。若有尺寸约束，按同页的布局核验函数查轮廓、朝向和间隙，再区别可行值与上界。
+
+两个目标随偏好变化时，通过[闭区间求交与最小最大后悔](references/switching.md)找切换点和共同可行方案。候选打分要用同一尺度，非支配但不受加权和支持的点另列。求解器给可行整数解后，核原约束、目标、剩余间隙和上下界方向。
+
 对固定候选的联合扰动使用余量复核的 [Python 版](scripts/stress_menu.py)或 [MATLAB 版](scripts/stress_menu.m)。对总量与子项均受限的计数，区分均值、逐项中位数和[整数决策表](scripts/coherent_counts.py)。两者的输入、公式与可验证范围见[决策检查](references/decision-checks.md)。
 
 先区分事前固定的方案、可依据当时观测调整的策略和已知情景后重新求出的界。无概率只报告情景通过数和最小约束余量。名义方案贴边时，事先拟定同预算下最大化最小余量的对照，再用未参与选择的联合扰动复核。见[固定方案与重新选优](../mcm-method-retriever/references/practice-lessons.md)。

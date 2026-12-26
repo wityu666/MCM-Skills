@@ -2,10 +2,16 @@
 
 这套技能只处理 **MCM A、B、C**。用中文协作，支持 Python 与 MATLAB 两条实现路线，正式成稿交付完整中文版和英文版，英文版用于正式提交。模型卡、选型规则、论文模板、原创参考代码和测试都在仓库内，克隆后无需原始资料盘。
 
-26 个技能覆盖 13 个数学方法家族。207 张卡中有 189 张理论指南和 18 张有特定范围的参考实现测试证据。每张卡列出适用条件、最低数据、数学定义、求解思路、可行基准和验证方法。实际题目的参数和结论仍由本题证据决定。
+26 个技能覆盖 13 个数学方法家族。219 张卡中有 189 张理论指南，另有 30 张附带在特定范围内测试过的 Python 参考实现。每张卡列出适用条件、最低数据、数学定义、求解思路、可行基准和验证方法。实际题目的参数和结论仍由本题证据决定。
 
 | 需要解决的问题 | 从这里开始 |
 |---|---|
+| 预约、排班、摆放、交易和预警的实现 | [带小例的五种方法](skills/mcm-modeling-library/references/decision-kernels.md)和[五道完整练习留下的检查](skills/mcm-method-retriever/references/solution-trials.md) |
+| 想查同类优秀论文怎样论证 | [逐篇阅读记录](skills/mcm-modeling-paper-writing/references/award-reading-ledger.json)包含 83 篇稿件的定位与建议，不含原文。先保留独立解，再作同题比较 |
+| 决定新增机制能否改变建议 | [能推翻建议的对照试验](skills/mcm-model-designer/references/decision-experiments.md)与[带原稿页码的 O 奖论证示范](skills/mcm-modeling-paper-writing/references/outstanding-transfer.md) |
+| 传热、冲量、界面反射、岸线和侵蚀 | [五种有适用界限的物理基准](skills/mcm-modeling-mechanisms/references/physical-limits.md) |
+| 多目标权重变化，或固定行动面对多种情景 | [权重切换区间与最小最大后悔](skills/mcm-modeling-optimization/references/switching.md) |
+| 预测和行动的改进能否迁移 | [真实时间与独立单位上的配对检查](skills/mcm-result-verifier/references/paired-evidence.md) |
 | 一道题含预测、决策、解释和专项文稿 | [逐问筛选与交接](skills/mcm-modeling-library/references/task-screening.md)，可直接读取问题合同，输出中文简报 |
 | 需要判断假设和数据限制 | [2025、2026 年 A–C 六道历史题示例](skills/mcm-method-retriever/references/contest-cases.md) |
 | 需要可运行的样例 | [Python 和 MATLAB 接口](skills/mcm-modeling-library/references/reference-examples.md)，覆盖弱形式方程辨识、电池截止、时空运输、份额反推、尾部风险、预测盒和稳健成本 |

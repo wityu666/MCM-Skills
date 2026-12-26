@@ -5,6 +5,8 @@ description: "把已冻结并复核的 MCM A–C 结果写成完整中文与英�
 
 # MCM 中英两版论文
 
+交稿前按[同题之外的获奖稿示范](../mcm-modeling-paper-writing/references/outstanding-transfer.md)做一次读者检查。只读摘要与专项文稿能否说出行动、比较对象、数量级、代价和改选条件。再逐句核对正文中的图表、方程和数据。双语版本在丢失限制条件时也算不一致。
+
 指令与讨论用中文，给用户完整中文与英文两版论文，英文版用于正式提交。先读[交接合同](../mcm-suite/references/contracts.md)、[年度规则](../mcm-suite/references/official-rules.md)和[双语交付约定](references/bilingual-delivery.md)，使用项目的 `context.json`、`rules.json` 与实际 A/B/C 题面。正式比赛默认采用用户指定的[论文结构](references/user-preferred-structure.md)及对应的[英文大纲](assets/paper-outline.md)、[中文大纲](assets/paper-outline-zh.md)；章节主线与论证功能保留，实际题数、专项交付和合并理由按当前任务记录。行文调用 [$mcm-modeling-paper-writing](../mcm-modeling-paper-writing/SKILL.md)，按其[论证协议](../mcm-modeling-paper-writing/references/narrative-protocol.md)组织证据；模板不提供可直接照搬的句子、结果或强制满页要求。
 
 ## 输入与写作

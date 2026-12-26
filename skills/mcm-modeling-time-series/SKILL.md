@@ -5,6 +5,8 @@ description: "为 MCM A、B、C 题按频率、预测起点和动态结构选择
 
 # MCM 时序模型与未来验证
 
+将预测转成行动时，按[配对验证口径](../mcm-result-verifier/references/paired-evidence.md)拆开报价、可见时点、下单、成交、持有与最终变现。扰动未来真值，检查历史决策不变。分别核不交易、简单规则、交易费与延迟，终评期不继续选参。
+
 按[提前期与区间检查](../mcm-result-verifier/references/forecast-evaluation.md)区分目标日误差和全程平均误差。滚动校准只纳入真值已发布的同跨度残差，另报区间宽度和区间分数。短期事件与连续数值分别建模，状态切换预警按[事件发生时点](../mcm-result-verifier/references/event-alerts.md)去重。
 
 本技能用于 MCM A、B、C 题的赛时建模、历年题训练与指定材料复现。默认中文协作，完整中英两版论文交付沿用 `mcm-suite` 约定，英文版用于正式提交；Python 与 MATLAB 按当前主路线选择；年度规则、数据许可、冻结与交付由 `mcm-suite` 及当前题目合同负责。

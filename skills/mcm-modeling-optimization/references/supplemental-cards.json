@@ -225,5 +225,439 @@
       }
     },
     "reference_implementation": "scripts/robust_box.py"
+  },
+  {
+    "id": "opt-weight-regions",
+    "name": "有限候选的双目标权重切换区间",
+    "family": "optimization",
+    "kind": "method",
+    "aliases": [
+      "权重敏感性",
+      "权重切换点",
+      "weighted sum breakpoints",
+      "supported efficient solutions",
+      "权重区间"
+    ],
+    "purpose": "直接求每个可行方案在两项目标混合权重下成为首选的完整区间，包括仅平手的点与非支配但不受支持的方案。",
+    "minimum_data": [
+      "候选两列越大越优的共同效用，已核可行性和归一尺度。"
+    ],
+    "assumptions": [
+      "可行集合固定，偏好为线性加权和。输入精度已声明。"
+    ],
+    "mathematics": {
+      "notation": [
+        "xᵢ、yᵢ 为可比效用，p∈[0,1]。"
+      ],
+      "core": [
+        "每个 j 要求 p[(xᵢ−xⱼ)−(yᵢ−yⱼ)]≥yⱼ−yᵢ。半区间取交即支持区间。"
+      ],
+      "objective_constraints": [
+        "闭端点可并列。Python 以十进制输入分数化，MATLAB 以浮点数计算并标示临界情形。"
+      ]
+    },
+    "algorithm_steps": [
+      "先列原始目标和归一化尺度。",
+      "逐对比较，核端点、重合、严格支配与零长度区间。",
+      "列出所有非支配但加权和无法选出的点。"
+    ],
+    "python": {
+      "apis": [
+        "scripts/weight_regions.py → weight_regions"
+      ],
+      "dependencies": [
+        "Python 标准库"
+      ],
+      "implementation_notes": [
+        "闭端点可并列。Python 以十进制输入分数化，MATLAB 以浮点数计算并标示临界情形。",
+        "(1,0)、(0,1)、(.4,.4)。"
+      ]
+    },
+    "matlab": {
+      "apis": [
+        "scripts/weight_regions.m → weight_regions"
+      ],
+      "dependencies": [
+        "MATLAB 基础运算"
+      ],
+      "implementation_notes": [
+        "闭端点可并列。Python 以十进制输入分数化，MATLAB 以浮点数计算并标示临界情形。",
+        "将第三点改成 (.5,.5)。"
+      ]
+    },
+    "baseline": "两端点及等权三次评估，另以穷举检查所有断点和间隔中点。",
+    "verification": [
+      {
+        "check": "非支持点",
+        "method": "(1,0)、(0,1)、(.4,.4)。",
+        "expected": "三点均非支配，第三点支持区间为空。"
+      },
+      {
+        "check": "交点",
+        "method": "将第三点改成 (.5,.5)。",
+        "expected": "恰在 p=.5 时并列。"
+      }
+    ],
+    "failure_modes": [
+      "加权和遗漏非凸前沿的一部分。",
+      "把离散菜单最优外推为连续域最优。"
+    ],
+    "fallback": [
+      "先定一个不可妥协的指标门槛，再优化另一项。"
+    ],
+    "references": [
+      {
+        "title": "Boyd and Vandenberghe, Convex Optimization",
+        "url": "https://web.stanford.edu/~boyd/cvxbook/bv_cvxslides.pdf#page=150",
+        "checked_at": "2026-12-26",
+        "evidence": "verified_primary",
+        "checked_scope": "多目标标量化条件，有限候选半区间为独立推导。"
+      }
+    ],
+    "knowledge_level": "REFERENCE_IMPL_TESTED",
+    "reference_implementation": "scripts/weight_regions.py",
+    "implementation_evidence": {
+      "python": {
+        "status": "PASS",
+        "scope": "Support intervals for a finite two-score menu, independent breakpoint checks and minimax regret. Combined module test count, no global continuous optimization.",
+        "report": "tests/weight_regions_evidence.json",
+        "source_sha256": "8b2c11d488b4bc07099b6600e02e9e094f741d3bfeb9ca145fc1382b7a73d804",
+        "tests": 19,
+        "tested_at": "2026-12-26"
+      },
+      "matlab": {
+        "status": "STATIC_NOT_EXECUTED",
+        "path": "scripts/weight_regions.m",
+        "source_sha256": "c1dd35e497ce51298d75b05c2b0930020c6bad3515630073d675c3078db23762",
+        "limitation": "MATLAB 本体未运行。兼容性试验单列，不能据此认定工具箱或现场数据适用。"
+      }
+    }
+  },
+  {
+    "id": "opt-minimax-regret",
+    "name": "有限情景最小最大后悔决策",
+    "family": "optimization",
+    "kind": "method",
+    "aliases": [
+      "最小最大后悔",
+      "minimax regret",
+      "最大遗憾",
+      "max regret",
+      "regret across scenarios"
+    ],
+    "purpose": "从相同事前计划里找相对事后最佳损失最小的方案。无需假定情景概率。",
+    "minimum_data": [
+      "情景乘方案的完整效用表，逐情景可行性记录，效用同量纲同方向。"
+    ],
+    "assumptions": [
+      "列是固定且可以执行的事前策略。每行至少有一个可行对照。"
+    ],
+    "mathematics": {
+      "notation": [
+        "Uₛᵢ 为效用，Bₛ 为情景内可行选项中的最大值。"
+      ],
+      "core": [
+        "在所有情景都可行的列中最小化 maxₛ(Bₛ−Uₛᵢ)。"
+      ],
+      "objective_constraints": [
+        "Python 的 None 和 MATLAB 掩膜表示已知不可行。未知效用先补算或声明比较不成立。"
+      ]
+    },
+    "algorithm_steps": [
+      "核各列可执行性和信息集。",
+      "逐行找上界，再算每列最大差和达到最大差的情景。",
+      "对比最坏效用与最坏后悔排序，留出其他情景复测。"
+    ],
+    "python": {
+      "apis": [
+        "scripts/weight_regions.py → minimax_regret"
+      ],
+      "dependencies": [
+        "Python 标准库"
+      ],
+      "implementation_notes": [
+        "Python 的 None 和 MATLAB 掩膜表示已知不可行。未知效用先补算或声明比较不成立。",
+        "两列相同且均可行。"
+      ]
+    },
+    "matlab": {
+      "apis": [
+        "scripts/minimax_regret.m → minimax_regret"
+      ],
+      "dependencies": [
+        "MATLAB 基础运算"
+      ],
+      "implementation_notes": [
+        "Python 的 None 和 MATLAB 掩膜表示已知不可行。未知效用先补算或声明比较不成立。",
+        "两个情景各自只有不同的单列可行。"
+      ]
+    },
+    "baseline": "名义最优、最大最小效用以及逐情景重选的完全信息上界。",
+    "verification": [
+      {
+        "check": "相同方案",
+        "method": "两列相同且均可行。",
+        "expected": "两者并列。"
+      },
+      {
+        "check": "无交集",
+        "method": "两个情景各自只有不同的单列可行。",
+        "expected": "没有共同可行方案。"
+      }
+    ],
+    "failure_modes": [
+      "把看见未来后的重选当成可执行政策。",
+      "错误处理不可行或用不同单位比较导致后悔无意义。"
+    ],
+    "fallback": [
+      "列出修复可行性所需的最小资源或制定有触发条件的应急规则。"
+    ],
+    "references": [
+      {
+        "title": "有限效用表中的逐行上界、统一可行域与差值枚举",
+        "source_label": "本套件独立推导及枚举测试，见同模块 references/switching.md",
+        "evidence": "reference_only",
+        "checked_at": null
+      }
+    ],
+    "knowledge_level": "REFERENCE_IMPL_TESTED",
+    "reference_implementation": "scripts/weight_regions.py",
+    "implementation_evidence": {
+      "python": {
+        "status": "PASS",
+        "scope": "Support intervals for a finite two-score menu, independent breakpoint checks and minimax regret. Combined module test count, no global continuous optimization.",
+        "report": "tests/weight_regions_evidence.json",
+        "source_sha256": "8b2c11d488b4bc07099b6600e02e9e094f741d3bfeb9ca145fc1382b7a73d804",
+        "tests": 19,
+        "tested_at": "2026-12-26"
+      },
+      "matlab": {
+        "status": "STATIC_NOT_EXECUTED",
+        "path": "scripts/minimax_regret.m",
+        "source_sha256": "fa0e72f5e6c4ab6f701f31a7f8710d7009cbff08392b463f19131405b2a2dba0",
+        "limitation": "MATLAB 本体未运行。兼容性试验单列，不能据此认定工具箱或现场数据适用。"
+      }
+    }
+  },
+  {
+    "id": "opt-packing-witness",
+    "name": "平面圆角矩形与圆盘摆放核验",
+    "family": "optimization",
+    "kind": "method",
+    "aliases": [
+      "几何排布核验",
+      "圆角矩形",
+      "坐标防重叠",
+      "packing witness",
+      "rounded rectangle packing",
+      "disk clearance",
+      "二维排布"
+    ],
+    "purpose": "从实际尺寸、方向和中心坐标验收轴对齐平面布局，输出最紧的物件对及壁距。",
+    "minimum_data": [
+      "矩形容器的两个尺寸。各件中心、转向后的长宽、圆角半径以及边间隙和壁距。"
+    ],
+    "assumptions": [
+      "每件是闭核心矩形与半径 r 的圆盘之和。坐标同单位，只处理轴对齐方向。"
+    ],
+    "mathematics": {
+      "notation": [
+        "uᵢₓ=aᵢ/2−rᵢ，uᵢᵧ=bᵢ/2−rᵢ，zₖ=|xᵢₖ−xⱼₖ|−uᵢₖ−uⱼₖ。"
+      ],
+      "core": [
+        "有符号间距为 ‖max(z,0)‖₂+min(max(zₓ,zᵧ),0)−rᵢ−rⱼ。各轴外包边距逐件检查。"
+      ],
+      "objective_constraints": [
+        "各间距减所需间隙后均须非负。负的核心穿透项用于拒绝尖角矩形在零间隙下的重叠。可行见证只提供最大件数的下界。"
+      ]
+    },
+    "algorithm_steps": [
+      "用真实物件方向生成坐标。核委托方要求的是边间距还是中心距。",
+      "对每件和每对求最小余量，在结果中记录限制对象和绝对容差。"
+    ],
+    "python": {
+      "apis": [
+        "scripts/packing_witness.py → packing_witness"
+      ],
+      "dependencies": [
+        "Python 标准库"
+      ],
+      "implementation_notes": [
+        "各间距减所需间隙后均须非负。负的核心穿透项用于拒绝尖角矩形在零间隙下的重叠。可行见证只提供最大件数的下界。",
+        "两边相等且圆角半径为边长一半。"
+      ]
+    },
+    "matlab": {
+      "apis": [
+        "scripts/packing_witness.m → packing_witness"
+      ],
+      "dependencies": [
+        "MATLAB 基础运算"
+      ],
+      "implementation_notes": [
+        "各间距减所需间隙后均须非负。负的核心穿透项用于拒绝尖角矩形在零间隙下的重叠。可行见证只提供最大件数的下界。",
+        "两件完全重合的尖角矩形置于足够大的箱内。"
+      ]
+    },
+    "baseline": "先给规则网格的可行数和面积上界。对圆盘或圆角布局另试错位排列。",
+    "verification": [
+      {
+        "check": "退化圆",
+        "method": "两边相等且圆角半径为边长一半。",
+        "expected": "用中心欧氏距离减两半径复得间距。"
+      },
+      {
+        "check": "反例",
+        "method": "两件完全重合的尖角矩形置于足够大的箱内。",
+        "expected": "面积通过，坐标核验失败。"
+      }
+    ],
+    "failure_modes": [
+      "将面积界当作可装数，把小负余量四舍五入成零。",
+      "忽略把手、托盘、倾斜角度或三维净空。"
+    ],
+    "fallback": [
+      "非轴对齐时换为实际轮廓的分离轴或最短距离检验，无法闭合最优性时保留上下界。"
+    ],
+    "references": [
+      {
+        "title": "平面圆角矩形与圆盘摆放核验的定义与独立小例",
+        "source_label": "本套件独立推导，见配套脚本和同模块 tests/test_packing_witness.py 的反例。",
+        "evidence": "reference_only",
+        "checked_at": null
+      }
+    ],
+    "knowledge_level": "REFERENCE_IMPL_TESTED",
+    "reference_implementation": "scripts/packing_witness.py",
+    "implementation_evidence": {
+      "python": {
+        "status": "PASS",
+        "scope": "Axis-aligned rounded-rectangle certificates, exact circle and sharp-corner reductions, wall and pair margins. Does not choose a layout.",
+        "report": "tests/packing_witness_evidence.json",
+        "source_sha256": "2edca9ee352d62ed0f72c38aaadd8fd6800ae0b729730fe4f5405e6f291ba3a7",
+        "tests": 13,
+        "tested_at": "2026-12-26"
+      },
+      "matlab": {
+        "status": "STATIC_NOT_EXECUTED",
+        "path": "scripts/packing_witness.m",
+        "source_sha256": "149fa9db90c2573e51201d0dc635f7c8a2f4d866bfbf0055320237f586de2399",
+        "limitation": "MATLAB 本体未运行。兼容性试验单列，不能据此认定工具箱或现场数据适用。"
+      }
+    }
+  },
+  {
+    "id": "opt-reservation-menu",
+    "name": "有限预约上限与超额到场补救",
+    "family": "optimization",
+    "kind": "method",
+    "aliases": [
+      "超售策略",
+      "航班超售",
+      "超额预约",
+      "预约上限",
+      "票务补救",
+      "overbooking",
+      "overselling",
+      "overbooking scheme",
+      "booking limit",
+      "no-show risk",
+      "denied boarding"
+    ],
+    "purpose": "在不确定到场和有限补救名额下，比较事前统一的预约上限、实际接待和超量成本。",
+    "minimum_data": [
+      "服务容量、各状态的权重与需求上限、到场和自愿分流概率、补救名额与费用。",
+      "每笔实收扣销售成本、每名服务成本及固定支出。"
+    ],
+    "assumptions": [
+      "同一状态内的到场独立同分布，到场后按独立意愿分流。不同状态共享同一预售决策。",
+      "缺席不退款。先用自愿者与自有空位，再用其他容量，最后用包含应退票款的兜底成本。"
+    ],
+    "mathematics": {
+      "notation": [
+        "C 为容量，x 为超额上限，qₛ=min(C+x,Dₛ)，Y 为到场人数，V 为愿意改期人数，B=(Y−C)₊。"
+      ],
+      "core": [
+        "在状态 s 下，Y 服从 Bin(qₛ,pₛ)，V 给定 Y 后服从 Bin(Y,vₛ)。自有分流 U=min(V,B,Kₛ)，外部分流 A=min(B−U,Lₛ)。",
+        "逐状态计算 qₛ 的实收，扣接待、U、A、其余 B−U−A 和固定支出。按状态概率求和再选同一 x。"
+      ],
+      "objective_constraints": [
+        "枚举 0 到 max(0,max Dₛ−C)，超过上限不增加销量。另报 P(Y>C)、平均超额和服务限制下的最优值。"
+      ]
+    },
+    "algorithm_steps": [
+      "核销售、缺席和退款口径，分清事件概率与人数期望。",
+      "用概率递推建立分布表，按状态汇总每个决策。给并列规则并分开报告收入最优与服务限制。"
+    ],
+    "python": {
+      "apis": [
+        "scripts/reservation_menu.py → reservation_menu"
+      ],
+      "dependencies": [
+        "NumPy"
+      ],
+      "implementation_notes": [
+        "枚举 0 到 max(0,max Dₛ−C)，超过上限不增加销量。另报 P(Y>C)、平均超额和服务限制下的最优值。",
+        "小规模每位预约者有缺席、到场不愿、到场愿意三种选择。"
+      ]
+    },
+    "matlab": {
+      "apis": [
+        "scripts/reservation_menu.m → reservation_menu"
+      ],
+      "dependencies": [
+        "MATLAB 基础运算"
+      ],
+      "implementation_notes": [
+        "枚举 0 到 max(0,max Dₛ−C)，超过上限不增加销量。另报 P(Y>C)、平均超额和服务限制下的最优值。",
+        "同权的全到与全不到，容量 1，卖出 2。"
+      ]
+    },
+    "baseline": "不超额、固定额和无限补救的乐观对照。另看是否能用共同状态解释相关性。",
+    "verification": [
+      {
+        "check": "穷举",
+        "method": "小规模每位预约者有缺席、到场不愿、到场愿意三种选择。",
+        "expected": "逐路径求和与分布表一致。"
+      },
+      {
+        "check": "状态混合",
+        "method": "同权的全到与全不到，容量 1，卖出 2。",
+        "expected": "超额概率为一半，先平均概率再计算会得到四分之一。"
+      }
+    ],
+    "failure_modes": [
+      "按状态重新选预售数量，偷用了未来信息。",
+      "低估同行相关、无补救机会以及以后的需求流失。"
+    ],
+    "fallback": [
+      "分组预订用联合到场分布。售票可连续调整时另建时变状态与可见信息。不具备概率时逐情景列后悔。"
+    ],
+    "references": [
+      {
+        "title": "有限预约上限与超额到场补救的定义与独立小例",
+        "source_label": "本套件独立推导，见配套脚本和同模块 tests/test_reservation_menu.py 的反例。",
+        "evidence": "reference_only",
+        "checked_at": null
+      }
+    ],
+    "knowledge_level": "REFERENCE_IMPL_TESTED",
+    "reference_implementation": "scripts/reservation_menu.py",
+    "implementation_evidence": {
+      "python": {
+        "status": "PASS",
+        "scope": "Small dense finite reservation menus. Independent exhaustive passenger paths, mixture vs pooling, capped demand and remedies. No demand or price estimation.",
+        "report": "tests/reservation_menu_evidence.json",
+        "source_sha256": "50d714eb26fbfde3b91811697714379aa253cb6acfb1340fdb91811bda9cbb62",
+        "tests": 14,
+        "tested_at": "2026-12-26"
+      },
+      "matlab": {
+        "status": "STATIC_NOT_EXECUTED",
+        "path": "scripts/reservation_menu.m",
+        "source_sha256": "957c9877e05ce6dcf4677d09c2e7399906d7c7369ef39a87b4554d94c787fcee",
+        "limitation": "MATLAB 本体未运行。兼容性试验单列，不能据此认定工具箱或现场数据适用。"
+      }
+    }
   }
 ]

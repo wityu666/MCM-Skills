@@ -31,7 +31,7 @@ python3 skills/mcm-suite/scripts/audit_practice_pages.py --root "$MCM_PROJECT" -
 }
 ```
 
-数组从第一物理页开始，每页一个类型。可用 summary、contents、solution、letter、guide、memo、references、appendix、ai。正文限额合计目录与正文，混有正文的页须标成 solution。独立、明确豁免的末尾材料才列入 excluded。若题规不符合此表示，另附人工计算，不把不相符的限制套进表。只有题面明确时才填 total_limit 和 solution_limit，未说明单独限制填 null。
+数组从第一物理页开始，每页一个类型。可用 summary、contents、solution、letter、guide、memo、advertising、brief、poster、article、references、appendix、ai。专项材料按题面独立验收。例如一至两页的广告在 required 中登记为 `"advertising": [1, 2]`，须连续，仍计入总页数。正文限额合计目录与正文，混有正文的页须标成 solution。独立、明确豁免的末尾材料才列入 excluded。若题规不符合此表示，另附人工计算，不把不相符的限制套进表。只有题面明确时才填 total_limit 和 solution_limit，未说明单独限制填 null。
 
 - 字段 required 使用 [最少页数, 最多页数]。最多未知用 null。摘要页必须唯一且在首页。沟通材料逐项登记实际要求，尤其区别一页和一至两页。
 - 返回 COUNTS_WITHIN_DECLARED_LIMITS 仅表示未超所填限制。PARTIAL_RULES 表示总页数规则未给。OUT_OF_BOUNDS 表示已知违例。脚本不识别伪造的页类型或引用，请读历史原文并检查渲染图。

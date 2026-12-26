@@ -5,6 +5,8 @@ description: "复核 MCM A–C 最终英文 PDF 的实际渲染、页数、匿�
 
 # MCM 最终 PDF 排版复核
 
+在纸面实际字号下读主图及专项页。检查图中样本量、单位、颜色或线型、参照线、失效区和图例能否单独读懂。正文中的最优候选、摘要中的数值、专项页的动作必须指向同一情景。坐标范围改变后复核读者会不会误判差距。
+
 先读[交接合同](../mcm-suite/references/contracts.md)和[年度规则](../mcm-suite/references/official-rules.md)。检查项目真实的 `rules.json`、题面、`paper/paper_manifest.json`、可编辑源与最终 `paper/NUMBER.pdf`，不能以源稿或旧预览替代最终文件。
 
 英文与论证复核按 [$mcm-modeling-paper-writing](../mcm-modeling-paper-writing/SKILL.md) 的[论证协议](../mcm-modeling-paper-writing/references/narrative-protocol.md)。版面可读和语言流畅不证明数学正确；语义检查查当前 PDF 实际呈现的意思及其证据承接。

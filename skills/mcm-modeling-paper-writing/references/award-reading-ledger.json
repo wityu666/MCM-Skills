@@ -1,0 +1,1385 @@
+{
+  "schema": 1,
+  "scope": "MCM A-C. Original observations on selected passages, indexed by physical PDF page starting at 1. The linked results establish award identity only. The two older papers are additional same-problem readings. The notes describe design choices and checks, not judging rules, scores or permission to copy. No paper text is bundled.",
+  "coverage_2022_2025": {
+    "matched": 94,
+    "listed": 95,
+    "not_matched": [
+      "2207343"
+    ],
+    "previously_sampled": [
+      "2300348",
+      "2301192",
+      "2307166",
+      "2400996",
+      "2407038",
+      "2401298",
+      "2401445",
+      "2401919",
+      "2500836",
+      "2501687",
+      "2500759",
+      "2501869",
+      "2503389"
+    ],
+    "new_notes": 81,
+    "pdf_pages_indexed": 2057,
+    "page_pointers": 174,
+    "access": {
+      "embedded text": 22,
+      "Apple Vision OCR": 59
+    }
+  },
+  "notes": [
+    {
+      "team": "13955",
+      "year": 2012,
+      "problem": "B",
+      "after_first_solution": true,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2012/results/2012_MCM_Problem_B_Results.pdf",
+      "source_sha256": "028c03008709ce7a9853f697a14269f91aa18195df095e4a24445a42f20a7e34",
+      "access": "embedded text",
+      "pdf_pages": 127,
+      "physical_pages": [
+        50,
+        54,
+        60,
+        62,
+        63
+      ],
+      "observation": "Western Washington University 的刊载版逐日从下游找空营地，用进度偏差排序。将营地总数、船型和时长组合分开改变，并讨论拥堵及可承载量高估。",
+      "transfer": "把已发许可、实际出发和季末前完成分列。读者能够反查营地日期冲突及途中超越。营地数量只在同一接触定义和季节边界下可比。",
+      "scope": "The UMAP Journal 33(3), 2012, pp. 231–246, published article in the issue PDF. Adviser and institution matched."
+    },
+    {
+      "team": "23004",
+      "year": 2013,
+      "problem": "A",
+      "after_first_solution": true,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2013/results/2013_MCM_Problem_A_Results.pdf",
+      "source_sha256": "8dba2d4c8aee035cfdbb8dc037102972de2ab6096b960155aeb651faf18401c6",
+      "access": "embedded text",
+      "pdf_pages": 21,
+      "physical_pages": [
+        7,
+        10,
+        15,
+        18,
+        19,
+        20,
+        21
+      ],
+      "observation": "同面积比较边缘温度分散度，以具体烤架和权重展示布局突变，再用两页广告区分消费者需求。",
+      "transfer": "比例相同仍需报告绝对尺度和间隙。先核面积上界能否用坐标达到，分别检查极端权重、端点并列和微小尺寸变化，广告沿用同一比较条件。",
+      "scope": "Practice copy with the team control number on the front sheet."
+    },
+    {
+      "team": "2200289",
+      "year": 2022,
+      "problem": "A",
+      "after_first_solution": false,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2022/results/",
+      "source_sha256": "14c124448e3338aa7ba07fa07f4870ef5b84d87a46ba96ec945afcf74c8e30c1",
+      "access": "embedded text",
+      "pdf_pages": 25,
+      "physical_pages": [
+        16,
+        21
+      ],
+      "observation": "把功率、剩余做功能力和速度放在同一赛道上解释，另看不同路段的执行误差。",
+      "transfer": "用位置对齐状态和动作。优先检验坡道等受限段的偏差。"
+    },
+    {
+      "team": "2209466",
+      "year": 2022,
+      "problem": "A",
+      "after_first_solution": false,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2022/results/",
+      "source_sha256": "db46e638a2f1d72342a9914a6d5a782c2adb55707ead33535007f3ab4b4ac6ab",
+      "access": "embedded text",
+      "pdf_pages": 25,
+      "physical_pages": [
+        13,
+        19,
+        23
+      ],
+      "observation": "弯道被处理为带速度上限的检查点，骑手说明把连续输出压成分段时间窗。",
+      "transfer": "将决策翻译成途中可观察的量。由模拟得到的区间不要写成无条件保证。"
+    },
+    {
+      "team": "2209812",
+      "year": 2022,
+      "problem": "A",
+      "after_first_solution": false,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2022/results/",
+      "source_sha256": "b67e6755fc7bd4b7a623ff4838654fbc860887e4d31d3ddbe51052eea682a809",
+      "access": "embedded text",
+      "pdf_pages": 24,
+      "physical_pages": [
+        19,
+        21
+      ],
+      "observation": "在上坡和下坡解释节奏变化，并讨论队伍的轮换动力。",
+      "transfer": "推广到组队需要补充相互作用，不能把个人参数直接乘人数。"
+    },
+    {
+      "team": "2210307",
+      "year": 2022,
+      "problem": "A",
+      "after_first_solution": false,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2022/results/",
+      "source_sha256": "7fa63a7c0f1b30b3ce4e26a2084ddc7c72ea2219e2f0091c4d782ec07a127017",
+      "access": "embedded text",
+      "pdf_pages": 25,
+      "physical_pages": [
+        8,
+        21
+      ],
+      "observation": "由实测曲线拟合骑手能力，单独讨论目标功率执行偏差。",
+      "transfer": "分开校准误差与执行偏差。训练拟合与实际操作的风险需要两份检查。"
+    },
+    {
+      "team": "2212245",
+      "year": 2022,
+      "problem": "A",
+      "after_first_solution": false,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2022/results/",
+      "source_sha256": "258be6830e0e439a32d91ad2915188a5f4c622257b421e73c8ffa1f7903dc7bd",
+      "access": "embedded text",
+      "pdf_pages": 25,
+      "physical_pages": [
+        18,
+        19,
+        24
+      ],
+      "observation": "把持续偏低和正负波动列成不同的功率偏差，再用单独指导页解释。",
+      "transfer": "方向性偏差与随机噪声分开，比较同一方案的执行损失。"
+    },
+    {
+      "team": "2216547",
+      "year": 2022,
+      "problem": "A",
+      "after_first_solution": false,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2022/results/",
+      "source_sha256": "ab43ad472606dffe0193d2f357abe05520a65fdc6cc88d6864af2f70caa17736",
+      "access": "embedded text",
+      "pdf_pages": 25,
+      "physical_pages": [
+        4,
+        20,
+        25
+      ],
+      "observation": "写明初始状态假设，分别讨论外部风和实际输出偏差，并转成赛前提醒。",
+      "transfer": "把可控偏差与不可控环境拆开，说明哪个信息到手后才能调整。"
+    },
+    {
+      "team": "2200084",
+      "year": 2022,
+      "problem": "B",
+      "after_first_solution": false,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2022/results/",
+      "source_sha256": "717231f86d1cadb1e8d4153f3c9f03052e199b1558a0f77f2d91ec60232c7e38",
+      "access": "embedded text",
+      "pdf_pages": 24,
+      "physical_pages": [
+        17,
+        19
+      ],
+      "observation": "在分配表里保留未拍卖的对照和多个参与比例，分州解释得失。",
+      "transfer": "每个行动情景和现状使用相同口径。比值和绝对量分列，逐行重算。"
+    },
+    {
+      "team": "2202748",
+      "year": 2022,
+      "problem": "B",
+      "after_first_solution": false,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2022/results/",
+      "source_sha256": "4e2c250a2b0fb2229efaaac402342d93fd2ca98b7d095d98a25710c76e4ded69",
+      "access": "embedded text",
+      "pdf_pages": 25,
+      "physical_pages": [
+        17,
+        18,
+        19
+      ],
+      "observation": "选一个州展开效益、用量和运输损耗系数的来源。",
+      "transfer": "把单位、时间和货币基期写进参数表，给读者一个从原数据到系数的完整计算。"
+    },
+    {
+      "team": "2207864",
+      "year": 2022,
+      "problem": "B",
+      "after_first_solution": false,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2022/results/",
+      "source_sha256": "53891b03de63a3916af0a5978704bf93247d4c4f91a33dd2624b3d9a574acab2",
+      "access": "embedded text",
+      "pdf_pages": 25,
+      "physical_pages": [
+        14,
+        22
+      ],
+      "observation": "先形成分州指标矩阵，另列不同需求变化幅度对水位的影响。",
+      "transfer": "分清排名、实际分配及约束满足度。权重改变要重算可行量。"
+    },
+    {
+      "team": "2211922",
+      "year": 2022,
+      "problem": "B",
+      "after_first_solution": false,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2022/results/",
+      "source_sha256": "82a7000c0a4d48ec64f23136702becc94c978202d3faca19e96a799c8e28fcdb",
+      "access": "embedded text",
+      "pdf_pages": 25,
+      "physical_pages": [
+        15,
+        18
+      ],
+      "observation": "分州、分用途展示需求与供给，再将缺额和满足率并列。",
+      "transfer": "总量达标仍可能有人承受短缺，同时看弱组和绝对缺口。"
+    },
+    {
+      "team": "2213970",
+      "year": 2022,
+      "problem": "B",
+      "after_first_solution": false,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2022/results/",
+      "source_sha256": "efce473451e76f3e6123d330a19dac2c51a031a7b711ccabf17342c786c80186",
+      "access": "embedded text",
+      "pdf_pages": 25,
+      "physical_pages": [
+        15,
+        16,
+        17
+      ],
+      "observation": "每轮分配后重新计算各州短缺指标再决定下一步。",
+      "transfer": "反馈问题要说明状态更新在决策前还是后，给出一次手算状态递推。"
+    },
+    {
+      "team": "2228168",
+      "year": 2022,
+      "problem": "B",
+      "after_first_solution": false,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2022/results/",
+      "source_sha256": "f34b900f4a3d4bd3c9cb62e80b451f31d9b8349fa8d274dde53c1d806b476fb1",
+      "access": "embedded text",
+      "pdf_pages": 25,
+      "physical_pages": [
+        19,
+        21,
+        23
+      ],
+      "observation": "把水位、用水和电力需求的组合放在表中，保留困难情景和距离代理的限制。",
+      "transfer": "单独列出无解组合及恢复可行所需的条件。无解、零值和缺测用不同标记。"
+    },
+    {
+      "team": "2200401",
+      "year": 2022,
+      "problem": "C",
+      "after_first_solution": true,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2022/results/",
+      "source_sha256": "d799167c967b8594d31442a4f3ec7ee1d25f86820fcabadf893ecbd9e9cf0ebf",
+      "access": "embedded text",
+      "pdf_pages": 25,
+      "physical_pages": [
+        13,
+        14,
+        15,
+        25
+      ],
+      "observation": "用前窗选择参数供后窗使用。多策略对照包含全程持有和事后理想交易。",
+      "transfer": "同时报简单持有和不可实施的全知上界。检查结论对起止日及单边趋势的依赖。"
+    },
+    {
+      "team": "2200688",
+      "year": 2022,
+      "problem": "C",
+      "after_first_solution": true,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2022/results/",
+      "source_sha256": "a7cf73aa39c11d44209dfc8865d0477f34da0be40c393cb967b35f31439e954a",
+      "access": "embedded text",
+      "pdf_pages": 24,
+      "physical_pages": [
+        14,
+        20
+      ],
+      "observation": "以过去一段的行情来预测下一步，另看手续费变化对结果的影响。",
+      "transfer": "把可用报价长度和自然日长度分开。费率变化时说明信号会不会重算。"
+    },
+    {
+      "team": "2203120",
+      "year": 2022,
+      "problem": "C",
+      "after_first_solution": true,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2022/results/",
+      "source_sha256": "4ac1bc3d6314aeaf6ed8ba4abade8c0005cd0a9d03470d361442144d087aa66f",
+      "access": "embedded text",
+      "pdf_pages": 24,
+      "physical_pages": [
+        8,
+        19
+      ],
+      "observation": "用滚动窗口预测短段，并在残差检验后解释模型。",
+      "transfer": "把检验名称、零假设、统计量、拒绝方向和样本范围并排。小 p 值的含义随原假设而变。"
+    },
+    {
+      "team": "2204883",
+      "year": 2022,
+      "problem": "C",
+      "after_first_solution": true,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2022/results/",
+      "source_sha256": "609303a55b3e105295b023bcfe6e4222c747d028220e915b272cac253cdc67a9",
+      "access": "embedded text",
+      "pdf_pages": 25,
+      "physical_pages": [
+        18,
+        20
+      ],
+      "observation": "对几种投资方案同时给出收益分布和下行风险信息。",
+      "transfer": "最高终值与可承受回撤是两个判断。若题目只按终值评比，不能赛后用风险量改写胜负。"
+    },
+    {
+      "team": "2208834",
+      "year": 2022,
+      "problem": "C",
+      "after_first_solution": true,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2022/results/",
+      "source_sha256": "91e7c08d36ea0b41867b2ae0df893f4b7e139ace433fda996b9405f466584afa",
+      "access": "embedded text",
+      "pdf_pages": 25,
+      "physical_pages": [
+        20,
+        21
+      ],
+      "observation": "用协整关系构造切换决策，并与随机和学习方法对照，再考察收费影响。",
+      "transfer": "保留不交易、单资产持有等低成本参照。逐笔检查费用、非负仓位和无外部注资。"
+    },
+    {
+      "team": "2212336",
+      "year": 2022,
+      "problem": "C",
+      "after_first_solution": true,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2022/results/",
+      "source_sha256": "c555625c25514ea86e61c3084b60596e50dfd0f8906cce45c9caa1440ff7503d",
+      "access": "embedded text",
+      "pdf_pages": 25,
+      "physical_pages": [
+        8,
+        15
+      ],
+      "observation": "明确预测日之前的数据范围，并将买卖点和账户变化画在行情上。",
+      "transfer": "区分信息可见时点、下单和成交时点。给一条被推迟的操作算清机会成本。"
+    },
+    {
+      "team": "2218743",
+      "year": 2022,
+      "problem": "C",
+      "after_first_solution": true,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2022/results/",
+      "source_sha256": "57df24618ceb513ef2407960c856775520e48f87c7fa66bf4debd942acf17a51",
+      "access": "embedded text",
+      "pdf_pages": 24,
+      "physical_pages": [
+        6,
+        16
+      ],
+      "observation": "处理黄金休市日缺报，再按年份观察不同持仓结构。",
+      "transfer": "填入上一有效价格可用于估值。成交必须另有当天的可交易证据，缺报价不许当零价。"
+    },
+    {
+      "team": "2218931",
+      "year": 2022,
+      "problem": "C",
+      "after_first_solution": true,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2022/results/",
+      "source_sha256": "f4be02e12ccaf4a51947abd96d806e26d6fb507d6db55ecfd1299ed1b65db894",
+      "access": "embedded text",
+      "pdf_pages": 25,
+      "physical_pages": [
+        13,
+        18
+      ],
+      "observation": "以两套报价日历作滚动预测，又改变费率观察影响。",
+      "transfer": "把固定交易记录重算成本与重新求信号后回放分开，单列由交易路径改变造成的差额。"
+    },
+    {
+      "team": "2224507",
+      "year": 2022,
+      "problem": "C",
+      "after_first_solution": true,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2022/results/",
+      "source_sha256": "a0fdd6bf6d6f2e05ae306cf227ca6a1706b49ce44d93965b28d1da624722329f",
+      "access": "embedded text",
+      "pdf_pages": 25,
+      "physical_pages": [
+        1,
+        9,
+        20
+      ],
+      "observation": "合并多路预测作决策，列出账户递推，并与事后最优交易相比较。",
+      "transfer": "把已知未来的结果放在界限栏。展示每笔转仓前后的现金和数量，交代持仓不变的日期。"
+    },
+    {
+      "team": "2229059",
+      "year": 2022,
+      "problem": "C",
+      "after_first_solution": true,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2022/results/",
+      "source_sha256": "94a633aaa5c85ba66e3abd599d16eac2fa8ec96b869e4adb0a13b23aabc00305",
+      "access": "embedded text",
+      "pdf_pages": 24,
+      "physical_pages": [
+        13,
+        20
+      ],
+      "observation": "检验信号组合权重，并在给交易者的说明中补入例外操作。",
+      "transfer": "把例外动作写回可重放的规则。“判断有风险时退出”须给可观察指标和执行时间。"
+    },
+    {
+      "team": "2300336",
+      "year": 2023,
+      "problem": "A",
+      "after_first_solution": false,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2023/results/",
+      "source_sha256": "a3aa49d86bd3f3f8d34b8a65c962886a94a49b8f3ac6bf1e36a6a53989fd4ee7",
+      "access": "Apple Vision OCR",
+      "pdf_pages": 25,
+      "physical_pages": [
+        9,
+        23
+      ],
+      "observation": "把群落结构和干旱系数的扰动分开讨论。",
+      "transfer": "扰动某个作用项时，明确其他项及初值是否固定，避免把验证计划写成验证完成。"
+    },
+    {
+      "team": "2300661",
+      "year": 2023,
+      "problem": "A",
+      "after_first_solution": false,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2023/results/",
+      "source_sha256": "7c3a3d68cd45a645948284e11b360fe576f1ac95a5894ec4916314dab09581b3",
+      "access": "Apple Vision OCR",
+      "pdf_pages": 25,
+      "physical_pages": [
+        12,
+        20
+      ],
+      "observation": "比较多种组合与单种基准，区分群体总量和个体响应。",
+      "transfer": "总量变化小不保证所有对象稳定，另列最不利对象。"
+    },
+    {
+      "team": "2303950",
+      "year": 2023,
+      "problem": "A",
+      "after_first_solution": false,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2023/results/",
+      "source_sha256": "71f0d2cab15d08d7a0083a7cf18c27ed268f072670eb63d02d78c7ebe1598742",
+      "access": "Apple Vision OCR",
+      "pdf_pages": 25,
+      "physical_pages": [
+        20,
+        22
+      ],
+      "observation": "先与无污染情景比较，再给初值扰动设定分布。",
+      "transfer": "概率模型需要说明分布来源，模拟次数本身不能证明其代表性。"
+    },
+    {
+      "team": "2309229",
+      "year": 2023,
+      "problem": "A",
+      "after_first_solution": false,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2023/results/",
+      "source_sha256": "7d282a41e00be4e91bb19310ef3f1202eda98bccb88059f1494a881f17070d1a",
+      "access": "Apple Vision OCR",
+      "pdf_pages": 25,
+      "physical_pages": [
+        13,
+        20
+      ],
+      "observation": "把总量的均值、波动和不同频率情景分开展示。",
+      "transfer": "若使用变异系数先查均值是否接近零，同时报告原单位波动。"
+    },
+    {
+      "team": "2316994",
+      "year": 2023,
+      "problem": "A",
+      "after_first_solution": false,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2023/results/",
+      "source_sha256": "c1989a3679142f16d190a525e38ad17d1c375e65b5a40812c7b5a4bc66169ac1",
+      "access": "Apple Vision OCR",
+      "pdf_pages": 25,
+      "physical_pages": [
+        20,
+        22
+      ],
+      "observation": "把长期建议、外界不利因素与相对生物量轨迹相连。",
+      "transfer": "不能从几条平稳轨迹推出全局稳定，注明观察时长和恢复标准。"
+    },
+    {
+      "team": "2321860",
+      "year": 2023,
+      "problem": "A",
+      "after_first_solution": false,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2023/results/",
+      "source_sha256": "1d2de8e070ae466fee0f86dd9369d016757abece6eeab41a779647475bf0308f",
+      "access": "Apple Vision OCR",
+      "pdf_pages": 24,
+      "physical_pages": [
+        17,
+        21
+      ],
+      "observation": "按模式同时展示总产出和构成，分开看数量及不同类型的作用。",
+      "transfer": "改变组成时控制总量，再改变总量以识别规模效应。"
+    },
+    {
+      "team": "2322687",
+      "year": 2023,
+      "problem": "A",
+      "after_first_solution": false,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2023/results/",
+      "source_sha256": "f76aec29711d4b34af52a24e1787b97c6bed244b46d6ccb8468b5c6b1bb7e5bd",
+      "access": "Apple Vision OCR",
+      "pdf_pages": 25,
+      "physical_pages": [
+        12,
+        13,
+        19
+      ],
+      "observation": "同页对照几个时刻的空间形态、总量曲线和实景，另列扰动参数。",
+      "transfer": "形态相似能检验模式合理性，误差大小另需独立定量证据。"
+    },
+    {
+      "team": "2300136",
+      "year": 2023,
+      "problem": "B",
+      "after_first_solution": false,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2023/results/",
+      "source_sha256": "16a14977f1b13869a628af28b9dcc0082495e6641fdd8cff4159084259011fc5",
+      "access": "Apple Vision OCR",
+      "pdf_pages": 25,
+      "physical_pages": [
+        20,
+        23
+      ],
+      "observation": "同一个功能区比较多个政策组合与无行动情景，按多个年份回看排序。",
+      "transfer": "说明政策何时生效、是否完全落实，并检查短期和长期的首选是否一致。"
+    },
+    {
+      "team": "2315379",
+      "year": 2023,
+      "problem": "B",
+      "after_first_solution": false,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2023/results/",
+      "source_sha256": "56b30ff7529894def69d460f616b2c12b8171c86dc20171219f3267c0e36e2ef",
+      "access": "Apple Vision OCR",
+      "pdf_pages": 25,
+      "physical_pages": [
+        17,
+        19
+      ],
+      "observation": "迁移到另一个地区时重新核当地数据，并改写约束。",
+      "transfer": "迁移要指明确实需要更换的参数、约束和新增验证。"
+    },
+    {
+      "team": "2318300",
+      "year": 2023,
+      "problem": "B",
+      "after_first_solution": false,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2023/results/",
+      "source_sha256": "4be05fd75643b4e3654132e3e6ffe450a22d43da812a9e5552ebf400a1c443ef",
+      "access": "Apple Vision OCR",
+      "pdf_pages": 25,
+      "physical_pages": [
+        19,
+        24
+      ],
+      "observation": "面向决策者分列实施动作、预计效果和潜在限制。",
+      "transfer": "建议页列出负责对象与短期风险，模型未覆盖的作用不写进收益。"
+    },
+    {
+      "team": "2307946",
+      "year": 2023,
+      "problem": "C",
+      "after_first_solution": false,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2023/results/",
+      "source_sha256": "94fc1fedb1cf96738ed8ca423b57f8c7d6382f65d90e76acdcb40ea53528afc5",
+      "access": "Apple Vision OCR",
+      "pdf_pages": 26,
+      "physical_pages": [
+        14,
+        22
+      ],
+      "observation": "预测阶段讨论标签的滞后项，再按属性解释难度差异。",
+      "transfer": "逐项检查滞后标签在目标提前期是否已发布，切分前不能提取未来属性。"
+    },
+    {
+      "team": "2309397",
+      "year": 2023,
+      "problem": "C",
+      "after_first_solution": false,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2023/results/",
+      "source_sha256": "0829ffc9cedb8af2598f45565c9f52aeb174e69980635132f0eba442a9a0af77",
+      "access": "Apple Vision OCR",
+      "pdf_pages": 25,
+      "physical_pages": [
+        7,
+        16
+      ],
+      "observation": "上报量和档位比例分开建模，并讨论七档之间的离散程度。",
+      "transfer": "横向档位离散与跨样本预测不确定性是两种量，分开核算。"
+    },
+    {
+      "team": "2310767",
+      "year": 2023,
+      "problem": "C",
+      "after_first_solution": false,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2023/results/",
+      "source_sha256": "eed4f4116041a6027ee5506952d82e47105d00f24645ac439807d23912e4cdb2",
+      "access": "Apple Vision OCR",
+      "pdf_pages": 25,
+      "physical_pages": [
+        15,
+        23
+      ],
+      "observation": "使用多种误差度量，同时写出外部词料来源和特征覆盖限制。",
+      "transfer": "外部特征须通过题面许可，不能因其他稿件用过就纳入。"
+    },
+    {
+      "team": "2311035",
+      "year": 2023,
+      "problem": "C",
+      "after_first_solution": false,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2023/results/",
+      "source_sha256": "f109d8931f98e921d63cc04c67ad01e9be7b7015f7c62c2ae1d78376cc36cfc4",
+      "access": "Apple Vision OCR",
+      "pdf_pages": 23,
+      "physical_pages": [
+        12,
+        16
+      ],
+      "observation": "按不同交付使用比例特征和难度分类，画出目标样本相对训练样本的位置。",
+      "transfer": "标记目标是否离开训练支持范围。划分比例不足以证明预测时点合法。"
+    },
+    {
+      "team": "2311717",
+      "year": 2023,
+      "problem": "C",
+      "after_first_solution": false,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2023/results/",
+      "source_sha256": "ab19384087a9a38bb360bcc1f4cd40c80769e3d82e2b2a49cd3c0b23302329f0",
+      "access": "Apple Vision OCR",
+      "pdf_pages": 25,
+      "physical_pages": [
+        17,
+        22
+      ],
+      "observation": "讨论小样本反复抽样与区间参数的变化。",
+      "transfer": "分清重抽样的不确定性、标签定义和未来数据漂移。"
+    },
+    {
+      "team": "2314151",
+      "year": 2023,
+      "problem": "C",
+      "after_first_solution": false,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2023/results/",
+      "source_sha256": "471c81b6a88ac5ca981c3486846cb2ba15b69278d56d44cbc7253740a9954446",
+      "access": "Apple Vision OCR",
+      "pdf_pages": 25,
+      "physical_pages": [
+        20,
+        24
+      ],
+      "observation": "把分类判断和评估指标迁入编辑信，验证样本另有时间范围。",
+      "transfer": "专项信件里的正确率要回到数据截止日、分档规则和评价集核实。"
+    },
+    {
+      "team": "2318036",
+      "year": 2023,
+      "problem": "C",
+      "after_first_solution": false,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2023/results/",
+      "source_sha256": "f18a818e39287e250d3d19aaffc9a29b023304d64101e64eb9f6f43d65567a3e",
+      "access": "Apple Vision OCR",
+      "pdf_pages": 24,
+      "physical_pages": [
+        8,
+        19
+      ],
+      "observation": "把总体变化拆成不同过程，通过扰动后分组变化比例检验稳定性。",
+      "transfer": "类号可交换时先对齐标签，再比较群组成员变动。"
+    },
+    {
+      "team": "2318982",
+      "year": 2023,
+      "problem": "C",
+      "after_first_solution": false,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2023/results/",
+      "source_sha256": "6e245b405abc99f647f62461fe53be2ba077bdefde7d2ab990b28992cb502d2a",
+      "access": "Apple Vision OCR",
+      "pdf_pages": 25,
+      "physical_pages": [
+        6,
+        19
+      ],
+      "observation": "把两类策略各自的七档分布与混合比例分开建模，再重组输出。",
+      "transfer": "各段分布及混合权重分别非负、归一。评估整行误差和稀有档误差。"
+    },
+    {
+      "team": "2322645",
+      "year": 2023,
+      "problem": "C",
+      "after_first_solution": false,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2023/results/",
+      "source_sha256": "f3c4c179736dff19a5d6584be6e82b9e011d3fdc3b51a82122d1ff8af3780407",
+      "access": "Apple Vision OCR",
+      "pdf_pages": 22,
+      "physical_pages": [
+        12,
+        18
+      ],
+      "observation": "为比例使用带集中参数的分布，对目标给出后验预测。",
+      "transfer": "需分清参数不确定性与新观测噪声，并用留出的真实目标检验区间。"
+    },
+    {
+      "team": "2405424",
+      "year": 2024,
+      "problem": "A",
+      "after_first_solution": false,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2024/results/",
+      "source_sha256": "bba9c178237e4a386ae4743ac16d19597c05d526c4e3498f420f21b2665ec527",
+      "access": "Apple Vision OCR",
+      "pdf_pages": 25,
+      "physical_pages": [
+        19,
+        23
+      ],
+      "observation": "先明确生态系统指标，再考察外界扰动后的恢复。",
+      "transfer": "写出参照状态、恢复容许带和观察截止时间，未恢复需保留。"
+    },
+    {
+      "team": "2407093",
+      "year": 2024,
+      "problem": "A",
+      "after_first_solution": false,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2024/results/",
+      "source_sha256": "b4d1c2acf100ae1622d9fcb24f17d8759e2daa1d799aa04c280dae82f292ff2e",
+      "access": "Apple Vision OCR",
+      "pdf_pages": 27,
+      "physical_pages": [
+        15,
+        18
+      ],
+      "observation": "用固定和可变比例作对照，再解释扰动下的反馈方向。",
+      "transfer": "控制两边初值、时长和驱动。区分内生反馈和外界变化。"
+    },
+    {
+      "team": "2424371",
+      "year": 2024,
+      "problem": "A",
+      "after_first_solution": false,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2024/results/",
+      "source_sha256": "6250d11d77adab60346ce030a1241e8261ad2765e45dc148a69433e26321188c",
+      "access": "Apple Vision OCR",
+      "pdf_pages": 25,
+      "physical_pages": [
+        18,
+        22,
+        24
+      ],
+      "observation": "恢复、抵抗及多样性单独度量，失效时间表保留了超过观察上限的情形。",
+      "transfer": "未观察到失效要记为删失，不能当作恰在模拟终点发生。"
+    },
+    {
+      "team": "2425397",
+      "year": 2024,
+      "problem": "A",
+      "after_first_solution": false,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2024/results/",
+      "source_sha256": "5ee11cefe0f7e7f19472c169bb8b54a4c839dc274d7be20101922f22958de59e",
+      "access": "Apple Vision OCR",
+      "pdf_pages": 27,
+      "physical_pages": [
+        13,
+        23
+      ],
+      "observation": "展示未平滑的动态与多变量敏感性，讨论寄生损害下的变化。",
+      "transfer": "给原始轨迹和处理后指标同一时间轴，不能用平滑遮住峰值。"
+    },
+    {
+      "team": "2411570",
+      "year": 2024,
+      "problem": "B",
+      "after_first_solution": false,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2024/results/",
+      "source_sha256": "03feac84cb55454b8edb60de7348e40e1fda08bc359c92750b051d23358427ef",
+      "access": "Apple Vision OCR",
+      "pdf_pages": 25,
+      "physical_pages": [
+        21
+      ],
+      "observation": "把不同坐标方向对洋流的敏感性分开写，并指出待实测的波速参数。",
+      "transfer": "向量误差要看方向。不可从某方向稳定推出所有方向都稳定。"
+    },
+    {
+      "team": "2419984",
+      "year": 2024,
+      "problem": "B",
+      "after_first_solution": false,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2024/results/",
+      "source_sha256": "14a7e33a61c927e25115a3c93ddf77c8b631d7db59dba7e3687a88ad70e0031c",
+      "access": "Apple Vision OCR",
+      "pdf_pages": 25,
+      "physical_pages": [
+        10,
+        18
+      ],
+      "observation": "用轨迹产生位置分布，再用未检出信息更新搜索决策。",
+      "transfer": "保留漏检可能，搜索过的区域不能无条件清空。概率和时序要能手算。"
+    },
+    {
+      "team": "2425792",
+      "year": 2024,
+      "problem": "B",
+      "after_first_solution": false,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2024/results/",
+      "source_sha256": "4789d863d3e00c590ff95be53123e1655d59518ea8f4596c70bed31f24a9fb0e",
+      "access": "Apple Vision OCR",
+      "pdf_pages": 25,
+      "physical_pages": [
+        16,
+        21
+      ],
+      "observation": "把检出概率与时间联系，再考察湍流加大后预测轨迹的变化。",
+      "transfer": "先检验概率取值范围、累计概率单调性与漏检更新。曲线平顺还需与独立轨迹误差对照。"
+    },
+    {
+      "team": "2403774",
+      "year": 2024,
+      "problem": "C",
+      "after_first_solution": false,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2024/results/",
+      "source_sha256": "e1f026569b1f2bfd9a866819b6255824cfddf3fc1bf0d7985a1e57ebfc849b2b",
+      "access": "Apple Vision OCR",
+      "pdf_pages": 24,
+      "physical_pages": [
+        14,
+        22
+      ],
+      "observation": "多指标比较不同估计，并将输入扰动追踪到状态和变点。",
+      "transfer": "同一扰动可能改变事件时点而不明显改变平均误差，分别评价。"
+    },
+    {
+      "team": "2406176",
+      "year": 2024,
+      "problem": "C",
+      "after_first_solution": false,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2024/results/",
+      "source_sha256": "08deee110126aa0fdac90ecd969747bb1851185bc60e48b115fa51eff805092b",
+      "access": "Apple Vision OCR",
+      "pdf_pages": 28,
+      "physical_pages": [
+        19,
+        21
+      ],
+      "observation": "按发接发角色解释策略，用其他场次测试。",
+      "transfer": "以完整比赛隔离训练和验证，同时说明相同选手是否重复。"
+    },
+    {
+      "team": "2406324",
+      "year": 2024,
+      "problem": "C",
+      "after_first_solution": false,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2024/results/",
+      "source_sha256": "613cc6675808bc38843d50caef887943b621626034adedb8bfea0e5a24f17605",
+      "access": "Apple Vision OCR",
+      "pdf_pages": 27,
+      "physical_pages": [
+        16,
+        18
+      ],
+      "observation": "把有无迁移、聚类和不同模型的训练与测试损失放到同一表。",
+      "transfer": "只改一个主要部件，同样本同预算做消融。对解释模型和预测模型分别注明用途。"
+    },
+    {
+      "team": "2409404",
+      "year": 2024,
+      "problem": "C",
+      "after_first_solution": false,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2024/results/",
+      "source_sha256": "23973a61ce894cad0d19c729b4e0ed83bf414c027cce79f7ff076ed27e0e37cb",
+      "access": "Apple Vision OCR",
+      "pdf_pages": 25,
+      "physical_pages": [
+        16,
+        22
+      ],
+      "observation": "将预测指标转为策略讨论，再观察参数改变后的走势。",
+      "transfer": "走势变化、预测准确和策略效果需要不同证据。"
+    },
+    {
+      "team": "2409961",
+      "year": 2024,
+      "problem": "C",
+      "after_first_solution": false,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2024/results/",
+      "source_sha256": "21f270d8afeaf1bfb7c9358e69f31d0c6fd7ffa6f03a710e1b8ff94bc98f4f6f",
+      "access": "Apple Vision OCR",
+      "pdf_pages": 25,
+      "physical_pages": [
+        14,
+        17
+      ],
+      "observation": "先分解特征贡献，再按留出场次逐场列误差并讨论突发变化。",
+      "transfer": "把差的场次留下，报告整组平均及最差组，不能只看汇总。"
+    },
+    {
+      "team": "2410482",
+      "year": 2024,
+      "problem": "C",
+      "after_first_solution": false,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2024/results/",
+      "source_sha256": "99a7c29f3ec2a9d645c1fff1177185d6b105813209846d15926c1c8de9779fd4",
+      "access": "Apple Vision OCR",
+      "pdf_pages": 26,
+      "physical_pages": [
+        16,
+        18
+      ],
+      "observation": "分预测和更新写出滤波过程，另行说明发球优势校正。",
+      "transfer": "跟踪和预报分开，解释当时刻的测量是否已经进入状态。"
+    },
+    {
+      "team": "2418251",
+      "year": 2024,
+      "problem": "C",
+      "after_first_solution": false,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2024/results/",
+      "source_sha256": "9124e2b8ef3c0d586c0f62c814a79df70056281fc6da89c7cc7962561b0d36f8",
+      "access": "Apple Vision OCR",
+      "pdf_pages": 24,
+      "physical_pages": [
+        21
+      ],
+      "observation": "按多个走势版本比较结果，并说明迁移到其他项目需重选特征。",
+      "transfer": "迁移时保留目标定义，重做特征可用性与分组校准。"
+    },
+    {
+      "team": "2425454",
+      "year": 2024,
+      "problem": "C",
+      "after_first_solution": false,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2024/results/",
+      "source_sha256": "02dcaf76e519d0f564efc10353a75aa065c12802529b831dbc9f08aebce94558",
+      "access": "Apple Vision OCR",
+      "pdf_pages": 31,
+      "physical_pages": [
+        15,
+        21
+      ],
+      "observation": "把转折位置和女子样本混淆矩阵并排展示，另看重要特征的变化。",
+      "transfer": "跨组需要新分母和同一判定定义，避免直接套用训练组阈值结论。"
+    },
+    {
+      "team": "2501567",
+      "year": 2025,
+      "problem": "A",
+      "after_first_solution": false,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2025/results/",
+      "source_sha256": "99f75a4412d9608cf56aa9689b93cb6408505ad0d86a6b24e0654ca3738d1811",
+      "access": "Apple Vision OCR",
+      "pdf_pages": 25,
+      "physical_pages": [
+        11,
+        24
+      ],
+      "observation": "在磨损量关系中引入误差项，区分使用频率、时间和单次磨损。",
+      "transfer": "仅有乘积时列等价参数组合，说明哪项独立观测能打破混淆。"
+    },
+    {
+      "team": "2501909",
+      "year": 2025,
+      "problem": "A",
+      "after_first_solution": false,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2025/results/",
+      "source_sha256": "c4588e7f75a1d8516bfaf2429ccf33ad667b1baac1215d234f65e367c25b4703",
+      "access": "Apple Vision OCR",
+      "pdf_pages": 25,
+      "physical_pages": [
+        17,
+        24
+      ],
+      "observation": "用外部年代的一致性来讨论反推年龄和修复痕迹。",
+      "transfer": "接受阈值要提前说明，留出已知年代对象，误差与时间分辨率同时报告。"
+    },
+    {
+      "team": "2504218",
+      "year": 2025,
+      "problem": "A",
+      "after_first_solution": false,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2025/results/",
+      "source_sha256": "a020f095e11f68551c1f79cddd835657e20224a2f8db5a80780109f36045ac6d",
+      "access": "Apple Vision OCR",
+      "pdf_pages": 26,
+      "physical_pages": [
+        6,
+        15,
+        25
+      ],
+      "observation": "从基准面和坐标配准开始，点云形成磨损场，再检验参数和时间演变。",
+      "transfer": "先估算测量与离散误差，场的可视化不能替代参数可识别性。"
+    },
+    {
+      "team": "2511565",
+      "year": 2025,
+      "problem": "A",
+      "after_first_solution": false,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2025/results/",
+      "source_sha256": "3cc596ec4fabd48ec0ddb9ca02275751610bc60bbe1204574a70b978b087392d",
+      "access": "Apple Vision OCR",
+      "pdf_pages": 31,
+      "physical_pages": [
+        22,
+        24
+      ],
+      "observation": "把材料参数反推同背景记录对照，对两个子模型分别分析敏感性。",
+      "transfer": "拆开测量和行为误差，再把两者一同传至反推结果。"
+    },
+    {
+      "team": "2502617",
+      "year": 2025,
+      "problem": "B",
+      "after_first_solution": false,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2025/results/",
+      "source_sha256": "347af0cbb2aad4e795d4a48e51e27b38893c923e5e0cc92ad1ce3f3b2d14b7b0",
+      "access": "Apple Vision OCR",
+      "pdf_pages": 26,
+      "physical_pages": [
+        11,
+        21,
+        25
+      ],
+      "observation": "将满意度的换算、可调变量和不同措施的预期效果传到决策备忘录。",
+      "transfer": "写清谁能调节的参数和受影响目标。费率最优值必须带适用条件。"
+    },
+    {
+      "team": "2503268",
+      "year": 2025,
+      "problem": "B",
+      "after_first_solution": false,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2025/results/",
+      "source_sha256": "0d544d752d21c8f64cf41629c2b381a82ac35246a522cf3c37144550303c4bb8",
+      "access": "Apple Vision OCR",
+      "pdf_pages": 26,
+      "physical_pages": [
+        22,
+        23
+      ],
+      "observation": "在换地区时展示局部参数、环境反馈和状态之间的非线性联系。",
+      "transfer": "迁移前按当地输入再校准，保留未重新观测的量。"
+    },
+    {
+      "team": "2504448",
+      "year": 2025,
+      "problem": "B",
+      "after_first_solution": false,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2025/results/",
+      "source_sha256": "bf2b6c64e5864bae55705def4fe70e36818877c5009ce0b5410afc277ecc91dc",
+      "access": "Apple Vision OCR",
+      "pdf_pages": 25,
+      "physical_pages": [
+        9,
+        23
+      ],
+      "observation": "把需求对政策的反应与固定、变动成本写进同一决策过程。",
+      "transfer": "执行行动后需求会改变时，重新检查预算和容量，明确反馈的生效时点。"
+    },
+    {
+      "team": "2505199",
+      "year": 2025,
+      "problem": "B",
+      "after_first_solution": false,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2025/results/",
+      "source_sha256": "36e263af1d985a4ce14ea0800f067566fd2fbad5fe58c52f9d8c70113c037c45",
+      "access": "Apple Vision OCR",
+      "pdf_pages": 28,
+      "physical_pages": [
+        23,
+        24
+      ],
+      "observation": "区分旅游地的短板类型，把行动写入当地受众的备忘录。",
+      "transfer": "说明迁移后行动对象是否还有原来的权限和资源。"
+    },
+    {
+      "team": "2509557",
+      "year": 2025,
+      "problem": "B",
+      "after_first_solution": false,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2025/results/",
+      "source_sha256": "3cd881dc32e9481e836a4ed19e14ff686d9444d6b5ebe954807c032fc874cfbd",
+      "access": "Apple Vision OCR",
+      "pdf_pages": 26,
+      "physical_pages": [
+        21,
+        24
+      ],
+      "observation": "迁移到新目的地时重设预算比例并讨论政策结果。",
+      "transfer": "同一个政策比例不保证在新地区可行，要重新核分母和边际收益。"
+    },
+    {
+      "team": "2517929",
+      "year": 2025,
+      "problem": "B",
+      "after_first_solution": false,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2025/results/",
+      "source_sha256": "d1f27404a7822268f950520418b2e9156101f0b2358be8e37f74864d3820fcb7",
+      "access": "Apple Vision OCR",
+      "pdf_pages": 25,
+      "physical_pages": [
+        19,
+        22
+      ],
+      "observation": "先对照决策变量与多个目标，再讨论客流量不同城市的支出方向。",
+      "transfer": "政策效应随规模改变时列出适用区间，不沿用单城最优值。"
+    },
+    {
+      "team": "2505964",
+      "year": 2025,
+      "problem": "C",
+      "after_first_solution": false,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2025/results/",
+      "source_sha256": "1121feb98d3e0cbcbc3e52172910abeab24dcad5aa428f820e9a7e8991379295",
+      "access": "Apple Vision OCR",
+      "pdf_pages": 31,
+      "physical_pages": [
+        19,
+        22
+      ],
+      "observation": "将另一种计数分布和零值机制放入模型设定敏感性讨论。",
+      "transfer": "先比较计数机制、过度离散与零值来源，再看同一留出组的分层表现。"
+    },
+    {
+      "team": "2507817",
+      "year": 2025,
+      "problem": "C",
+      "after_first_solution": false,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2025/results/",
+      "source_sha256": "cace9bf3043203674c5e6f63601254c628135fbe7aff9c4689111c0f3a2630df",
+      "access": "Apple Vision OCR",
+      "pdf_pages": 25,
+      "physical_pages": [
+        12,
+        21
+      ],
+      "observation": "在奖牌点预测后单列区间估计，并另用系数筛选变量。",
+      "transfer": "统一的区间宽度要检查小代表团和强队的覆盖及计数边界。"
+    },
+    {
+      "team": "2510006",
+      "year": 2025,
+      "problem": "C",
+      "after_first_solution": false,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2025/results/",
+      "source_sha256": "a9e0a5bcad0dbc139e540647ce18e900a6722cb8b36c39883b48f6b9e2a2458d",
+      "access": "Apple Vision OCR",
+      "pdf_pages": 29,
+      "physical_pages": [
+        18,
+        23
+      ],
+      "observation": "按运动类别讨论相关性，逐队列系数变化下的总牌变化。",
+      "transfer": "识别哪些名次发生翻转，再谈参数变化的政策含义。"
+    },
+    {
+      "team": "2510185",
+      "year": 2025,
+      "problem": "C",
+      "after_first_solution": false,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2025/results/",
+      "source_sha256": "abc4d89dcc1dd8914fe99461c8b395ea4ec94c28c9d48cdf8a49e8ae874662ef",
+      "access": "Apple Vision OCR",
+      "pdf_pages": 24,
+      "physical_pages": [
+        12,
+        23
+      ],
+      "observation": "在同表列目标届和上届并给出差异，考察不同训练份额的信息增益。",
+      "transfer": "逐队配对时声明新增和退出对象。训练比例变化不能代替按届留出。"
+    },
+    {
+      "team": "2510862",
+      "year": 2025,
+      "problem": "C",
+      "after_first_solution": false,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2025/results/",
+      "source_sha256": "5c3195af166a2f9cab30b3afbe88a7f479e96bbab3d129bbd424e50538cf9140",
+      "access": "Apple Vision OCR",
+      "pdf_pages": 25,
+      "physical_pages": [
+        19,
+        24
+      ],
+      "observation": "写出处理组、时间和协变量，另核配对平衡和模型表现。",
+      "transfer": "平衡检查与因果识别要分开，另查平行趋势和无法观测的同期改变。"
+    },
+    {
+      "team": "2513314",
+      "year": 2025,
+      "problem": "C",
+      "after_first_solution": false,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2025/results/",
+      "source_sha256": "4739cd5865cb4e04b17627cc2fd63d235284daf5962b2814812cb14ac7c2c11f",
+      "access": "Apple Vision OCR",
+      "pdf_pages": 22,
+      "physical_pages": [
+        5,
+        18
+      ],
+      "observation": "给出奖牌分数定义，在不同总牌分配下重新比较预测。",
+      "transfer": "区分效用分数和实物数量。多种预算各自核加总与分配约束。"
+    },
+    {
+      "team": "2514362",
+      "year": 2025,
+      "problem": "C",
+      "after_first_solution": false,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2025/results/",
+      "source_sha256": "8e9540bfa626c0ebdd637a955fa5e166789c3b2da2fdc5edd624b656e7a502ac",
+      "access": "Apple Vision OCR",
+      "pdf_pages": 27,
+      "physical_pages": [
+        20,
+        21
+      ],
+      "observation": "对平滑系数和推荐阈值分别作检测，查看入选项目数和最高分。",
+      "transfer": "参数变动要看行动集合是否换人，不能只报最大值。"
+    },
+    {
+      "team": "2514461",
+      "year": 2025,
+      "problem": "C",
+      "after_first_solution": false,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2025/results/",
+      "source_sha256": "c09c7daf84311c29b7d92a7e374b9dbfd2e3e9406b38ce58fadd69e8ba1a6704",
+      "access": "Apple Vision OCR",
+      "pdf_pages": 30,
+      "physical_pages": [
+        16,
+        17
+      ],
+      "observation": "把首牌建成首次事件，用此前参赛经历构造协变量并移出已成功对象。",
+      "transfer": "核逐届风险集、删失和累计概率。风险率不能直接当下一届概率。"
+    },
+    {
+      "team": "2515235",
+      "year": 2025,
+      "problem": "C",
+      "after_first_solution": false,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2025/results/",
+      "source_sha256": "b2f3a5f2d831aadd8edb3fe39ccc17a40217c55f31bc02d3b03ff8c1950f6418",
+      "access": "Apple Vision OCR",
+      "pdf_pages": 26,
+      "physical_pages": [
+        15,
+        24
+      ],
+      "observation": "先看项目贡献与参与，再对头部对象做敏感性。",
+      "transfer": "头部稳定性单列，不能推断尾部或首牌候选表现。"
+    },
+    {
+      "team": "2516178",
+      "year": 2025,
+      "problem": "C",
+      "after_first_solution": false,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2025/results/",
+      "source_sha256": "636885aa79ed61c298f8db05c3d453b3a281fd271b355a3b693877b0091bec58",
+      "access": "Apple Vision OCR",
+      "pdf_pages": 27,
+      "physical_pages": [
+        21,
+        23
+      ],
+      "observation": "将单项的多个代表团作为对照，另外解释特征对模型输出的贡献。",
+      "transfer": "特征贡献、条件情景和真实教练增量不能相互代替。"
+    },
+    {
+      "team": "2516695",
+      "year": 2025,
+      "problem": "C",
+      "after_first_solution": false,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2025/results/",
+      "source_sha256": "eec520929ed0a941e208bbe051378613f176fc401db65c2bbbea61c835d9c5dc",
+      "access": "Apple Vision OCR",
+      "pdf_pages": 26,
+      "physical_pages": [
+        6,
+        19
+      ],
+      "observation": "把静态和时序结构分开画，在推荐表中同时列收益和区间。",
+      "transfer": "从特征到建议须核项目资格、赛程和单位，防止跨赛季项目混入。"
+    },
+    {
+      "team": "2517690",
+      "year": 2025,
+      "problem": "C",
+      "after_first_solution": false,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2025/results/",
+      "source_sha256": "a1ef396400e840c7cd4d3053992d46fd032267b7be1bb1b900e3d4c94fbea437",
+      "access": "Apple Vision OCR",
+      "pdf_pages": 25,
+      "physical_pages": [
+        15,
+        22
+      ],
+      "observation": "将多因素趋势比较与主办方的资源取舍分开。",
+      "transfer": "描述性关联不能直接变成控制变量的干预收益。"
+    },
+    {
+      "team": "2521556",
+      "year": 2025,
+      "problem": "C",
+      "after_first_solution": false,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2025/results/",
+      "source_sha256": "7cc9808e221b73c3a279429c296111dcc0ea14917695cc19657faa64928f4c5f",
+      "access": "Apple Vision OCR",
+      "pdf_pages": 25,
+      "physical_pages": [
+        11,
+        12,
+        18
+      ],
+      "observation": "整届留出核区间，另在项目层寻找异常年份线索。",
+      "transfer": "用实际覆盖和宽度评价区间。离群年份只能作为后续调查候选。"
+    },
+    {
+      "team": "2522820",
+      "year": 2025,
+      "problem": "C",
+      "after_first_solution": false,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2025/results/",
+      "source_sha256": "422ddf675aedd931812cdda63582a46040b94013eecb425d6a2f0d63bfb5b7de",
+      "access": "Apple Vision OCR",
+      "pdf_pages": 25,
+      "physical_pages": [
+        12,
+        19
+      ],
+      "observation": "写出表间汇总近似和跨届移动时间窗，筛查异常的单项变化。",
+      "transfer": "聚合近似须逐队核差额，滚动窗口的重叠要纳入误差判断。"
+    },
+    {
+      "team": "2524070",
+      "year": 2025,
+      "problem": "C",
+      "after_first_solution": false,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2025/results/",
+      "source_sha256": "53f396e8428f80a11571778c269d349a708fb7cbea254cfe65e836d2b532c85f",
+      "access": "Apple Vision OCR",
+      "pdf_pages": 25,
+      "physical_pages": [
+        6,
+        23
+      ],
+      "observation": "对照金牌和总牌的均值、方差，用残差图检查模型设定。",
+      "transfer": "先查条件离散度和零值口径，再判断计数族，不能只凭总体方差定模型。"
+    }
+  ]
+}

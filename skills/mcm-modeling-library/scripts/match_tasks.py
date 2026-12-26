@@ -20,7 +20,9 @@ LIBRARY = Path(__file__).resolve().parents[1]
 COMMUNICATION = re.compile(
     r'\b(?:memo(?:randum)?|briefing|letter\s+(?:to|for|addressed)|'
     r'(?:write|draft|prepare|compose|page|formal|cover|business|advisory)\s+'
-    r'(?:(?:an?|the|short|brief|formal|separate|signed)\s+)*letter)\b|^letter$|备忘录|建议书|建议信|致信', re.I)
+    r'(?:(?:an?|the|short|brief|formal|separate|signed)\s+)*letter|'
+    r'advertising sheet|non.technical summary|non.technical explanation)\b|^letter$|'
+    r'备忘录|建议书|建议信|致信|广告页|非技术说明|非技术摘要', re.I)
 SENSITIVITY = ('敏感性', '灵敏度', '敏感度', '参数扰动', '改变参数', '影响程度', '变化对',
                '对结果的影响', '固定策略', '调整比例', '重选方案', '不同情景', '改变占比',
                'sensitivity', 'perturbation', 'perturbations', 'dependence on', 'effect of',
@@ -190,6 +192,19 @@ def specialize(matches, outputs, text, facts, upstream):
         matches = [(r,h) for r,h in matches if r['id']!='ranking' or h]
     if 'tracking-change' in ids or 'review-selection' in ids:
         matches.sort(key=lambda x: x[0]['id'] not in {'review-selection','tracking-change'})
+    # A timed resource allocation, service simulation and order-preserving
+    # schedule are different tasks even if all mention a timetable.
+    if 'ordered-departures' in ids and ('occupancy' in ids or 'time_slots' in outputs):
+        matches.sort(key=lambda r:r[0]['id']!='ordered-departures')
+    if 'operations-rule' in ids and ('service_counterfactual' in outputs or cue(
+            'priority line','priority queue','batch service','return window','boarding',
+            '分批放行','优先排队','优先队列','回场时段')):
+        matches.sort(key=lambda r:r[0]['id']!='operations-rule')
+    if 'calendar-action' in ids and (not outputs or 'timed_actions' in outputs):
+        matches.sort(key=lambda r:r[0]['id']!='calendar-action')
+    if 'reservation-limit' in ids and not set(outputs).difference({
+            'reservation_limit','uncertain_cost','finite_assignment','service_counterfactual'}):
+        matches.sort(key=lambda r:r[0]['id']!='reservation-limit')
     preferred = {'observed-onset','observed-crossing','local-stability','population-response'}
     if facts.get('continuous_mechanism') is True:
         preferred.discard('observed-crossing')
@@ -233,6 +248,7 @@ def task_routes(task, index, cards, upstream=()):
     original_kind = kind
     if writing_review:
         kind = 'communication'
+    physical = {g['route']:g for g in route_index()['gaps']}
     missing_mechanisms = [] if kind == 'communication' else knowledge_gaps(text)
     gaps = list(missing_mechanisms)
     if writing_review:
@@ -278,6 +294,13 @@ def task_routes(task, index, cards, upstream=()):
             matches = [(rules[k], direct.get(k, [])) for k in wanted] + [
                 (r,h) for r,h in matches if r['id'] not in wanted]
         matches = specialize(matches, outputs, text, facts, upstream)
+    # A domain label can find a reference example, never supply calibration.
+    for rule, _ in matches:
+        if rule['id'] in physical:
+            note = physical[rule['id']]['note']
+            if note not in missing_mechanisms:
+                missing_mechanisms.append(note)
+                gaps.append(note)
     if not kind and communication and matches:
         gaps.append('确认文稿只消费已有结果，还是还需独立计算。可用 kind 标明 communication 或 mixed')
     if kind != 'communication' and facts.get('continuous_mechanism') and not any(
@@ -310,6 +333,23 @@ def task_routes(task, index, cards, upstream=()):
         matches = []
     topics = {rule['id'] for rule, _ in matches}
     if kind != 'communication' and (kind is not None or not communication):
+        if 'reservation-limit' in topics:
+            gaps.append('先按售票时掌握的信息确定统一上限。分别报告净额最大、服务限制、无座概率和平均无座人数，固定成本与边际成本分列。')
+        if 'calendar-action' in topics and facts.get('cost_calendar') is not True:
+            gaps.append('先核可用报价、成交延迟、持仓结转、休市与费用。预测准确不等于决策增益。')
+        if 'calendar-action' in topics and facts.get('nonanticipative_law') is not True:
+            gaps.append('给出当时可见的转移机制前，依赖完整未来路径的动态规划仅作收益上界。先与现金及持有策略同日历对照。')
+        if 'calendar-action' in topics and facts.get('switching_account') is not True:
+            gaps.append('核实是否允许全仓单资产切换、当期不可成交即取消与小数份额。不满足时改用与题目一致的账户递推。')
+        if 'ordered-departures' in topics and not (facts.get('ordered_motion') and facts.get('shift_invariant')):
+            gaps.append('先证明全程保序、相邻约束充分且延后启动仍可行。只核相邻出发不足以检验途中相遇。')
+        if 'geometric-packing' in topics:
+            gaps.append('按实际轮廓复算每件的位置和方向。面积或背包只能提供上界，不能单独确认摆得下。')
+        if 'frontier-switch' in topics and upstream:
+            gaps.append('复用上游可行布局和目标原值，核实两项尺度。已有线性权重时，先求交叉点和并列解。')
+        if any('edge_temperature' in x.get('output_types',[]) for x in upstream) and any(
+                contains_phrase(text,q) for q in ('uniformity','even distribution','均匀度','温差','离散度')):
+            gaps.append('先读取上游全边界热场与弧长权重，对齐中心温升、时点和方向，核等温或旋转特例。已有场只换指标时无需重解。')
         if 'review-selection' in topics:
             if facts.get('review_budget') is not True:
                 gaps.append('调查预算待核。按名额列结果，不自设真实预算。')
@@ -375,6 +415,7 @@ def task_routes(task, index, cards, upstream=()):
     # A task-dependent constraint follows the same card on every hit of this
     # task. Another topic must not turn a rejection into an admissible option.
     extra_conditions = {'event-warning':['event_clock'],'sample-total':['sample_design'],
+                        'calendar-action':['ordered_history','cost_calendar'],
                         'shape-design':['physical_domain'],'siting':['network_sites'],
                         'unique-assignment':['feasible_labels'],'partition':['feasible_labels'],
                         'state-budget':['energy_model'],'first-occurrence':['at_risk','supported_history'],
@@ -402,6 +443,22 @@ def task_routes(task, index, cards, upstream=()):
             if card['id'] == 'opt-lp' and facts.get('integer_decisions') is True:
                 role = 'relaxation'
             required = list(method['requires'])
+            if 'calendar-action' in topics and card['id'] in ('disc-dp','sim-mdp','opt-stochastic'):
+                if facts.get('nonanticipative_law') is not True:
+                    role='support_only'
+                else:
+                    required.append('nonanticipative_law')
+            if 'geometric-packing' in topics and card['id']=='disc-knapsack':
+                role='relaxation'
+            if 'frontier-switch' in topics and 'weight_intervals' in outputs and card['id']=='eval-topsis':
+                role='contrast'
+            if 'frontier-switch' in topics and 'weight_intervals' in outputs and rule['id']=='multicriteria' and card['id']=='opt-lp':
+                role='support_only'
+            if 'ordered-departures' in topics and card['id']=='disc-dp' and rule['id']=='ordered-departures':
+                role='support_only'
+            if (card['id'] in {'sim-mm1','sim-finite-capacity'} and 'operations-rule' in topics
+                    and not (facts.get('markov_queue') and facts.get('single_server'))):
+                role='contrast'
             if card['id'] == 'mech-heat-diffusion-cn' and missing_mechanisms:
                 role = 'contrast'
             if rule['id'] == 'space-time-spread' and missing_mechanisms:
@@ -510,8 +567,19 @@ def task_routes(task, index, cards, upstream=()):
             gaps.append('需人工核对输出对象与输入条件，当前未匹配到结构化路线')
         else:
             gaps.append('未匹配到模型路线，按本分析任务的实际验收要求核对，纯定性任务无需增加模型')
+    limited = [r for r in routes if r['topic'] in physical]
+    diagnostics = [dict(topic=r['topic'], **item) for r in limited for item in r['candidates']]
+    adequate = {item['topic'] for item in diagnostics if item['disposition']=='REVIEW'}
+    # A physical topic is withheld when its conditions are unknown. The full
+    # question can still need other mechanisms even if one kernel applies.
+    requested = {k for k,g in physical.items() if g['note'] in missing_mechanisms}
     compare = comparison_order(routes, bool(missing_mechanisms))
-    if missing_mechanisms and kind=='analysis' and dependencies(task):
+    if requested and requested <= adequate:
+        compare = comparison_order(limited)
+        gaps = [g for g in gaps if g not in missing_mechanisms]
+        missing_mechanisms = []
+        gaps.append('已确认的条件仅覆盖所列物理子问题。检查完整任务还需要的测量、标定与决策。')
+    if missing_mechanisms and kind=='analysis' and dependencies(task) and not compare:
         # A missing constitutive law blocks a numerical answer. A downstream
         # recurrence can still be derived conditionally on the law or input.
         propagation = [r for r in routes if r['topic']=='cumulative-loss']
@@ -559,6 +627,7 @@ def task_routes(task, index, cards, upstream=()):
         gaps.append('没有通过前提筛选的主候选，先核输出定义、所缺资料和可验证的基准。')
     return {'task_id': task_id(task), 'kind': original_kind or ('communication_review' if communication else 'unspecified'),
             'comparison_order':compare, 'knowledge_gaps':missing_mechanisms,
+            'physical_baselines':diagnostics,
             'structure': structure, 'output_types':outputs,
             'request': task.get('request'), 'deliverables': task.get('deliverables'),
             'acceptance': task.get('acceptance'), 'source_anchor': task.get('source_anchor'),
@@ -702,6 +771,11 @@ def brief(report):
         if row['communication_output']:
             lines.append('单列受众、篇幅、结论依据及行动建议。')
         lines.extend('- ' + issue for issue in row['gaps'])
+        if row['physical_baselines']:
+            lines.append('下列物理计算限于给定条件。逐项核实后才能用于结果。')
+            for m in row['physical_baselines']:
+                state = {'CONDITIONAL':'待核','REJECTED':'已排除','REVIEW':'可检验局部关系'}[m['disposition']]
+                lines.append('- ' + m['card_id'] + '　' + m['name'] + '（' + state + '）')
         if row['mentions']:
             lines.append('题面提及 ' + '、'.join(row['mentions']) + '，需核指定、对照或禁用语境。')
         if row['comparison_order']:

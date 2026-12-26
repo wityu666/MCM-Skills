@@ -83,6 +83,30 @@ def test_aggregate_counts(tmp_path):
     assert run(tmp_path,d)['status']=='MATCH'
 
 
+@pytest.mark.parametrize('text,number,valid',[
+    ('of permits, 2,190 could overlap',2190,True),
+    ('of permits, 2,190 could overlap',190,False),
+    ('of permits, 2.190 could overlap',190,False),
+    ('of permits, 32,190 could overlap',2190,False),
+    ('2,190 could overlap',2190,True),
+    ('16 9 could overlap',169,False),
+    ('16  9 could overlap',9,True),
+    ('2e6 could overlap',6,False),
+    ('2.6 could overlap',6,False),
+    ('1,206 could overlap',206,False)])
+def test_numeric_phrase_boundaries(tmp_path,text,number,valid):
+    d=sample(tmp_path)
+    f=tmp_path/'en.md'
+    f.write_text(text)
+    p=tmp_path/'sample.csv'
+    p.write_text(f'n\n{number}\n')
+    d['tables']={'t':ref(p)}
+    d['documents']={'en':ref(f)}
+    d['checks']=[dict(id='x',values={'n':dict(op='sum',column='n',table='t',thousands=True)},
+                      phrases={'en':'{n} could overlap'})]
+    assert (run(tmp_path,d)['status']=='MATCH') is valid
+
+
 @pytest.mark.parametrize('problem',['no_fields','missing_language','unknown_column','template',
                                       'missing_source','unbound','escaped','unsupported_op'])
 def test_incomplete_or_ambiguous_contract(tmp_path,problem):

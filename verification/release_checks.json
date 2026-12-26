@@ -1,11 +1,11 @@
 {
   "status": "PASS",
-  "release": "mcm-portable-1.2.2",
+  "release": "mcm-portable-1.3.0",
   "date": "2026-12-26",
   "scope": "Portable MCM A-C utilities. Regression and reference behavior only. No assertion of contest standing.",
-  "models": 207,
+  "models": 219,
   "skill_modules": 26,
-  "python_tests": 701,
+  "python_tests": 934,
   "python_version": "3.13.5",
   "entrypoints": [
     "scripts/validate.py",
@@ -16,12 +16,12 @@
   "matlab_runtime_status": "NOT_EXECUTED",
   "matlab_static_analysis": {
     "analyzer": "MathWorks mlint R2026a",
-    "files": 32,
+    "files": 51,
     "diagnostics": 0
   },
   "octave_compatibility": {
     "runtime": "GNU OCTAVE 11.3.0",
-    "test_groups": 16,
+    "test_groups": 25,
     "backend": "GLPK for LP and MIP",
     "report": "skills/mcm-modeling-library/tests/octave_compatibility.json"
   },
@@ -31,38 +31,38 @@
   },
   "module_cases": {
     "mcm-data-researcher": 30,
-    "mcm-modeling-discrete": 32,
+    "mcm-modeling-discrete": 46,
     "mcm-modeling-evaluation": 14,
     "mcm-modeling-inverse": 9,
-    "mcm-modeling-library": 179,
-    "mcm-modeling-mechanisms": 34,
+    "mcm-modeling-library": 210,
+    "mcm-modeling-mechanisms": 102,
     "mcm-modeling-numerical": 40,
-    "mcm-modeling-optimization": 58,
+    "mcm-modeling-optimization": 104,
     "mcm-modeling-paper-writing": 12,
-    "mcm-modeling-simulation": 7,
-    "mcm-modeling-statistics": 16,
+    "mcm-modeling-simulation": 24,
+    "mcm-modeling-statistics": 31,
     "mcm-modeling-time-series": 39,
-    "mcm-result-verifier": 110,
-    "mcm-suite": 64,
+    "mcm-result-verifier": 146,
+    "mcm-suite": 70,
     "repository": 57
   },
   "checks": {
     "skills": 26,
-    "cards": 207,
-    "relative_links": 311,
+    "cards": 219,
+    "relative_links": 384,
     "skill_calls": 77,
-    "implementation_bindings": 18,
-    "evidence_bindings": 38,
-    "task_routes": 89,
+    "implementation_bindings": 30,
+    "evidence_bindings": 62,
+    "task_routes": 100,
     "source_records": 326,
-    "octave_files": 32
+    "octave_files": 51
   },
   "screening": {
-    "routes": 89,
-    "output_types": 66,
-    "facts": 75,
+    "routes": 100,
+    "output_types": 77,
+    "facts": 96,
     "known_mechanism_gaps": 5
   },
   "installed_cli_checks": 9,
-  "previous_report_sha256": "45646374bbceb2bb7a127870c8133e02a9ae36ce85cd776b684eeaf2d56b165e"
+  "previous_report_sha256": "5f6fd715c2a6a32537eca03dfba96dc25babf38dd645dd5703bcc4fec13d9338"
 }

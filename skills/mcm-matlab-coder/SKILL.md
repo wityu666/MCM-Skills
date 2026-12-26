@@ -5,6 +5,8 @@ description: 为 MCM A、B、C 题把冻结模型实现为可批处理、可复�
 
 # MCM MATLAB 编码
 
+对照实现要统一网格编号、数组朝向、时间刻度和统计单位。新增的[局部物理关系](../mcm-modeling-mechanisms/references/physical-limits.md)、[切换与后悔](../mcm-modeling-optimization/references/switching.md)和[配对损失](../mcm-result-verifier/references/paired-evidence.md)均含 MATLAB 接口，Octave 兼容性与 MATLAB 执行分开报告。
+
 中文协作。为中英两版论文保留一套图源数据、变量和绘图参数，标题、轴标签、图例与图注按语言切换。英文版用于正式提交。MATLAB 与 Python 是可选分支；不为满足流程而强制重复实现。
 
 ## 前置与范围

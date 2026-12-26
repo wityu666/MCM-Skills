@@ -232,5 +232,573 @@
       }
     },
     "reference_implementation": "scripts/battery_cutoff.py"
+  },
+  {
+    "id": "mech-heat-triangle",
+    "name": "二维非稳态导热与对流边界线性三角形有限元",
+    "family": "mechanisms",
+    "kind": "model",
+    "aliases": [
+      "二维导热",
+      "二维热传导",
+      "Robin boundary heat",
+      "2D heat conduction",
+      "边缘温差",
+      "二维温度场",
+      "transient thermal field"
+    ],
+    "purpose": "对比等面积平面区域的边缘受热、局部温差和达到给定温度的时间。",
+    "minimum_data": [
+      "二维节点及共形三角网格、初温、介质物性和外界交换系数。",
+      "时刻或完成度、比较尺度、面热源和等效面换热项。"
+    ],
+    "assumptions": [
+      "忽略厚度内梯度。常数物性，任一外露边服从同一对流律。",
+      "输入网格无悬挂点、交叉边或重叠。不能由热量直接断定熟化程度。"
+    ],
+    "mathematics": {
+      "notation": [
+        "c 体积热容、k 导热率、hᵢ 节点边缘换热、b 等效体换热、q 单位体积热源。",
+        "Mᵢ=cΣAₑ/3，wᵢ=hᵢΣℓₑ/2+bΣAₑ/3。"
+      ],
+      "core": [
+        "cTₜ=kΔT+b(T∞−T)+q，k∂ₙT=h(T∞−T)。",
+        "[M/Δt+K+diag(w)]Tⁿ⁺¹=M Tⁿ/Δt+wT∞+M q/c。"
+      ],
+      "objective_constraints": [
+        "边缘均值按弧长加权。可指定节点和阈值，在相邻步首次夹住时线性插值整个场。保留能量差，Python 节点从零编号，MATLAB 从一编号。"
+      ]
+    },
+    "algorithm_steps": [
+      "核尺度、初边值和几何资料。对独立网格做面积与周长检查。",
+      "按固定时长和相同完成度分别比较。逐步算输入和热量差。",
+      "加密空间和时间步，核实角部峰值和推荐的变化。"
+    ],
+    "python": {
+      "apis": [
+        "scripts/heat2d.py → heat2d"
+      ],
+      "dependencies": [
+        "NumPy",
+        "SciPy"
+      ],
+      "implementation_notes": [
+        "边缘均值按弧长加权。可指定节点和阈值，在相邻步首次夹住时线性插值整个场。保留能量差，Python 节点从零编号，MATLAB 从一编号。",
+        "在单位方形用 cos(μ(x−.5))cos(μ(y−.5))，令 μ tan(μ/2)=h/k，环境零。"
+      ]
+    },
+    "matlab": {
+      "apis": [
+        "scripts/heat2d.m → heat2d"
+      ],
+      "dependencies": [
+        "MATLAB 基础运算"
+      ],
+      "implementation_notes": [
+        "边缘均值按弧长加权。可指定节点和阈值，在相邻步首次夹住时线性插值整个场。保留能量差，Python 节点从零编号，MATLAB 从一编号。",
+        "令 h=b=q=0，用任意非均匀初值。"
+      ]
+    },
+    "baseline": "圆域径向对称或方域分离变量解。用零通量验证总能量。",
+    "verification": [
+      {
+        "check": "解析衰减",
+        "method": "在单位方形用 cos(μ(x−.5))cos(μ(y−.5))，令 μ tan(μ/2)=h/k，环境零。",
+        "expected": "对照 exp(−2μ²kt/c) 的衰减，加密后误差下降。"
+      },
+      {
+        "check": "无源绝热",
+        "method": "令 h=b=q=0，用任意非均匀初值。",
+        "expected": "容量加权热量不变。"
+      }
+    ],
+    "failure_modes": [
+      "把节点数当作弧长，在加密处产生假权重。",
+      "将时间加密当作实测标定，忽视温度依赖或边缘几何误差。"
+    ],
+    "fallback": [
+      "先用无量纲模型和网格包络，取得独立测温后再解释实际温度。"
+    ],
+    "references": [
+      {
+        "title": "MathWorks thermal analysis equations",
+        "url": "https://www.mathworks.com/help/pdf_doc/pde/pde.pdf#page=400",
+        "checked_at": "2026-12-26",
+        "evidence": "verified_primary",
+        "checked_scope": "传热方程及对流边界。线性三角形离散为独立推导。"
+      }
+    ],
+    "knowledge_level": "REFERENCE_IMPL_TESTED",
+    "reference_implementation": "scripts/heat2d.py",
+    "implementation_evidence": {
+      "python": {
+        "status": "PASS",
+        "scope": "Planar linear finite elements, scalar or nodal boundary exchange, first sampled crossing, manufactured square-mode convergence, power balance, orientation and input guards. No material calibration.",
+        "report": "tests/heat2d_evidence.json",
+        "source_sha256": "ca640b05825ccf6d585613903e39fa589d48aaec34f0496aa1d16cf83233ba64",
+        "tests": 28,
+        "tested_at": "2026-12-26"
+      },
+      "matlab": {
+        "status": "STATIC_NOT_EXECUTED",
+        "path": "scripts/heat2d.m",
+        "source_sha256": "573dd83500c24ac86b7a1009b58557627b629ebca30b63a36e6df38507432d17",
+        "limitation": "MATLAB 本体未运行。兼容性试验单列，不能据此认定工具箱或现场数据适用。"
+      }
+    }
+  },
+  {
+    "id": "mech-normal-impact",
+    "name": "偏心法向碰撞与刚体有效质量",
+    "family": "mechanisms",
+    "kind": "model",
+    "aliases": [
+      "冲击传能",
+      "击球位置",
+      "effective mass impact",
+      "normal impulse",
+      "coefficient of restitution"
+    ],
+    "purpose": "由接触力臂、质量、转动惯量和恢复系数核短碰撞中的冲量、动能与平均功率。",
+    "minimum_data": [
+      "法向相对速度、接触点相对质心的垂直力臂、质量、惯量和恢复系数。",
+      "报告平均功率必须知道接触历时。"
+    ],
+    "assumptions": [
+      "瞬时接触，自由刚体初始静止，来球沿法线，忽略切向冲量与外力矩。"
+    ],
+    "mathematics": {
+      "notation": [
+        "m 来球质量，M 靶体质量，I 质心惯量，r 力臂，v 入射速度，e 恢复系数。"
+      ],
+      "core": [
+        "1/M_eff=1/M+r²/I，J=(1+e)v/(1/m+1/M_eff)。",
+        "E=J²/(2M_eff)，耗散=(1−e²)v²/[2(1/m+1/M_eff)]。"
+      ],
+      "objective_constraints": [
+        "需 0≤e≤1。输出为静止靶体的动能增量。没有历时只能给能量。"
+      ]
+    },
+    "algorithm_steps": [
+      "绘制受力、法向与力臂，声明参考系。",
+      "由冲量和恢复方程求出球速度、靶体平动与角速度。",
+      "查沿杆位置变化及恢复、接触时间和柔性修正。"
+    ],
+    "python": {
+      "apis": [
+        "scripts/physical_limits.py → impact"
+      ],
+      "dependencies": [
+        "NumPy"
+      ],
+      "implementation_notes": [
+        "需 0≤e≤1。输出为静止靶体的动能增量。没有历时只能给能量。",
+        "两质量相同，e=1，r=0。"
+      ]
+    },
+    "matlab": {
+      "apis": [
+        "scripts/physical_limits.m → physical_limits('impact',...)"
+      ],
+      "dependencies": [
+        "MATLAB 基础运算"
+      ],
+      "implementation_notes": [
+        "需 0≤e≤1。输出为静止靶体的动能增量。没有历时只能给能量。",
+        "保持速率，将力臂取反。"
+      ]
+    },
+    "baseline": "零力臂的中心碰撞，或等质量完全弹性碰撞。",
+    "verification": [
+      {
+        "check": "等质量",
+        "method": "两质量相同，e=1，r=0。",
+        "expected": "入射球停止。"
+      },
+      {
+        "check": "方向",
+        "method": "保持速率，将力臂取反。",
+        "expected": "角速度变号，能量不变。"
+      }
+    ],
+    "failure_modes": [
+      "最大出球速度、最小手感振动和最大靶体吸收能量可能在不同位置。",
+      "挥动的击球体不可直接使用静止靶体能量。"
+    ],
+    "fallback": [
+      "若需真实甜区，另加击前速度剖面、支点或柔性模态校准，分清瞬时和平均功率。"
+    ],
+    "references": [
+      {
+        "title": "Rod Cross, The sweet spot of a baseball bat",
+        "url": "https://baseball.physics.illinois.edu/CrossSweetSpotBat.pdf",
+        "checked_at": "2026-12-26",
+        "evidence": "verified_primary",
+        "checked_scope": "区分振动节点、打击中心和性能。"
+      },
+      {
+        "title": "Alan Nathan, The Physics of the Torpedo Bat",
+        "url": "https://baseball.physics.illinois.edu/TorpedoArticle.pdf",
+        "checked_at": "2026-12-26",
+        "evidence": "verified_primary",
+        "checked_scope": "局部有效质量与非刚性限制。参考实现只做刚体冲量。"
+      }
+    ],
+    "knowledge_level": "REFERENCE_IMPL_TESTED",
+    "reference_implementation": "scripts/physical_limits.py",
+    "implementation_evidence": {
+      "python": {
+        "status": "PASS",
+        "scope": "Four separate limited baselines with analytic cases, energy, flood connectivity and input guards. Test count covers the shared file, not all tests per individual method.",
+        "report": "tests/physical_limits_evidence.json",
+        "source_sha256": "d94fe3305a8ad7bd9c1f57da5af51d13d4d89e25494b502482f520083f40eb17",
+        "tests": 40,
+        "tested_at": "2026-12-26"
+      },
+      "matlab": {
+        "status": "STATIC_NOT_EXECUTED",
+        "path": "scripts/physical_limits.m",
+        "source_sha256": "d98b8ae149e4b330389bef69e93190af9bf709e6b694c785e7e85b2b123afca1",
+        "limitation": "MATLAB 本体未运行。兼容性试验单列，不能据此认定工具箱或现场数据适用。"
+      }
+    }
+  },
+  {
+    "id": "mech-specular-reflection",
+    "name": "无损界面反射和高斯粗糙度相干衰减",
+    "family": "mechanisms",
+    "kind": "model",
+    "aliases": [
+      "Fresnel reflection",
+      "菲涅耳反射",
+      "波反射",
+      "coherent reflection",
+      "TE TM"
+    ],
+    "purpose": "按入射角和极化给光滑界面基准和单次相干分量。供传播链中的局部检验。",
+    "minimum_data": [
+      "实正折射率、法线角、极化、入射介质内波长和高度均方根。",
+      "完整链路另需入射能量、路径损耗、接收孔径和噪声。"
+    ],
+    "assumptions": [
+      "无损、各向同性、非磁性、平面波。独立高斯高度的相位近似，不含遮蔽和多重散射。"
+    ],
+    "mathematics": {
+      "notation": [
+        "n₁,n₂ 分别为入射和透射侧折射率，θ 从法线量，c=cos θ，u=cos θₜ。"
+      ],
+      "core": [
+        "n₁sin θ=n₂sin θₜ，R_TE=|(n₁c−n₂u)/(n₁c+n₂u)|²，R_TM=|(n₂c−n₁u)/(n₂c+n₁u)|²。",
+        "g=4πσc/λ，相干功率比=R exp(−g²)。全反射时平滑面 R=1。"
+      ],
+      "objective_constraints": [
+        "角度弧度，0≤θ<π/2。波长和高度须同单位。只给功率比。"
+      ]
+    },
+    "algorithm_steps": [
+      "统一入射角和极化约定。分开振幅系数和功率。",
+      "先算平面结果，再用高斯特征函数取相干功率。",
+      "检查表面相关性和导电损耗是否必须另算。"
+    ],
+    "python": {
+      "apis": [
+        "scripts/physical_limits.py → reflection"
+      ],
+      "dependencies": [
+        "NumPy"
+      ],
+      "implementation_notes": [
+        "角度弧度，0≤θ<π/2。波长和高度须同单位。只给功率比。",
+        "n₁=1，n₂=1.5，σ=0。"
+      ]
+    },
+    "matlab": {
+      "apis": [
+        "scripts/physical_limits.m → physical_limits('reflection',...)"
+      ],
+      "dependencies": [
+        "MATLAB 基础运算"
+      ],
+      "implementation_notes": [
+        "角度弧度，0≤θ<π/2。波长和高度须同单位。只给功率比。",
+        "以 θ=atan(n₂/n₁) 检查 TM。"
+      ]
+    },
+    "baseline": "正入射平滑面功率反射率，作为量纲与极化检查。",
+    "verification": [
+      {
+        "check": "正入射",
+        "method": "n₁=1，n₂=1.5，σ=0。",
+        "expected": "两种极化功率比均为 0.04。"
+      },
+      {
+        "check": "布儒斯特角",
+        "method": "以 θ=atan(n₂/n₁) 检查 TM。",
+        "expected": "无损平滑界面反射为零。"
+      }
+    ],
+    "failure_modes": [
+      "实际海水有损，不能把本函数当作完整海面传播模型。",
+      "漫反射能量没有消失，接收强度还需几何和噪声模型。"
+    ],
+    "fallback": [
+      "没有介电谱或传播条件时只报平滑界面上限参照及符号递推，真实介质另求复介电常数。"
+    ],
+    "references": [
+      {
+        "title": "Cochran and Heinrich, Oblique Incidence",
+        "url": "https://phys.libretexts.org/Bookshelves/Electricity_and_Magnetism/Book:_Applications_of_Maxwells_Equations_(Cochran_and_Heinrich)/10:_Plane_Waves_II/10.05:_Oblique_Incidence",
+        "checked_at": "2026-12-26",
+        "evidence": "verified_primary",
+        "checked_scope": "无损介质的界面反射。"
+      },
+      {
+        "title": "ITU-R Digital Radio-Relay Systems",
+        "url": "https://www.itu.int/dms_pub/itu-r/opb/hdb/R-HDB-24-1996-PDF-E.pdf#page=119",
+        "checked_at": "2026-12-26",
+        "evidence": "verified_primary",
+        "checked_scope": "镜面与漫反射的区分，参考式采用高斯高度相位近似。"
+      }
+    ],
+    "knowledge_level": "REFERENCE_IMPL_TESTED",
+    "reference_implementation": "scripts/physical_limits.py",
+    "implementation_evidence": {
+      "python": {
+        "status": "PASS",
+        "scope": "Four separate limited baselines with analytic cases, energy, flood connectivity and input guards. Test count covers the shared file, not all tests per individual method.",
+        "report": "tests/physical_limits_evidence.json",
+        "source_sha256": "d94fe3305a8ad7bd9c1f57da5af51d13d4d89e25494b502482f520083f40eb17",
+        "tests": 40,
+        "tested_at": "2026-12-26"
+      },
+      "matlab": {
+        "status": "STATIC_NOT_EXECUTED",
+        "path": "scripts/physical_limits.m",
+        "source_sha256": "d98b8ae149e4b330389bef69e93190af9bf709e6b694c785e7e85b2b123afca1",
+        "limitation": "MATLAB 本体未运行。兼容性试验单列，不能据此认定工具箱或现场数据适用。"
+      }
+    }
+  },
+  {
+    "id": "mech-connected-inundation",
+    "name": "给定相对水位的连通淹没筛查",
+    "family": "mechanisms",
+    "kind": "model",
+    "aliases": [
+      "海岸淹没",
+      "连通低地",
+      "connected inundation",
+      "coastal exposure",
+      "sea level rise"
+    ],
+    "purpose": "在统一高程基准下区分连海低地、孤立低地和原有水域。",
+    "minimum_data": [
+      "等面积高程网格、海洋种子掩膜、目标相对水位、缺测掩膜和像元面积。"
+    ],
+    "assumptions": [
+      "预先给定局地水位，静态连通，不计算流速、风暴增水和实际到达时间。"
+    ],
+    "mathematics": {
+      "notation": [
+        "zᵢ 地面高程，H 相对水位，O 为既有海域，a 为单格面积，C 为可达集。"
+      ],
+      "core": [
+        "从 O 出发，只经过有效且 zᵢ<H 的格。A=a|C∖O|，V=aΣᵢ∈C∖O(H−zᵢ)。"
+      ],
+      "objective_constraints": [
+        "掩膜为逻辑数组。未观测格为障碍且深度未知。海水种子不计入新增淹没。"
+      ]
+    },
+    "algorithm_steps": [
+      "确认投影、水位基准和既有海域。",
+      "从海水种子做连通搜索，计算孤立和连通部分。",
+      "改变水位、邻域与地形误差，按受影响对象分组。"
+    ],
+    "python": {
+      "apis": [
+        "scripts/physical_limits.py → coast"
+      ],
+      "dependencies": [
+        "NumPy"
+      ],
+      "implementation_notes": [
+        "掩膜为逻辑数组。未观测格为障碍且深度未知。海水种子不计入新增淹没。",
+        "在低地外围设比水面高的一圈格。"
+      ]
+    },
+    "matlab": {
+      "apis": [
+        "scripts/physical_limits.m → physical_limits('coast',...)"
+      ],
+      "dependencies": [
+        "MATLAB 基础运算"
+      ],
+      "implementation_notes": [
+        "掩膜为逻辑数组。未观测格为障碍且深度未知。海水种子不计入新增淹没。",
+        "地形与种子固定，升高水位。"
+      ]
+    },
+    "baseline": "先算低于水面的总面积作为静态上界，再比较四邻域与八邻域。",
+    "verification": [
+      {
+        "check": "围堤",
+        "method": "在低地外围设比水面高的一圈格。",
+        "expected": "内侧低地不计入连海面积。"
+      },
+      {
+        "check": "单调性",
+        "method": "地形与种子固定，升高水位。",
+        "expected": "连海面积不下降。"
+      }
+    ],
+    "failure_modes": [
+      "岸坡、管涵、堤防及地面沉降改变实际连通。",
+      "浮冰体积和陆冰质量不可直接替代当地相对水位。"
+    ],
+    "fallback": [
+      "没有地形或相对水位时只给条件面积曲线和待测项目，不给未来城市受灾预报。"
+    ],
+    "references": [
+      {
+        "title": "NOAA, Mapping Sea Level Rise Inundation",
+        "url": "https://coast.noaa.gov/data/digitalcoast/pdf/slr-inundation-methods.pdf",
+        "checked_at": "2026-12-26",
+        "evidence": "verified_primary",
+        "checked_scope": "连海与孤立低地、地形和水位基准。"
+      }
+    ],
+    "knowledge_level": "REFERENCE_IMPL_TESTED",
+    "reference_implementation": "scripts/physical_limits.py",
+    "implementation_evidence": {
+      "python": {
+        "status": "PASS",
+        "scope": "Four separate limited baselines with analytic cases, energy, flood connectivity and input guards. Test count covers the shared file, not all tests per individual method.",
+        "report": "tests/physical_limits_evidence.json",
+        "source_sha256": "d94fe3305a8ad7bd9c1f57da5af51d13d4d89e25494b502482f520083f40eb17",
+        "tests": 40,
+        "tested_at": "2026-12-26"
+      },
+      "matlab": {
+        "status": "STATIC_NOT_EXECUTED",
+        "path": "scripts/physical_limits.m",
+        "source_sha256": "d98b8ae149e4b330389bef69e93190af9bf709e6b694c785e7e85b2b123afca1",
+        "limitation": "MATLAB 本体未运行。兼容性试验单列，不能据此认定工具箱或现场数据适用。"
+      }
+    }
+  },
+  {
+    "id": "mech-shear-erosion",
+    "name": "分段载荷下超临界剪应力侵蚀",
+    "family": "mechanisms",
+    "kind": "model",
+    "aliases": [
+      "剪切侵蚀",
+      "冲刷寿命",
+      "临界剪应力",
+      "excess shear",
+      "erosion threshold"
+    ],
+    "purpose": "给定材料抗蚀试验参数和时变荷载时，核算表面退蚀和首次贯穿时间。",
+    "minimum_data": [
+      "非负剪应力及对应时长、临界剪应力、退蚀系数、剩余厚度。",
+      "若比较配比，分别给出材料函数及测量适用范围。"
+    ],
+    "assumptions": [
+      "分段内荷载恒定，经验线性超额应力律适用。忽略沉积、滑塌、干燥和轮廓反馈。"
+    ],
+    "mathematics": {
+      "notation": [
+        "τ、τc 用 Pa，Kd 用 m/(Pa s)，d 为可损失长度。"
+      ],
+      "core": [
+        "vᵢ=Kd max(τᵢ−τc,0)，累计损失为 ΣvᵢΔtᵢ。失效区间内按剩余长度除以 vᵢ 插值。"
+      ],
+      "objective_constraints": [
+        "只表示经标定的表面侵蚀。未贯穿时 elapsed 是下界，failed 为假。"
+      ]
+    },
+    "algorithm_steps": [
+      "按实际单位校准应力与侵蚀曲线。",
+      "逐段核剩余截面和首次损失，未达时记录删失。",
+      "对比湿度与形状需另核结构坍塌、波浪载荷和几何反馈。"
+    ],
+    "python": {
+      "apis": [
+        "scripts/physical_limits.py → erosion"
+      ],
+      "dependencies": [
+        "NumPy"
+      ],
+      "implementation_notes": [
+        "只表示经标定的表面侵蚀。未贯穿时 elapsed 是下界，failed 为假。",
+        "τ≤τc 或 Kd=0。"
+      ]
+    },
+    "matlab": {
+      "apis": [
+        "scripts/physical_limits.m → physical_limits('erosion',...)"
+      ],
+      "dependencies": [
+        "MATLAB 基础运算"
+      ],
+      "implementation_notes": [
+        "只表示经标定的表面侵蚀。未贯穿时 elapsed 是下界，failed 为假。",
+        "同一段等荷载拆开为几段。"
+      ]
+    },
+    "baseline": "全程低于临界值的零损失和定常超额应力特例。",
+    "verification": [
+      {
+        "check": "亚临界",
+        "method": "τ≤τc 或 Kd=0。",
+        "expected": "累计损失为零。"
+      },
+      {
+        "check": "分段不变性",
+        "method": "同一段等荷载拆开为几段。",
+        "expected": "首次到达时间一致。"
+      }
+    ],
+    "failure_modes": [
+      "静态最大立柱高度不能直接给出波浪侵蚀的最佳含水率。",
+      "质量通量与厚度损失的系数不能直接互换。"
+    ],
+    "fallback": [
+      "无材料曲线时只算参数化阈值与失效方式，不给唯一寿命和最佳水沙比。"
+    ],
+    "references": [
+      {
+        "title": "USACE HEC-RAS, Kd vs M",
+        "url": "https://www.hec.usace.army.mil/confluence/rasdocs/rassed1d/1d-sediment-transport-technical-reference-manual/cohesive-transport/krone-and-partheniades-methods/kd-vs-m",
+        "checked_at": "2026-12-26",
+        "evidence": "verified_primary",
+        "checked_scope": "退蚀经验律与不同系数口径。"
+      },
+      {
+        "title": "Pakpour et al., How to construct the perfect sandcastle",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/22870378/",
+        "checked_at": "2026-12-26",
+        "evidence": "verified_primary",
+        "checked_scope": "静态湿沙柱的含水率与强度关系，非波浪下动态侵蚀标定。"
+      }
+    ],
+    "knowledge_level": "REFERENCE_IMPL_TESTED",
+    "reference_implementation": "scripts/physical_limits.py",
+    "implementation_evidence": {
+      "python": {
+        "status": "PASS",
+        "scope": "Four separate limited baselines with analytic cases, energy, flood connectivity and input guards. Test count covers the shared file, not all tests per individual method.",
+        "report": "tests/physical_limits_evidence.json",
+        "source_sha256": "d94fe3305a8ad7bd9c1f57da5af51d13d4d89e25494b502482f520083f40eb17",
+        "tests": 40,
+        "tested_at": "2026-12-26"
+      },
+      "matlab": {
+        "status": "STATIC_NOT_EXECUTED",
+        "path": "scripts/physical_limits.m",
+        "source_sha256": "d98b8ae149e4b330389bef69e93190af9bf709e6b694c785e7e85b2b123afca1",
+        "limitation": "MATLAB 本体未运行。兼容性试验单列，不能据此认定工具箱或现场数据适用。"
+      }
+    }
   }
 ]

@@ -5,6 +5,8 @@ description: 对 MCM A、B、C 题的冻结 Python 或 MATLAB 结果做风险定
 
 # MCM 结果复核
 
+比较两个方案时，核对同一对象和可见时点。用[配对损失与留出检查](references/paired-evidence.md)分别算逐行、逐组、最差组，避免平均改善掩盖关键组损失。写入建议的改进要超过数据误差或数值误差能解释的范围。证据只能支持已测情景时保留原限定。
+
 预测任务先按[区间、组成、分类与首次事件检查](references/forecast-evaluation.md)核对可见时点和分母。可用[评分函数](scripts/forecast_scores.py)从逐行真值与预测重新计算。若有预警行动，再读[按事件评分](references/event-alerts.md)，运行[预警工具](scripts/event_alerts.py)。把重复提示、随访不足、零分母和提醒预算分开。测试失利时保留原表，再以未参与调参的批次验证修订。
 
 用中文协作，复核证据支持同一冻结结果的完整中英两版论文。复核检查答案、约束和结论；重复运行同一脚本只能说明可复现，不能单独证明模型或实现正确。不强制用 Python 和 MATLAB 分别重写验证实现、固定轮次或全量跨设备重跑。

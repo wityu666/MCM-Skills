@@ -5,6 +5,10 @@ description: "为 MCM A、B、C 题学习、检索和选择模型，按问题结
 
 # MCM 建模技能库
 
+实际决策先查[保序排程、几何见证、预订超额、交易回放与预警分母](references/decision-kernels.md)。先核状态与约束是否足够，再照示例用 Python 或 MATLAB 作反例测试。
+
+对不熟悉的物理问题，查看简报中的 physical_baselines。套件内置[二维有限元、接触传能、界面反射、连通淹没及退蚀](../mcm-modeling-mechanisms/references/physical-limits.md)的受限基准。校验失败时不把求解器当作机理。多目标问题可直接查[权重切换与情景后悔](../mcm-modeling-optimization/references/switching.md)。
+
 英文长题干容易丢掉真正的交付对象。先按原题给出简短数学重述，按需用 `scripts/match_tasks.py --outputs` 检查可选输出类型。任务依赖、预测时点、行动条件和前提字段分开登记。输出类型只决定查找的起点，不能替代前提判断。
 
 本技能用于 MCM A、B、C 题的赛时建模、历年题训练与指定材料复现。默认中文协作，完整中英两版论文交付沿用 `mcm-suite` 约定，英文版用于正式提交；Python 与 MATLAB 按当前主路线选择；年度规则、数据许可、冻结与交付由 `mcm-suite` 及当前题目合同负责。

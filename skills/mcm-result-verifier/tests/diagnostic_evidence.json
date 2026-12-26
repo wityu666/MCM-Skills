@@ -1,8 +1,8 @@
 {
   "status": "PASS",
-  "scope": "Result bindings, bilingual value checks, time validation, matched changes and limited review with unresolved labels.",
-  "release": "mcm-portable-1.2.2",
-  "tests": 110,
+  "scope": "Result bindings, bilingual value checks, time validation, grouped loss, matched changes and limited review with unresolved labels.",
+  "release": "mcm-portable-1.3.0",
+  "tests": 146,
   "entrypoint": "python3 -B -m pytest -q -p no:cacheprovider --import-mode=importlib skills/mcm-result-verifier/tests",
   "execution_context": "This repository. Captured results checked from JUnit XML.",
   "test_date": "2026-12-26",
@@ -25,12 +25,16 @@
       "sha256": "206d7f973bbd98cd20e6ea601c02bc8e490d68712c700ff6bd082bf2ffc6fefa"
     },
     {
+      "path": "scripts/paired_evidence.py",
+      "sha256": "fd7b1ac149baf2c0a59f6a8e617237f8421e93a18507098c12f86027f7cced35"
+    },
+    {
       "path": "scripts/verify_numeric_bindings.py",
-      "sha256": "af78314195331d824d4b14826040f201c814e6625ee0dceb25506353bb3fc46d"
+      "sha256": "6078ccfdd54701b39005a7b8d0d8d2a558d1484fc9b065a6934ab1994255e054"
     },
     {
       "path": "scripts/verify_reported_values.py",
-      "sha256": "5cc7c10c953064f7a87c10df6feabcf2b206e961c5ee676b3ff0311c1b1d91fd"
+      "sha256": "8aa0000ee1da79913c077278d5db7fe06d62c7eea0d8e907f3733a5a1c1c3ef0"
     }
   ],
   "test_files": [
@@ -48,11 +52,15 @@
     },
     {
       "path": "tests/test_numeric_bindings.py",
-      "sha256": "608b351e60c6548cf8ef72c8186c728c34abfd735f735b0322b9d3ca0a418376"
+      "sha256": "0525b76de31456837d185f781c30dbba59857b341badcb97c313bc84d0e5a275"
+    },
+    {
+      "path": "tests/test_paired_evidence.py",
+      "sha256": "de15bb0af646004f760874526f1196d42672d60e2298cf715902285f09dea159"
     },
     {
       "path": "tests/test_reported_values.py",
-      "sha256": "5ec10b42680570595ca2334402b02f88c5965c8c07eeb4af6daff7d52d401273"
+      "sha256": "2fb395c680489acb54a98c3c9f8d68837ad9a90bcda5ec8315f2456f78f3972a"
     }
   ],
   "matlab_status": "NOT_EXECUTED",

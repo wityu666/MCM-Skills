@@ -5,6 +5,8 @@ description: 协调 MCM 美赛 A、B、C 题的选题、建模、数据检索、
 
 # MCM 美赛技能集入口
 
+整题训练先定一个能改变实际建议的[对照试验](../mcm-model-designer/references/decision-experiments.md)。按题目核最受约束的对象、可执行见证与失效条件。完成独立解答后才查同题参考论文。复盘用[获奖稿的论证示范](../mcm-modeling-paper-writing/references/outstanding-transfer.md)检查读者能否从摘要和专项材料找到依据。无外部评审不推算奖项。
+
 历年实战先保留题面与数据副本。按对应题面拆出可验收的量和单独沟通任务，用[输出类型和数学重述](../mcm-modeling-library/references/task-screening.md)逐问筛选。先锁模型、基准和验证口径，再看评估结果，保留负结果。复用同一测试段的改动属于事后诊断。可按[实测反例](../mcm-method-retriever/references/practice-lessons.md)补做独立检验。历史题的分段页数见[练习计页](references/practice-pages.md)，正式比赛仍走年度终审。
 
 中文协作，给用户完整中文与英文两版论文；英文版用于正式提交，中文版供阅读和复核，两版同结构、同模型、同结果。遵循[双语交付约定](../mcm-paper-writer/references/bilingual-delivery.md)及用户当前数据、路线与已有授权。A 连续、B 离散、C 数据洞察是初始标签，真实题设决定模型。本套件仅处理 MCM A–C；正式提交要求依据当年 COMAP 规则与当前题设。
@@ -17,7 +19,7 @@ description: 协调 MCM 美赛 A、B、C 题的选题、建模、数据检索、
 
 先读 [交接合同](references/contracts.md)。确定年度、live/practice/reproduce 模式、题面附件、剩余时间和已有产物。只询问改变行动的缺项。用 `scripts/init_project.py` 建工作区和原件副本；恢复时比对哈希，找首个缺失/失效阶段，保留有效成果。
 
-初始化先校验参数与资产，再从私有临时目录发布新/空项目；失败不留下半个项目，不覆盖已有内容。脚本须与同目录 `artifact_safety.py` 一起保留。冻结/预检输出拒绝输入别名、符号链接、硬链接、只读冻结文件或无关既有文件；已有合法同类清单/报告可原子更新，历史冻结证据仍按既有归档/失效要求保存。JSON重复键、非有限值和错误结构不得作为通过输入。
+初始化先校验参数与资产，再从私有临时目录发布新/空项目；失败不留下半个项目，不覆盖已有内容。请保留完整技能目录，初始化会使用同目录的安全、双语、交付及冻结工具。准备可分享的练习时，在 `init_project.py` 与 `verify_numeric_bindings.py` 加 `--portable`，分别省略原件的机器路径、将成功报告中的工作区和清单路径改为相对形式。原件副本及哈希仍须核对。其余文件和失败日志另查匿名信息。冻结/预检输出拒绝输入别名、符号链接、硬链接、只读冻结文件或无关既有文件；已有合法同类清单/报告可原子更新，历史冻结证据仍按既有归档/失效要求保存。JSON重复键、非有限值和错误结构不得作为通过输入。
 
 初始化同时建立空的 `paper/en/`、`paper/zh/` 和未检查的双语复核模板；单任务分析无需填写论文记录。交付两版时，依[双语约定](../mcm-paper-writer/references/bilingual-delivery.md)用原冻结工具登记论文资源并运行 [双语静态预检](scripts/audit_bilingual_delivery.py)，检查两版字节、源依赖清单、中文实际页数与逐页记录，保留原英文链。预检不替代人工一致性、视觉和结果复核，英文通过不能隐藏中文版缺失或过期。
 

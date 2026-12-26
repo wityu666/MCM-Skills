@@ -18,7 +18,9 @@ def write_json(path, value):
         handle.write(json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False) + '\n')
 
 
-def initialize(root, year, mode, problem=None, inputs=(), implementation='undecided'):
+def initialize(root, year, mode, problem=None, inputs=(), implementation='undecided', *, portable=False):
+    if type(portable) is not bool:
+        raise ValueError('portable must be a boolean')
     if not (year is None and mode == 'practice') and (
             type(year) is not int or not 1985 <= year <= 9999):
         raise ValueError('Give a real contest year for live or reproduction mode')
@@ -91,8 +93,11 @@ def initialize(root, year, mode, problem=None, inputs=(), implementation='undeci
             target = staging / 'inputs' / original.name
             shutil.copyfile(original, target)
             target.chmod(0o444)
-            files.append(dict(path=target.relative_to(staging).as_posix(),
-                              sha256=hashlib.sha256(target.read_bytes()).hexdigest(), original=str(original)))
+            item = dict(path=target.relative_to(staging).as_posix(),
+                        sha256=hashlib.sha256(target.read_bytes()).hexdigest())
+            if not portable:
+                item['original'] = str(original)
+            files.append(item)
         write_json(staging / 'contracts/problem.json', dict(schema_version=1, status='DRAFT', freeze_id=None,
                    statement_files=files, tasks=[], problem_specific_requirements=[], unresolved=[], decisions=[]))
         write_json(staging / 'contracts/model.json', dict(schema_version=1, status='DRAFT', freeze_id=None,
@@ -109,7 +114,7 @@ def initialize(root, year, mode, problem=None, inputs=(), implementation='undeci
     finally:
         if staging.exists():
             shutil.rmtree(staging)
-    return dict(status='INITIALIZED', root=str(root), inputs=len(files), rules=rules['verification'])
+    return dict(status='INITIALIZED', root='.' if portable else str(root), inputs=len(files), rules=rules['verification'])
 
 
 def main():
@@ -120,9 +125,11 @@ def main():
     parser.add_argument('--problem', choices=['A', 'B', 'C'])
     parser.add_argument('--implementation', choices=['python', 'matlab', 'undecided'], default='undecided')
     parser.add_argument('--input', action='append', default=[])
+    parser.add_argument('--portable', action='store_true', help='Omit original machine paths. Preserve copied paths and content hashes.')
     args = parser.parse_args()
     try:
-        print(json.dumps(initialize(args.root, args.year, args.mode, args.problem, args.input, args.implementation), ensure_ascii=False))
+        print(json.dumps(initialize(args.root, args.year, args.mode, args.problem, args.input,
+                                    args.implementation, portable=args.portable), ensure_ascii=False))
     except (ValueError, OSError, TypeError, RuntimeError, RecursionError) as exc:
         print(json.dumps(dict(status='ERROR', error=str(exc))), file=sys.stderr)
         return 2

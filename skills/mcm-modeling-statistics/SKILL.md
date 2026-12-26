@@ -5,6 +5,10 @@ description: "为 MCM A、B、C 题依据响应域、抽样结构与估计目标
 
 # MCM 统计模型与推断
 
+有完整事件清单时，按[整段事件核对](../mcm-modeling-library/references/decision-kernels.md)分别列全事件与可预警事件的召回率。只有窗口标签时保留分母限制。不要把每个重叠窗口当作一次独立试验。
+
+同一对象多条记录时按真正独立的单位或同长度时间块[检查配对损失](../mcm-result-verifier/references/paired-evidence.md)。先报告原单位差和有效样本数，再给适用条件下的不确定性。若组内与总体方向相反，先核权重和人群变化。
+
 比例、计数或多档组成先核[分母、舍入、团队计数与首次事件](../mcm-result-verifier/references/forecast-evaluation.md)。随机性检验先按产生数据的机制写出零假设。分层、曝光机会、合法停止规则与目标时间需保留，不能随意置换整列。未拒绝零假设仍须讨论功效和未识别量。
 
 本技能用于 MCM A、B、C 题的赛时建模、历年题训练与指定材料复现。默认中文协作，完整中英两版论文交付沿用 `mcm-suite` 约定，英文版用于正式提交；Python 与 MATLAB 按当前主路线选择；年度规则、数据许可、冻结与交付由 `mcm-suite` 及当前题目合同负责。

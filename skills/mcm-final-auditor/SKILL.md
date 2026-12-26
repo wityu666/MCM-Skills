@@ -5,6 +5,8 @@ description: "整合 MCM A–C 同一冻结版本的结果、英文论文及逐�
 
 # MCM 终审与交付
 
+先遮住正文，只从摘要和专项文稿提取最强的一项承诺，核回原始分母、基准和最不利情景。缺失主要任务、未来信息进入选择、约束失效、单位或方案方向错误、无证据的最优主张，均优先于措辞修订。见[论证审阅](../mcm-modeling-paper-writing/references/outstanding-transfer.md)。训练评价按未决风险交付，不换算成赛事实得等级。
+
 历年题按当年题面核正文和专项页。单独的[练习计页报告](../mcm-suite/references/practice-pages.md)只能支持其声明的数字，不能替代正式终审。
 
 先读[交接合同](../mcm-suite/references/contracts.md)和[年度规则](../mcm-suite/references/official-rules.md)。这是内部终审，不是 COMAP 接收或获奖判定。只审 MCM A–C，训练/复现模式不虚构 Control Number、赛时截止或接收凭证。

@@ -1,8 +1,8 @@
 {
   "status": "PASS",
-  "scope": "Catalog, bilingual retrieval, task outputs, dependency handoff and fact screening. No automatic certification of a model choice.",
-  "release": "mcm-portable-1.2.2",
-  "tests": 179,
+  "scope": "Catalog, bilingual retrieval, task outputs, physical and operational applicability, dependency handoff and fact screening. No automatic certification of a model choice.",
+  "release": "mcm-portable-1.3.0",
+  "tests": 210,
   "entrypoint": "python3 -B -m pytest -q -p no:cacheprovider --import-mode=importlib skills/mcm-modeling-library/tests",
   "execution_context": "This repository. Captured results checked from JUnit XML.",
   "test_date": "2026-12-26",
@@ -14,11 +14,11 @@
   "source_files": [
     {
       "path": "scripts/match_tasks.py",
-      "sha256": "3fb975edd1598e14f6df7f71127bad2ec7253a31989daf24c04f57c2192f6506"
+      "sha256": "0027beca17d999053bf0298d84ebe214a734f969789612e3e40a991876870a23"
     },
     {
       "path": "scripts/query_models.py",
-      "sha256": "587e5f6c561b918111bb4d256f36f49d8fa04139d1687feb149cd36610100d5c"
+      "sha256": "fd7e99a3aa16e095b7a076dfd342a5f0820d3ba3160ea135c9899dbff8cd32d9"
     },
     {
       "path": "scripts/validate_model_contract.py",
@@ -26,11 +26,11 @@
     },
     {
       "path": "assets/task-routes.json",
-      "sha256": "ffc96156cb17bc84ffe201529de1e6d0811b7ab35a6a0bc2004e06a92bb53f58"
+      "sha256": "cf884d7d2856ded5cf1d331806d74a6e9bbf1d9fcb97c619e2c7567b04ff9193"
     },
     {
       "path": "assets/catalog.json",
-      "sha256": "e77f31f67d9d258abd2a4ba49bf58d579c40916958e965a23338e7dae1858c13"
+      "sha256": "0e4805d735045bb750a0eca7d67313271078decf965cbdd97e009b6724d01ddc"
     },
     {
       "path": "assets/model-contract.json",
@@ -41,6 +41,10 @@
     {
       "path": "tests/test_contextual_screening.py",
       "sha256": "cce1b8441843b2f6de8f00af90121326da68cda722929274dde1c15cbd96b0a9"
+    },
+    {
+      "path": "tests/test_forward_screens.py",
+      "sha256": "e9b93bfed8ff73c811c20757c7e926fc8f4accfcb286d2e142370ac1e2bdfbbc"
     },
     {
       "path": "tests/test_later_questions.py",
@@ -65,5 +69,5 @@
   ],
   "matlab_status": "NOT_EXECUTED",
   "real_case_reproduced": false,
-  "previous_report_sha256": "556cb1017320f857c2ad9a54fde5f86a57b471b7a37f63c162a0250d76e8a05d"
+  "previous_report_sha256": "75937bf5e438af1f1790a6637d2d95cef37eaede4765b13fdad4a6de82fd7e5b"
 }

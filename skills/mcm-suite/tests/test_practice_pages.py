@@ -44,6 +44,21 @@ def test_count_source_and_terminal_matter(tmp_path):
     assert count_pages(p,['summary','letter','solution','ai','references'])['issues']
 
 
+@pytest.mark.parametrize('n,valid',[(0,False),(1,True),(2,True),(3,False)])
+def test_advertising_limits(tmp_path,n,valid):
+    p=setup_case(tmp_path)['policy']
+    del p['required']['letter']
+    p['required']['advertising']=[1,2]
+    p['total_limit']=None
+    pages=['summary','solution']+['advertising']*n
+    result=count_pages(p,pages)
+    assert result['counted']==2+n
+    assert result['status']==('PARTIAL_RULES' if valid else 'OUT_OF_BOUNDS')
+    assert count_pages(p,['summary','advertising','solution','advertising'])['issues']
+    with pytest.raises(ValueError):
+        count_pages(dict(p,excluded={'advertising':'unsupported'}),pages)
+
+
 @pytest.mark.parametrize('mode',['live','unknown',None])
 def test_never_accept_live(tmp_path,mode):
     setup_case(tmp_path,mode)

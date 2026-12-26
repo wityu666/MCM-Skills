@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "version": "1.1.0",
+  "version": "1.3.0",
   "checked_date": "2026-12-26",
   "cards": [
     {
@@ -20371,7 +20371,7 @@
       },
       "reference_implementation": "scripts/timed_flow.py",
       "card_source": "mcm-modeling-discrete/references/supplemental-cards.json",
-      "card_source_sha256": "fb56278b7d6ec1017fc47c87ab0409d199c40e7e842154775558b105e4eddbcf"
+      "card_source_sha256": "53a4a6dfa5fb9130e82f24c2f7f5c082ba69ee65e9cf0bbada9594362b763d79"
     },
     {
       "id": "inverse-share-bounds",
@@ -20726,7 +20726,7 @@
       },
       "reference_implementation": "scripts/battery_cutoff.py",
       "card_source": "mcm-modeling-mechanisms/references/supplemental-cards.json",
-      "card_source_sha256": "6ad6205e2452282dd2474274ca8097fd62736a34d653a4d9c139f3faaae66c52"
+      "card_source_sha256": "a4d3d5e477f27c87f664766ee689b77d022b04789b8999e1801f7d4d711dfc30"
     },
     {
       "id": "mech-weak-sindy",
@@ -20850,7 +20850,7 @@
       },
       "reference_implementation": "scripts/weak_sindy.py",
       "card_source": "mcm-modeling-mechanisms/references/supplemental-cards.json",
-      "card_source_sha256": "6ad6205e2452282dd2474274ca8097fd62736a34d653a4d9c139f3faaae66c52"
+      "card_source_sha256": "a4d3d5e477f27c87f664766ee689b77d022b04789b8999e1801f7d4d711dfc30"
     },
     {
       "id": "opt-calibrated-box",
@@ -20969,7 +20969,7 @@
       },
       "reference_implementation": "scripts/robust_box.py",
       "card_source": "mcm-modeling-optimization/references/supplemental-cards.json",
-      "card_source_sha256": "13644149c4da5da9802fe296dce4d330eec9677da037e4dfda052473e34f67cb"
+      "card_source_sha256": "fdd263c725cd9e29dd1bf91312754bffe8d41d8acd9a5397f89ed7bfce12ba32"
     },
     {
       "id": "opt-scenario-cvar",
@@ -21081,7 +21081,7 @@
       },
       "reference_implementation": "scripts/scenario_cvar.py",
       "card_source": "mcm-modeling-optimization/references/supplemental-cards.json",
-      "card_source_sha256": "13644149c4da5da9802fe296dce4d330eec9677da037e4dfda052473e34f67cb"
+      "card_source_sha256": "fdd263c725cd9e29dd1bf91312754bffe8d41d8acd9a5397f89ed7bfce12ba32"
     },
     {
       "id": "stat-conformal-box",
@@ -21214,7 +21214,7 @@
       },
       "reference_implementation": "scripts/conformal_box.py",
       "card_source": "mcm-modeling-statistics/references/supplemental-cards.json",
-      "card_source_sha256": "ed27d32b2e038d6bfb5a94cf2295cfc645c15a7dbe0a378443e5db610d06827c"
+      "card_source_sha256": "494b6c7531d42059bd2ffc7b7760600256166bd702cd04cbe61916ac98786d51"
     },
     {
       "id": "ts-chronos3",
@@ -21344,35 +21344,1390 @@
       "reference_implementation": "scripts/forecast_check.py",
       "card_source": "mcm-modeling-time-series/references/supplemental-cards.json",
       "card_source_sha256": "ba99b86028dd995040b2b5bd89a283019baeb948ff4167491f03c77ac23a027b"
+    },
+    {
+      "id": "mech-heat-triangle",
+      "name": "二维非稳态导热与对流边界线性三角形有限元",
+      "family": "mechanisms",
+      "kind": "model",
+      "aliases": [
+        "二维导热",
+        "二维热传导",
+        "Robin boundary heat",
+        "2D heat conduction",
+        "边缘温差",
+        "二维温度场",
+        "transient thermal field"
+      ],
+      "purpose": "对比等面积平面区域的边缘受热、局部温差和达到给定温度的时间。",
+      "minimum_data": [
+        "二维节点及共形三角网格、初温、介质物性和外界交换系数。",
+        "时刻或完成度、比较尺度、面热源和等效面换热项。"
+      ],
+      "assumptions": [
+        "忽略厚度内梯度。常数物性，任一外露边服从同一对流律。",
+        "输入网格无悬挂点、交叉边或重叠。不能由热量直接断定熟化程度。"
+      ],
+      "mathematics": {
+        "notation": [
+          "c 体积热容、k 导热率、hᵢ 节点边缘换热、b 等效体换热、q 单位体积热源。",
+          "Mᵢ=cΣAₑ/3，wᵢ=hᵢΣℓₑ/2+bΣAₑ/3。"
+        ],
+        "core": [
+          "cTₜ=kΔT+b(T∞−T)+q，k∂ₙT=h(T∞−T)。",
+          "[M/Δt+K+diag(w)]Tⁿ⁺¹=M Tⁿ/Δt+wT∞+M q/c。"
+        ],
+        "objective_constraints": [
+          "边缘均值按弧长加权。可指定节点和阈值，在相邻步首次夹住时线性插值整个场。保留能量差，Python 节点从零编号，MATLAB 从一编号。"
+        ]
+      },
+      "algorithm_steps": [
+        "核尺度、初边值和几何资料。对独立网格做面积与周长检查。",
+        "按固定时长和相同完成度分别比较。逐步算输入和热量差。",
+        "加密空间和时间步，核实角部峰值和推荐的变化。"
+      ],
+      "python": {
+        "apis": [
+          "scripts/heat2d.py → heat2d"
+        ],
+        "dependencies": [
+          "NumPy",
+          "SciPy"
+        ],
+        "implementation_notes": [
+          "边缘均值按弧长加权。可指定节点和阈值，在相邻步首次夹住时线性插值整个场。保留能量差，Python 节点从零编号，MATLAB 从一编号。",
+          "在单位方形用 cos(μ(x−.5))cos(μ(y−.5))，令 μ tan(μ/2)=h/k，环境零。"
+        ]
+      },
+      "matlab": {
+        "apis": [
+          "scripts/heat2d.m → heat2d"
+        ],
+        "dependencies": [
+          "MATLAB 基础运算"
+        ],
+        "implementation_notes": [
+          "边缘均值按弧长加权。可指定节点和阈值，在相邻步首次夹住时线性插值整个场。保留能量差，Python 节点从零编号，MATLAB 从一编号。",
+          "令 h=b=q=0，用任意非均匀初值。"
+        ]
+      },
+      "baseline": "圆域径向对称或方域分离变量解。用零通量验证总能量。",
+      "verification": [
+        {
+          "check": "解析衰减",
+          "method": "在单位方形用 cos(μ(x−.5))cos(μ(y−.5))，令 μ tan(μ/2)=h/k，环境零。",
+          "expected": "对照 exp(−2μ²kt/c) 的衰减，加密后误差下降。"
+        },
+        {
+          "check": "无源绝热",
+          "method": "令 h=b=q=0，用任意非均匀初值。",
+          "expected": "容量加权热量不变。"
+        }
+      ],
+      "failure_modes": [
+        "把节点数当作弧长，在加密处产生假权重。",
+        "将时间加密当作实测标定，忽视温度依赖或边缘几何误差。"
+      ],
+      "fallback": [
+        "先用无量纲模型和网格包络，取得独立测温后再解释实际温度。"
+      ],
+      "references": [
+        {
+          "title": "MathWorks thermal analysis equations",
+          "url": "https://www.mathworks.com/help/pdf_doc/pde/pde.pdf#page=400",
+          "checked_at": "2026-12-26",
+          "evidence": "verified_primary",
+          "checked_scope": "传热方程及对流边界。线性三角形离散为独立推导。"
+        }
+      ],
+      "knowledge_level": "REFERENCE_IMPL_TESTED",
+      "reference_implementation": "scripts/heat2d.py",
+      "implementation_evidence": {
+        "python": {
+          "status": "PASS",
+          "scope": "Planar linear finite elements, scalar or nodal boundary exchange, first sampled crossing, manufactured square-mode convergence, power balance, orientation and input guards. No material calibration.",
+          "report": "tests/heat2d_evidence.json",
+          "source_sha256": "ca640b05825ccf6d585613903e39fa589d48aaec34f0496aa1d16cf83233ba64",
+          "tests": 28,
+          "tested_at": "2026-12-26"
+        },
+        "matlab": {
+          "status": "STATIC_NOT_EXECUTED",
+          "path": "scripts/heat2d.m",
+          "source_sha256": "573dd83500c24ac86b7a1009b58557627b629ebca30b63a36e6df38507432d17",
+          "limitation": "MATLAB 本体未运行。兼容性试验单列，不能据此认定工具箱或现场数据适用。"
+        }
+      },
+      "card_source": "mcm-modeling-mechanisms/references/supplemental-cards.json",
+      "card_source_sha256": "a4d3d5e477f27c87f664766ee689b77d022b04789b8999e1801f7d4d711dfc30"
+    },
+    {
+      "id": "mech-normal-impact",
+      "name": "偏心法向碰撞与刚体有效质量",
+      "family": "mechanisms",
+      "kind": "model",
+      "aliases": [
+        "冲击传能",
+        "击球位置",
+        "effective mass impact",
+        "normal impulse",
+        "coefficient of restitution"
+      ],
+      "purpose": "由接触力臂、质量、转动惯量和恢复系数核短碰撞中的冲量、动能与平均功率。",
+      "minimum_data": [
+        "法向相对速度、接触点相对质心的垂直力臂、质量、惯量和恢复系数。",
+        "报告平均功率必须知道接触历时。"
+      ],
+      "assumptions": [
+        "瞬时接触，自由刚体初始静止，来球沿法线，忽略切向冲量与外力矩。"
+      ],
+      "mathematics": {
+        "notation": [
+          "m 来球质量，M 靶体质量，I 质心惯量，r 力臂，v 入射速度，e 恢复系数。"
+        ],
+        "core": [
+          "1/M_eff=1/M+r²/I，J=(1+e)v/(1/m+1/M_eff)。",
+          "E=J²/(2M_eff)，耗散=(1−e²)v²/[2(1/m+1/M_eff)]。"
+        ],
+        "objective_constraints": [
+          "需 0≤e≤1。输出为静止靶体的动能增量。没有历时只能给能量。"
+        ]
+      },
+      "algorithm_steps": [
+        "绘制受力、法向与力臂，声明参考系。",
+        "由冲量和恢复方程求出球速度、靶体平动与角速度。",
+        "查沿杆位置变化及恢复、接触时间和柔性修正。"
+      ],
+      "python": {
+        "apis": [
+          "scripts/physical_limits.py → impact"
+        ],
+        "dependencies": [
+          "NumPy"
+        ],
+        "implementation_notes": [
+          "需 0≤e≤1。输出为静止靶体的动能增量。没有历时只能给能量。",
+          "两质量相同，e=1，r=0。"
+        ]
+      },
+      "matlab": {
+        "apis": [
+          "scripts/physical_limits.m → physical_limits('impact',...)"
+        ],
+        "dependencies": [
+          "MATLAB 基础运算"
+        ],
+        "implementation_notes": [
+          "需 0≤e≤1。输出为静止靶体的动能增量。没有历时只能给能量。",
+          "保持速率，将力臂取反。"
+        ]
+      },
+      "baseline": "零力臂的中心碰撞，或等质量完全弹性碰撞。",
+      "verification": [
+        {
+          "check": "等质量",
+          "method": "两质量相同，e=1，r=0。",
+          "expected": "入射球停止。"
+        },
+        {
+          "check": "方向",
+          "method": "保持速率，将力臂取反。",
+          "expected": "角速度变号，能量不变。"
+        }
+      ],
+      "failure_modes": [
+        "最大出球速度、最小手感振动和最大靶体吸收能量可能在不同位置。",
+        "挥动的击球体不可直接使用静止靶体能量。"
+      ],
+      "fallback": [
+        "若需真实甜区，另加击前速度剖面、支点或柔性模态校准，分清瞬时和平均功率。"
+      ],
+      "references": [
+        {
+          "title": "Rod Cross, The sweet spot of a baseball bat",
+          "url": "https://baseball.physics.illinois.edu/CrossSweetSpotBat.pdf",
+          "checked_at": "2026-12-26",
+          "evidence": "verified_primary",
+          "checked_scope": "区分振动节点、打击中心和性能。"
+        },
+        {
+          "title": "Alan Nathan, The Physics of the Torpedo Bat",
+          "url": "https://baseball.physics.illinois.edu/TorpedoArticle.pdf",
+          "checked_at": "2026-12-26",
+          "evidence": "verified_primary",
+          "checked_scope": "局部有效质量与非刚性限制。参考实现只做刚体冲量。"
+        }
+      ],
+      "knowledge_level": "REFERENCE_IMPL_TESTED",
+      "reference_implementation": "scripts/physical_limits.py",
+      "implementation_evidence": {
+        "python": {
+          "status": "PASS",
+          "scope": "Four separate limited baselines with analytic cases, energy, flood connectivity and input guards. Test count covers the shared file, not all tests per individual method.",
+          "report": "tests/physical_limits_evidence.json",
+          "source_sha256": "d94fe3305a8ad7bd9c1f57da5af51d13d4d89e25494b502482f520083f40eb17",
+          "tests": 40,
+          "tested_at": "2026-12-26"
+        },
+        "matlab": {
+          "status": "STATIC_NOT_EXECUTED",
+          "path": "scripts/physical_limits.m",
+          "source_sha256": "d98b8ae149e4b330389bef69e93190af9bf709e6b694c785e7e85b2b123afca1",
+          "limitation": "MATLAB 本体未运行。兼容性试验单列，不能据此认定工具箱或现场数据适用。"
+        }
+      },
+      "card_source": "mcm-modeling-mechanisms/references/supplemental-cards.json",
+      "card_source_sha256": "a4d3d5e477f27c87f664766ee689b77d022b04789b8999e1801f7d4d711dfc30"
+    },
+    {
+      "id": "mech-specular-reflection",
+      "name": "无损界面反射和高斯粗糙度相干衰减",
+      "family": "mechanisms",
+      "kind": "model",
+      "aliases": [
+        "Fresnel reflection",
+        "菲涅耳反射",
+        "波反射",
+        "coherent reflection",
+        "TE TM"
+      ],
+      "purpose": "按入射角和极化给光滑界面基准和单次相干分量。供传播链中的局部检验。",
+      "minimum_data": [
+        "实正折射率、法线角、极化、入射介质内波长和高度均方根。",
+        "完整链路另需入射能量、路径损耗、接收孔径和噪声。"
+      ],
+      "assumptions": [
+        "无损、各向同性、非磁性、平面波。独立高斯高度的相位近似，不含遮蔽和多重散射。"
+      ],
+      "mathematics": {
+        "notation": [
+          "n₁,n₂ 分别为入射和透射侧折射率，θ 从法线量，c=cos θ，u=cos θₜ。"
+        ],
+        "core": [
+          "n₁sin θ=n₂sin θₜ，R_TE=|(n₁c−n₂u)/(n₁c+n₂u)|²，R_TM=|(n₂c−n₁u)/(n₂c+n₁u)|²。",
+          "g=4πσc/λ，相干功率比=R exp(−g²)。全反射时平滑面 R=1。"
+        ],
+        "objective_constraints": [
+          "角度弧度，0≤θ<π/2。波长和高度须同单位。只给功率比。"
+        ]
+      },
+      "algorithm_steps": [
+        "统一入射角和极化约定。分开振幅系数和功率。",
+        "先算平面结果，再用高斯特征函数取相干功率。",
+        "检查表面相关性和导电损耗是否必须另算。"
+      ],
+      "python": {
+        "apis": [
+          "scripts/physical_limits.py → reflection"
+        ],
+        "dependencies": [
+          "NumPy"
+        ],
+        "implementation_notes": [
+          "角度弧度，0≤θ<π/2。波长和高度须同单位。只给功率比。",
+          "n₁=1，n₂=1.5，σ=0。"
+        ]
+      },
+      "matlab": {
+        "apis": [
+          "scripts/physical_limits.m → physical_limits('reflection',...)"
+        ],
+        "dependencies": [
+          "MATLAB 基础运算"
+        ],
+        "implementation_notes": [
+          "角度弧度，0≤θ<π/2。波长和高度须同单位。只给功率比。",
+          "以 θ=atan(n₂/n₁) 检查 TM。"
+        ]
+      },
+      "baseline": "正入射平滑面功率反射率，作为量纲与极化检查。",
+      "verification": [
+        {
+          "check": "正入射",
+          "method": "n₁=1，n₂=1.5，σ=0。",
+          "expected": "两种极化功率比均为 0.04。"
+        },
+        {
+          "check": "布儒斯特角",
+          "method": "以 θ=atan(n₂/n₁) 检查 TM。",
+          "expected": "无损平滑界面反射为零。"
+        }
+      ],
+      "failure_modes": [
+        "实际海水有损，不能把本函数当作完整海面传播模型。",
+        "漫反射能量没有消失，接收强度还需几何和噪声模型。"
+      ],
+      "fallback": [
+        "没有介电谱或传播条件时只报平滑界面上限参照及符号递推，真实介质另求复介电常数。"
+      ],
+      "references": [
+        {
+          "title": "Cochran and Heinrich, Oblique Incidence",
+          "url": "https://phys.libretexts.org/Bookshelves/Electricity_and_Magnetism/Book:_Applications_of_Maxwells_Equations_(Cochran_and_Heinrich)/10:_Plane_Waves_II/10.05:_Oblique_Incidence",
+          "checked_at": "2026-12-26",
+          "evidence": "verified_primary",
+          "checked_scope": "无损介质的界面反射。"
+        },
+        {
+          "title": "ITU-R Digital Radio-Relay Systems",
+          "url": "https://www.itu.int/dms_pub/itu-r/opb/hdb/R-HDB-24-1996-PDF-E.pdf#page=119",
+          "checked_at": "2026-12-26",
+          "evidence": "verified_primary",
+          "checked_scope": "镜面与漫反射的区分，参考式采用高斯高度相位近似。"
+        }
+      ],
+      "knowledge_level": "REFERENCE_IMPL_TESTED",
+      "reference_implementation": "scripts/physical_limits.py",
+      "implementation_evidence": {
+        "python": {
+          "status": "PASS",
+          "scope": "Four separate limited baselines with analytic cases, energy, flood connectivity and input guards. Test count covers the shared file, not all tests per individual method.",
+          "report": "tests/physical_limits_evidence.json",
+          "source_sha256": "d94fe3305a8ad7bd9c1f57da5af51d13d4d89e25494b502482f520083f40eb17",
+          "tests": 40,
+          "tested_at": "2026-12-26"
+        },
+        "matlab": {
+          "status": "STATIC_NOT_EXECUTED",
+          "path": "scripts/physical_limits.m",
+          "source_sha256": "d98b8ae149e4b330389bef69e93190af9bf709e6b694c785e7e85b2b123afca1",
+          "limitation": "MATLAB 本体未运行。兼容性试验单列，不能据此认定工具箱或现场数据适用。"
+        }
+      },
+      "card_source": "mcm-modeling-mechanisms/references/supplemental-cards.json",
+      "card_source_sha256": "a4d3d5e477f27c87f664766ee689b77d022b04789b8999e1801f7d4d711dfc30"
+    },
+    {
+      "id": "mech-connected-inundation",
+      "name": "给定相对水位的连通淹没筛查",
+      "family": "mechanisms",
+      "kind": "model",
+      "aliases": [
+        "海岸淹没",
+        "连通低地",
+        "connected inundation",
+        "coastal exposure",
+        "sea level rise"
+      ],
+      "purpose": "在统一高程基准下区分连海低地、孤立低地和原有水域。",
+      "minimum_data": [
+        "等面积高程网格、海洋种子掩膜、目标相对水位、缺测掩膜和像元面积。"
+      ],
+      "assumptions": [
+        "预先给定局地水位，静态连通，不计算流速、风暴增水和实际到达时间。"
+      ],
+      "mathematics": {
+        "notation": [
+          "zᵢ 地面高程，H 相对水位，O 为既有海域，a 为单格面积，C 为可达集。"
+        ],
+        "core": [
+          "从 O 出发，只经过有效且 zᵢ<H 的格。A=a|C∖O|，V=aΣᵢ∈C∖O(H−zᵢ)。"
+        ],
+        "objective_constraints": [
+          "掩膜为逻辑数组。未观测格为障碍且深度未知。海水种子不计入新增淹没。"
+        ]
+      },
+      "algorithm_steps": [
+        "确认投影、水位基准和既有海域。",
+        "从海水种子做连通搜索，计算孤立和连通部分。",
+        "改变水位、邻域与地形误差，按受影响对象分组。"
+      ],
+      "python": {
+        "apis": [
+          "scripts/physical_limits.py → coast"
+        ],
+        "dependencies": [
+          "NumPy"
+        ],
+        "implementation_notes": [
+          "掩膜为逻辑数组。未观测格为障碍且深度未知。海水种子不计入新增淹没。",
+          "在低地外围设比水面高的一圈格。"
+        ]
+      },
+      "matlab": {
+        "apis": [
+          "scripts/physical_limits.m → physical_limits('coast',...)"
+        ],
+        "dependencies": [
+          "MATLAB 基础运算"
+        ],
+        "implementation_notes": [
+          "掩膜为逻辑数组。未观测格为障碍且深度未知。海水种子不计入新增淹没。",
+          "地形与种子固定，升高水位。"
+        ]
+      },
+      "baseline": "先算低于水面的总面积作为静态上界，再比较四邻域与八邻域。",
+      "verification": [
+        {
+          "check": "围堤",
+          "method": "在低地外围设比水面高的一圈格。",
+          "expected": "内侧低地不计入连海面积。"
+        },
+        {
+          "check": "单调性",
+          "method": "地形与种子固定，升高水位。",
+          "expected": "连海面积不下降。"
+        }
+      ],
+      "failure_modes": [
+        "岸坡、管涵、堤防及地面沉降改变实际连通。",
+        "浮冰体积和陆冰质量不可直接替代当地相对水位。"
+      ],
+      "fallback": [
+        "没有地形或相对水位时只给条件面积曲线和待测项目，不给未来城市受灾预报。"
+      ],
+      "references": [
+        {
+          "title": "NOAA, Mapping Sea Level Rise Inundation",
+          "url": "https://coast.noaa.gov/data/digitalcoast/pdf/slr-inundation-methods.pdf",
+          "checked_at": "2026-12-26",
+          "evidence": "verified_primary",
+          "checked_scope": "连海与孤立低地、地形和水位基准。"
+        }
+      ],
+      "knowledge_level": "REFERENCE_IMPL_TESTED",
+      "reference_implementation": "scripts/physical_limits.py",
+      "implementation_evidence": {
+        "python": {
+          "status": "PASS",
+          "scope": "Four separate limited baselines with analytic cases, energy, flood connectivity and input guards. Test count covers the shared file, not all tests per individual method.",
+          "report": "tests/physical_limits_evidence.json",
+          "source_sha256": "d94fe3305a8ad7bd9c1f57da5af51d13d4d89e25494b502482f520083f40eb17",
+          "tests": 40,
+          "tested_at": "2026-12-26"
+        },
+        "matlab": {
+          "status": "STATIC_NOT_EXECUTED",
+          "path": "scripts/physical_limits.m",
+          "source_sha256": "d98b8ae149e4b330389bef69e93190af9bf709e6b694c785e7e85b2b123afca1",
+          "limitation": "MATLAB 本体未运行。兼容性试验单列，不能据此认定工具箱或现场数据适用。"
+        }
+      },
+      "card_source": "mcm-modeling-mechanisms/references/supplemental-cards.json",
+      "card_source_sha256": "a4d3d5e477f27c87f664766ee689b77d022b04789b8999e1801f7d4d711dfc30"
+    },
+    {
+      "id": "mech-shear-erosion",
+      "name": "分段载荷下超临界剪应力侵蚀",
+      "family": "mechanisms",
+      "kind": "model",
+      "aliases": [
+        "剪切侵蚀",
+        "冲刷寿命",
+        "临界剪应力",
+        "excess shear",
+        "erosion threshold"
+      ],
+      "purpose": "给定材料抗蚀试验参数和时变荷载时，核算表面退蚀和首次贯穿时间。",
+      "minimum_data": [
+        "非负剪应力及对应时长、临界剪应力、退蚀系数、剩余厚度。",
+        "若比较配比，分别给出材料函数及测量适用范围。"
+      ],
+      "assumptions": [
+        "分段内荷载恒定，经验线性超额应力律适用。忽略沉积、滑塌、干燥和轮廓反馈。"
+      ],
+      "mathematics": {
+        "notation": [
+          "τ、τc 用 Pa，Kd 用 m/(Pa s)，d 为可损失长度。"
+        ],
+        "core": [
+          "vᵢ=Kd max(τᵢ−τc,0)，累计损失为 ΣvᵢΔtᵢ。失效区间内按剩余长度除以 vᵢ 插值。"
+        ],
+        "objective_constraints": [
+          "只表示经标定的表面侵蚀。未贯穿时 elapsed 是下界，failed 为假。"
+        ]
+      },
+      "algorithm_steps": [
+        "按实际单位校准应力与侵蚀曲线。",
+        "逐段核剩余截面和首次损失，未达时记录删失。",
+        "对比湿度与形状需另核结构坍塌、波浪载荷和几何反馈。"
+      ],
+      "python": {
+        "apis": [
+          "scripts/physical_limits.py → erosion"
+        ],
+        "dependencies": [
+          "NumPy"
+        ],
+        "implementation_notes": [
+          "只表示经标定的表面侵蚀。未贯穿时 elapsed 是下界，failed 为假。",
+          "τ≤τc 或 Kd=0。"
+        ]
+      },
+      "matlab": {
+        "apis": [
+          "scripts/physical_limits.m → physical_limits('erosion',...)"
+        ],
+        "dependencies": [
+          "MATLAB 基础运算"
+        ],
+        "implementation_notes": [
+          "只表示经标定的表面侵蚀。未贯穿时 elapsed 是下界，failed 为假。",
+          "同一段等荷载拆开为几段。"
+        ]
+      },
+      "baseline": "全程低于临界值的零损失和定常超额应力特例。",
+      "verification": [
+        {
+          "check": "亚临界",
+          "method": "τ≤τc 或 Kd=0。",
+          "expected": "累计损失为零。"
+        },
+        {
+          "check": "分段不变性",
+          "method": "同一段等荷载拆开为几段。",
+          "expected": "首次到达时间一致。"
+        }
+      ],
+      "failure_modes": [
+        "静态最大立柱高度不能直接给出波浪侵蚀的最佳含水率。",
+        "质量通量与厚度损失的系数不能直接互换。"
+      ],
+      "fallback": [
+        "无材料曲线时只算参数化阈值与失效方式，不给唯一寿命和最佳水沙比。"
+      ],
+      "references": [
+        {
+          "title": "USACE HEC-RAS, Kd vs M",
+          "url": "https://www.hec.usace.army.mil/confluence/rasdocs/rassed1d/1d-sediment-transport-technical-reference-manual/cohesive-transport/krone-and-partheniades-methods/kd-vs-m",
+          "checked_at": "2026-12-26",
+          "evidence": "verified_primary",
+          "checked_scope": "退蚀经验律与不同系数口径。"
+        },
+        {
+          "title": "Pakpour et al., How to construct the perfect sandcastle",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/22870378/",
+          "checked_at": "2026-12-26",
+          "evidence": "verified_primary",
+          "checked_scope": "静态湿沙柱的含水率与强度关系，非波浪下动态侵蚀标定。"
+        }
+      ],
+      "knowledge_level": "REFERENCE_IMPL_TESTED",
+      "reference_implementation": "scripts/physical_limits.py",
+      "implementation_evidence": {
+        "python": {
+          "status": "PASS",
+          "scope": "Four separate limited baselines with analytic cases, energy, flood connectivity and input guards. Test count covers the shared file, not all tests per individual method.",
+          "report": "tests/physical_limits_evidence.json",
+          "source_sha256": "d94fe3305a8ad7bd9c1f57da5af51d13d4d89e25494b502482f520083f40eb17",
+          "tests": 40,
+          "tested_at": "2026-12-26"
+        },
+        "matlab": {
+          "status": "STATIC_NOT_EXECUTED",
+          "path": "scripts/physical_limits.m",
+          "source_sha256": "d98b8ae149e4b330389bef69e93190af9bf709e6b694c785e7e85b2b123afca1",
+          "limitation": "MATLAB 本体未运行。兼容性试验单列，不能据此认定工具箱或现场数据适用。"
+        }
+      },
+      "card_source": "mcm-modeling-mechanisms/references/supplemental-cards.json",
+      "card_source_sha256": "a4d3d5e477f27c87f664766ee689b77d022b04789b8999e1801f7d4d711dfc30"
+    },
+    {
+      "id": "opt-weight-regions",
+      "name": "有限候选的双目标权重切换区间",
+      "family": "optimization",
+      "kind": "method",
+      "aliases": [
+        "权重敏感性",
+        "权重切换点",
+        "weighted sum breakpoints",
+        "supported efficient solutions",
+        "权重区间"
+      ],
+      "purpose": "直接求每个可行方案在两项目标混合权重下成为首选的完整区间，包括仅平手的点与非支配但不受支持的方案。",
+      "minimum_data": [
+        "候选两列越大越优的共同效用，已核可行性和归一尺度。"
+      ],
+      "assumptions": [
+        "可行集合固定，偏好为线性加权和。输入精度已声明。"
+      ],
+      "mathematics": {
+        "notation": [
+          "xᵢ、yᵢ 为可比效用，p∈[0,1]。"
+        ],
+        "core": [
+          "每个 j 要求 p[(xᵢ−xⱼ)−(yᵢ−yⱼ)]≥yⱼ−yᵢ。半区间取交即支持区间。"
+        ],
+        "objective_constraints": [
+          "闭端点可并列。Python 以十进制输入分数化，MATLAB 以浮点数计算并标示临界情形。"
+        ]
+      },
+      "algorithm_steps": [
+        "先列原始目标和归一化尺度。",
+        "逐对比较，核端点、重合、严格支配与零长度区间。",
+        "列出所有非支配但加权和无法选出的点。"
+      ],
+      "python": {
+        "apis": [
+          "scripts/weight_regions.py → weight_regions"
+        ],
+        "dependencies": [
+          "Python 标准库"
+        ],
+        "implementation_notes": [
+          "闭端点可并列。Python 以十进制输入分数化，MATLAB 以浮点数计算并标示临界情形。",
+          "(1,0)、(0,1)、(.4,.4)。"
+        ]
+      },
+      "matlab": {
+        "apis": [
+          "scripts/weight_regions.m → weight_regions"
+        ],
+        "dependencies": [
+          "MATLAB 基础运算"
+        ],
+        "implementation_notes": [
+          "闭端点可并列。Python 以十进制输入分数化，MATLAB 以浮点数计算并标示临界情形。",
+          "将第三点改成 (.5,.5)。"
+        ]
+      },
+      "baseline": "两端点及等权三次评估，另以穷举检查所有断点和间隔中点。",
+      "verification": [
+        {
+          "check": "非支持点",
+          "method": "(1,0)、(0,1)、(.4,.4)。",
+          "expected": "三点均非支配，第三点支持区间为空。"
+        },
+        {
+          "check": "交点",
+          "method": "将第三点改成 (.5,.5)。",
+          "expected": "恰在 p=.5 时并列。"
+        }
+      ],
+      "failure_modes": [
+        "加权和遗漏非凸前沿的一部分。",
+        "把离散菜单最优外推为连续域最优。"
+      ],
+      "fallback": [
+        "先定一个不可妥协的指标门槛，再优化另一项。"
+      ],
+      "references": [
+        {
+          "title": "Boyd and Vandenberghe, Convex Optimization",
+          "url": "https://web.stanford.edu/~boyd/cvxbook/bv_cvxslides.pdf#page=150",
+          "checked_at": "2026-12-26",
+          "evidence": "verified_primary",
+          "checked_scope": "多目标标量化条件，有限候选半区间为独立推导。"
+        }
+      ],
+      "knowledge_level": "REFERENCE_IMPL_TESTED",
+      "reference_implementation": "scripts/weight_regions.py",
+      "implementation_evidence": {
+        "python": {
+          "status": "PASS",
+          "scope": "Support intervals for a finite two-score menu, independent breakpoint checks and minimax regret. Combined module test count, no global continuous optimization.",
+          "report": "tests/weight_regions_evidence.json",
+          "source_sha256": "8b2c11d488b4bc07099b6600e02e9e094f741d3bfeb9ca145fc1382b7a73d804",
+          "tests": 19,
+          "tested_at": "2026-12-26"
+        },
+        "matlab": {
+          "status": "STATIC_NOT_EXECUTED",
+          "path": "scripts/weight_regions.m",
+          "source_sha256": "c1dd35e497ce51298d75b05c2b0930020c6bad3515630073d675c3078db23762",
+          "limitation": "MATLAB 本体未运行。兼容性试验单列，不能据此认定工具箱或现场数据适用。"
+        }
+      },
+      "card_source": "mcm-modeling-optimization/references/supplemental-cards.json",
+      "card_source_sha256": "fdd263c725cd9e29dd1bf91312754bffe8d41d8acd9a5397f89ed7bfce12ba32"
+    },
+    {
+      "id": "opt-minimax-regret",
+      "name": "有限情景最小最大后悔决策",
+      "family": "optimization",
+      "kind": "method",
+      "aliases": [
+        "最小最大后悔",
+        "minimax regret",
+        "最大遗憾",
+        "max regret",
+        "regret across scenarios"
+      ],
+      "purpose": "从相同事前计划里找相对事后最佳损失最小的方案。无需假定情景概率。",
+      "minimum_data": [
+        "情景乘方案的完整效用表，逐情景可行性记录，效用同量纲同方向。"
+      ],
+      "assumptions": [
+        "列是固定且可以执行的事前策略。每行至少有一个可行对照。"
+      ],
+      "mathematics": {
+        "notation": [
+          "Uₛᵢ 为效用，Bₛ 为情景内可行选项中的最大值。"
+        ],
+        "core": [
+          "在所有情景都可行的列中最小化 maxₛ(Bₛ−Uₛᵢ)。"
+        ],
+        "objective_constraints": [
+          "Python 的 None 和 MATLAB 掩膜表示已知不可行。未知效用先补算或声明比较不成立。"
+        ]
+      },
+      "algorithm_steps": [
+        "核各列可执行性和信息集。",
+        "逐行找上界，再算每列最大差和达到最大差的情景。",
+        "对比最坏效用与最坏后悔排序，留出其他情景复测。"
+      ],
+      "python": {
+        "apis": [
+          "scripts/weight_regions.py → minimax_regret"
+        ],
+        "dependencies": [
+          "Python 标准库"
+        ],
+        "implementation_notes": [
+          "Python 的 None 和 MATLAB 掩膜表示已知不可行。未知效用先补算或声明比较不成立。",
+          "两列相同且均可行。"
+        ]
+      },
+      "matlab": {
+        "apis": [
+          "scripts/minimax_regret.m → minimax_regret"
+        ],
+        "dependencies": [
+          "MATLAB 基础运算"
+        ],
+        "implementation_notes": [
+          "Python 的 None 和 MATLAB 掩膜表示已知不可行。未知效用先补算或声明比较不成立。",
+          "两个情景各自只有不同的单列可行。"
+        ]
+      },
+      "baseline": "名义最优、最大最小效用以及逐情景重选的完全信息上界。",
+      "verification": [
+        {
+          "check": "相同方案",
+          "method": "两列相同且均可行。",
+          "expected": "两者并列。"
+        },
+        {
+          "check": "无交集",
+          "method": "两个情景各自只有不同的单列可行。",
+          "expected": "没有共同可行方案。"
+        }
+      ],
+      "failure_modes": [
+        "把看见未来后的重选当成可执行政策。",
+        "错误处理不可行或用不同单位比较导致后悔无意义。"
+      ],
+      "fallback": [
+        "列出修复可行性所需的最小资源或制定有触发条件的应急规则。"
+      ],
+      "references": [
+        {
+          "title": "有限效用表中的逐行上界、统一可行域与差值枚举",
+          "source_label": "本套件独立推导及枚举测试，见同模块 references/switching.md",
+          "evidence": "reference_only",
+          "checked_at": null
+        }
+      ],
+      "knowledge_level": "REFERENCE_IMPL_TESTED",
+      "reference_implementation": "scripts/weight_regions.py",
+      "implementation_evidence": {
+        "python": {
+          "status": "PASS",
+          "scope": "Support intervals for a finite two-score menu, independent breakpoint checks and minimax regret. Combined module test count, no global continuous optimization.",
+          "report": "tests/weight_regions_evidence.json",
+          "source_sha256": "8b2c11d488b4bc07099b6600e02e9e094f741d3bfeb9ca145fc1382b7a73d804",
+          "tests": 19,
+          "tested_at": "2026-12-26"
+        },
+        "matlab": {
+          "status": "STATIC_NOT_EXECUTED",
+          "path": "scripts/minimax_regret.m",
+          "source_sha256": "fa0e72f5e6c4ab6f701f31a7f8710d7009cbff08392b463f19131405b2a2dba0",
+          "limitation": "MATLAB 本体未运行。兼容性试验单列，不能据此认定工具箱或现场数据适用。"
+        }
+      },
+      "card_source": "mcm-modeling-optimization/references/supplemental-cards.json",
+      "card_source_sha256": "fdd263c725cd9e29dd1bf91312754bffe8d41d8acd9a5397f89ed7bfce12ba32"
+    },
+    {
+      "id": "opt-packing-witness",
+      "name": "平面圆角矩形与圆盘摆放核验",
+      "family": "optimization",
+      "kind": "method",
+      "aliases": [
+        "几何排布核验",
+        "圆角矩形",
+        "坐标防重叠",
+        "packing witness",
+        "rounded rectangle packing",
+        "disk clearance",
+        "二维排布"
+      ],
+      "purpose": "从实际尺寸、方向和中心坐标验收轴对齐平面布局，输出最紧的物件对及壁距。",
+      "minimum_data": [
+        "矩形容器的两个尺寸。各件中心、转向后的长宽、圆角半径以及边间隙和壁距。"
+      ],
+      "assumptions": [
+        "每件是闭核心矩形与半径 r 的圆盘之和。坐标同单位，只处理轴对齐方向。"
+      ],
+      "mathematics": {
+        "notation": [
+          "uᵢₓ=aᵢ/2−rᵢ，uᵢᵧ=bᵢ/2−rᵢ，zₖ=|xᵢₖ−xⱼₖ|−uᵢₖ−uⱼₖ。"
+        ],
+        "core": [
+          "有符号间距为 ‖max(z,0)‖₂+min(max(zₓ,zᵧ),0)−rᵢ−rⱼ。各轴外包边距逐件检查。"
+        ],
+        "objective_constraints": [
+          "各间距减所需间隙后均须非负。负的核心穿透项用于拒绝尖角矩形在零间隙下的重叠。可行见证只提供最大件数的下界。"
+        ]
+      },
+      "algorithm_steps": [
+        "用真实物件方向生成坐标。核委托方要求的是边间距还是中心距。",
+        "对每件和每对求最小余量，在结果中记录限制对象和绝对容差。"
+      ],
+      "python": {
+        "apis": [
+          "scripts/packing_witness.py → packing_witness"
+        ],
+        "dependencies": [
+          "Python 标准库"
+        ],
+        "implementation_notes": [
+          "各间距减所需间隙后均须非负。负的核心穿透项用于拒绝尖角矩形在零间隙下的重叠。可行见证只提供最大件数的下界。",
+          "两边相等且圆角半径为边长一半。"
+        ]
+      },
+      "matlab": {
+        "apis": [
+          "scripts/packing_witness.m → packing_witness"
+        ],
+        "dependencies": [
+          "MATLAB 基础运算"
+        ],
+        "implementation_notes": [
+          "各间距减所需间隙后均须非负。负的核心穿透项用于拒绝尖角矩形在零间隙下的重叠。可行见证只提供最大件数的下界。",
+          "两件完全重合的尖角矩形置于足够大的箱内。"
+        ]
+      },
+      "baseline": "先给规则网格的可行数和面积上界。对圆盘或圆角布局另试错位排列。",
+      "verification": [
+        {
+          "check": "退化圆",
+          "method": "两边相等且圆角半径为边长一半。",
+          "expected": "用中心欧氏距离减两半径复得间距。"
+        },
+        {
+          "check": "反例",
+          "method": "两件完全重合的尖角矩形置于足够大的箱内。",
+          "expected": "面积通过，坐标核验失败。"
+        }
+      ],
+      "failure_modes": [
+        "将面积界当作可装数，把小负余量四舍五入成零。",
+        "忽略把手、托盘、倾斜角度或三维净空。"
+      ],
+      "fallback": [
+        "非轴对齐时换为实际轮廓的分离轴或最短距离检验，无法闭合最优性时保留上下界。"
+      ],
+      "references": [
+        {
+          "title": "平面圆角矩形与圆盘摆放核验的定义与独立小例",
+          "source_label": "本套件独立推导，见配套脚本和同模块 tests/test_packing_witness.py 的反例。",
+          "evidence": "reference_only",
+          "checked_at": null
+        }
+      ],
+      "knowledge_level": "REFERENCE_IMPL_TESTED",
+      "reference_implementation": "scripts/packing_witness.py",
+      "implementation_evidence": {
+        "python": {
+          "status": "PASS",
+          "scope": "Axis-aligned rounded-rectangle certificates, exact circle and sharp-corner reductions, wall and pair margins. Does not choose a layout.",
+          "report": "tests/packing_witness_evidence.json",
+          "source_sha256": "2edca9ee352d62ed0f72c38aaadd8fd6800ae0b729730fe4f5405e6f291ba3a7",
+          "tests": 13,
+          "tested_at": "2026-12-26"
+        },
+        "matlab": {
+          "status": "STATIC_NOT_EXECUTED",
+          "path": "scripts/packing_witness.m",
+          "source_sha256": "149fa9db90c2573e51201d0dc635f7c8a2f4d866bfbf0055320237f586de2399",
+          "limitation": "MATLAB 本体未运行。兼容性试验单列，不能据此认定工具箱或现场数据适用。"
+        }
+      },
+      "card_source": "mcm-modeling-optimization/references/supplemental-cards.json",
+      "card_source_sha256": "fdd263c725cd9e29dd1bf91312754bffe8d41d8acd9a5397f89ed7bfce12ba32"
+    },
+    {
+      "id": "opt-reservation-menu",
+      "name": "有限预约上限与超额到场补救",
+      "family": "optimization",
+      "kind": "method",
+      "aliases": [
+        "超售策略",
+        "航班超售",
+        "超额预约",
+        "预约上限",
+        "票务补救",
+        "overbooking",
+        "overselling",
+        "overbooking scheme",
+        "booking limit",
+        "no-show risk",
+        "denied boarding"
+      ],
+      "purpose": "在不确定到场和有限补救名额下，比较事前统一的预约上限、实际接待和超量成本。",
+      "minimum_data": [
+        "服务容量、各状态的权重与需求上限、到场和自愿分流概率、补救名额与费用。",
+        "每笔实收扣销售成本、每名服务成本及固定支出。"
+      ],
+      "assumptions": [
+        "同一状态内的到场独立同分布，到场后按独立意愿分流。不同状态共享同一预售决策。",
+        "缺席不退款。先用自愿者与自有空位，再用其他容量，最后用包含应退票款的兜底成本。"
+      ],
+      "mathematics": {
+        "notation": [
+          "C 为容量，x 为超额上限，qₛ=min(C+x,Dₛ)，Y 为到场人数，V 为愿意改期人数，B=(Y−C)₊。"
+        ],
+        "core": [
+          "在状态 s 下，Y 服从 Bin(qₛ,pₛ)，V 给定 Y 后服从 Bin(Y,vₛ)。自有分流 U=min(V,B,Kₛ)，外部分流 A=min(B−U,Lₛ)。",
+          "逐状态计算 qₛ 的实收，扣接待、U、A、其余 B−U−A 和固定支出。按状态概率求和再选同一 x。"
+        ],
+        "objective_constraints": [
+          "枚举 0 到 max(0,max Dₛ−C)，超过上限不增加销量。另报 P(Y>C)、平均超额和服务限制下的最优值。"
+        ]
+      },
+      "algorithm_steps": [
+        "核销售、缺席和退款口径，分清事件概率与人数期望。",
+        "用概率递推建立分布表，按状态汇总每个决策。给并列规则并分开报告收入最优与服务限制。"
+      ],
+      "python": {
+        "apis": [
+          "scripts/reservation_menu.py → reservation_menu"
+        ],
+        "dependencies": [
+          "NumPy"
+        ],
+        "implementation_notes": [
+          "枚举 0 到 max(0,max Dₛ−C)，超过上限不增加销量。另报 P(Y>C)、平均超额和服务限制下的最优值。",
+          "小规模每位预约者有缺席、到场不愿、到场愿意三种选择。"
+        ]
+      },
+      "matlab": {
+        "apis": [
+          "scripts/reservation_menu.m → reservation_menu"
+        ],
+        "dependencies": [
+          "MATLAB 基础运算"
+        ],
+        "implementation_notes": [
+          "枚举 0 到 max(0,max Dₛ−C)，超过上限不增加销量。另报 P(Y>C)、平均超额和服务限制下的最优值。",
+          "同权的全到与全不到，容量 1，卖出 2。"
+        ]
+      },
+      "baseline": "不超额、固定额和无限补救的乐观对照。另看是否能用共同状态解释相关性。",
+      "verification": [
+        {
+          "check": "穷举",
+          "method": "小规模每位预约者有缺席、到场不愿、到场愿意三种选择。",
+          "expected": "逐路径求和与分布表一致。"
+        },
+        {
+          "check": "状态混合",
+          "method": "同权的全到与全不到，容量 1，卖出 2。",
+          "expected": "超额概率为一半，先平均概率再计算会得到四分之一。"
+        }
+      ],
+      "failure_modes": [
+        "按状态重新选预售数量，偷用了未来信息。",
+        "低估同行相关、无补救机会以及以后的需求流失。"
+      ],
+      "fallback": [
+        "分组预订用联合到场分布。售票可连续调整时另建时变状态与可见信息。不具备概率时逐情景列后悔。"
+      ],
+      "references": [
+        {
+          "title": "有限预约上限与超额到场补救的定义与独立小例",
+          "source_label": "本套件独立推导，见配套脚本和同模块 tests/test_reservation_menu.py 的反例。",
+          "evidence": "reference_only",
+          "checked_at": null
+        }
+      ],
+      "knowledge_level": "REFERENCE_IMPL_TESTED",
+      "reference_implementation": "scripts/reservation_menu.py",
+      "implementation_evidence": {
+        "python": {
+          "status": "PASS",
+          "scope": "Small dense finite reservation menus. Independent exhaustive passenger paths, mixture vs pooling, capped demand and remedies. No demand or price estimation.",
+          "report": "tests/reservation_menu_evidence.json",
+          "source_sha256": "50d714eb26fbfde3b91811697714379aa253cb6acfb1340fdb91811bda9cbb62",
+          "tests": 14,
+          "tested_at": "2026-12-26"
+        },
+        "matlab": {
+          "status": "STATIC_NOT_EXECUTED",
+          "path": "scripts/reservation_menu.m",
+          "source_sha256": "957c9877e05ce6dcf4677d09c2e7399906d7c7369ef39a87b4554d94c787fcee",
+          "limitation": "MATLAB 本体未运行。兼容性试验单列，不能据此认定工具箱或现场数据适用。"
+        }
+      },
+      "card_source": "mcm-modeling-optimization/references/supplemental-cards.json",
+      "card_source_sha256": "fdd263c725cd9e29dd1bf91312754bffe8d41d8acd9a5397f89ed7bfce12ba32"
+    },
+    {
+      "id": "disc-ordered-schedule",
+      "name": "保序行程与相邻间隔动态规划",
+      "family": "discrete",
+      "kind": "method",
+      "aliases": [
+        "保序排程",
+        "相邻间隔",
+        "不可超越",
+        "no-passing schedule",
+        "minimum headways",
+        "ordered schedule",
+        "adjacent headways"
+      ],
+      "purpose": "在固定次序、可延后出发且相邻间隔足以判定全局可行时，最大化截止日前完成的行程数。",
+      "minimum_data": [
+        "完整可行类型、历时、首尾边界、相邻最小间隔矩阵及顺位模板。",
+        "已有固定前缀与需要兑现的其余约束。"
+      ],
+      "assumptions": [
+        "若计划按相邻关系成立，全体两两及资源约束必须成立。起点平移不改变间隔，同类型同顺位的早到状态可以等待到以后。",
+        "零间隔弧不得成环，历时是完工与出发时标之差。"
+      ],
+      "mathematics": {
+        "notation": [
+          "D 截止时标，dⱼ 历时，cᵢⱼ 最小启动间隔。Eᵣⱼ 为第 r 个任务以 j 结束时的最早启动时标。"
+        ],
+        "core": [
+          "首项允许的类型置 1，其余为正无穷。Eᵣⱼ=minᵢ(Eᵣ₋₁,ᵢ+cᵢⱼ)。",
+          "若顺位禁用或 Eᵣⱼ+dⱼ>D 则置正无穷。前缀锁定后只留最后类型和最后出发时标。"
+        ],
+        "objective_constraints": [
+          "由可延后性，较晚的同状态不能改善任一后续启动。归纳保留最早状态足够。首次全不可达前的最大顺位即模板内最大数。"
+        ]
+      },
+      "algorithm_steps": [
+        "从轨迹推出有方向的间隔。证明相邻关系足够，条件未证实前不得压缩状态。",
+        "向前递推，保留前驱回溯，按每条行程独立重放所有冲突。"
+      ],
+      "python": {
+        "apis": [
+          "scripts/ordered_schedule.py → ordered_schedule"
+        ],
+        "dependencies": [
+          "NumPy"
+        ],
+        "implementation_notes": [
+          "由可延后性，较晚的同状态不能改善任一后续启动。归纳保留最早状态足够。首次全不可达前的最大顺位即模板内最大数。",
+          "枚举小规模时间与类型组合，检查总数和终点。"
+        ]
+      },
+      "matlab": {
+        "apis": [
+          "scripts/ordered_schedule.m → ordered_schedule"
+        ],
+        "dependencies": [
+          "MATLAB 基础运算"
+        ],
+        "implementation_notes": [
+          "由可延后性，较晚的同状态不能改善任一后续启动。归纳保留最早状态足够。首次全不可达前的最大顺位即模板内最大数。",
+          "给同一时刻可离开的列车设有向先后，再引入零间隔环。"
+        ]
+      },
+      "baseline": "等间距固定模板，另以台位时间总量给放松界。",
+      "verification": [
+        {
+          "check": "独立枚举",
+          "method": "枚举小规模时间与类型组合，检查总数和终点。",
+          "expected": "计数与精确枚举一致。"
+        },
+        {
+          "check": "边界",
+          "method": "给同一时刻可离开的列车设有向先后，再引入零间隔环。",
+          "expected": "前者顺序可重放，后者拒算。"
+        }
+      ],
+      "failure_modes": [
+        "相邻不碰撞却与更前面的对象冲突。",
+        "开放日、天气或在途共享设备使日期平移失效。"
+      ],
+      "fallback": [
+        "扩充状态含在途对象与日期，或改用逐对冲突图、时间展开或整数约束。"
+      ],
+      "references": [
+        {
+          "title": "保序行程与相邻间隔动态规划的定义与独立小例",
+          "source_label": "本套件独立推导，见配套脚本和同模块 tests/test_ordered_schedule.py 的反例。",
+          "evidence": "reference_only",
+          "checked_at": null
+        }
+      ],
+      "knowledge_level": "REFERENCE_IMPL_TESTED",
+      "reference_implementation": "scripts/ordered_schedule.py",
+      "implementation_evidence": {
+        "python": {
+          "status": "PASS",
+          "scope": "Finite menu, periodic position mask, fixed initial prefix, lossless adjacency assumed. Independent exhaustive schedules and invalid lag cycles.",
+          "report": "tests/ordered_schedule_evidence.json",
+          "source_sha256": "474744046f2d759f63c32575ea1dd841d944376259dd71511f928a96055c0061",
+          "tests": 14,
+          "tested_at": "2026-12-26"
+        },
+        "matlab": {
+          "status": "STATIC_NOT_EXECUTED",
+          "path": "scripts/ordered_schedule.m",
+          "source_sha256": "53b0299379794454f71b07bc9799b4438f90c8cb78ce5d6e4c4cda39526dc307",
+          "limitation": "MATLAB 本体未运行。兼容性试验单列，不能据此认定工具箱或现场数据适用。"
+        }
+      },
+      "card_source": "mcm-modeling-discrete/references/supplemental-cards.json",
+      "card_source_sha256": "53a4a6dfa5fb9130e82f24c2f7f5c082ba69ee65e9cf0bbada9594362b763d79"
+    },
+    {
+      "id": "sim-calendar-replay",
+      "name": "异步报价与交易成本逐期回放",
+      "family": "simulation",
+      "kind": "method",
+      "aliases": [
+        "交易策略",
+        "交易日历",
+        "历史回放",
+        "交易手续费",
+        "逐日买卖",
+        "trading strategy",
+        "transaction costs",
+        "calendar replay",
+        "portfolio backtest"
+      ],
+      "purpose": "用已有的逐期行动请求对齐信息、成交、结算和持仓，核实手续费、休市处理和期末现金。",
+      "minimum_data": [
+        "可成交价格面板、对齐后的逐期目标、最晚信息时标、单边费率与初始现金。"
+      ],
+      "assumptions": [
+        "只允许现金或单资产全仓，连续份额，比例收费，无借贷、冲击与利息。换仓任一步缺报价整笔取消，次日由新请求替换。"
+      ],
+      "mathematics": {
+        "notation": [
+          "i 是当前状态，j 是目标。0 表示现金。Pᵢ 为当期有效报价，fᵢ 为单边费率，q 为持有数量。"
+        ],
+        "core": [
+          "卖出得款 C=qPᵢ(1−fᵢ)，买入得 q′=C/[Pⱼ(1+fⱼ)]。现金一侧不扣费。同一状态不重复调仓。",
+          "按最近报价估值，成交必须有当期有效报价。回撤取 1−当期净值/至今峰值，峰值含初始资金。"
+        ],
+        "objective_constraints": [
+          "当期时标从 1 开始，已知信息时标不晚于上一期。留有持仓时终值可估，期末现金记缺。"
+        ]
+      },
+      "algorithm_steps": [
+        "核空行、日期缺失和休市。基于前缀另算信号，检查改变未来是否影响过去。",
+        "保留未成交请求、双边费用和每笔余额。分别重算固定动作路径与费率变化后的新信号。"
+      ],
+      "python": {
+        "apis": [
+          "scripts/calendar_replay.py → calendar_replay"
+        ],
+        "dependencies": [
+          "NumPy"
+        ],
+        "implementation_notes": [
+          "当期时标从 1 开始，已知信息时标不晚于上一期。留有持仓时终值可估，期末现金记缺。",
+          "逐期比较换仓前后净值与收费。"
+        ]
+      },
+      "matlab": {
+        "apis": [
+          "scripts/calendar_replay.m → calendar_replay"
+        ],
+        "dependencies": [
+          "MATLAB 基础运算"
+        ],
+        "implementation_notes": [
+          "当期时标从 1 开始，已知信息时标不晚于上一期。留有持仓时终值可估，期末现金记缺。",
+          "令卖出腿或买入腿当天不可成交。"
+        ]
+      },
+      "baseline": "不交易、固定持有、单资产持有分别计入入场和退出费用，用全知方案仅估上界。",
+      "verification": [
+        {
+          "check": "守恒",
+          "method": "逐期比较换仓前后净值与收费。",
+          "expected": "交易前市值等于交易后市值加费用。"
+        },
+        {
+          "check": "失去报价",
+          "method": "令卖出腿或买入腿当天不可成交。",
+          "expected": "不成交、不扣费，仍可用历史有效值估价。"
+        }
+      ],
+      "failure_modes": [
+        "用填充价成交、用当天收盘价决定当天交易、把估值写成清算现金。",
+        "把单条历史中得到的胜者外推为稳健赢家。"
+      ],
+      "fallback": [
+        "并行持仓要分账户或写明再平衡的自融资约束。不满足成交条件时保留未实现头寸。"
+      ],
+      "references": [
+        {
+          "title": "异步报价与交易成本逐期回放的定义与独立小例",
+          "source_label": "本套件独立推导，见配套脚本和同模块 tests/test_calendar_replay.py 的反例。",
+          "evidence": "reference_only",
+          "checked_at": null
+        }
+      ],
+      "knowledge_level": "REFERENCE_IMPL_TESTED",
+      "reference_implementation": "scripts/calendar_replay.py",
+      "implementation_evidence": {
+        "python": {
+          "status": "PASS",
+          "scope": "All-in proportional-fee ledger with marks, atomic blocked switches and as-of checks. Request generation and real market performance are outside the kernel.",
+          "report": "tests/calendar_replay_evidence.json",
+          "source_sha256": "30589bf491eabf6fc72a57085492b78042b0c1608b2c78aca6e03af39865d8db",
+          "tests": 17,
+          "tested_at": "2026-12-26"
+        },
+        "matlab": {
+          "status": "STATIC_NOT_EXECUTED",
+          "path": "scripts/calendar_replay.m",
+          "source_sha256": "795109ba4ece94d5cb2e6436966c9e7b7eac5b7d10a065a82c227bf269ff341c",
+          "limitation": "MATLAB 本体未运行。兼容性试验单列，不能据此认定工具箱或现场数据适用。"
+        }
+      },
+      "card_source": "mcm-modeling-simulation/references/supplemental-cards.json",
+      "card_source_sha256": "19db0cf2b3a5ddac640134c3bcefcbd76b187a2acafa8ade16db1ec9fba5de9a"
+    },
+    {
+      "id": "stat-episode-recall",
+      "name": "完整事件序列的预警可达率与召回",
+      "family": "statistics",
+      "kind": "method",
+      "aliases": [
+        "全事件召回",
+        "可预警事件",
+        "预警预算",
+        "重复报警",
+        "episode recall",
+        "alert budget",
+        "event-level precision",
+        "missed alarms"
+      ],
+      "purpose": "用独立的完整事件清单同时计算相对于所有事件和相对于可预警事件的召回率。",
+      "minimum_data": [
+        "各可发报时点和当时可见概率、完整事件时点、真实终点、阈值、反应时限、冷却时间和发报上限。"
+      ],
+      "assumptions": [
+        "单个完整离散过程，同刻事件已按问题口径聚合。每次只预测下一事件，终止时点后无后续目标。"
+      ],
+      "mathematics": {
+        "notation": [
+          "E 为全部事件数，G 为所有允许起点能覆盖的不同首事件数，A 为按规则发出的次数，H 为去重命中。"
+        ],
+        "core": [
+          "按起点先后，在分数达到阈值且冷却期已过且预算未用尽时发报。发完再匹配 (t,min(t+h,T)] 中的第一个事件。重复命中不能顺延。",
+          "查准率 H/A，全事件召回 H/E，条件召回 H/G。对应 F1 为 2H/(A+E) 和 2H/(A+G)。"
+        ],
+        "objective_constraints": [
+          "分母为零记缺。不得利用全场最高的若干概率事后选时。禁用预警可用预算零表示。"
+        ]
+      },
+      "algorithm_steps": [
+        "先冻结事件定义和可发报时点，在历史验证组选阈值。",
+        "整场留出后计算两种分母与成本敏感性，分别报总体加总和逐场得失。"
+      ],
+      "python": {
+        "apis": [
+          "scripts/episode_recall.py → episode_recall"
+        ],
+        "dependencies": [
+          "Python 标准库"
+        ],
+        "implementation_notes": [
+          "分母为零记缺。不得利用全场最高的若干概率事后选时。禁用预警可用预算零表示。",
+          "两个起点的首事件相同，附近还有第二个事件。"
+        ]
+      },
+      "matlab": {
+        "apis": [
+          "scripts/episode_recall.m → episode_recall"
+        ],
+        "dependencies": [
+          "MATLAB 基础运算"
+        ],
+        "implementation_notes": [
+          "分母为零记缺。不得利用全场最高的若干概率事后选时。禁用预警可用预算零表示。",
+          "零发报、零可预警事件、零真实事件分开测。"
+        ]
+      },
+      "baseline": "静默、相同预算的首批机会和同发报量随机时点。对照时保留全部完整过程。",
+      "verification": [
+        {
+          "check": "反例",
+          "method": "两个起点的首事件相同，附近还有第二个事件。",
+          "expected": "后次重复预警不能获得对第二个事件的奖励。"
+        },
+        {
+          "check": "缺分母",
+          "method": "零发报、零可预警事件、零真实事件分开测。",
+          "expected": "零分母返回缺，不伪造命中率。"
+        }
+      ],
+      "failure_modes": [
+        "把所有窗口作为独立事件。",
+        "将不完整随访视为正常结束或将条件召回写成全部召回。"
+      ],
+      "fallback": [
+        "右删失时使用独立随访标记与删失分析。完整事件清单未知只能报告窗口内可检查的分母。"
+      ],
+      "references": [
+        {
+          "title": "完整事件序列的预警可达率与召回的定义与独立小例",
+          "source_label": "本套件独立推导，见配套脚本和同模块 tests/test_episode_recall.py 的反例。",
+          "evidence": "reference_only",
+          "checked_at": null
+        }
+      ],
+      "knowledge_level": "REFERENCE_IMPL_TESTED",
+      "reference_implementation": "scripts/episode_recall.py",
+      "implementation_evidence": {
+        "python": {
+          "status": "PASS",
+          "scope": "One complete episode, chronological cap and cooldown, duplicate-hit guards, full vs opportunity-set denominators. No censoring adjustment.",
+          "report": "tests/episode_recall_evidence.json",
+          "source_sha256": "fd9196f1c54e66618bb65ba03522e40eed27edd6a715f3031df4ca623ef8e6f0",
+          "tests": 15,
+          "tested_at": "2026-12-26"
+        },
+        "matlab": {
+          "status": "STATIC_NOT_EXECUTED",
+          "path": "scripts/episode_recall.m",
+          "source_sha256": "caf966e25725707d450e99b5fe6d88aee84008aecdb342fe7094feb5b9630193",
+          "limitation": "MATLAB 本体未运行。兼容性试验单列，不能据此认定工具箱或现场数据适用。"
+        }
+      },
+      "card_source": "mcm-modeling-statistics/references/supplemental-cards.json",
+      "card_source_sha256": "494b6c7531d42059bd2ffc7b7760600256166bd702cd04cbe61916ac98786d51"
     }
   ],
   "counts": {
-    "cards": 207,
+    "cards": 219,
     "families": {
       "control": 5,
-      "discrete": 13,
+      "discrete": 14,
       "evaluation": 11,
       "games": 7,
       "inverse": 5,
-      "mechanisms": 12,
+      "mechanisms": 17,
       "machine-learning": 43,
       "numerical": 14,
-      "optimization": 22,
+      "optimization": 26,
       "signals-images": 18,
-      "simulation": 14,
-      "statistics": 26,
+      "simulation": 15,
+      "statistics": 27,
       "time-series": 17
     },
     "kinds": {
-      "model": 109,
-      "method": 96,
+      "model": 114,
+      "method": 103,
       "auxiliary": 2
     },
     "knowledge_levels": {
       "THEORY_GUIDE_REVIEWED": 189,
-      "REFERENCE_IMPL_TESTED": 18
+      "REFERENCE_IMPL_TESTED": 30
     }
   },
-  "portable_scope": "207 cards. The current content includes 189 theory guides and 18 cards with bounded Python tests. Pretrained weights and external services are optional. No general MATLAB execution or full real-case claim.",
+  "portable_scope": "219 cards, 189 theory guides and 30 cards with bounded Python tests. Pretrained weights and external services are optional. No general MATLAB execution or full real-case claim.",
   "guide_completion_date": "2026-10-04"
 }

@@ -29,6 +29,17 @@ class NumericBindingsTest(unittest.TestCase):
         item.update(updates)
         return item
 
+    def test_portable_success_retains_hash_not_machine_location(self):
+        p=self.root/'registry.json'
+        p.write_text(json.dumps({'bindings':[self.binding()]}))
+        dest=self.root/'check.json'
+        subprocess.run([sys.executable,str(SCRIPT),'--root',str(self.root),'--bindings',
+                        str(p),'--output',str(dest),'--portable'],capture_output=True,check=True)
+        r=json.loads(dest.read_text())
+        self.assertEqual((r['status'],r['root'],r['bindings_path']),('PASS','.','registry.json'))
+        self.assertEqual(r['registry_sha256'],hashlib.sha256(p.read_bytes()).hexdigest())
+        self.assertNotIn(str(self.root),dest.read_text())
+
     def run_registry(self, registry):
         path = self.root / "registry.json"
         path.write_text(registry if isinstance(registry, str) else json.dumps(registry),

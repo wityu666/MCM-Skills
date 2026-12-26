@@ -102,6 +102,10 @@ def match_routes(query):
         if any(contains_phrase(query, term) for term in rule.get('unless', [])):
             continue
         found = [term for term in rule['signals'] if contains_phrase(query, term)]
+        if rule['id']=='reservation-limit' and found and all(term in ('no shows','no show','多订') for term in found):
+            if not any(contains_phrase(query, t) for t in ('capacity','reservation','reservations',
+                    'show up','bookings','airline','seats','ticket','compensation','容量','限额','预约','座位','票')):
+                continue
         if rule['id']=='traffic' and found and all(t in ('traffic','flow') for t in found):
             if any(contains_phrase(query,t) for t in ('online','website','telecom','routers','packets')):
                 continue
@@ -109,7 +113,12 @@ def match_routes(query):
         # are evidence of a topic, never of a card's mathematical assumptions.
         if found and 'context_any' in rule:
             context = [term for term in rule['context_any'] if contains_phrase(query, term)]
-            if not context:
+            # A short standalone lookup should find the ledger. Generic
+            # mentions in a narrative still need a separate context.
+            direct = (rule['id']=='calendar-action' and query.strip().lower() in {
+                '手续费','历史回放','交易佣金','交易成本','交易日历','休市日',
+                'transaction fee','transaction fees','transaction costs','trading schedule'})
+            if not context and not direct:
                 continue
             found += context
         if found:
@@ -171,10 +180,14 @@ def route_priority(query):
         if rule['id'] in {'integer', 'shortest-negative', 'seasonal', 'battery', 'votes',
                           'event-warning', 'composition', 'traffic', 'balance', 'misclassification',
                           'space-time-spread', 'geometric-packing', 'event-frequency', 'share-association',
-                          'observed-onset', 'observed-crossing', 'local-stability', 'population-response'}:
+                          'observed-onset', 'observed-crossing', 'local-stability', 'population-response',
+                          'calendar-action', 'frontier-switch', 'fixed-regret',
+                          'ordered-departures','episode-audit','reservation-limit'}:
             specificity += 15
+        if rule['id'] in {g['route'] for g in route_index()['gaps']}:
+            specificity += 22
         for position, method in enumerate(rule['methods']):
-            if method.get('role') == 'contrast':
+            if method.get('role') in ('contrast','relaxation'):
                 continue
             points = 170 + specificity + min(3, len(hits)) - 12 * position
             name = method['card']

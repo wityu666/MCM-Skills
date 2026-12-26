@@ -75,9 +75,679 @@
     "local_operator": "已核对平衡点残差和相应的连续雅可比或离散一步映射导数",
     "review_budget": "调查名额或总工时、单位成本和重复核查限制已有依据",
     "comparable_scores": "排序分数在行动时可见、方向一致且对应同一目标，效用计算另核概率校准",
-    "comparable_windows": "时间窗、重复对象、采样频率和进入退出记录已核对"
+    "comparable_windows": "时间窗、重复对象、采样频率和进入退出记录已核对",
+    "planar_mesh": "已检查几何、厚度近似、三角剖分与边界一致性",
+    "thermal_inputs_2d": "初温、材料、热源和边界换热有适用的参数或明确的无量纲情景",
+    "free_impact": "可用瞬时法向自由刚体近似，初始参考系与力臂方向已确定",
+    "impact_inputs": "惯量、质量、闭合速度与恢复系数有依据",
+    "lossless_interface": "介质可按无损非磁性和局部平面处理，结果限于相干分量",
+    "interface_inputs": "已给定折射率、极化、法线角、入射介质内波长与粗糙度",
+    "elevation_datum": "高程和相对水位同基准，既有海域、障碍和面积口径已核",
+    "static_inundation": "可以采用给定水位下的静态连通近似，不要求流速和到达时刻",
+    "erosion_law": "经验退蚀系数、临界剪应力和材料状态的适用区间有依据",
+    "section_history": "有逐段载荷、时长与明确失效截面，已区分表面退蚀和整体滑塌",
+    "common_scale": "指标方向与效用尺度、换算基准和比较范围一致",
+    "full_scenarios": "情景与事前行动对应明确，所有可行值均可比，未知和不可行分开",
+    "cost_calendar": "行动、报价、可成交时点、休市和单边成本的顺序有明确规定",
+    "ordered_motion": "全程顺序保持，模板内全部非相邻冲突由相邻约束蕴含",
+    "shift_invariant": "允许推迟出发，按日期平移不改变间隔或其他可行条件",
+    "switching_account": "每期可持现金或单一资产，可买小数份额，比例收费，缺报价时整笔切换取消",
+    "nonanticipative_law": "已给仅利用当时信息的转移机制、可行动作与终值，不依赖未来真实路径",
+    "orthogonal_outline": "平面对象均为轴对齐矩形、圆盘或圆角矩形，计入外沿",
+    "episode_list": "完整过程内所有真实事件与各可发报起点均记录，结束时点和删失可区分",
+    "attendance_model": "需求上限、分状态到场概率和自愿概率有依据，组内独立或已明确这是情景假设",
+    "recourse_terms": "确认缺席、售票退款、服务和分层补救成本、名额及优先顺序"
   },
   "routes": [
+    {
+      "id": "plane-heat",
+      "pattern_ids": [
+        "P01",
+        "P02"
+      ],
+      "signals": [
+        "heat",
+        "heated",
+        "heating",
+        "temperature",
+        "温度",
+        "受热",
+        "热量",
+        "传热",
+        "conduction",
+        "thermal field",
+        "thermal diffusion",
+        "rim temperature",
+        "温度场",
+        "导热"
+      ],
+      "context_any": [
+        "corner",
+        "corners",
+        "outer edge",
+        "perimeter",
+        "two dimensional",
+        "two dimensions",
+        "2d domain",
+        "外缘",
+        "角部",
+        "角点",
+        "盘缘",
+        "二维平面",
+        "planar",
+        "triangular mesh",
+        "rim",
+        "periphery",
+        "boundary of a plate",
+        "boundary temperatures",
+        "二维",
+        "边缘",
+        "平面区域",
+        "三角网格"
+      ],
+      "baseline": "先比较轴对称域和单位方形，算边缘弧长加权极差或离散度。保留初始、终止或中心达到相同目标时的温度场。",
+      "methods": [
+        {
+          "card": "mech-heat-triangle",
+          "requires": [
+            "planar_mesh",
+            "thermal_inputs_2d"
+          ]
+        }
+      ],
+      "check": "核总面积、外露边长、能量收支和加密误差。相同面积和宽长比仍需明确实际占用尺度。",
+      "fallback": "二维传热只在平面近似和边界参数有依据时支持数值。不能用一维零端点例子判断角部过热。"
+    },
+    {
+      "id": "normal-impact",
+      "pattern_ids": [
+        "P01"
+      ],
+      "signals": [
+        "power transfer",
+        "power is transferred",
+        "impact location",
+        "impact point",
+        "energy transfer",
+        "击球位置",
+        "撞击位置",
+        "冲击传能",
+        "碰撞传能",
+        "collision energy",
+        "coefficient of restitution",
+        "impact energy",
+        "normal impulse",
+        "恢复系数",
+        "偏心碰撞"
+      ],
+      "context_any": [
+        "impact",
+        "collision",
+        "ball",
+        "rotation",
+        "inertia",
+        "击球",
+        "球棒",
+        "碰撞",
+        "冲击",
+        "转动惯量",
+        "rigid body",
+        "moment arm",
+        "rebound",
+        "bat",
+        "法向",
+        "冲量",
+        "刚体"
+      ],
+      "baseline": "先做等质量中心碰撞，再对不同力臂核冲量、角动量与总能量。",
+      "methods": [
+        {
+          "card": "mech-normal-impact",
+          "requires": [
+            "free_impact",
+            "impact_inputs"
+          ]
+        }
+      ],
+      "check": "把击前运动、接触时长与振动分开。没有历时只报动能、冲量或速度。",
+      "fallback": "静止自由靶体的法向基准不能替代挥动、弹性振动和真实接触。改变参考系需重新算能量。"
+    },
+    {
+      "id": "interface-reflection",
+      "pattern_ids": [
+        "P01",
+        "P02"
+      ],
+      "signals": [
+        "reflection",
+        "reflections",
+        "reflectivity",
+        "reflected",
+        "反射",
+        "散射系数",
+        "Fresnel",
+        "coherent power",
+        "相干功率",
+        "菲涅耳"
+      ],
+      "context_any": [
+        "radio",
+        "electromagnetic",
+        "电磁",
+        "电波",
+        "signal",
+        "信号",
+        "propagation",
+        "ionosphere",
+        "radar",
+        "incident angle",
+        "incidence",
+        "dielectric",
+        "polarization",
+        "极化",
+        "介质"
+      ],
+      "baseline": "先核正入射和相同介质，再区分 TE、TM 及相干功率比。",
+      "methods": [
+        {
+          "card": "mech-specular-reflection",
+          "requires": [
+            "lossless_interface",
+            "interface_inputs"
+          ]
+        }
+      ],
+      "check": "法线角、极化、波长和信号功率分开。逐段核实衰减，不能遗漏传播和接收环节。",
+      "fallback": "无损界面只是基准。导电、粗糙海面的真实接收强度还需介电谱、漫反射、路径损耗和噪声。"
+    },
+    {
+      "id": "connected-water",
+      "pattern_ids": [
+        "P01",
+        "P02"
+      ],
+      "signals": [
+        "ice melt",
+        "melting",
+        "melting ice",
+        "sea level rise",
+        "sea levels rise",
+        "rising sea level",
+        "rising sea levels",
+        "change in sea level",
+        "changes in sea level",
+        "sea level changes",
+        "rise in sea level",
+        "sea level increase",
+        "sea levels increase",
+        "sea level change",
+        "sea level rises",
+        "higher sea levels",
+        "sea level scenarios",
+        "ice sheets",
+        "ice caps",
+        "冰盖",
+        "海平面上升",
+        "海平面变化",
+        "海平面升高",
+        "冰川融化",
+        "海水上涨",
+        "海面上升",
+        "冰层融化",
+        "connected inundation",
+        "connected lowlands",
+        "static inundation",
+        "连通低地",
+        "连通淹没",
+        "淹没面积"
+      ],
+      "context_any": [
+        "coastal",
+        "coast",
+        "land area",
+        "shoreline",
+        "shore",
+        "沿海",
+        "海岸",
+        "沿岸",
+        "海岸线",
+        "淹没",
+        "inundation",
+        "flooding",
+        "flood extent",
+        "submerged",
+        "海水倒灌",
+        "受淹",
+        "受灾面积",
+        "elevation",
+        "relative water level",
+        "sea seeds",
+        "高程",
+        "水位"
+      ],
+      "baseline": "先算所有低于水面的格子，再检查哪些和既有水域连通。",
+      "methods": [
+        {
+          "card": "mech-connected-inundation",
+          "requires": [
+            "elevation_datum",
+            "static_inundation"
+          ]
+        }
+      ],
+      "check": "核垂直基准、种子、堤防、缺测和面积投影，对照四邻域及八邻域。",
+      "fallback": "给定相对水位的静态淹没无法单独将冰量推成局地未来海平面，也不能回答动态流速。"
+    },
+    {
+      "id": "surface-recession",
+      "pattern_ids": [
+        "P01"
+      ],
+      "signals": [
+        "sandcastle",
+        "granular",
+        "sand to water",
+        "wet sand",
+        "sand and water",
+        "沙堡",
+        "湿沙",
+        "水沙比例",
+        "颗粒材料",
+        "excess shear",
+        "shear stress",
+        "critical shear",
+        "临界剪应力",
+        "剪切应力"
+      ],
+      "context_any": [
+        "waves",
+        "tide",
+        "tides",
+        "foundation",
+        "erosion",
+        "erosive",
+        "stability",
+        "shape",
+        "strength",
+        "耐久",
+        "地基",
+        "波浪",
+        "侵蚀",
+        "强度",
+        "冲刷",
+        "稳定性",
+        "recession",
+        "scour",
+        "wear depth",
+        "退蚀",
+        "冲蚀"
+      ],
+      "baseline": "先算临界以下无退蚀与恒定应力的贯穿时刻，再逐段累计失效。",
+      "methods": [
+        {
+          "card": "mech-shear-erosion",
+          "requires": [
+            "erosion_law",
+            "section_history"
+          ]
+        }
+      ],
+      "check": "检查材料实验、含水率、结构滑塌与荷载变化。观察期内未失效时保留删失。",
+      "fallback": "仅表示经标定的表面退蚀。波浪和水沙比例改变材料强度与形状时须另建关系，缺失时不能报最佳配比。"
+    },
+    {
+      "id": "frontier-switch",
+      "pattern_ids": [
+        "P08",
+        "P11"
+      ],
+      "signals": [
+        "vary the weights",
+        "different weights",
+        "combination of objectives",
+        "weighted tradeoff",
+        "relative weights",
+        "weight sensitivity",
+        "weight ranges",
+        "preference weights",
+        "weighted combination",
+        "weight changes",
+        "weights are assigned",
+        "as the weight",
+        "weight intervals",
+        "weights p",
+        "weights of the two",
+        "权重变化",
+        "权重区间",
+        "赋予权重",
+        "权重切换",
+        "不同权重",
+        "偏好权重",
+        "两项目标的权重",
+        "双目标折中"
+      ],
+      "baseline": "先列两个原始目标的可行表。各取单项最优，明确无量纲化、偏好含义和备选菜单。",
+      "methods": [
+        {
+          "card": "opt-weight-regions",
+          "requires": [
+            "feasible_menu",
+            "common_scale"
+          ]
+        },
+        {
+          "card": "opt-multiobjective",
+          "requires": []
+        }
+      ],
+      "check": "核权重端点、断点、同分与不受支持的非支配点，用目标阈值法补查。固定尺度再测约束扰动。",
+      "fallback": "无合理权重或效用换算时给非支配集合和政策门槛，不给唯一综合最优。"
+    },
+    {
+      "id": "fixed-regret",
+      "pattern_ids": [
+        "P11"
+      ],
+      "signals": [
+        "minimax regret",
+        "largest regret",
+        "maximum regret",
+        "worst regret",
+        "regret matrix",
+        "regret across scenarios",
+        "最小最大后悔",
+        "最大后悔",
+        "最大遗憾",
+        "情景后悔值"
+      ],
+      "baseline": "同一可执行计划跨全部情景，和逐情景重选最优比较，后者只提供完全信息上界。",
+      "methods": [
+        {
+          "card": "opt-minimax-regret",
+          "requires": [
+            "full_scenarios",
+            "common_scale"
+          ]
+        }
+      ],
+      "check": "不可行和未运行分别处理。列共同可行集、达到最大差的情景及更改信息集时的代价。",
+      "fallback": "无共同可行方案时先报恢复可行的代价。无完整同尺度表时先补算。"
+    },
+    {
+      "id": "calendar-action",
+      "pattern_ids": [
+        "P05",
+        "P07",
+        "P11"
+      ],
+      "signals": [
+        "transaction costs",
+        "trading days",
+        "day of trading",
+        "trading day",
+        "transaction fee",
+        "transaction fees",
+        "buy hold or sell",
+        "turnover costs",
+        "trading schedule",
+        "commission rate",
+        "per trade",
+        "market is open",
+        "closed market",
+        "交易日历",
+        "交易成本",
+        "交易佣金",
+        "手续费",
+        "休市日",
+        "逐日买卖",
+        "交易策略",
+        "历史回放",
+        "投资回测",
+        "回测交易",
+        "成交延迟",
+        "实盘回放",
+        "休市报价",
+        "trading strategy",
+        "trading strategies",
+        "backtest a portfolio",
+        "portfolio replay",
+        "execution delay",
+        "bidirectional fees"
+      ],
+      "context_any": [
+        "daily",
+        "strategy",
+        "decision",
+        "trader",
+        "buy",
+        "sell",
+        "trading",
+        "prices",
+        "assets",
+        "commission",
+        "portfolio",
+        "rebalancing",
+        "allocation",
+        "策略",
+        "买卖",
+        "逐日",
+        "交易",
+        "调仓",
+        "定价",
+        "资产",
+        "投资组合",
+        "投资",
+        "成交",
+        "持仓",
+        "回测",
+        "execution",
+        "investor",
+        "positions",
+        "switching",
+        "orders"
+      ],
+      "baseline": "用相同可见信息、成交延迟和费用比较固定持有、现金与逐日规则。把可下单、能成交、能估值分开。",
+      "methods": [
+        {
+          "card": "sim-calendar-replay",
+          "requires": [
+            "ordered_history",
+            "cost_calendar",
+            "switching_account"
+          ]
+        },
+        {
+          "card": "sim-events",
+          "requires": []
+        },
+        {
+          "card": "disc-dp",
+          "requires": []
+        },
+        {
+          "card": "ts-naive",
+          "requires": [
+            "ordered_history"
+          ],
+          "role": "diagnostic"
+        }
+      ],
+      "check": "逐日回放可见价格、成交和现金，在未来行做污染测试。核双向费用、非交易日冻结、首次建仓、尾日计价和变现口径。",
+      "fallback": "缺成交和费用假设时只报条件结果。事后最优路径给出可达上界，不作为可执行方案。"
+    },
+    {
+      "id": "ordered-departures",
+      "pattern_ids": [
+        "P03",
+        "P07"
+      ],
+      "signals": [
+        "launch order",
+        "launch times",
+        "start times",
+        "departure schedule",
+        "sequence of departures",
+        "mix of trips",
+        "consecutive trips",
+        "minimum headway",
+        "minimum headways",
+        "headway matrix",
+        "no overtaking",
+        "no passing",
+        "cannot pass",
+        "in departure order",
+        "相邻发车",
+        "相邻启动",
+        "许可顺序",
+        "不得超越",
+        "保持次序",
+        "保序排程",
+        "发船日期",
+        "最小发车间隔",
+        "发车顺序",
+        "相邻间隔"
+      ],
+      "context_any": [
+        "trips",
+        "separation",
+        "headways",
+        "headway",
+        "itineraries",
+        "overtake",
+        "boats",
+        "convoys",
+        "departure",
+        "launches",
+        "vehicles",
+        "scheduling",
+        "schedule",
+        "templates",
+        "train",
+        "trains",
+        "顺序",
+        "站点",
+        "行程",
+        "间距",
+        "营位",
+        "出发",
+        "最小间隔",
+        "模板",
+        "时段",
+        "班次",
+        "车次",
+        "间隔矩阵",
+        "同向"
+      ],
+      "baseline": "先在同一走廊给可重放行程表和逐对冲突表。若次序保持且模板可平移，构造有向最小间隔矩阵。",
+      "methods": [
+        {
+          "card": "disc-ordered-schedule",
+          "requires": [
+            "ordered_motion",
+            "shift_invariant"
+          ]
+        },
+        {
+          "card": "disc-dp",
+          "requires": []
+        },
+        {
+          "card": "opt-milp",
+          "requires": [
+            "integer_decisions",
+            "linearizable"
+          ]
+        }
+      ],
+      "check": "尝试构造相邻安全但非相邻冲突的反例。独立回放全部轨迹、终点、固定前缀及季末前完成数。",
+      "fallback": "相邻充分性或延后性失效时保留全部在途任务状态，或改用冲突图与整数约束。"
+    },
+    {
+      "id": "episode-audit",
+      "pattern_ids": [
+        "P05",
+        "P11"
+      ],
+      "signals": [
+        "eligible events",
+        "full event recall",
+        "event-level recall",
+        "alarms per episode",
+        "missed alarms",
+        "alert budget",
+        "alert precision",
+        "false alarms",
+        "conditional recall",
+        "可预警事件",
+        "全事件召回",
+        "事件级召回",
+        "报警预算",
+        "预警预算",
+        "漏报率",
+        "误报负担",
+        "重复发报"
+      ],
+      "baseline": "已有预警时点与完整事件清单分别排序，先报告全事件分母与可提前覆盖分母。",
+      "methods": [
+        {
+          "card": "stat-episode-recall",
+          "requires": [
+            "event_clock",
+            "episode_list"
+          ]
+        }
+      ],
+      "check": "以一条触发最多覆盖一个首事件的规则独立配对，核冷却期和预算。业务决策另算静默与误报代价。",
+      "fallback": "完整随访缺失时，按删失和可用机会给部分结果。不得把条件召回率当成全事件召回率。"
+    },
+    {
+      "id": "reservation-limit",
+      "pattern_ids": [
+        "P05",
+        "P11"
+      ],
+      "signals": [
+        "overbooking",
+        "overbook",
+        "overbooked",
+        "oversell",
+        "overselling",
+        "extra bookings",
+        "booking limit",
+        "booking limits",
+        "denied boarding",
+        "no shows",
+        "no show",
+        "more reservations than",
+        "超售",
+        "超卖",
+        "多售",
+        "预约上限",
+        "超额预约",
+        "多订",
+        "拒载",
+        "超订",
+        "失约概率",
+        "售票上限"
+      ],
+      "baseline": "先算不超售。区分卖出票数、到场数、实际服务数、超额人数和发生概率。分组建模时不能先平均到场率。",
+      "methods": [
+        {
+          "card": "opt-reservation-menu",
+          "requires": [
+            "attendance_model",
+            "recourse_terms",
+            "scenario_probabilities"
+          ]
+        },
+        {
+          "card": "sim-events",
+          "requires": []
+        }
+      ],
+      "check": "按同一事前上限逐状态算收入、退款和替代名额。独立枚举小例。重测共同冲击和替代服务同时枯竭。",
+      "fallback": "资料不足时按明确假设给条件菜单。团体相关、价格内生或滚动放票需改用联合需求或动态决策。"
+    },
     {
       "id": "review-selection",
       "pattern_ids": [
@@ -1837,7 +2507,14 @@
         "irrigation schedule",
         "轮换时段",
         "移动时间表",
-        "移动计划"
+        "移动计划",
+        "overnight",
+        "time slots",
+        "book a slot",
+        "occupied each night",
+        "过夜",
+        "同时占用",
+        "分时预约"
       ],
       "context_any": [
         "simultaneous",
@@ -1873,7 +2550,17 @@
         "movement",
         "resource",
         "资源数量",
-        "可用时间"
+        "可用时间",
+        "camp sites",
+        "campsites",
+        "same site",
+        "launch",
+        "each site",
+        "bookings per day",
+        "场地",
+        "营地",
+        "每日",
+        "接待"
       ],
       "baseline": "把每条可执行行程编码为对日期、地点和时段的占用，先给确定性无冲突基线。",
       "methods": [
@@ -1893,7 +2580,7 @@
           "requires": []
         }
       ],
-      "check": "从排程重放进入、离开、途中停留和跨日占用，统一时间区间开闭。对容许接触、延误或关闭作压力测试。",
+      "check": "从起点重放每项行程，核首尾日、行程可达性、同地同时的容量、相遇和未完成任务。对有限菜单给松弛上界或可行构造。",
       "fallback": "资源数量未知时报告条件容量或上下界。季节有固定运营窗口不意味着存在可估季节性序列。"
     },
     {
@@ -2091,7 +2778,16 @@
         "下机",
         "疏散",
         "进出流程",
-        "载客量"
+        "载客量",
+        "priority line",
+        "priority queue",
+        "issue passes",
+        "return window",
+        "优先队列",
+        "优先排队",
+        "预约发放",
+        "分批放行",
+        "priority access"
       ],
       "context_any": [
         "arrival",
@@ -2121,7 +2817,16 @@
         "人数",
         "乘客",
         "流程",
-        "时间"
+        "时间",
+        "admission",
+        "waiting time",
+        "delays",
+        "tickets",
+        "passes",
+        "入园",
+        "发放",
+        "等候",
+        "预约"
       ],
       "baseline": "先统一边界和时间窗，在同一份带时间戳的输入上重放原规则与新规则。",
       "methods": [
@@ -2536,7 +3241,18 @@
         "bin packing",
         "fit into",
         "nesting layout",
-        "cutting stock"
+        "cutting stock",
+        "can fit in",
+        "number that fit",
+        "can be packed",
+        "can fit on",
+        "fit on a shelf",
+        "fit inside",
+        "fit within",
+        "装入数量",
+        "装得下",
+        "最多摆放",
+        "排布数量"
       ],
       "context_any": [
         "容器",
@@ -2559,9 +3275,29 @@
         "pieces",
         "bins",
         "loading",
-        "pallet"
+        "pallet",
+        "area",
+        "rectangular",
+        "rectangles",
+        "shapes",
+        "shelf",
+        "rack",
+        "sheets",
+        "unoccupied",
+        "clearance",
+        "equal area",
+        "oven",
+        "pan",
+        "pans",
+        "面积",
+        "各层",
+        "架子",
+        "矩形",
+        "形状",
+        "等面积",
+        "间距"
       ],
-      "baseline": "先由重量和体积求必要下界，再给出逐件分箱、朝向与坐标的可行摆放。",
+      "baseline": "由容器与物件的实际尺寸、面积或体积求必要界，再给逐件坐标、朝向和不重叠见证。固定长宽比不足以唯一决定件数。",
       "methods": [
         {
           "card": "opt-milp",
@@ -2571,6 +3307,13 @@
           ]
         },
         {
+          "card": "opt-packing-witness",
+          "requires": [
+            "orthogonal_outline"
+          ],
+          "role": "diagnostic"
+        },
+        {
           "card": "opt-ga",
           "requires": [
             "feasibility_decoder"
@@ -2578,10 +3321,11 @@
         },
         {
           "card": "disc-knapsack",
-          "requires": []
+          "requires": [],
+          "role": "relaxation"
         }
       ],
-      "check": "独立检查每件恰放一次、六面出界、旋转、重量、成对非重叠与装卸通道。总容积满足仍可能放不下。",
+      "check": "按平面或立体核出界、旋转、成对非重叠、间隙与通道。只优化规则排布时另报面积上界和未覆盖的摆法。",
       "fallback": "离散解码器按实物几何复算。缺完整约束或最优界时只称可行候选，背包上界不能替代几何可行性。"
     },
     {
@@ -3554,6 +4298,14 @@
           "requires": [
             "ordered_history"
           ]
+        },
+        {
+          "card": "stat-episode-recall",
+          "requires": [
+            "event_clock",
+            "episode_list"
+          ],
+          "role": "diagnostic"
         }
       ],
       "check": "移除随访不足的无事件尾窗。按整组留出，用概率评分，再按唯一事件核对命中、误报、漏报和预警预算。",
@@ -5989,7 +6741,11 @@
         "reflectivity",
         "reflected",
         "反射",
-        "散射系数"
+        "散射系数",
+        "Fresnel",
+        "coherent power",
+        "相干功率",
+        "菲涅耳"
       ],
       "context_any": [
         "radio",
@@ -6000,9 +6756,16 @@
         "信号",
         "propagation",
         "ionosphere",
-        "radar"
+        "radar",
+        "incident angle",
+        "incidence",
+        "dielectric",
+        "polarization",
+        "极化",
+        "介质"
       ],
-      "note": "波传播的边界条件、材料反射和表面散射缺专用模型。先查介质、频段、入射角、粗糙度、单位和外部理论来源。信号处理或随机仿真不能补齐这段机理。"
+      "note": "无损界面只是基准。导电、粗糙海面的真实接收强度还需介电谱、漫反射、路径损耗和噪声。",
+      "route": "interface-reflection"
     },
     {
       "id": "impact-mechanics",
@@ -6015,7 +6778,13 @@
         "击球位置",
         "撞击位置",
         "冲击传能",
-        "碰撞传能"
+        "碰撞传能",
+        "collision energy",
+        "coefficient of restitution",
+        "impact energy",
+        "normal impulse",
+        "恢复系数",
+        "偏心碰撞"
       ],
       "context_any": [
         "impact",
@@ -6027,9 +6796,17 @@
         "球棒",
         "碰撞",
         "冲击",
-        "转动惯量"
+        "转动惯量",
+        "rigid body",
+        "moment arm",
+        "rebound",
+        "bat",
+        "法向",
+        "冲量",
+        "刚体"
       ],
-      "note": "缺少物体形变、接触和冲击传能的专用关系。先明确有效质量、恢复系数、接触时长和速度测量，再判断可计算的是能量、功率还是速度。"
+      "note": "静止自由靶体的法向基准不能替代挥动、弹性振动和真实接触。改变参考系需重新算能量。",
+      "route": "normal-impact"
     },
     {
       "id": "thermal-boundary",
@@ -6041,7 +6818,13 @@
         "温度",
         "受热",
         "热量",
-        "传热"
+        "传热",
+        "conduction",
+        "thermal field",
+        "thermal diffusion",
+        "rim temperature",
+        "温度场",
+        "导热"
       ],
       "context_any": [
         "corner",
@@ -6055,9 +6838,20 @@
         "角部",
         "角点",
         "盘缘",
-        "二维平面"
+        "二维平面",
+        "planar",
+        "triangular mesh",
+        "rim",
+        "periphery",
+        "boundary of a plate",
+        "boundary temperatures",
+        "二维",
+        "边缘",
+        "平面区域",
+        "三角网格"
       ],
-      "note": "二维边缘受热需要实际形状、材料和边界条件。现有一维零端点参考实现无法回答角部温度差，需另建并验证二维传热模型。"
+      "note": "二维传热只在平面近似和边界参数有依据时支持数值。不能用一维零端点例子判断角部过热。",
+      "route": "plane-heat"
     },
     {
       "id": "coastal-impact",
@@ -6088,7 +6882,13 @@
         "冰川融化",
         "海水上涨",
         "海面上升",
-        "冰层融化"
+        "冰层融化",
+        "connected inundation",
+        "connected lowlands",
+        "static inundation",
+        "连通低地",
+        "连通淹没",
+        "淹没面积"
       ],
       "context_any": [
         "coastal",
@@ -6107,9 +6907,15 @@
         "submerged",
         "海水倒灌",
         "受淹",
-        "受灾面积"
+        "受灾面积",
+        "elevation",
+        "relative water level",
+        "sea seeds",
+        "高程",
+        "水位"
       ],
-      "note": "从冰量变化到局地淹没范围需要区分浮冰与陆冰、相对海平面和地形基准。本库缺这段专用机理，单靠空间扩散卡无法推断海岸影响。"
+      "note": "给定相对水位的静态淹没无法单独将冰量推成局地未来海平面，也不能回答动态流速。",
+      "route": "connected-water"
     },
     {
       "id": "granular-erosion",
@@ -6122,7 +6928,12 @@
         "沙堡",
         "湿沙",
         "水沙比例",
-        "颗粒材料"
+        "颗粒材料",
+        "excess shear",
+        "shear stress",
+        "critical shear",
+        "临界剪应力",
+        "剪切应力"
       ],
       "context_any": [
         "waves",
@@ -6140,9 +6951,15 @@
         "侵蚀",
         "强度",
         "冲刷",
-        "稳定性"
+        "稳定性",
+        "recession",
+        "scour",
+        "wear depth",
+        "退蚀",
+        "冲蚀"
       ],
-      "note": "缺少含水率、颗粒黏聚或抗剪强度与侵蚀速率的关系。先明确波浪载荷、材料试验和可观测失效标准，再比较轮廓与寿命。几何描述不能代替材料机理。"
+      "note": "仅表示经标定的表面退蚀。波浪和水沙比例改变材料强度与形状时须另建关系，缺失时不能报最佳配比。",
+      "route": "surface-recession"
     }
   ],
   "outputs": {
@@ -6345,6 +7162,39 @@
     ],
     "within_unit_trend": [
       "tracking-change"
+    ],
+    "edge_temperature": [
+      "plane-heat"
+    ],
+    "contact_transfer": [
+      "normal-impact"
+    ],
+    "coherent_power": [
+      "interface-reflection"
+    ],
+    "connected_footprint": [
+      "connected-water"
+    ],
+    "erosion_time": [
+      "surface-recession"
+    ],
+    "weight_intervals": [
+      "frontier-switch"
+    ],
+    "regret_profile": [
+      "fixed-regret"
+    ],
+    "timed_actions": [
+      "calendar-action"
+    ],
+    "ordered_starts": [
+      "ordered-departures"
+    ],
+    "episode_recall": [
+      "episode-audit"
+    ],
+    "reservation_limit": [
+      "reservation-limit"
     ]
   }
 }
