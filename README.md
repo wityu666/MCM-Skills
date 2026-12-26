@@ -2,10 +2,11 @@
 
 这套技能只处理 **MCM A、B、C**。用中文协作，支持 Python 与 MATLAB 两条实现路线，正式成稿交付完整中文版和英文版，英文版用于正式提交。模型卡、选型规则、论文模板、原创参考代码和测试都在仓库内，克隆后无需原始资料盘。
 
-26 个技能覆盖 13 个数学方法家族。222 张卡中有 189 张理论指南，另有 33 张附带在特定范围内测试过的 Python 参考实现。每张卡列出适用条件、最低数据、数学定义、求解思路、可行基准和验证方法。实际题目的参数和结论仍由本题证据决定。
+26 个技能覆盖 13 个数学方法家族。223 张卡中有 189 张理论指南，另有 34 张附带在特定范围内测试过的 Python 参考实现。每张卡列出适用条件、最低数据、数学定义、求解思路、可行基准和验证方法。实际题目的参数和结论仍由本题证据决定。
 
 | 需要解决的问题 | 从这里开始 |
 |---|---|
+| 每次观测后选择档位，需要动态规划吗 | [逐期可分条件、两步反例、独立枚举与停机分母](skills/mcm-modeling-control/references/local-actions.md) |
 | 反推得票、比较计分方式、预报变长名单中的单一选择 | [名次可行性、固定名单回放与条件 Logit](skills/mcm-modeling-inverse/references/rules-and-choices.md) |
 | 预约、排班、摆放、交易和预警的实现 | [带小例的五种方法](skills/mcm-modeling-library/references/decision-kernels.md)和[五道完整练习留下的检查](skills/mcm-method-retriever/references/solution-trials.md) |
 | 想查同类优秀论文怎样论证 | [逐篇阅读记录](skills/mcm-modeling-paper-writing/references/award-reading-ledger.json)包含 83 篇稿件的定位与建议，不含原文。先保留独立解，再作同题比较 |

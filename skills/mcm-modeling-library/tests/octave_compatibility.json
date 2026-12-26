@@ -33,11 +33,14 @@
     "test_reservation_menu",
     "test_rank_support",
     "test_vote_replay",
-    "test_choice_logit"
+    "test_choice_logit",
+    "test_local_menu"
   ],
   "files_sha256": {
     "mcm-data-researcher/scripts/panel_counts.m": "783d13bcfe0f3e08eda2d56d86f35e60fa516abec82b9373debca514f30226a5",
     "mcm-data-researcher/tests/test_panel_counts.m": "e817cd01e4b1cef09d0e30195fd841ec6d5f0e9940e2997fa8576fcbffd3e715",
+    "mcm-modeling-control/scripts/local_menu.m": "a15bd50a86189f68b2fca174315d31783eceb8f4a8439258c5a08969f329f645",
+    "mcm-modeling-control/tests/test_local_menu.m": "db609d79267a816e871bea8ef233f9bfc83999c41414c37dce0bb0d804fac409",
     "mcm-modeling-discrete/scripts/ordered_schedule.m": "53b0299379794454f71b07bc9799b4438f90c8cb78ce5d6e4c4cda39526dc307",
     "mcm-modeling-discrete/scripts/timed_flow.m": "d0f9a3358f92cf48c97921a1e8754a07bbdcce3ddc7cbda7bf7c9e17a4e1eee9",
     "mcm-modeling-discrete/tests/test_ordered_schedule.m": "9335e04187fd584c4630eb79f4f20907c19c07d05f6c60fb74529071d72819b6",

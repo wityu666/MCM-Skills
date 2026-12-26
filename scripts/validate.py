@@ -225,6 +225,7 @@ def check_routes(skills, cards):
             raise ValueError('Missing or inconsistent physical baseline for ' + gap['id'])
     if not {'review_budget','comparable_scores','comparable_windows','cost_calendar',
             'ordered_motion','shift_invariant','switching_account','nonanticipative_law',
+            'stage_separable','control_history','action_grid',
             'orthogonal_outline','episode_list','planar_mesh','thermal_inputs_2d',
             'attendance_model','recourse_terms','full_choice_sets','single_choice',
             'rank_rule','focal_exit','joint_shares',

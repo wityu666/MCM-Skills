@@ -156,6 +156,14 @@ def specialize(matches, outputs, text, facts, upstream):
     rules = {r['id']: r for r in route_index()['routes']}
     def cue(*terms):
         return any(contains_phrase(text, t) for t in terms)
+    # Repeated observations do not establish intertemporal coupling.
+    # A declared finite menu or separability warrants a comparison even
+    # when a question only names a sequence of decisions.
+    if ('decision' in ids and 'local-action' not in ids
+            and (facts.get('stage_separable') is True or facts.get('action_grid') is True)
+            and 'calendar-action' not in ids):
+        matches.append((rules['local-action'], []))
+        ids.add('local-action')
     # Only a direct, usable parent and a population-specific follow-up can
     # disambiguate a terse effect question. Never inherit the parent's facts.
     if 'population-response' not in ids and upstream and cue(
@@ -202,6 +210,9 @@ def specialize(matches, outputs, text, facts, upstream):
         matches.sort(key=lambda r:r[0]['id']!='operations-rule')
     if 'calendar-action' in ids and (not outputs or 'timed_actions' in outputs):
         matches.sort(key=lambda r:r[0]['id']!='calendar-action')
+    if 'local-action' in ids and 'calendar-action' not in ids and (
+            not outputs or set(outputs) <= {'successive_actions','local_action_menu','multiple_objectives'}):
+        matches.sort(key=lambda r:r[0]['id']!='local-action')
     if 'reservation-limit' in ids and not set(outputs).difference({
             'reservation_limit','uncertain_cost','finite_assignment','service_counterfactual'}):
         matches.sort(key=lambda r:r[0]['id']!='reservation-limit')
@@ -348,7 +359,15 @@ def task_routes(task, index, cards, upstream=()):
         # No model should be assigned to a communication artifact by accident.
         matches = []
     topics = {rule['id'] for rule, _ in matches}
+    local = 'local-action' in topics
     if kind != 'communication' and (kind is not None or not communication):
+        if local or 'decision' in topics:
+            if facts.get('stage_separable') is True:
+                gaps.append('已声明逐期可分。用两步枚举核实行动不影响以后，核是否遗漏累计预算、启停成本或信息变化。')
+            elif facts.get('stage_separable') is False:
+                gaps.append('逐期可分条件不成立。保留跨期资源、前次动作与末期要求，核对状态转移后再优化。')
+            else:
+                gaps.append('先改变当前行动，检查下期的资源、信息、可行集和收益。逐期可分才可逐步选优，重复观测本身不要求动态规划。')
         if topics & {'votes','rank-exit','same-ballots'}:
             gaps.append('区分由已知出局结果反演的条件一致性、独立预测和同名单规则回放。没有总量锚点只能给份额。')
         if 'conditional-choice' in topics:
@@ -434,6 +453,9 @@ def task_routes(task, index, cards, upstream=()):
                     reused[topic] = parent['task_id']
                     matches.append(({**rules[topic], 'methods': methods}, []))
                     break
+    # A sensitivity check may have acquired a local menu from a direct
+    # dependency. Recheck its clock with this task's own facts.
+    local = any(rule['id']=='local-action' for rule,_ in matches)
     # A task-dependent constraint follows the same card on every hit of this
     # task. Another topic must not turn a rejection into an admissible option.
     extra_conditions = {'event-warning':['event_clock'],'sample-total':['sample_design'],
@@ -465,6 +487,14 @@ def task_routes(task, index, cards, upstream=()):
             if card['id'] == 'opt-lp' and facts.get('integer_decisions') is True:
                 role = 'relaxation'
             required = list(method['requires'])
+            if card['id'] in ('disc-dp','sim-mdp','opt-stochastic') and (
+                    local or rule['id']=='decision' or 'decision' in topics):
+                if 'nonanticipative_law' not in required:
+                    required.append('nonanticipative_law')
+                if local and 'control_history' not in required:
+                    required.append('control_history')
+                if facts.get('stage_separable') is True:
+                    role='support_only'
             if (card['id']=='inverse-share-bounds' and topics & {'rank-exit','same-ballots'}
                     and not (facts.get('additive_score') and facts.get('single_elimination'))):
                 role='contrast'
@@ -474,7 +504,7 @@ def task_routes(task, index, cards, upstream=()):
             if 'calendar-action' in topics and card['id'] in ('disc-dp','sim-mdp','opt-stochastic'):
                 if facts.get('nonanticipative_law') is not True:
                     role='support_only'
-                else:
+                elif 'nonanticipative_law' not in required:
                     required.append('nonanticipative_law')
             if 'geometric-packing' in topics and card['id']=='disc-knapsack':
                 role='relaxation'
@@ -526,6 +556,8 @@ def task_routes(task, index, cards, upstream=()):
         if rule['id'] == 'decision' and facts.get('scenario_probabilities') is not True:
             baseline = '给出确定性的一步状态更新、可选动作与终止条件，再比较事前固定的动作和合法反馈。'
             check = '核转移顺序、状态信息和可达范围。无概率时先做确定性或逐情景检查，不求期望价值。'
+        if rule['id']=='local-action' and facts.get('stage_separable') is False:
+            baseline = '保存当前状态和可行转移，用短时域完整搜索比较固定规则与反馈。逐行最大值仅在放松约束后作为界。'
         if rule['id'] == 'seasonal' and facts.get('complete_season') is not True:
             baseline = '先检查可知历史，有可用历史时用最后已知值。完整周期未确认前不报季节结果。'
         if rule['id'] in ('forecast', 'seasonal', 'availability') and facts.get('ordered_history') is False:

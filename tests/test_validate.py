@@ -25,13 +25,14 @@ def test_real_bundle_is_valid():
     result = validate(REPOSITORY)
     assert result['status'] == 'PASS', result['errors']
     assert result['counts']['skills'] == 26
-    assert result['counts']['cards'] == 222
-    assert result['counts']['implementation_bindings'] == 33
+    assert result['counts']['cards'] == 223
+    assert result['counts']['implementation_bindings'] == 34
     assert result['counts']['source_records'] == 326
-    assert result['counts']['task_routes'] == 105
-    assert result['counts']['octave_files'] == 57
+    assert result['counts']['task_routes'] == 106
+    assert result['counts']['octave_files'] == 59
     resources = json.loads((REPOSITORY/'skills/mcm-modeling-library/assets/task-routes.json').read_text())
-    assert len(resources['outputs']) == 82 and len(resources['facts']) == 101
+    assert len(resources['outputs']) == 83 and len(resources['facts']) == 103
+    assert resources['outputs']['local_action_menu'] != resources['outputs']['successive_actions']
     assert resources['outputs']['review_priority'] != resources['outputs']['class_label']
     assert resources['outputs']['within_unit_trend'] != resources['outputs']['monitoring_measures']
     assert resources['outputs']['observed_onset'] != resources['outputs']['first_occurrence']
@@ -39,6 +40,8 @@ def test_real_bundle_is_valid():
 
 
 @pytest.mark.parametrize('path', [
+    'mcm-modeling-control/scripts/local_menu.py',
+    'mcm-modeling-control/scripts/local_menu.m',
     'mcm-modeling-library/scripts/query_models.py',
     'mcm-modeling-library/scripts/match_tasks.py',
     'mcm-modeling-paper-writing/scripts/check_claims.py',

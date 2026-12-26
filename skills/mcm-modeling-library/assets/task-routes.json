@@ -101,7 +101,9 @@
     "single_choice": "每个纳入拟合和评分的组恰有一人被选，未把多人或无人事件拆作独立单选",
     "rank_rule": "有公开评分秩和观众严格次序的名次和规则，并列、方向、末位或末二的含义明确",
     "focal_exit": "已知单一关注对象，只检验其落在末位或末二的可能性",
-    "joint_shares": "每次有一整组归一票向量，名单固定并复用同一向量，明确并列和救援假设"
+    "joint_shares": "每次有一整组归一票向量，名单固定并复用同一向量，明确并列和救援假设",
+    "stage_separable": "逐期可分。各步行动不改变后续信息、可行集合或回报，目标逐步可加且无跨期约束",
+    "action_grid": "可选动作有限，已逐项给出收益和本期可行性，并列与无解动作的含义明确"
   },
   "routes": [
     {
@@ -6648,6 +6650,113 @@
       "fallback": "无可辩护偏好时展示非支配方案及切换条件。"
     },
     {
+      "id": "local-action",
+      "pattern_ids": [
+        "P05",
+        "P11"
+      ],
+      "signals": [
+        "adjust the water flow",
+        "adjust the flow",
+        "adjust flow",
+        "regulate flow",
+        "adjust the power",
+        "adjust the output",
+        "adjust the valve",
+        "select a setting",
+        "choose a setting",
+        "highest feasible setting",
+        "largest feasible setting",
+        "select a level",
+        "finite settings",
+        "discrete settings",
+        "action levels",
+        "valve opening",
+        "adjust the brightness",
+        "adjust brightness",
+        "pump setting",
+        "control setting",
+        "逐档控制",
+        "调节流量",
+        "调节水流",
+        "调节功率",
+        "调节亮度",
+        "控制档",
+        "调节开度",
+        "阀门开度",
+        "控制开度",
+        "最大可行档",
+        "执行档位",
+        "选择档位",
+        "可行档位",
+        "逐期可分",
+        "逐期独立选择"
+      ],
+      "context_any": [
+        "wind",
+        "wind speed",
+        "velocity",
+        "light level",
+        "irradiance",
+        "ambient light",
+        "sensor",
+        "temperature",
+        "pressure",
+        "observation",
+        "measurement",
+        "measurements",
+        "sample",
+        "per minute",
+        "each step",
+        "at each",
+        "at every",
+        "every minute",
+        "independently",
+        "independent stages",
+        "local constraints",
+        "feasible setting",
+        "varying conditions",
+        "风速",
+        "风向",
+        "来流",
+        "环境",
+        "传感",
+        "读数",
+        "温度",
+        "压力",
+        "照度",
+        "逐期",
+        "每分钟",
+        "下一分钟",
+        "每一时刻",
+        "每个时刻",
+        "逐步",
+        "逐小时",
+        "独立选择",
+        "观测",
+        "测量",
+        "当前",
+        "逐行"
+      ],
+      "baseline": "先列当时能看到的输入、每个档位的可行余量与本期得分。用同一约束比较固定档和逐步选择。",
+      "methods": [
+        {
+          "card": "ctrl-local-menu",
+          "requires": [
+            "control_history",
+            "action_grid",
+            "stage_separable"
+          ]
+        },
+        {
+          "card": "disc-dp",
+          "requires": []
+        }
+      ],
+      "check": "改变本步动作，核对下步的资源、信息和可行动作。用两步枚举查最优性。核对无解、缺信号、停机与最差时段。",
+      "fallback": "跨步限制存在时把余量、在途量或前次执行值列为状态。没有可用转移依据时只作逐情景回放。"
+    },
+    {
       "id": "decision",
       "pattern_ids": [
         "P05"
@@ -7593,6 +7702,9 @@
     ],
     "attendance_distribution": [
       "attendance-demand"
+    ],
+    "local_action_menu": [
+      "local-action"
     ]
   }
 }

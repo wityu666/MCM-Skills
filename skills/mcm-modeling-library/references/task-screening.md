@@ -34,6 +34,7 @@ python3 scripts/query_models.py --id disc-time-expanded-flow --full
 | 给定相对水位的连通范围 | connected_footprint | elevation_datum、static_inundation |
 | 标定后表面退蚀的首次贯穿时间 | erosion_time | erosion_law、section_history |
 | 权重区间、跨情景最大后悔 | weight_intervals、regret_profile | feasible_menu 或 full_scenarios，以及 common_scale |
+| 按当前观测逐期选择有限档位 | local_action_menu | control_history、action_grid、stage_separable |
 | 逐时行动和成本回放 | timed_actions | ordered_history、cost_calendar |
 
 推演输入与实测输入分开。若用假设的无量纲情景，需在题目合同中声明其范围，不能据此报告实测量。进一步见[物理基准](../../mcm-modeling-mechanisms/references/physical-limits.md)、[权重切换](../../mcm-modeling-optimization/references/switching.md)和[配对检查](../../mcm-result-verifier/references/paired-evidence.md)。
@@ -111,6 +112,7 @@ python3 scripts/query_models.py --id disc-time-expanded-flow --full
 - 优先服务和排班共存时先按时间重放。若行程有固定先后，`ordered_starts` 要核 `ordered_motion` 与 `shift_invariant`。不能从“顺序”一词直接推出相邻约束充分。
 - 统一预约上限可用 `reservation_limit`，受 `attendance_model`、`recourse_terms` 与 `scenario_probabilities` 三项制约。两段式决策不可在看见当日到场人数后回改预售数量。
 - `timed_actions` 要核 `ordered_history`、`cost_calendar` 与 `switching_account`。另有 `nonanticipative_law` 证明当时可用的状态转移时才把动态规划列为主方案。
+- `successive_actions` 只说明反复决策。先核[逐期独立选择的条件和两步反例](../../mcm-modeling-control/references/local-actions.md)。`stage_separable` 为真才可据此取消跨期递推。若已知存在耦合，则标为假。缺乏依据时保留空值。一个有条件的候选只说明接下来需要哪些证据。
 - `packed_coordinates` 的面积背包只作松弛。几何核验另查 `orthogonal_outline`。对 `episode_recall` 核 `event_clock` 和完整事件列表 `episode_list`。任一前提不成立时回到实际任务设计专用解。
 
 - 题面明确要求连续模型时，保留机理方程、状态量与单位。数据模型只辅助估计或误差检查。

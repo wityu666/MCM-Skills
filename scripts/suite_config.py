@@ -14,4 +14,4 @@ MODEL_FAMILIES = (
 EXPECTED_SKILLS = CORE_SKILLS + tuple(
     'mcm-modeling-' + name for name in ('library', 'paper-writing') + MODEL_FAMILIES
 )
-EXPECTED_CARD_COUNT = 222
+EXPECTED_CARD_COUNT = 223

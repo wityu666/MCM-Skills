@@ -5,6 +5,8 @@ description: "为 MCM A、B、C 题学习、检索和选择模型，按问题结
 
 # MCM 建模技能库
 
+按读数反复调节时先核[动作能否逐期独立选择](../mcm-modeling-control/references/local-actions.md)。说明哪条约束让当前选择影响下一期，信息何时可见。缺少转移依据时不能直接给出动态规划为已适用。
+
 实际决策先查[保序排程、几何见证、预订超额、交易回放与预警分母](references/decision-kernels.md)。先核状态与约束是否足够，再照示例用 Python 或 MATLAB 作反例测试。
 
 对不熟悉的物理问题，查看简报中的 physical_baselines。套件内置[二维有限元、接触传能、界面反射、连通淹没及退蚀](../mcm-modeling-mechanisms/references/physical-limits.md)的受限基准。校验失败时不把求解器当作机理。多目标问题可直接查[权重切换与情景后悔](../mcm-modeling-optimization/references/switching.md)。

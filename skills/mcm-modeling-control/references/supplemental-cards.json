@@ -1,0 +1,117 @@
+[
+  {
+    "id": "ctrl-local-menu",
+    "name": "逐期独立的有限动作选择",
+    "family": "control",
+    "kind": "method",
+    "aliases": [
+      "逐档控制",
+      "逐期独立选择",
+      "逐期可分",
+      "离散档位",
+      "最大可行档",
+      "independent stage action",
+      "local action menu",
+      "finite action levels",
+      "largest feasible setting",
+      "stagewise control"
+    ],
+    "purpose": "在观测已到、每步约束独立且当前动作不改变后续条件时，逐行选择受限收益最高的档位。保留无解行和并列数。",
+    "minimum_data": [
+      "T 行 K 列收益与同尺寸布尔可行表。收益、限制和输入时点应逐行可追溯。",
+      "必要时把停机、人工复核或放弃作为单独的一列，先核其是否合法。"
+    ],
+    "assumptions": [
+      "所有可行序列构成各期可行集的笛卡尔积，目标为各期可加收益。任何当期行动均不改变未来信息、回报或约束。",
+      "不要求各期外生驱动独立。存在跨期预算、启停成本、爬坡限制或探索价值时，不能直接使用。"
+    ],
+    "mathematics": {
+      "notation": [
+        "Aₜ 为在第 t 步可用的有限动作集。rₜⱼ 是该步选择 j 的已知效用或条件期望，越大越好。"
+      ],
+      "core": [
+        "任何序列的累计收益都不超过 Σₜ maxⱼ∈Aₜ rₜⱼ。每行任选一个最大值就能同时达到该界。",
+        "两步收益为 5 和 9，只有一份资源时只能选一次。逐步都选会超额，先到先用仅得 5，保留到末步可得 9。"
+      ],
+      "objective_constraints": [
+        "只在逐期可分且各行都有可行动作时，该结论才覆盖全程。返回从 1 开始的列号，0 代表无解，缺值不得当作零收益。"
+      ]
+    },
+    "algorithm_steps": [
+      "核对输入可见时点及决策刻度，先完成跨期相互作用检查。",
+      "为每个候选动作分别计算约束余量与收益。按预先声明的列顺序破同分，检查所有无解时点。",
+      "复核最差日期、连续失败、信号丢失、停机率和有效观测分母。"
+    ],
+    "python": {
+      "apis": [
+        "scripts/local_menu.py → local_menu"
+      ],
+      "dependencies": [
+        "NumPy"
+      ],
+      "implementation_notes": [
+        "只在逐期可分且各行都有可行动作时，该结论才覆盖全程。返回从 1 开始的列号，0 代表无解，缺值不得当作零收益。",
+        "直接列出所有联合可行路径。"
+      ]
+    },
+    "matlab": {
+      "apis": [
+        "scripts/local_menu.m → local_menu"
+      ],
+      "dependencies": [
+        "MATLAB 基础运算"
+      ],
+      "implementation_notes": [
+        "只在逐期可分且各行都有可行动作时，该结论才覆盖全程。返回从 1 开始的列号，0 代表无解，缺值不得当作零收益。",
+        "改动未来行，核对先前行动。试空行动集、缺测、负收益和并列。"
+      ]
+    },
+    "baseline": "在同一行动限制下比较固定设置或手算两步策略。只有先证实回报单调且可行集为前缀，才能二分最大档。",
+    "verification": [
+      {
+        "check": "小规模枚举",
+        "method": "直接列出所有联合可行路径。",
+        "expected": "逐行最优和达到可行全局上界，并列路径数量等于各行并列数之积。"
+      },
+      {
+        "check": "时间和边界",
+        "method": "改动未来行，核对先前行动。试空行动集、缺测、负收益和并列。",
+        "expected": "先前行动不变。无解返回编号 0 及 NaN，过晚的输入时标被拒绝。"
+      }
+    ],
+    "failure_modes": [
+      "直接用下一时刻已实现的回报筛选当期行动。",
+      "把跨日风险配额、变化率、库存、学习收益或共享预算当局部条件。",
+      "安全停机被编码为缺测或无解，优化结果只统计已运行日期。"
+    ],
+    "fallback": [
+      "共享状态或条件改变时，把剩余量、上一次动作和在途任务等补入状态。先独立反演一个短时域的决策树，再比较滚动或动态规划。"
+    ],
+    "references": [
+      {
+        "title": "逐期独立的有限动作选择的定义与独立小例",
+        "source_label": "本套件独立推导，见配套脚本和同模块 tests/test_local_menu.py 的反例。",
+        "evidence": "reference_only",
+        "checked_at": null
+      }
+    ],
+    "knowledge_level": "REFERENCE_IMPL_TESTED",
+    "reference_implementation": "scripts/local_menu.py",
+    "implementation_evidence": {
+      "python": {
+        "status": "PASS",
+        "scope": "Maximization on finite independent menus. Explicit separability, input times, ties, empty rows, negative rewards, exhaustive joint comparison and budget counterexample.",
+        "report": "tests/local_menu_evidence.json",
+        "source_sha256": "f7f4818fc5cdc1bae3c7ed0d87aaba3a501a60619ede75d7042cd4aaf6a2c467",
+        "tests": 36,
+        "tested_at": "2026-12-26"
+      },
+      "matlab": {
+        "status": "STATIC_NOT_EXECUTED",
+        "path": "scripts/local_menu.m",
+        "source_sha256": "a15bd50a86189f68b2fca174315d31783eceb8f4a8439258c5a08969f329f645",
+        "limitation": "MATLAB 本体未运行。兼容性试验单列，不能据此认定工具箱或现场数据适用。"
+      }
+    }
+  }
+]

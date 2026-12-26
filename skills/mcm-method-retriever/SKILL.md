@@ -5,6 +5,8 @@ description: "根据 MCM A、B、C 题的结构与数据匹配 baseline 和候�
 
 # MCM 方法匹配
 
+逐时决策先检查[两步反例和逐期可分条件](../mcm-modeling-control/references/local-actions.md)。重复收到新信号不代表需要递推价值函数。每次改变当前动作，核实未来资源、约束、收益和可观察信息是否随之变化。
+
 遇到预约、排程、队列、轮廓或交易题，按[实战检验](references/solution-trials.md)先做最小反例，判断哪些约束会改变选择。选择模型时单列求解方法、用来查错的辅助工具和只能给出界的方法。
 
 若简报显示 physical_baselines，先读[局部机理](../mcm-modeling-mechanisms/references/physical-limits.md)核对适用尺度和缺失输入。命中的局部关系不能补齐整道题。用一个可观测反例区分候选，比较证据见[对照试验](../mcm-model-designer/references/decision-experiments.md)。

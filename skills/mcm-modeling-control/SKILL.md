@@ -1,9 +1,11 @@
 ---
 name: mcm-modeling-control
-description: "为 MCM A、B、C 题学习、设计和验证状态空间、PID、Kalman、ARX 与 LQR，区分对象、观测器与控制律；用于控制建模、系统辨识和仿真复现。"
+description: "为 MCM A、B、C 题选择有限档位、状态空间、PID、Kalman、ARX 与 LQR。区分逐期可分的动作和跨期反馈，核对观测、时滞、约束及仿真证据。"
 ---
 
 # MCM 控制、估计与系统辨识
+
+先做[两步选择检验](references/local-actions.md)。如果每期输入虽变化，但本期动作不改变以后信息和约束，且收益按期相加，可先查[逐档控制卡](references/supplemental-cards.json)。未知转移、共用额度和改变未来信息的观测都要单独处理。
 
 本技能用于 MCM A、B、C 题的赛时建模、历年题训练与指定材料复现。默认中文协作，完整中英两版论文交付沿用 `mcm-suite` 约定，英文版用于正式提交；Python 与 MATLAB 按当前主路线选择；年度规则、数据许可、冻结与交付由 `mcm-suite` 及当前题目合同负责。
 

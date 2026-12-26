@@ -189,7 +189,7 @@ def route_priority(query):
                           'space-time-spread', 'geometric-packing', 'event-frequency', 'share-association',
                           'observed-onset', 'observed-crossing', 'local-stability', 'population-response',
                           'calendar-action', 'frontier-switch', 'fixed-regret',
-                          'ordered-departures','episode-audit','reservation-limit',
+                          'ordered-departures','episode-audit','reservation-limit','local-action',
                           'conditional-choice','rank-exit','participant-factors','same-ballots'}:
             specificity += 15
         if rule['id'] in {g['route'] for g in route_index()['gaps']}:
