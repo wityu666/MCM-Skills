@@ -1,0 +1,60 @@
+{
+  "status": "PASS",
+  "scope": "Result bindings, bilingual value checks, time validation, matched changes and limited review with unresolved labels.",
+  "release": "mcm-portable-1.2.2",
+  "tests": 110,
+  "entrypoint": "python3 -B -m pytest -q -p no:cacheprovider --import-mode=importlib skills/mcm-result-verifier/tests",
+  "execution_context": "This repository. Captured results checked from JUnit XML.",
+  "test_date": "2026-12-26",
+  "runtime": {
+    "python": "3.13.5",
+    "numpy": "2.1.3",
+    "scipy": "1.15.3"
+  },
+  "source_files": [
+    {
+      "path": "scripts/decision_checks.py",
+      "sha256": "b7f4ea2c191e6f7c91c26a98b6d008ac730f015e7306c98262c5677831336e27"
+    },
+    {
+      "path": "scripts/event_alerts.py",
+      "sha256": "fbec4b7e16d7352bff76e0204b2cfb1bba353023bda68eaff63c7b133f938cc9"
+    },
+    {
+      "path": "scripts/forecast_scores.py",
+      "sha256": "206d7f973bbd98cd20e6ea601c02bc8e490d68712c700ff6bd082bf2ffc6fefa"
+    },
+    {
+      "path": "scripts/verify_numeric_bindings.py",
+      "sha256": "af78314195331d824d4b14826040f201c814e6625ee0dceb25506353bb3fc46d"
+    },
+    {
+      "path": "scripts/verify_reported_values.py",
+      "sha256": "5cc7c10c953064f7a87c10df6feabcf2b206e961c5ee676b3ff0311c1b1d91fd"
+    }
+  ],
+  "test_files": [
+    {
+      "path": "tests/test_decision_checks.py",
+      "sha256": "e7159201e83ef34f10d21c0d97949253565cd5c3395cd7d0a30a4872ac861b80"
+    },
+    {
+      "path": "tests/test_event_alerts.py",
+      "sha256": "877fc668bfe0fd45c6561e12c54914f6b0192a00592c3954632f15ee93f06eb5"
+    },
+    {
+      "path": "tests/test_forecast_scores.py",
+      "sha256": "0ee08972ba17543828deec545abed6205d2ebd4a85bb0c06f88c70e58dcc04e9"
+    },
+    {
+      "path": "tests/test_numeric_bindings.py",
+      "sha256": "608b351e60c6548cf8ef72c8186c728c34abfd735f735b0322b9d3ca0a418376"
+    },
+    {
+      "path": "tests/test_reported_values.py",
+      "sha256": "5ec10b42680570595ca2334402b02f88c5965c8c07eeb4af6daff7d52d401273"
+    }
+  ],
+  "matlab_status": "NOT_EXECUTED",
+  "real_case_reproduced": false
+}

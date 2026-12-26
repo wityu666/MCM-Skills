@@ -218,7 +218,8 @@ def check_routes(skills, cards):
                 or not text_list(gap.get('context_any'))):
             raise ValueError('Invalid knowledge gap')
         registered.add(gap['id'])
-    if not {'reporting_scope','observation_window','transition_evidence','local_operator',
+    if not {'review_budget','comparable_scores','comparable_windows',
+            'reporting_scope','observation_window','transition_evidence','local_operator',
             'outcome_time','stable_denominators','transfer_law','pair_results',
             'event_clock','sample_design','physical_domain','network_sites','feasible_labels',
             'energy_model','at_risk','supported_history','identification','intervention_timing',
@@ -439,8 +440,8 @@ def validate(root):
             record(path, error)
 
     for name in ['mcm-modeling-library','mcm-modeling-paper-writing',
-                 'mcm-data-researcher','mcm-modeling-numerical']:
-        diagnostic = name in {'mcm-data-researcher','mcm-modeling-numerical'}
+                 'mcm-data-researcher','mcm-modeling-numerical','mcm-result-verifier']:
+        diagnostic = name in {'mcm-data-researcher','mcm-modeling-numerical','mcm-result-verifier'}
         report_path = skills / name / 'tests' / (
             'diagnostic_evidence.json' if diagnostic else 'release_evidence.json')
         try:

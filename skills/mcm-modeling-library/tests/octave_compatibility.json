@@ -20,7 +20,8 @@
     "test_check_operations",
     "test_stress_menu",
     "test_panel_counts",
-    "test_local_stability"
+    "test_local_stability",
+    "test_decision_checks"
   ],
   "files_sha256": {
     "mcm-data-researcher/scripts/panel_counts.m": "783d13bcfe0f3e08eda2d56d86f35e60fa516abec82b9373debca514f30226a5",
@@ -49,8 +50,10 @@
     "mcm-modeling-statistics/tests/test_conformal_box.m": "d33d9a7530178cd03d46986c5440f7d57aa020edc656a54720fd78702be8d56e",
     "mcm-modeling-time-series/scripts/forecast_baselines.m": "9bfee629858732c93df7ddcd34983ac8428669850a8775023c115e97bac3c74e",
     "mcm-modeling-time-series/tests/test_forecast_baselines.m": "f785f6ea5198efaf17a92606e855a3bd44033b54bcb11348faf734219a3f16b6",
+    "mcm-result-verifier/scripts/decision_checks.m": "96960d9bfdaa976731e3eea2a320d8107a333cc81848ce397c600d66efd22d01",
     "mcm-result-verifier/scripts/event_alerts.m": "8e6f963b8fc33998fb3bc6149760543faf2da98f9619c8ea27681369e9cc2978",
     "mcm-result-verifier/scripts/forecast_scores.m": "b985a08c06d33ef01a54da43bb5fd3c0ea1a2e040904252f45fdbfc8c99831a7",
+    "mcm-result-verifier/tests/test_decision_checks.m": "5affc096796266a8364d94f2fa4884f819f13f3ead5838fa09f3429a89bbe010",
     "mcm-result-verifier/tests/test_event_alerts.m": "47c5e9283ee8aac5efaec89c4c392583d9df346696e4e37369c8855476515d28",
     "mcm-result-verifier/tests/test_forecast_scores.m": "3e96ac0da4c6ad84fee03dea324fd7f77b319a6d1535f76522171c029b069f27"
   }

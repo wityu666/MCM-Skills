@@ -28,10 +28,12 @@ def test_real_bundle_is_valid():
     assert result['counts']['cards'] == 207
     assert result['counts']['implementation_bindings'] == 18
     assert result['counts']['source_records'] == 326
-    assert result['counts']['task_routes'] == 87
-    assert result['counts']['octave_files'] == 30
+    assert result['counts']['task_routes'] == 89
+    assert result['counts']['octave_files'] == 32
     resources = json.loads((REPOSITORY/'skills/mcm-modeling-library/assets/task-routes.json').read_text())
-    assert len(resources['outputs']) == 64 and len(resources['facts']) == 72
+    assert len(resources['outputs']) == 66 and len(resources['facts']) == 75
+    assert resources['outputs']['review_priority'] != resources['outputs']['class_label']
+    assert resources['outputs']['within_unit_trend'] != resources['outputs']['monitoring_measures']
     assert resources['outputs']['observed_onset'] != resources['outputs']['first_occurrence']
     assert resources['outputs']['reported_threshold_time'] != resources['outputs']['threshold_time']
 
@@ -46,6 +48,8 @@ def test_real_bundle_is_valid():
     'mcm-data-researcher/tests/test_panel_counts.m',
     'mcm-modeling-numerical/scripts/local_stability.py',
     'mcm-modeling-numerical/tests/test_local_stability.py',
+    'mcm-result-verifier/scripts/decision_checks.py',
+    'mcm-result-verifier/scripts/decision_checks.m',
 ])
 def test_changed_tool_or_reference_is_not_certified_by_old_reports(private_package, path):
     p = private_package / 'skills' / path

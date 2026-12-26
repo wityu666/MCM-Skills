@@ -72,9 +72,196 @@
     "reporting_scope": "题面、字典与数据的区域和纳入范围已对齐，记录口径可比",
     "observation_window": "区分观察起点前已存在、期内新出现、缺报和随访结束",
     "transition_evidence": "有足够连续序列辨别隐状态变化和观测机制，已核短序列的可识别性",
-    "local_operator": "已核对平衡点残差和相应的连续雅可比或离散一步映射导数"
+    "local_operator": "已核对平衡点残差和相应的连续雅可比或离散一步映射导数",
+    "review_budget": "调查名额或总工时、单位成本和重复核查限制已有依据",
+    "comparable_scores": "排序分数在行动时可见、方向一致且对应同一目标，效用计算另核概率校准",
+    "comparable_windows": "时间窗、重复对象、采样频率和进入退出记录已核对"
   },
   "routes": [
+    {
+      "id": "review-selection",
+      "pattern_ids": [
+        "P03",
+        "P05",
+        "P08"
+      ],
+      "signals": [
+        "prioritize",
+        "prioritise",
+        "prioritizing",
+        "prioritising",
+        "priority order",
+        "priorities for",
+        "investigate first",
+        "review first",
+        "select for review",
+        "follow up first",
+        "inspect first",
+        "rank reports",
+        "rank the reports",
+        "which records to check",
+        "调查优先",
+        "优先调查",
+        "优先检查",
+        "核查顺序",
+        "优先核查",
+        "优先复核",
+        "审核顺序",
+        "复核名单",
+        "检查优先级",
+        "排查顺序",
+        "优先查验"
+      ],
+      "context_any": [
+        "investigation",
+        "investigations",
+        "investigating",
+        "inspection",
+        "inspections",
+        "inspect",
+        "audits",
+        "review capacity",
+        "reports",
+        "claims",
+        "reported incidents",
+        "cases to review",
+        "tickets",
+        "follow up",
+        "limited staff",
+        "verification",
+        "suspected",
+        "sightings",
+        "alerts",
+        "申报",
+        "报告",
+        "线索",
+        "风险分数",
+        "工时",
+        "名额",
+        "资源有限",
+        "调查成本",
+        "可疑",
+        "告警",
+        "记录",
+        "检测结果",
+        "审核成本"
+      ],
+      "baseline": "先固定当时可见的分数，声明调查名额、耗时、同分处理与未结案标签。等成本且价值相同时按分数取前 K 个，小例用枚举核对。",
+      "methods": [
+        {
+          "card": "disc-knapsack",
+          "requires": []
+        },
+        {
+          "card": "opt-milp",
+          "requires": [
+            "integer_decisions",
+            "linearizable"
+          ]
+        }
+      ],
+      "check": "排序与重新训练分类器分开。未知状态单列。在相同资源下比较已确认命中数、可能范围与均匀抽查，核实并列打破及重复对象。成本不同或存在联动时再选整数模型。",
+      "fallback": "没有预算时给出按名额变化的累计命中曲线。缺乏可比分数或真值时只给候选核查步骤，不能把未核实的记录当作阴性。"
+    },
+    {
+      "id": "tracking-change",
+      "pattern_ids": [
+        "P06",
+        "P07",
+        "P08"
+      ],
+      "signals": [
+        "time based measures",
+        "time based indicators",
+        "rolling trend",
+        "trend over time",
+        "is increasing or decreasing",
+        "improving or declining",
+        "increased or decreased",
+        "increasing or decreasing",
+        "moving window",
+        "changes over the months",
+        "decline over time",
+        "month to month",
+        "monthly changes",
+        "year over year",
+        "trend in ratings",
+        "monthly trends",
+        "time trend",
+        "early and late",
+        "earlier and later",
+        "持续上升",
+        "持续下降",
+        "上升或下降",
+        "逐月变化",
+        "环比变化",
+        "滚动趋势",
+        "口碑变化",
+        "随时间上升",
+        "随时间下降",
+        "前后两个时段",
+        "同期对比"
+      ],
+      "context_any": [
+        "reviews",
+        "ratings",
+        "reputation",
+        "sentiment",
+        "satisfaction",
+        "indicators",
+        "measure",
+        "data set",
+        "performance",
+        "products",
+        "product",
+        "sales",
+        "stores",
+        "groups",
+        "users",
+        "customer",
+        "observations",
+        "fixed cohort",
+        "same units",
+        "repeat units",
+        "口碑",
+        "满意度",
+        "评价",
+        "评论",
+        "产品",
+        "顾客",
+        "用户",
+        "指标",
+        "每月",
+        "门店",
+        "评分",
+        "销量",
+        "同一批",
+        "对象"
+      ],
+      "baseline": "固定观察窗，先列每期记录数和分母。把所有记录的均值变化与同一对象前后配对差并列，另列新增和退出对象。只用过去数据计算向后滚动量。",
+      "methods": [
+        {
+          "card": "ts-moving-average",
+          "requires": [
+            "ordered_history"
+          ]
+        },
+        {
+          "card": "ts-ets",
+          "requires": [
+            "ordered_history"
+          ]
+        },
+        {
+          "card": "stat-panel-fixed-effects",
+          "requires": [
+            "panel"
+          ]
+        }
+      ],
+      "check": "检查缺期、样本构成、极端稀疏对象和窗口灵敏度。比较等对象权重与冻结在前期的权重。趋势描述、未来预报和因果解释各自验收。",
+      "fallback": "窗口或对象不对应时只列当期分布、样本量和不可比性。无记录不能当作零分，未经核实的结案数据不能回填到行动日。"
+    },
     {
       "id": "observed-onset",
       "pattern_ids": [
@@ -972,7 +1159,41 @@
         "placement of facilities",
         "where to install",
         "locations to install",
-        "layout of facilities"
+        "layout of facilities",
+        "optimizing the locations",
+        "optimize the locations",
+        "optimise the locations",
+        "optimising the locations",
+        "optimize locations",
+        "select deployment sites",
+        "select locations for",
+        "where to place",
+        "best placement of",
+        "best locations for",
+        "deployment locations",
+        "position the facilities",
+        "place relays",
+        "deployment sites",
+        "optimal placement",
+        "optimal locations",
+        "choose a site",
+        "decide where to locate",
+        "选择部署地点",
+        "选取部署位置",
+        "确定部署地点",
+        "优化位置",
+        "优化布点",
+        "布设位置",
+        "站点布局",
+        "悬停在哪里",
+        "应设在哪里",
+        "确定候选点",
+        "最佳部署点",
+        "best location or locations",
+        "where to position",
+        "optimal location for",
+        "select sites for",
+        "locate the facilities"
       ],
       "baseline": "在候选点设置启用变量和分配量，先算总服务能力下界，逐点核对可达性和覆盖。",
       "methods": [
@@ -994,7 +1215,7 @@
           ]
         }
       ],
-      "check": "决策给出的位置与统计预测出来的位置不同。检查禁建区、重复服务、连通性、跨期库存和关键节点不可用时的缺口。",
+      "check": "区分可控位置和未来事件的地点。对双向接入分别核来回链路和到中心的全路径，检查地形遮挡、资源可用时刻和节点故障。列出每处实际服务对象与重复覆盖。",
       "fallback": "连续选址须另核离散化误差。无空间资料时给可行位置条件和容量范围，避免虚构坐标。"
     },
     {
@@ -5843,11 +6064,31 @@
       "signals": [
         "ice melt",
         "melting",
-        "sea level",
-        "sea levels",
+        "melting ice",
+        "sea level rise",
+        "sea levels rise",
+        "rising sea level",
+        "rising sea levels",
+        "change in sea level",
+        "changes in sea level",
+        "sea level changes",
+        "rise in sea level",
+        "sea level increase",
+        "sea levels increase",
+        "sea level change",
+        "sea level rises",
+        "higher sea levels",
+        "sea level scenarios",
+        "ice sheets",
+        "ice caps",
         "冰盖",
-        "海平面",
-        "冰川融化"
+        "海平面上升",
+        "海平面变化",
+        "海平面升高",
+        "冰川融化",
+        "海水上涨",
+        "海面上升",
+        "冰层融化"
       ],
       "context_any": [
         "coastal",
@@ -5859,7 +6100,14 @@
         "海岸",
         "沿岸",
         "海岸线",
-        "淹没"
+        "淹没",
+        "inundation",
+        "flooding",
+        "flood extent",
+        "submerged",
+        "海水倒灌",
+        "受淹",
+        "受灾面积"
       ],
       "note": "从冰量变化到局地淹没范围需要区分浮冰与陆冰、相对海平面和地形基准。本库缺这段专用机理，单靠空间扩散卡无法推断海岸影响。"
     },
@@ -6091,6 +6339,12 @@
     ],
     "equilibrium_stability": [
       "local-stability"
+    ],
+    "review_priority": [
+      "review-selection"
+    ],
+    "within_unit_trend": [
+      "tracking-change"
     ]
   }
 }

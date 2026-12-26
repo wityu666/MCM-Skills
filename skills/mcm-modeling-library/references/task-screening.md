@@ -39,6 +39,11 @@ python3 scripts/query_models.py --id disc-time-expanded-flow --full
 | 变量关系、监测指标、同口径策略比较 | association_patterns、monitoring_measures、strategy_comparison |
 | 历史首报与按期超限 | observed_onset、reported_threshold_time |
 | 焦点群体响应、群体间作用、平衡点局部稳定 | population_response、interaction_dynamics、equilibrium_stability |
+| 给定调查名额时的核查选择、同一对象的时间变化 | review_priority、within_unit_trend |
+
+分类、排序和资源分配的交付各有不同。预测一个标签用 class_label，按已知分数在限定名额内选调查对象用 review_priority。前后时段比较用 within_unit_trend，识别后续要收集哪些指标用 monitoring_measures。分别见[部分标签和配对变化的核算](../../mcm-result-verifier/references/decision-checks.md)。服务点部署用 facility_sites，先验证对象到节点与节点到中心是否双向可达。地形基准只描述高度，不能据此启动水位影响分析。
+
+纯汇总文稿明确写为 communication。分析标签和写信、写备忘录的开头冲突时，简报提示人工核对。确有独立计算时拆开，或用 mixed 并列出实际数学输出。不要把前问已经验证的结果交给一个新模型来改写。
 
 历史记录中追溯“从何时、何地开始”，先[核对地区名单、分母与观察窗](../../mcm-data-researcher/references/panel.md)，区分首次可见与实际起源。题面、字典与观测范围不一致时写 `reporting_scope=false`。对已有缺报且无法判定风险期的任务写 `observation_window=false`，先报分组描述。观测到的季度越界按期处理，连续机理下求首次穿越另用 threshold_time。已否定的前提不能通过另一条检索路线恢复。
 

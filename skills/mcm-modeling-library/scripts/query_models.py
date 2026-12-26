@@ -135,6 +135,12 @@ def match_routes(query):
         hits = [(rule, found) for rule, found in hits if rule['id'] != 'seasonal']
     if 'event-location' in topics and 'space-time-spread' in topics:
         hits.sort(key=lambda x: x[0]['id'] == 'space-time-spread')
+    if 'search-update' in topics and 'siting' in topics and any(contains_phrase(query, t) for t in
+            ('update', 'posterior', 'failed searches', 'missed detections', 'repeat search',
+             '更新', '后验', '未发现', '复搜', '漏检')):
+        # A location chosen before observing a failed search must be
+        # distinguished from an updated search order after the observation.
+        hits.sort(key=lambda x: x[0]['id'] != 'search-update')
     if 'first-passage' in topics:
         hits.sort(key=lambda x: x[0]['id'] in {'preference-choice','population'})
     if 'event-frequency' in topics:
@@ -199,6 +205,11 @@ COMMON_TERMS = frozenset("""
 
 def explicit_name(text, term):
     # Ambiguous package APIs and names are commonly verbs or surnames.
+    if term.lower() == 'map':
+        return (bool(re.search(r'(?<![A-Za-z0-9])MAP(?![A-Za-z0-9])', text)) and
+                (text.strip() == 'MAP' or any(contains_phrase(text, word) for word in
+                 ('estimate', 'estimator', 'estimation', 'inference', 'posterior', 'prior',
+                  'bayesian', 'likelihood', '估计', '后验', '先验', '贝叶斯', '似然'))))
     if term.lower() in {'opening', 'closing', 'solve', 'assignment', 'boost', 'ford', 'adam',
                         'weak', 'chan', 'terry', 'bradley', 'engle', 'granger', 'carlo', 'monte'}:
         if term.lower()=='adam' and re.search(r'\badam\s+(?:optimizer|optimisation|optimization)\b',text,re.I):

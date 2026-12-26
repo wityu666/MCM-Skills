@@ -120,6 +120,13 @@ def check_fresh_install():
         if diagnostic.stdout.strip()!='REVIEW first_seen_after_gap UNSTABLE':
             raise ValueError('Installed panel or stability diagnostic returned the wrong status')
         verifier = destination/'mcm-result-verifier'
+        selection = subprocess.run([
+            sys.executable, '-I', '-B', '-c',
+            "import sys;sys.path.insert(0,sys.argv[1]);from decision_checks import review_bounds;"
+            "print(review_bounds([2,1,1],[0,1,None],2)['expected_yield_bounds'])",
+            str(verifier/'scripts')], cwd=temp, check=True, capture_output=True, text=True)
+        if selection.stdout.strip()!='[0.5, 1.0]':
+            raise ValueError('Installed review checker failed an unresolved tie')
         alerts = subprocess.run([
             sys.executable, '-B', str(verifier/'scripts/event_alerts.py'),
             str(verifier/'assets/alerts-demo.json')], cwd=temp, check=True,
@@ -142,7 +149,8 @@ def check_fresh_install():
             raise ValueError('Empty bilingual workspace did not report controlled missing evidence')
     return {'status': 'PASS', 'scope': 'TEMPORARY_FRESH_INSTALL_AND_READBACK',
             'modules': len(EXPECTED_SKILLS), 'precheck': initial['status'],
-            'identical_reinstall': 'REUSED', 'installed_cli_checks': 8,
+            'identical_reinstall': 'REUSED', 'installed_cli_checks': 9,
+            'review_capacity': 'PASS',
             'panel_and_stability': 'PASS',
             'output_types': len(declared), 'event_alerts': 'PASS',
             'forecast_calendar': 'PASS', 'four_task_screening': 'PASS',

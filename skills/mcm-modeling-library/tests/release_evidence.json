@@ -1,8 +1,8 @@
 {
   "status": "PASS",
   "scope": "Catalog, bilingual retrieval, task outputs, dependency handoff and fact screening. No automatic certification of a model choice.",
-  "release": "mcm-portable-1.2.1",
-  "tests": 146,
+  "release": "mcm-portable-1.2.2",
+  "tests": 179,
   "entrypoint": "python3 -B -m pytest -q -p no:cacheprovider --import-mode=importlib skills/mcm-modeling-library/tests",
   "execution_context": "This repository. Captured results checked from JUnit XML.",
   "test_date": "2026-12-26",
@@ -14,11 +14,11 @@
   "source_files": [
     {
       "path": "scripts/match_tasks.py",
-      "sha256": "934ea60d7966ec85355643089287ca59c463abb68a7e4255043d75ce18735664"
+      "sha256": "3fb975edd1598e14f6df7f71127bad2ec7253a31989daf24c04f57c2192f6506"
     },
     {
       "path": "scripts/query_models.py",
-      "sha256": "fdf7a6c09b0f8a9fb5d9c274846e442549c40c3dc5e7112ed393815c55ba263e"
+      "sha256": "587e5f6c561b918111bb4d256f36f49d8fa04139d1687feb149cd36610100d5c"
     },
     {
       "path": "scripts/validate_model_contract.py",
@@ -26,7 +26,7 @@
     },
     {
       "path": "assets/task-routes.json",
-      "sha256": "3685ae34ea6af3528d8105464824d09bb2f72b7df60d063cd548d5551dbf8ed2"
+      "sha256": "ffc96156cb17bc84ffe201529de1e6d0811b7ab35a6a0bc2004e06a92bb53f58"
     },
     {
       "path": "assets/catalog.json",
@@ -41,6 +41,10 @@
     {
       "path": "tests/test_contextual_screening.py",
       "sha256": "cce1b8441843b2f6de8f00af90121326da68cda722929274dde1c15cbd96b0a9"
+    },
+    {
+      "path": "tests/test_later_questions.py",
+      "sha256": "214b45fb2bd9e68a2cb002689e5ba92175519aa9a8134a402215c6127faf84b9"
     },
     {
       "path": "tests/test_match_tasks.py",
@@ -61,5 +65,5 @@
   ],
   "matlab_status": "NOT_EXECUTED",
   "real_case_reproduced": false,
-  "previous_report_sha256": "fd83b17b64fbcf92cdcebcac9ffa4782dc63912c8f0554cdd0321853533b7942"
+  "previous_report_sha256": "556cb1017320f857c2ad9a54fde5f86a57b471b7a37f63c162a0250d76e8a05d"
 }

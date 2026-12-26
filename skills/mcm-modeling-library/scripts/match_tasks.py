@@ -182,6 +182,14 @@ def specialize(matches, outputs, text, facts, upstream):
     if 'observed-crossing' in ids and facts.get('continuous_mechanism') is not True:
         if not cue('continuous time','continuous model','continuous trajectory','连续时间','连续轨迹'):
             matches = [(r,h) for r,h in matches if r['id'] != 'first-passage']
+    if 'siting' in ids and 'spatial_locations' in outputs and 'region_of_future_event' not in outputs:
+        # Only remove a generic geographical hint. Explicit requests to
+        # predict events are separate from the decision to deploy a resource.
+        matches = [(r,h) for r,h in matches if r['id']!='event-location' or h]
+    if 'review-selection' in ids and 'preference_order' in outputs:
+        matches = [(r,h) for r,h in matches if r['id']!='ranking' or h]
+    if 'tracking-change' in ids or 'review-selection' in ids:
+        matches.sort(key=lambda x: x[0]['id'] not in {'review-selection','tracking-change'})
     preferred = {'observed-onset','observed-crossing','local-stability','population-response'}
     if facts.get('continuous_mechanism') is True:
         preferred.discard('observed-crossing')
@@ -217,8 +225,18 @@ def task_routes(task, index, cards, upstream=()):
     if (not isinstance(outputs, list) or any(not isinstance(s,str) or s not in available for s in outputs)
             or len(outputs) != len(set(outputs))):
         raise ValueError(f'{task_id(task)} output_types must list distinct supported output types')
+    # An inconsistent analysis label must not attach an upstream model to
+    # a pure memo. Preserve the original kind for the user to resolve.
+    writing_review = (kind == 'analysis' and communication and not outputs and
+                      (re.search(r'^\s*(?:write|draft|prepare|compose|summarize|总结|撰写|拟写|写一)', request, re.I)
+                       or re.search(r'^\s*(?:memo|letter|备忘录|建议书)', request, re.I)))
+    original_kind = kind
+    if writing_review:
+        kind = 'communication'
     missing_mechanisms = [] if kind == 'communication' else knowledge_gaps(text)
     gaps = list(missing_mechanisms)
+    if writing_review:
+        gaps.append('文稿与 analysis 标注冲突。若只汇总已有结果，使用 communication。另有计算时拆成独立任务或标为 mixed。')
     if kind == 'communication' and outputs:
         gaps.append('纯文稿任务不据 output_types 新增模型。需要新计算时请单独拆问。')
     for field, value in [('request', request), ('deliverables', deliverable), ('acceptance', acceptance)]:
@@ -236,7 +254,8 @@ def task_routes(task, index, cards, upstream=()):
             wanted = list(dict.fromkeys(k for label in outputs for k in available[label]))
             # A multistage decision should not become a descriptive ranking
             # or a statistical location forecast because both mention places.
-            if 'siting' in direct and 'event-location' in wanted:
+            if ('siting' in direct and 'event-location' in wanted
+                    and 'region_of_future_event' not in outputs):
                 wanted.remove('event-location')
                 wanted.insert(0, 'siting')
             if 'budget-portfolio' in direct and 'finite_assignment' in outputs:
@@ -291,6 +310,13 @@ def task_routes(task, index, cards, upstream=()):
         matches = []
     topics = {rule['id'] for rule, _ in matches}
     if kind != 'communication' and (kind is not None or not communication):
+        if 'review-selection' in topics:
+            if facts.get('review_budget') is not True:
+                gaps.append('调查预算待核。按名额列结果，不自设真实预算。')
+            if facts.get('comparable_scores') is not True:
+                gaps.append('核实分数对应的类别、审核时点与校准。未结案记录不能作负例。')
+        if 'tracking-change' in topics and facts.get('comparable_windows') is not True:
+            gaps.append('先核对前后两窗相同对象的覆盖、进入退出和缺期。不要把缺记录补为零。')
         if topics & {'observed-onset', 'observed-crossing', 'panel-change'}:
             if facts.get('reporting_scope') is not True:
                 gaps.append('核题面、字典与数据的范围差集，按实际覆盖对象列缺期。重复出现的分母只能计一次。')
@@ -355,7 +381,9 @@ def task_routes(task, index, cards, upstream=()):
                         'composition-shift':['conserved_total'],
                         'response-patterns':['stable_denominators'],
                         'observed-onset':['reporting_scope','observation_window','ordered_history'],
-                        'observed-crossing':['reporting_scope','observation_window','ordered_history']}
+                        'observed-crossing':['reporting_scope','observation_window','ordered_history'],
+                        'review-selection':['review_budget','comparable_scores'],
+                        'tracking-change':['ordered_history','comparable_windows']}
     task_requirements = {}
     for rule, _ in matches:
         if rule['id'] in extra_conditions:
@@ -522,9 +550,14 @@ def task_routes(task, index, cards, upstream=()):
         # Promote them only for a separately declared output.
         keep_topics = {k for label in outputs for k in available[label]}
         compare = [r for r in compare if r['topic']=='local-stability' or r['topic'] in keep_topics]
+    if 'review-selection' in topics and not set(outputs).difference({'preference_order','review_priority'}):
+        compare = [r for r in compare if r['topic']=='review-selection']
+    if 'tracking-change' in topics and not set(outputs).difference(
+            {'within_unit_trend','monitoring_measures','descriptive_evidence'}):
+        compare = [r for r in compare if r['topic']=='tracking-change']
     if routes and not compare and not gaps and kind in ('model', 'mixed'):
         gaps.append('没有通过前提筛选的主候选，先核输出定义、所缺资料和可验证的基准。')
-    return {'task_id': task_id(task), 'kind': kind or ('communication_review' if communication else 'unspecified'),
+    return {'task_id': task_id(task), 'kind': original_kind or ('communication_review' if communication else 'unspecified'),
             'comparison_order':compare, 'knowledge_gaps':missing_mechanisms,
             'structure': structure, 'output_types':outputs,
             'request': task.get('request'), 'deliverables': task.get('deliverables'),
