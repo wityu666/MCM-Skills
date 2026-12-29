@@ -1,0 +1,26 @@
+{
+  "status": "PASS",
+  "scope": "Open, nonblocking M/M/c series with pooled or equally randomly split service and overload gates.",
+  "tests": 34,
+  "entrypoint": "python3 -B -m pytest -q -p no:cacheprovider --import-mode=importlib skills/mcm-modeling-simulation/tests/test_station_chain.py",
+  "test_date": "2026-12-29",
+  "runtime": {
+    "python": "3.13.5",
+    "numpy": "2.1.3",
+    "scipy": "1.15.3"
+  },
+  "source_files": [
+    {
+      "path": "scripts/station_chain.py",
+      "sha256": "511d6fb2815b3924a1d4f25edb31fa0a98cbb981b5db5d104a6a95ff2be8f981"
+    }
+  ],
+  "test_files": [
+    {
+      "path": "tests/test_station_chain.py",
+      "sha256": "9f3d66632cb7a5483698c32c7e85ac2d100fe24fa2fbbcf272499f95b8903a17"
+    }
+  ],
+  "matlab_status": "NOT_EXECUTED",
+  "real_case_reproduced": false
+}

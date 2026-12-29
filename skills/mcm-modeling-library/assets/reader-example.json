@@ -1,0 +1,19 @@
+{
+  "tasks": [
+    {
+      "task_id": "Q1",
+      "request": "Eight independent draws from four equally likely colors. What is the probability that at least two draws have the same color?\n",
+      "work_review": "CANDIDATES",
+      "comparison_order": [
+        {
+          "card_id": "stat-all-distinct"
+        }
+      ],
+      "source": "at least two draws have the same color",
+      "target": "全部抽取中至少一对同色的概率",
+      "relation": "八次独立抽取只有四种结果，由抽屉原理至少重复一次的概率为 1。",
+      "baseline": "只抽两次时重复概率为 1/4，不能直接用于八次。",
+      "disproof": "若每次抽取后不放回并且每色只有一个，八次抽样本身不可行。"
+    }
+  ]
+}

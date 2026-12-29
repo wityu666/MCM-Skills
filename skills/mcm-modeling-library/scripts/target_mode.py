@@ -14,7 +14,7 @@ PROMPTS = {
 }
 
 
-def target_mode(request, decision, status, topics):
+def target_mode(request, decision, status, topics, *, relations=frozenset()):
     """Return a provisional scope, not an authorization to make a forecast.
 
     Scope can be uncertain when a prompt combines targets. Include both the
@@ -34,6 +34,32 @@ def target_mode(request, decision, status, topics):
         return tag('unsupported', 'evidence_gap')
     if status == 'BRANCHES':
         return tag('conditional', 'branches')
+    if 'sim-markov' in relations and find(r'以后|之后|几晚|晚后|步后|天后|未来|\b(?:after|steps? later|tomorrow|next (?:day|period))\b'):
+        return tag('conditional', 'specified_transition')
+    if 'sim-fluid-wait' in relations and find(r'\b(?:recorded|observed|measured)\b|已测|实测|记录'):
+        return tag('retrospective', 'observed_rate_path')
+    if 'ml-shap' in relations and not find(r'next year|tomorrow|未来|明天|下一年'):
+        return tag('none', 'fixed_prediction_attribution')
+    if 'sim-brownian' in relations and find(r'chance|probability|概率|可能性'):
+        return tag('conditional', 'specified_random_law')
+    if 'mech-ode-ivp' in relations and find(r'ground|falls?|speed on|release height|落地|落下'):
+        return tag('mechanism', 'mechanical_response')
+    if relations & {'ts-var','ts-garch','ts-sarima','ts-ets'} and not history_only(text) and find(
+        r'\b(?:forecast\w*|future|tomorrow|predict\w*|ahead)\b|预报|预测|外推|明天|下一'
+    ):
+        return tag('time_series', 'series_path')
+    if relations & {'stat-choice-logit','stat-bradley-terry','stat-pls','ml-probability-calibration','ml-collaborative-filtering'} and find(
+        r'新(?:样本|菜单|候选|名单|一批|批次|对象|上架)|未见|下一次|未参与|\b(?:new|unseen|next|untested|held.out|future)\b'
+    ):
+        return tag('new_case', 'new_observational_unit')
+    if relations & {'stat-episode-recall','stat-capacity-cutoff','stat-share-account'} and not find(
+        r'未来|外推|明年|tomorrow|\bforecast(?:ing)? next\b'
+    ):
+        return tag('retrospective','observed_outcomes')
+    if 'ts-seasonal-naive' in relations and not history_only(text):
+        return tag('time_series', 'repeated_phase')
+    if 'mech-logistic-growth' in relations and find(r'when|until|growth over|多久|何时|多少天|达到|到达时间'):
+        return tag('mechanism', 'continuous_threshold')
     if topics & {'normal-modes', 'mixture-game', 'brokerage', 'fixed-layout'} and not find(
         r'未来|外推|轨迹|\b(?:forecast|trajectory|extrapolate)\w*\b'
     ):

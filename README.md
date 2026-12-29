@@ -2,10 +2,14 @@
 
 这套技能只处理 **MCM A、B、C**。用中文协作，支持 Python 与 MATLAB 两条实现路线，正式成稿交付完整中文版和英文版，英文版用于正式提交。模型卡、选型规则、论文模板、原创参考代码和测试都在仓库内，克隆后无需原始资料盘。
 
-26 个技能覆盖 13 个数学方法家族。240 张卡中有 189 张理论指南，另有 51 张附带在特定范围内测试过的 Python 参考实现。每张卡列出适用条件、最低数据、数学定义、求解思路、可行基准和验证方法。实际题目的参数和结论仍由本题证据决定。
+26 个技能覆盖 13 个数学方法家族。245 张卡中有 189 张理论指南，另有 56 张附带在特定范围内测试过的 Python 参考实现。每张卡列出适用条件、最低数据、数学定义、求解思路、可行基准和验证方法。实际题目的参数和结论仍由本题证据决定。
 
 | 需要解决的问题 | 从这里开始 |
 |---|---|
+| 希望读懂问法并保留自动排序的失误 | [独立读题与逐问复核](skills/mcm-modeling-library/references/independent-routing.md)。遇到漏选要核对实际方程、限制与反例。默认由调用技能的助手处理，不需要手填标签 |
+| 怎样处理“这是否成立”和“在什么条件下更好” | [按原句拆解与核实指代](skills/mcm-modeling-library/references/study-failures.md)，[主候选的依据和反例](skills/mcm-modeling-library/references/relation-evidence.md) |
+| 想做 48 小时或多年占比预测 | [完整前缀、保留缺格的时钟与波动收缩](skills/mcm-modeling-time-series/references/stable-paths.md)，可分别限制全程平均和每一年的额外损失 |
+| 一对与全体，等待和容量，投入和真实效果 | [条件赔率](skills/mcm-modeling-statistics/references/distinct-and-report.md)，[服务台](skills/mcm-modeling-simulation/references/station-chain.md)，[增量核算](skills/mcm-modeling-statistics/references/programme.md)，[组别失效](skills/mcm-modeling-optimization/references/protected-slots.md) |
 | 词面与实际数学问题不一致 | [独立推导和冲突复核](skills/mcm-modeling-library/references/compare-choices.md)，[中英近例](skills/mcm-modeling-library/references/retrieval.md)，保留没有命中的问题 |
 | 删一个月份、一个站点或隔日取样后是否仍有优势 | [完整日历和成组误差](skills/mcm-result-verifier/references/path-audit.md)，[峰值与逐步预测](skills/mcm-modeling-time-series/references/phase-bridge.md) |
 | 长题中计算与文稿混在一起，或模型前提不清 | [原题片段、要求与任务对应](skills/mcm-modeling-library/references/source-to-task.md)，含明确禁用和临界参数检查 |
@@ -16,7 +20,7 @@
 | 题目中的阈值、算例、质疑和后续动作 | [任务与证据对照](skills/mcm-modeling-library/references/decision-handoff.md) |
 | 预测多期路径，或小时数据同时有日、周节律 | [完整窗口、偏差约束与小时对照](skills/mcm-modeling-time-series/references/path-forecast.md) |
 | 比较运动配置、下游瓶颈或区域目标 | [同轨迹分段功差](skills/mcm-modeling-mechanisms/references/route-work.md)、[两级队列](skills/mcm-modeling-simulation/references/receiving-queues.md)、[分母迁移](skills/mcm-modeling-statistics/references/share-account.md)和[交付能力](skills/mcm-modeling-discrete/references/delivery-cut.md) |
-| 想查同类优秀论文怎样论证 | [逐篇阅读记录](skills/mcm-modeling-paper-writing/references/award-reading-ledger.json)包含 98 篇稿件的定位与建议，不含原文。先保留独立解，再作同题比较 |
+| 想查同类优秀论文怎样论证 | [逐篇阅读记录](skills/mcm-modeling-paper-writing/references/award-reading-ledger.json)包含 112 篇稿件的定位与建议，不含原文。先保留独立解，再作同题比较 |
 | 决定新增机制能否改变建议 | [能推翻建议的对照试验](skills/mcm-model-designer/references/decision-experiments.md)与[带原稿页码的 O 奖论证示范](skills/mcm-modeling-paper-writing/references/outstanding-transfer.md) |
 | 传热、冲量、界面反射、岸线和侵蚀 | [五种有适用界限的物理基准](skills/mcm-modeling-mechanisms/references/physical-limits.md) |
 | 多目标权重变化，或固定行动面对多种情景 | [权重切换区间与最小最大后悔](skills/mcm-modeling-optimization/references/switching.md) |
@@ -84,7 +88,7 @@ python3 skills/mcm-modeling-library/scripts/intake.py --file skills/mcm-modeling
 python3 skills/mcm-modeling-library/scripts/intake.py --text "预测下周到达量，据此安排班次，并写一段说明给主管。" --breakdown --brief
 ```
 
-套件附有 [240 对中英例题](skills/mcm-modeling-library/assets/question-examples.json)。[双语查找与使用说明](skills/mcm-modeling-library/references/retrieval.md)区分主候选、辅助查找、预测对象和证据状态。默认本地运行，不依赖外部模型。可选的 E5 只供翻阅近例，不能证明适用。需要真正作答时，请从数学关系推导目标并逐项核前提，缺重要信息时给可识别的窄结论及反例。
+套件附有 [245 对中英例题](skills/mcm-modeling-library/assets/question-examples.json)。[双语查找与使用说明](skills/mcm-modeling-library/references/retrieval.md)区分主候选、辅助查找、预测对象和证据状态。默认本地运行，不依赖外部模型。可选的 E5 只供翻阅近例，不能证明适用。需要真正作答时，请从数学关系推导目标并逐项核前提，缺重要信息时给可识别的窄结论及反例。
 
 手算对照另见[分段导热](skills/mcm-modeling-mechanisms/references/steady-bar.md)、[连续队列](skills/mcm-modeling-simulation/references/fluid-wait.md)、[阈值与超额](skills/mcm-modeling-statistics/references/cutoff-rule.md)和[小时路径与峰值](skills/mcm-modeling-time-series/references/phase-bridge.md)。
 
@@ -107,7 +111,7 @@ python3 skills/mcm-modeling-library/scripts/match_tasks.py --outputs
 python3 skills/mcm-result-verifier/scripts/event_alerts.py skills/mcm-result-verifier/assets/alerts-demo.json
 ```
 
-匹配工具有 208 类任务提示、189 种可选输出类型和 187 项可选前提。保留英文原题，在 `structure` 用一句话说明要估计、安排或检验的量，需要时给出 `output_types`。工具按输出交替列出可比较候选。逐问核对原文、假设、许可与验证边界。纯摘要与信件不套模型。已明确依赖的敏感性分析能复用上游路线，仍须确认上游实际模型。没有可靠的专用机理时应报告缺口。
+匹配工具有 214 类任务提示、195 种可选输出类型和 195 项可选前提。保留英文原题，在 `structure` 用一句话说明要估计、安排或检验的量，需要时给出 `output_types`。工具按输出交替列出可比较候选。逐问核对原文、假设、许可与验证边界。纯摘要与信件不套模型。已明确依赖的敏感性分析能复用上游路线，仍须确认上游实际模型。没有可靠的专用机理时应报告缺口。
 
 | 阶段 | 技能 |
 |---|---|

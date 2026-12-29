@@ -1,0 +1,26 @@
+{
+  "status": "PASS",
+  "scope": "Probability accounting for one report, degenerate cases, dependence bounds and optional independent search.",
+  "tests": 17,
+  "entrypoint": "python3 -B -m pytest -q -p no:cacheprovider --import-mode=importlib skills/mcm-modeling-statistics/tests/test_report_odds.py",
+  "test_date": "2026-12-29",
+  "runtime": {
+    "python": "3.13.5",
+    "numpy": "2.1.3",
+    "scipy": "1.15.3"
+  },
+  "source_files": [
+    {
+      "path": "scripts/report_odds.py",
+      "sha256": "cdf7d6d6f4e548ac1611dfa192b977334351fb5aa686a331ea68297956626f7e"
+    }
+  ],
+  "test_files": [
+    {
+      "path": "tests/test_report_odds.py",
+      "sha256": "eb126d5c3b5c1bc3ced51d35a2849f06710da40faccea4f783786807da534893"
+    }
+  ],
+  "matlab_status": "NOT_EXECUTED",
+  "real_case_reproduced": false
+}

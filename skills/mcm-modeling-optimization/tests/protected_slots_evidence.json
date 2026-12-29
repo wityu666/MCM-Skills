@@ -1,0 +1,26 @@
+{
+  "status": "PASS",
+  "scope": "Exact finite menu with equal costs and one non-recoverable group loss, compared against exhaustive enumeration.",
+  "tests": 26,
+  "entrypoint": "python3 -B -m pytest -q -p no:cacheprovider --import-mode=importlib skills/mcm-modeling-optimization/tests/test_protected_slots.py",
+  "test_date": "2026-12-29",
+  "runtime": {
+    "python": "3.13.5",
+    "numpy": "2.1.3",
+    "scipy": "1.15.3"
+  },
+  "source_files": [
+    {
+      "path": "scripts/protected_slots.py",
+      "sha256": "7924413ad24f2b871d7e4d3a70e15902233c558bf9c275b3b7e07a85704fe118"
+    }
+  ],
+  "test_files": [
+    {
+      "path": "tests/test_protected_slots.py",
+      "sha256": "dd448da5f4ea401e47cd89534ceb2cb53df2bbc0d91bd85c4a2e7c6d307521a3"
+    }
+  ],
+  "matlab_status": "NOT_EXECUTED",
+  "real_case_reproduced": false
+}

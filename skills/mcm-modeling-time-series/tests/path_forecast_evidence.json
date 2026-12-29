@@ -1,9 +1,9 @@
 {
   "status": "PASS",
-  "scope": "Rolling disjoint complete paths, fixed publication gaps, seasonal alignment, adverse MAE bound, flat-tail and invalid input tests.",
-  "tests": 25,
-  "entrypoint": "python3 -B -m pytest -q -p no:cacheprovider --import-mode=importlib skills/mcm-modeling-time-series/tests/test_path_forecast.py",
-  "test_date": "2026-12-27",
+  "scope": "Rolling paths with publication gaps, robust annual slopes, limits under arbitrary targets, share shrinkage, invalid inputs and unit conversions.",
+  "tests": 144,
+  "entrypoint": "python3 -B -m pytest -q -p no:cacheprovider --import-mode=importlib skills/mcm-modeling-time-series/tests/test_path_forecast.py skills/mcm-modeling-time-series/tests/test_stable_paths.py skills/mcm-modeling-time-series/tests/test_share_guard.py",
+  "test_date": "2026-12-29",
   "runtime": {
     "python": "3.13.5",
     "numpy": "2.1.3",
@@ -13,12 +13,28 @@
     {
       "path": "scripts/path_forecast.py",
       "sha256": "43e02df98b4b1b504496ae739d24d79ad148a6e8ef24d494bf4b934ef1281f9d"
+    },
+    {
+      "path": "scripts/stable_paths.py",
+      "sha256": "6c37353d4672ab5d5f4cae926df6e0096a7f083cc76fa49101b82d0f5129c643"
+    },
+    {
+      "path": "scripts/share_guard.py",
+      "sha256": "57d8f7ee74c61cdda47ac8204d7a0e8bbfae246294b24e8b9b4f64900b93275d"
     }
   ],
   "test_files": [
     {
       "path": "tests/test_path_forecast.py",
       "sha256": "4b064eb8d0fae465c3965ed8d9046bb9dedc2f3c51e9e90a4bcde5cedaa3009a"
+    },
+    {
+      "path": "tests/test_stable_paths.py",
+      "sha256": "84853b5c4e762b2236826521d477ffe24f99fd30900ea25bb3ddbf9d5309faaf"
+    },
+    {
+      "path": "tests/test_share_guard.py",
+      "sha256": "8906e311042d66c4533ca28fe75fc50e5c2fbbcbfb0496208700c07e2563e8a6"
     }
   ],
   "matlab_status": "NOT_EXECUTED",

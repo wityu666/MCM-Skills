@@ -1,5 +1,7 @@
 # 逐问筛选与交接
 
+可用字段新增 population_distinctness、report_error_odds、station_delay、linked_source_audit、conditional_program_return 和 protected_allocation。分别对应[六项输出](study-failures.md)，可用 --outputs 查定义，以 --facts 查布尔条件。短问补字段前先保存首次结果。
+
 已有项目时，在套件的 `mcm-modeling-library` 目录执行下列命令。工具读取现有题目合同、题面副本和可选的模型合同，把 JSON 输出到标准输出。无需上传任何文件或填写额外表格。
 
 ```sh
@@ -24,7 +26,7 @@ python3 scripts/query_models.py --id disc-time-expanded-flow --full
 
 ## 如何使用可选前提
 
-遇到物理边界题，`physical_baselines` 给出可直接查卡的有限子问题。前提未知或被否定时不放入主比较。核齐前提后也只让该子问题进入比较，`knowledge_gaps` 仍保留没有覆盖的现实条件。一个小问若还要排程或选形状，把这些决策列成独立下游，避免将提示的物理卡当作完整解。
+物理问题中，`physical_baselines` 列出有边界的局部方法。未证实的真实场景默认暂缓。若原文明确给出单个理想化关系的对象、输入和约束，`comparison_order` 可以列一项带 `limited_to=idealized_local_relation` 标记的条件推导。该项保留 `CONDITIONAL`、缺失输入与 `knowledge_gaps`。任何明确否决仍排除，不据此给真实预测。一个小问若还要排程或选形状，把这些决策列成独立下游，避免将提示的物理卡当作完整解。
 
 | 交付 | 输出类型 | 需确认的前提 |
 |---|---|---|

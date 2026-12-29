@@ -5,6 +5,10 @@ description: "拆解 MCM A、B、C 题，核验题面与附件、当年规则、
 
 # MCM 问题分析
 
+先独立处理原问。按[目标、数学关系、反例与二次筛选](../mcm-modeling-library/references/independent-routing.md)记录第一遍。问题为复核时按原数据计算，混合文稿与新量时先分开。无候选仍应推导可答部分。
+
+遇到首段给量词、后文只问“这个说法是否成立”，用[相邻句核对](../mcm-modeling-library/references/study-failures.md)恢复对象。把基准方案、适用条件、固定时间或数额与每件文稿分别登记。不要自动继承前问假设。
+
 把同一句中的多个结果分开验收。长题或口语化任务可用[原文定位草稿](../mcm-modeling-library/references/source-to-task.md)的 --breakdown 选项。检查否定、比较基准、跨句引用和不确定性传到哪一问。保留未知而不杜撰输入。
 
 有多个命令时先辨认本问要新算、按原式核验、复述还是另给行动。把每个条件的量词、边界、单位和受众写进交付。按[数学关系与反例](../mcm-modeling-library/references/relationship-checks.md)分别检查可推演系统、无法外推的部分和实际计算。只核对一段时仍应独立验算。

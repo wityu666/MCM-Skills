@@ -879,5 +879,112 @@
         "limitation": "MATLAB 本体未执行。兼容性核对见模型库 Octave 记录。"
       }
     }
+  },
+  {
+    "family": "optimization",
+    "id": "opt-protected-slots",
+    "name": "单组失效下的等额分配",
+    "aliases": [
+      "单组失效",
+      "等额批次",
+      "整组失效",
+      "single group loss",
+      "group outage allocation"
+    ],
+    "kind": "method",
+    "purpose": "在一组贡献可能全部消失时，按最坏保留收益选取相同价格、固定数量的名额。",
+    "minimum_data": [
+      "每个名额的非负边际收益、所属组、资格标记和必须选取的名额数。"
+    ],
+    "assumptions": [
+      "每个名额只属一组。组间除了合计数量没有其他耦合，失效后当期不能重选。"
+    ],
+    "mathematics": {
+      "notation": [
+        "xᵢ 是二元选择，gᵢ 是组，vᵢ 为加性收益。"
+      ],
+      "core": [
+        "最大化 minⱼ Σ_{gᵢ≠j} vᵢxᵢ，且 Σxᵢ=K。每组固定个数时，选择收益最大的前缀不会降低任何失效情景的保留收益。"
+      ],
+      "objective_constraints": [
+        "扫描组内前缀和作为组贡献上限。给定上限后，截取每组最长可行前缀，从中取收益最高的 K 项。按实际最大损失再评价，次目标最大化常态收益。"
+      ]
+    },
+    "baseline": "同样可用资源下只最大化常态收益，再丢掉贡献最大的组。",
+    "algorithm_steps": [
+      "由大到小排序各组边际贡献，保留同收益项的稳定顺序。",
+      "枚举所有前缀断点，未满额的阈值不参与。",
+      "核最坏保留、常态代价与移交资金。"
+    ],
+    "verification": [
+      {
+        "check": "穷举",
+        "method": "对小样本逐个遍历所有可行子集。",
+        "expected": "两个目标都与枚举相同。"
+      },
+      {
+        "check": "单组",
+        "method": "可用名额全部同组。",
+        "expected": "保留量为零，次目标仍需优化。"
+      }
+    ],
+    "failure_modes": [
+      "多组同时失效或有最低名额时沿用单组截断法。",
+      "边际收益递增时把后续批次作为独立名额先选。"
+    ],
+    "fallback": [
+      "不等额、跨组包、互斥选择或强制续约改用完整整数模型。"
+    ],
+    "references": [
+      {
+        "title": "OR-Tools, Multiple Knapsacks",
+        "url": "https://developers.google.com/optimization/pack/multiple_knapsack?hl=en",
+        "checked_at": "2026-12-29",
+        "evidence": "verified_primary",
+        "checked_scope": "二元选择与容量约束。单组失效算法是本套件的独立推导。"
+      }
+    ],
+    "knowledge_level": "REFERENCE_IMPL_TESTED",
+    "python": {
+      "apis": [
+        "scripts/protected_slots.py → protected_slots"
+      ],
+      "dependencies": [
+        "Python 标准库"
+      ],
+      "implementation_notes": [
+        "扫描组内前缀和作为组贡献上限。给定上限后，截取每组最长可行前缀，从中取收益最高的 K 项。按实际最大损失再评价，次目标最大化常态收益。",
+        "对小样本逐个遍历所有可行子集。"
+      ]
+    },
+    "matlab": {
+      "apis": [
+        "scripts/protected_slots.m → protected_slots"
+      ],
+      "dependencies": [
+        "MATLAB 基础运算"
+      ],
+      "implementation_notes": [
+        "扫描组内前缀和作为组贡献上限。给定上限后，截取每组最长可行前缀，从中取收益最高的 K 项。按实际最大损失再评价，次目标最大化常态收益。",
+        "对小样本逐个遍历所有可行子集。"
+      ]
+    },
+    "reference_implementation": "scripts/protected_slots.py",
+    "implementation_evidence": {
+      "python": {
+        "status": "PASS",
+        "scope": "Exact finite menu with equal costs and one non-recoverable group loss, compared against exhaustive enumeration.",
+        "tests": 26,
+        "report": "tests/protected_slots_evidence.json",
+        "tested_at": "2026-12-29",
+        "source_sha256": "7924413ad24f2b871d7e4d3a70e15902233c558bf9c275b3b7e07a85704fe118"
+      },
+      "matlab": {
+        "status": "STATIC_NOT_EXECUTED",
+        "path": "scripts/protected_slots.m",
+        "source_sha256": "1a202c2504ce6c05f12217736f68bb80c2dcc04709e1109066f2b10907f3e9f6",
+        "limitation": "原生 MATLAB 执行未确认。GNU Octave 的兼容性检验单列。"
+      }
+    }
   }
 ]

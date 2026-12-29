@@ -98,7 +98,11 @@ class QuestionIndex:
             for key, w in items:
                 lengths[key] += w * self.idf[term]
         self.lengths = {k: v**0.35 for k, v in lengths.items()}
+        from math_evidence import EXTRA
+
         self.needed = defaultdict(set)
+        for card_id, conditions in EXTRA.items():
+            self.needed[card_id].update(conditions)
         self.restricted = set()
         for r in route_index()['routes']:
             for m in r['methods']:
@@ -162,6 +166,10 @@ class QuestionIndex:
         ):
             return set()
         actual = {c['card_id'] for c in row['comparison_order']}
+        from math_evidence import VETO
+        for key in ('stat-all-distinct', 'sim-station-chain'):
+            if VETO[key].search(request):
+                blocked.add(key)
         for k, c in self.cards.items():
             if version_conflict(request, k):
                 blocked.add(k)

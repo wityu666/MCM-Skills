@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "version": "1.4.0",
+  "version": "1.5.0",
   "checked_date": "2026-12-29",
   "cards": [
     {
@@ -20969,7 +20969,7 @@
       },
       "reference_implementation": "scripts/robust_box.py",
       "card_source": "mcm-modeling-optimization/references/supplemental-cards.json",
-      "card_source_sha256": "61f9ec6dffebebb4c6bcf644d9b568adece69f2c609eb0e134a4257bcce08af4"
+      "card_source_sha256": "0c573eda4677183a3952be31abdd60a97a949a308491deceef7c90c159834465"
     },
     {
       "id": "opt-scenario-cvar",
@@ -21081,7 +21081,7 @@
       },
       "reference_implementation": "scripts/scenario_cvar.py",
       "card_source": "mcm-modeling-optimization/references/supplemental-cards.json",
-      "card_source_sha256": "61f9ec6dffebebb4c6bcf644d9b568adece69f2c609eb0e134a4257bcce08af4"
+      "card_source_sha256": "0c573eda4677183a3952be31abdd60a97a949a308491deceef7c90c159834465"
     },
     {
       "id": "stat-conformal-box",
@@ -21214,7 +21214,7 @@
       },
       "reference_implementation": "scripts/conformal_box.py",
       "card_source": "mcm-modeling-statistics/references/supplemental-cards.json",
-      "card_source_sha256": "756ec7e60c744e9268b86af0898e08d93069461420c5ae51f22b862a0b1e8dcd"
+      "card_source_sha256": "1cd3fbbcd3fa4ee45029b1da107920ab3844dbf56d0b8cc68b6e65777d526bdb"
     },
     {
       "id": "ts-chronos3",
@@ -21343,7 +21343,7 @@
       },
       "reference_implementation": "scripts/forecast_check.py",
       "card_source": "mcm-modeling-time-series/references/supplemental-cards.json",
-      "card_source_sha256": "0862bfa616a82324067f3fa72101f25c5b70c609dc711cc627c42ea92dba65a0"
+      "card_source_sha256": "06ebe3addd9bb817af3e68ad93ebbf5de98e81217f79ddf4bbed5546833d785b"
     },
     {
       "id": "mech-heat-triangle",
@@ -22036,7 +22036,7 @@
         }
       },
       "card_source": "mcm-modeling-optimization/references/supplemental-cards.json",
-      "card_source_sha256": "61f9ec6dffebebb4c6bcf644d9b568adece69f2c609eb0e134a4257bcce08af4"
+      "card_source_sha256": "0c573eda4677183a3952be31abdd60a97a949a308491deceef7c90c159834465"
     },
     {
       "id": "opt-minimax-regret",
@@ -22144,7 +22144,7 @@
         }
       },
       "card_source": "mcm-modeling-optimization/references/supplemental-cards.json",
-      "card_source_sha256": "61f9ec6dffebebb4c6bcf644d9b568adece69f2c609eb0e134a4257bcce08af4"
+      "card_source_sha256": "0c573eda4677183a3952be31abdd60a97a949a308491deceef7c90c159834465"
     },
     {
       "id": "opt-packing-witness",
@@ -22253,7 +22253,7 @@
         }
       },
       "card_source": "mcm-modeling-optimization/references/supplemental-cards.json",
-      "card_source_sha256": "61f9ec6dffebebb4c6bcf644d9b568adece69f2c609eb0e134a4257bcce08af4"
+      "card_source_sha256": "0c573eda4677183a3952be31abdd60a97a949a308491deceef7c90c159834465"
     },
     {
       "id": "opt-reservation-menu",
@@ -22369,7 +22369,7 @@
         }
       },
       "card_source": "mcm-modeling-optimization/references/supplemental-cards.json",
-      "card_source_sha256": "61f9ec6dffebebb4c6bcf644d9b568adece69f2c609eb0e134a4257bcce08af4"
+      "card_source_sha256": "0c573eda4677183a3952be31abdd60a97a949a308491deceef7c90c159834465"
     },
     {
       "id": "disc-ordered-schedule",
@@ -22593,7 +22593,7 @@
         }
       },
       "card_source": "mcm-modeling-simulation/references/supplemental-cards.json",
-      "card_source_sha256": "16859c640cf6b09aa7a53bc59eae71bacdf90cd39891f1762a20f462b4a46ab2"
+      "card_source_sha256": "eea21eac8df4555ee1b1b782184e1ad9f6c794c2130aa791c2a158a6b220b5fc"
     },
     {
       "id": "stat-episode-recall",
@@ -22704,7 +22704,7 @@
         }
       },
       "card_source": "mcm-modeling-statistics/references/supplemental-cards.json",
-      "card_source_sha256": "756ec7e60c744e9268b86af0898e08d93069461420c5ae51f22b862a0b1e8dcd"
+      "card_source_sha256": "1cd3fbbcd3fa4ee45029b1da107920ab3844dbf56d0b8cc68b6e65777d526bdb"
     },
     {
       "id": "inverse-rank-support",
@@ -23044,7 +23044,7 @@
         }
       },
       "card_source": "mcm-modeling-statistics/references/supplemental-cards.json",
-      "card_source_sha256": "756ec7e60c744e9268b86af0898e08d93069461420c5ae51f22b862a0b1e8dcd"
+      "card_source_sha256": "1cd3fbbcd3fa4ee45029b1da107920ab3844dbf56d0b8cc68b6e65777d526bdb"
     },
     {
       "id": "ctrl-local-menu",
@@ -23514,7 +23514,7 @@
         }
       },
       "card_source": "mcm-modeling-simulation/references/supplemental-cards.json",
-      "card_source_sha256": "16859c640cf6b09aa7a53bc59eae71bacdf90cd39891f1762a20f462b4a46ab2"
+      "card_source_sha256": "eea21eac8df4555ee1b1b782184e1ad9f6c794c2130aa791c2a158a6b220b5fc"
     },
     {
       "family": "simulation",
@@ -23627,7 +23627,7 @@
         }
       },
       "card_source": "mcm-modeling-simulation/references/supplemental-cards.json",
-      "card_source_sha256": "16859c640cf6b09aa7a53bc59eae71bacdf90cd39891f1762a20f462b4a46ab2"
+      "card_source_sha256": "eea21eac8df4555ee1b1b782184e1ad9f6c794c2130aa791c2a158a6b220b5fc"
     },
     {
       "family": "statistics",
@@ -23739,7 +23739,7 @@
         }
       },
       "card_source": "mcm-modeling-statistics/references/supplemental-cards.json",
-      "card_source_sha256": "756ec7e60c744e9268b86af0898e08d93069461420c5ae51f22b862a0b1e8dcd"
+      "card_source_sha256": "1cd3fbbcd3fa4ee45029b1da107920ab3844dbf56d0b8cc68b6e65777d526bdb"
     },
     {
       "family": "statistics",
@@ -23850,7 +23850,7 @@
         }
       },
       "card_source": "mcm-modeling-statistics/references/supplemental-cards.json",
-      "card_source_sha256": "756ec7e60c744e9268b86af0898e08d93069461420c5ae51f22b862a0b1e8dcd"
+      "card_source_sha256": "1cd3fbbcd3fa4ee45029b1da107920ab3844dbf56d0b8cc68b6e65777d526bdb"
     },
     {
       "family": "statistics",
@@ -23961,7 +23961,7 @@
         }
       },
       "card_source": "mcm-modeling-statistics/references/supplemental-cards.json",
-      "card_source_sha256": "756ec7e60c744e9268b86af0898e08d93069461420c5ae51f22b862a0b1e8dcd"
+      "card_source_sha256": "1cd3fbbcd3fa4ee45029b1da107920ab3844dbf56d0b8cc68b6e65777d526bdb"
     },
     {
       "family": "statistics",
@@ -24072,7 +24072,7 @@
         }
       },
       "card_source": "mcm-modeling-statistics/references/supplemental-cards.json",
-      "card_source_sha256": "756ec7e60c744e9268b86af0898e08d93069461420c5ae51f22b862a0b1e8dcd"
+      "card_source_sha256": "1cd3fbbcd3fa4ee45029b1da107920ab3844dbf56d0b8cc68b6e65777d526bdb"
     },
     {
       "family": "statistics",
@@ -24183,7 +24183,7 @@
         }
       },
       "card_source": "mcm-modeling-statistics/references/supplemental-cards.json",
-      "card_source_sha256": "756ec7e60c744e9268b86af0898e08d93069461420c5ae51f22b862a0b1e8dcd"
+      "card_source_sha256": "1cd3fbbcd3fa4ee45029b1da107920ab3844dbf56d0b8cc68b6e65777d526bdb"
     },
     {
       "family": "statistics",
@@ -24295,7 +24295,7 @@
         }
       },
       "card_source": "mcm-modeling-statistics/references/supplemental-cards.json",
-      "card_source_sha256": "756ec7e60c744e9268b86af0898e08d93069461420c5ae51f22b862a0b1e8dcd"
+      "card_source_sha256": "1cd3fbbcd3fa4ee45029b1da107920ab3844dbf56d0b8cc68b6e65777d526bdb"
     },
     {
       "family": "statistics",
@@ -24406,7 +24406,7 @@
         }
       },
       "card_source": "mcm-modeling-statistics/references/supplemental-cards.json",
-      "card_source_sha256": "756ec7e60c744e9268b86af0898e08d93069461420c5ae51f22b862a0b1e8dcd"
+      "card_source_sha256": "1cd3fbbcd3fa4ee45029b1da107920ab3844dbf56d0b8cc68b6e65777d526bdb"
     },
     {
       "family": "discrete",
@@ -24549,7 +24549,8 @@
         "core": [
           "D 从最后一个整周期均值、最多三季同相位偏差和同相位中位斜率出发。每步衰减因子为 0.8^(1/m)。",
           "P=(N+S+2D)/4。在验证路径比较 (1−w)S+wP。按最差留一折增益选 w。",
-          "另一路将结构候选 F 的偏差均值 d=mean|F−S| 限到 L，缩放系数 min(1,L/d)。d=0 则保持不变。"
+          "另一路将结构候选 F 的偏差均值 d=mean|F−S| 限到 L，缩放系数 min(1,L/d)。d=0 则保持不变。",
+          "年序列按近远窗口的方向一致性组合阻尼斜率。有界占比的保守候选另乘 g=1/(1+(s/L)²)。以末值为参照，平均位移最多为预算系数乘 L/2。"
         ],
         "objective_constraints": [
           "不得使用尚未发布的标签。延迟空档不计入评价损失，预测必须跨过该空档。",
@@ -24577,7 +24578,8 @@
       "failure_modes": [
         "用训练内拟合优度判定多步准确度。",
         "因为历史太短就断言候选比基准差。",
-        "将偏差预算宣称为未来误差带。"
+        "将偏差预算宣称为未来误差带。",
+        "政策突变无法由过去平滑外推。不同时间分母、供给上限和总量假设都要重算。全程预算不能限制末点增损。"
       ],
       "fallback": [
         "验证不足时分列基准和条件路径，记录行动翻转点。小时周期另查星期、班次和例外日。"
@@ -24601,37 +24603,43 @@
       "knowledge_level": "REFERENCE_IMPL_TESTED",
       "python": {
         "apis": [
-          "scripts/path_forecast.py → guard_path, bounded_path"
+          "scripts/path_forecast.py → guard_path, bounded_path",
+          "scripts/stable_paths.py → annual_path",
+          "scripts/share_guard.py → share_guard"
         ],
         "dependencies": [
           "Python 标准库"
         ],
         "implementation_notes": [
           "不得使用尚未发布的标签。延迟空档不计入评价损失，预测必须跨过该空档。",
-          "对每折截断前缀，独立计算五个固定权重的损失。"
+          "对每折截断前缀，独立计算五个固定权重的损失。",
+          "年度接口须先核连续年份与口径。原始量与占比拆开验证，动量冲突时慢趋势归零。占比收缩仅作单独比较。"
         ]
       },
       "matlab": {
         "apis": [
-          "scripts/guard_path.m → guard_path 和 scripts/bounded_path.m"
+          "scripts/guard_path.m → guard_path 和 scripts/bounded_path.m",
+          "scripts/annual_path.m → annual_path",
+          "scripts/share_guard.m → share_guard"
         ],
         "dependencies": [
           "MATLAB 基础运算"
         ],
         "implementation_notes": [
           "不得使用尚未发布的标签。延迟空档不计入评价损失，预测必须跨过该空档。",
-          "将基准自身、候选和独立数列作为真实值。"
+          "将基准自身、候选和独立数列作为真实值。",
+          "年度接口须先核连续年份与口径。原始量与占比拆开验证，动量冲突时慢趋势归零。占比收缩仅作单独比较。"
         ]
       },
       "reference_implementation": "scripts/path_forecast.py",
       "implementation_evidence": {
         "python": {
           "status": "PASS",
-          "scope": "Rolling disjoint complete paths, fixed publication gaps, seasonal alignment, adverse MAE bound, flat-tail and invalid input tests.",
+          "scope": "Rolling paths with publication gaps, robust annual slopes, limits under arbitrary targets, share shrinkage, invalid inputs and unit conversions.",
+          "tests": 144,
           "report": "tests/path_forecast_evidence.json",
-          "source_sha256": "43e02df98b4b1b504496ae739d24d79ad148a6e8ef24d494bf4b934ef1281f9d",
-          "tests": 25,
-          "tested_at": "2026-12-27"
+          "tested_at": "2026-12-29",
+          "source_sha256": "43e02df98b4b1b504496ae739d24d79ad148a6e8ef24d494bf4b934ef1281f9d"
         },
         "matlab": {
           "status": "STATIC_NOT_EXECUTED",
@@ -24641,7 +24649,7 @@
         }
       },
       "card_source": "mcm-modeling-time-series/references/supplemental-cards.json",
-      "card_source_sha256": "0862bfa616a82324067f3fa72101f25c5b70c609dc711cc627c42ea92dba65a0"
+      "card_source_sha256": "06ebe3addd9bb817af3e68ad93ebbf5de98e81217f79ddf4bbed5546833d785b"
     },
     {
       "family": "time-series",
@@ -24671,7 +24679,9 @@
         "core": [
           "对目标相位取前面最近一个完整日或周的值，或取训练窗中同星期同小时的观测中位数。",
           "在不重叠的整条路径上计算验证损失。相对于日重复的优势去掉最有利一折后仍为正才切换。",
-          "另将最后观测相对于本时段中位数的偏差指数衰减，叠加目标时段中位数。最大值另在同起始时段且不重叠的完整历史块上估计。"
+          "另将最后观测相对于本时段中位数的偏差指数衰减，叠加目标时段中位数。最大值另在同起始时段且不重叠的完整历史块上估计。",
+          "完整连续小时路径按每折相对损失的负四次幂组合。恰好零损失时仅在零损失候选间均分。以相对昨日的平均位移限制全窗增损。",
+          "少量缺格时保留原钟表。以同刻三份中位数与一份均值混合为中心，组合水平与偏差的回归，并限制相对原路径的平均偏移。"
         ],
         "objective_constraints": [
           "Python 用 None 标缺，MATLAB 用 NaN。目标缺项整窗退出。缺少任何所需相位的供体时拒绝输出。",
@@ -24700,7 +24710,8 @@
         "去掉空行后仍按每24行重复。",
         "以补值为验证目标。",
         "只在周一比较昨天和上周便推广到全部日期。",
-        "逐步典型值的最大值可能低估真实峰值。按部署损失检查峰值、低估与缺报，不能把块分位数解释成未来保证。"
+        "逐步典型值的最大值可能低估真实峰值。按部署损失检查峰值、低估与缺报，不能把块分位数解释成未来保证。",
+        "峰值发生时刻有偏移时，逐时最优值的最大值会系统性低估整窗峰值。独立检查低估率与峰值误差。"
       ],
       "fallback": [
         "仅保留有完整供体的基准，按缺失机制重建网格。对例外日使用另行验证的情景。"
@@ -24718,38 +24729,45 @@
       "python": {
         "apis": [
           "scripts/calendar_paths.py → weekly_guard, phase_reversion",
-          "scripts/phase_bridge.py → phase_bridge"
+          "scripts/phase_bridge.py → phase_bridge",
+          "scripts/stable_paths.py → hourly_path, hourly_batch",
+          "scripts/gapped_hours.py → gapped_hours"
         ],
         "dependencies": [
-          "Python 标准库"
+          "Python 标准库",
+          "NumPy 用于 48 格路径"
         ],
         "implementation_notes": [
           "Python 用 None 标缺，MATLAB 用 NaN。目标缺项整窗退出。缺少任何所需相位的供体时拒绝输出。",
-          "使用严格的周序列。核每天与每周重复的误差，再扰动未使用日期。"
+          "使用严格的周序列。核每天与每周重复的误差，再扰动未使用日期。",
+          "48 格接口只适合已发布、等间距、无未来空档的前缀。少于四个完整回测窗口退回昨日，单独峰值留缺。"
         ]
       },
       "matlab": {
         "apis": [
           "scripts/weekly_guard.m → weekly_guard 和 scripts/phase_reversion.m",
-          "scripts/phase_bridge.m → phase_bridge"
+          "scripts/phase_bridge.m → phase_bridge",
+          "scripts/hourly_path.m → hourly_path",
+          "scripts/gapped_hours.m → gapped_hours"
         ],
         "dependencies": [
           "MATLAB 基础运算"
         ],
         "implementation_notes": [
           "Python 用 None 标缺，MATLAB 用 NaN。目标缺项整窗退出。缺少任何所需相位的供体时拒绝输出。",
-          "删除一个小时相位的历史数据或一个验证目标。"
+          "删除一个小时相位的历史数据或一个验证目标。",
+          "48 格接口只适合已发布、等间距、无未来空档的前缀。少于四个完整回测窗口退回昨日，单独峰值留缺。"
         ]
       },
       "reference_implementation": "scripts/calendar_paths.py",
       "implementation_evidence": {
         "python": {
           "status": "PASS",
-          "scope": "Phase alignment and gaps, calendar and anomaly paths, non-overlapping historical maxima, held-origin checks and bounds. No guarantee of actual coverage.",
+          "scope": "Complete and gapped clocks, calendar and anomaly paths, historical block peaks, 48 hourly slots, rolling prefix fits, deterministic tie ordering, validation loss and displacement limits.",
+          "tests": 140,
           "report": "tests/calendar_paths_evidence.json",
-          "source_sha256": "a03d01707a9244c40f6accd3622d004ac6590e233fd40f287f673ecaff10a903",
-          "tests": 36,
-          "tested_at": "2026-12-29"
+          "tested_at": "2026-12-29",
+          "source_sha256": "a03d01707a9244c40f6accd3622d004ac6590e233fd40f287f673ecaff10a903"
         },
         "matlab": {
           "status": "STATIC_NOT_EXECUTED",
@@ -24759,7 +24777,7 @@
         }
       },
       "card_source": "mcm-modeling-time-series/references/supplemental-cards.json",
-      "card_source_sha256": "0862bfa616a82324067f3fa72101f25c5b70c609dc711cc627c42ea92dba65a0"
+      "card_source_sha256": "06ebe3addd9bb817af3e68ad93ebbf5de98e81217f79ddf4bbed5546833d785b"
     },
     {
       "family": "time-series",
@@ -24871,7 +24889,7 @@
         }
       },
       "card_source": "mcm-modeling-time-series/references/supplemental-cards.json",
-      "card_source_sha256": "0862bfa616a82324067f3fa72101f25c5b70c609dc711cc627c42ea92dba65a0"
+      "card_source_sha256": "06ebe3addd9bb817af3e68ad93ebbf5de98e81217f79ddf4bbed5546833d785b"
     },
     {
       "family": "optimization",
@@ -24983,7 +25001,7 @@
         }
       },
       "card_source": "mcm-modeling-optimization/references/supplemental-cards.json",
-      "card_source_sha256": "61f9ec6dffebebb4c6bcf644d9b568adece69f2c609eb0e134a4257bcce08af4"
+      "card_source_sha256": "0c573eda4677183a3952be31abdd60a97a949a308491deceef7c90c159834465"
     },
     {
       "family": "optimization",
@@ -25095,11 +25113,559 @@
         }
       },
       "card_source": "mcm-modeling-optimization/references/supplemental-cards.json",
-      "card_source_sha256": "61f9ec6dffebebb4c6bcf644d9b568adece69f2c609eb0e134a4257bcce08af4"
+      "card_source_sha256": "0c573eda4677183a3952be31abdd60a97a949a308491deceef7c90c159834465"
+    },
+    {
+      "family": "optimization",
+      "id": "opt-protected-slots",
+      "name": "单组失效下的等额分配",
+      "aliases": [
+        "单组失效",
+        "等额批次",
+        "整组失效",
+        "single group loss",
+        "group outage allocation"
+      ],
+      "kind": "method",
+      "purpose": "在一组贡献可能全部消失时，按最坏保留收益选取相同价格、固定数量的名额。",
+      "minimum_data": [
+        "每个名额的非负边际收益、所属组、资格标记和必须选取的名额数。"
+      ],
+      "assumptions": [
+        "每个名额只属一组。组间除了合计数量没有其他耦合，失效后当期不能重选。"
+      ],
+      "mathematics": {
+        "notation": [
+          "xᵢ 是二元选择，gᵢ 是组，vᵢ 为加性收益。"
+        ],
+        "core": [
+          "最大化 minⱼ Σ_{gᵢ≠j} vᵢxᵢ，且 Σxᵢ=K。每组固定个数时，选择收益最大的前缀不会降低任何失效情景的保留收益。"
+        ],
+        "objective_constraints": [
+          "扫描组内前缀和作为组贡献上限。给定上限后，截取每组最长可行前缀，从中取收益最高的 K 项。按实际最大损失再评价，次目标最大化常态收益。"
+        ]
+      },
+      "baseline": "同样可用资源下只最大化常态收益，再丢掉贡献最大的组。",
+      "algorithm_steps": [
+        "由大到小排序各组边际贡献，保留同收益项的稳定顺序。",
+        "枚举所有前缀断点，未满额的阈值不参与。",
+        "核最坏保留、常态代价与移交资金。"
+      ],
+      "verification": [
+        {
+          "check": "穷举",
+          "method": "对小样本逐个遍历所有可行子集。",
+          "expected": "两个目标都与枚举相同。"
+        },
+        {
+          "check": "单组",
+          "method": "可用名额全部同组。",
+          "expected": "保留量为零，次目标仍需优化。"
+        }
+      ],
+      "failure_modes": [
+        "多组同时失效或有最低名额时沿用单组截断法。",
+        "边际收益递增时把后续批次作为独立名额先选。"
+      ],
+      "fallback": [
+        "不等额、跨组包、互斥选择或强制续约改用完整整数模型。"
+      ],
+      "references": [
+        {
+          "title": "OR-Tools, Multiple Knapsacks",
+          "url": "https://developers.google.com/optimization/pack/multiple_knapsack?hl=en",
+          "checked_at": "2026-12-29",
+          "evidence": "verified_primary",
+          "checked_scope": "二元选择与容量约束。单组失效算法是本套件的独立推导。"
+        }
+      ],
+      "knowledge_level": "REFERENCE_IMPL_TESTED",
+      "python": {
+        "apis": [
+          "scripts/protected_slots.py → protected_slots"
+        ],
+        "dependencies": [
+          "Python 标准库"
+        ],
+        "implementation_notes": [
+          "扫描组内前缀和作为组贡献上限。给定上限后，截取每组最长可行前缀，从中取收益最高的 K 项。按实际最大损失再评价，次目标最大化常态收益。",
+          "对小样本逐个遍历所有可行子集。"
+        ]
+      },
+      "matlab": {
+        "apis": [
+          "scripts/protected_slots.m → protected_slots"
+        ],
+        "dependencies": [
+          "MATLAB 基础运算"
+        ],
+        "implementation_notes": [
+          "扫描组内前缀和作为组贡献上限。给定上限后，截取每组最长可行前缀，从中取收益最高的 K 项。按实际最大损失再评价，次目标最大化常态收益。",
+          "对小样本逐个遍历所有可行子集。"
+        ]
+      },
+      "reference_implementation": "scripts/protected_slots.py",
+      "implementation_evidence": {
+        "python": {
+          "status": "PASS",
+          "scope": "Exact finite menu with equal costs and one non-recoverable group loss, compared against exhaustive enumeration.",
+          "tests": 26,
+          "report": "tests/protected_slots_evidence.json",
+          "tested_at": "2026-12-29",
+          "source_sha256": "7924413ad24f2b871d7e4d3a70e15902233c558bf9c275b3b7e07a85704fe118"
+        },
+        "matlab": {
+          "status": "STATIC_NOT_EXECUTED",
+          "path": "scripts/protected_slots.m",
+          "source_sha256": "1a202c2504ce6c05f12217736f68bb80c2dcc04709e1109066f2b10907f3e9f6",
+          "limitation": "原生 MATLAB 执行未确认。GNU Octave 的兼容性检验单列。"
+        }
+      },
+      "card_source": "mcm-modeling-optimization/references/supplemental-cards.json",
+      "card_source_sha256": "0c573eda4677183a3952be31abdd60a97a949a308491deceef7c90c159834465"
+    },
+    {
+      "family": "simulation",
+      "id": "sim-station-chain",
+      "name": "多服务台排队与逐站稳定性",
+      "aliases": [
+        "Erlang C",
+        "串联服务台",
+        "共享队列",
+        "多服务台排队",
+        "tandem queues",
+        "multiserver queue"
+      ],
+      "kind": "method",
+      "purpose": "给定持续到达、各工序并行台数与单台服务率，比较平均逗留、等待及容量，识别首个失稳环节。",
+      "minimum_data": [
+        "公共时间单位、平均到达率、各站台数与单台速率、排队方式及下游能否阻塞上游。"
+      ],
+      "assumptions": [
+        "泊松到达、独立指数服务、每站访问一次、无限缓冲、稳定。独立排队用等概率随机分流，进入下一站时重新混合。"
+      ],
+      "mathematics": {
+        "notation": [
+          "各站台数 c，单台速率 μ，到达率 λ，a=λ/μ，ρ=a/c。"
+        ],
+        "core": [
+          "B₀=1，Bⱼ=aBⱼ₋₁/(j+aBⱼ₋₁)，等待概率 C=Bc/(1−ρ+ρBc)，平均等待 C/(cμ−λ)。"
+        ],
+        "objective_constraints": [
+          "总均值为各站等待加服务时间之和。单站 ρ≥1 则稳态均值不可用。独立分流等待为 ρ/(μ−λ/c)。"
+        ]
+      },
+      "baseline": "相同资源比较共享等待与独立等概率分流。",
+      "algorithm_steps": [
+        "检查服务台及出口逐站负荷。",
+        "遍历可行台数并明示扩建如何改变后续容量。",
+        "用同一到达序列和随机数配对检验其他排队规则。"
+      ],
+      "verification": [
+        {
+          "check": "稳态",
+          "method": "用小台数的平稳分布直接求等待概率。",
+          "expected": "与阻塞公式递推一致。"
+        },
+        {
+          "check": "边界",
+          "method": "令任一出口达到饱和。",
+          "expected": "即使其他站富余，平均逗留仍不可用。"
+        }
+      ],
+      "failure_modes": [
+        "把无限等待空间与下游会回堵的现场混同。",
+        "把吞吐峰值当作平均等待最短。"
+      ],
+      "fallback": [
+        "高峰、车型门槛、有限缓冲或上游阻塞改用逐事件模拟，逐车核进出与剩余。"
+      ],
+      "references": [
+        {
+          "title": "Carnegie Mellon, Introduction to queueing, Erlang C",
+          "url": "https://www.andrew.cmu.edu/course/18-847F/lectures/queueing_intro_2019.pdf#page=28",
+          "checked_at": "2026-12-29",
+          "evidence": "verified_primary",
+          "checked_scope": "单站多服务台的等待概率。串联需另证流量与离站过程。"
+        }
+      ],
+      "knowledge_level": "REFERENCE_IMPL_TESTED",
+      "python": {
+        "apis": [
+          "scripts/station_chain.py → station_chain"
+        ],
+        "dependencies": [
+          "Python 标准库"
+        ],
+        "implementation_notes": [
+          "总均值为各站等待加服务时间之和。单站 ρ≥1 则稳态均值不可用。独立分流等待为 ρ/(μ−λ/c)。",
+          "用小台数的平稳分布直接求等待概率。"
+        ]
+      },
+      "matlab": {
+        "apis": [
+          "scripts/station_chain.m → station_chain"
+        ],
+        "dependencies": [
+          "MATLAB 基础运算"
+        ],
+        "implementation_notes": [
+          "总均值为各站等待加服务时间之和。单站 ρ≥1 则稳态均值不可用。独立分流等待为 ρ/(μ−λ/c)。",
+          "用小台数的平稳分布直接求等待概率。"
+        ]
+      },
+      "reference_implementation": "scripts/station_chain.py",
+      "implementation_evidence": {
+        "python": {
+          "status": "PASS",
+          "scope": "Open, nonblocking M/M/c series with pooled or equally randomly split service and overload gates.",
+          "tests": 34,
+          "report": "tests/station_chain_evidence.json",
+          "tested_at": "2026-12-29",
+          "source_sha256": "511d6fb2815b3924a1d4f25edb31fa0a98cbb981b5db5d104a6a95ff2be8f981"
+        },
+        "matlab": {
+          "status": "STATIC_NOT_EXECUTED",
+          "path": "scripts/station_chain.m",
+          "source_sha256": "3c831c4863fb910fa43c8dd3a2126b47678139960463dae023150422084cff8d",
+          "limitation": "原生 MATLAB 执行未确认。GNU Octave 的兼容性检验单列。"
+        }
+      },
+      "card_source": "mcm-modeling-simulation/references/supplemental-cards.json",
+      "card_source_sha256": "eea21eac8df4555ee1b1b782184e1ad9f6c794c2130aa791c2a158a6b220b5fc"
+    },
+    {
+      "family": "statistics",
+      "id": "stat-all-distinct",
+      "name": "有限分类下的全体互异概率与相依界",
+      "aliases": [
+        "全体互异",
+        "无重复概率",
+        "生日问题",
+        "占位概率",
+        "birthday problem",
+        "no repeat probability",
+        "all distinct probability"
+      ],
+      "kind": "method",
+      "purpose": "由单次观测的类别分布估计整个群体至少出现一对相同标签的概率及补事件。",
+      "minimum_data": [
+        "总体规模、每次取值的完整联合质量函数、同一分辨率下的相同判据。"
+      ],
+      "assumptions": [
+        "个体独立同分布。有同源、族群聚集或配对抽样时需改写联合概率。"
+      ],
+      "mathematics": {
+        "notation": [
+          "n 为人数，Sᵣ=Σ pᵢʳ，X 为相同类别的无序对数。"
+        ],
+        "core": [
+          "λ=C(n,2)S₂，E[X²]=λ+6C(n,3)S₃+6C(n,4)S₂²。λ>0 时 λ²/E[X²]≤P(X>0)≤min(1,λ)。"
+        ],
+        "objective_constraints": [
+          "精确递推按每个非零类别更新 aₖ←aₖ+k pᵢ aₖ₋₁，k 从大到小。成本与 n 及支持集大小的积成正比。大样本先算界，接近一时直接读小概率一侧。"
+        ]
+      },
+      "baseline": "均匀 M 类的互异概率为 ∏ⱼ₌₀ⁿ⁻¹(1−j/M)。n>M 时为零。",
+      "algorithm_steps": [
+        "对齐总体、对象及比较者的分辨率，再核分布。",
+        "把共享一个人的两对和四个不同人的两对分开计数。",
+        "列碰撞界与全异界，低维时另作精确递推。"
+      ],
+      "verification": [
+        {
+          "check": "同二阶矩",
+          "method": "比较二类等概率和三类概率 (2/3,1/6,1/6)，均抽三次。",
+          "expected": "两例成对概率都是 1/2，群体全异分别为 0 与 1/9。"
+        },
+        {
+          "check": "小例",
+          "method": "枚举所有有序抽取结果。",
+          "expected": "递推值落在两侧界内。"
+        }
+      ],
+      "failure_modes": [
+        "把一个人对其他人的比较次数当成所有人对数。",
+        "将共享个体的相等事件当独立事件连乘。"
+      ],
+      "fallback": [
+        "若只有成对概率上界，先给并集界。没有联合结构时不虚构精确群体概率。"
+      ],
+      "references": [
+        {
+          "title": "MIT OpenCourseWare, 14.30 Lecture 3",
+          "url": "https://ocw.mit.edu/courses/14-30-introduction-to-statistical-methods-in-economics-spring-2009/9c89201451ee315f78f75d1dcdfef47e_MIT14_30s09_lec03.pdf#page=4",
+          "checked_at": "2026-12-29",
+          "evidence": "verified_primary",
+          "checked_scope": "均匀生日问题及所有人对的计数。高阶矩界在本套件内另行推导。"
+        }
+      ],
+      "knowledge_level": "REFERENCE_IMPL_TESTED",
+      "python": {
+        "apis": [
+          "scripts/distinct_bounds.py → distinct_bounds"
+        ],
+        "dependencies": [
+          "Python 标准库"
+        ],
+        "implementation_notes": [
+          "精确递推按每个非零类别更新 aₖ←aₖ+k pᵢ aₖ₋₁，k 从大到小。成本与 n 及支持集大小的积成正比。大样本先算界，接近一时直接读小概率一侧。",
+          "比较二类等概率和三类概率 (2/3,1/6,1/6)，均抽三次。"
+        ]
+      },
+      "matlab": {
+        "apis": [
+          "scripts/distinct_bounds.m → distinct_bounds"
+        ],
+        "dependencies": [
+          "MATLAB 基础运算"
+        ],
+        "implementation_notes": [
+          "精确递推按每个非零类别更新 aₖ←aₖ+k pᵢ aₖ₋₁，k 从大到小。成本与 n 及支持集大小的积成正比。大样本先算界，接近一时直接读小概率一侧。",
+          "比较二类等概率和三类概率 (2/3,1/6,1/6)，均抽三次。"
+        ]
+      },
+      "reference_implementation": "scripts/distinct_bounds.py",
+      "implementation_evidence": {
+        "python": {
+          "status": "PASS",
+          "scope": "Exact enumeration versus recurrence and second-moment bounds for independent categorical draws.",
+          "tests": 39,
+          "report": "tests/distinct_bounds_evidence.json",
+          "tested_at": "2026-12-29",
+          "source_sha256": "6960164194e8a99881ccb4636fb74a0321097777313aaf4bdc314dd27a5638de"
+        },
+        "matlab": {
+          "status": "STATIC_NOT_EXECUTED",
+          "path": "scripts/distinct_bounds.m",
+          "source_sha256": "a229b26bee860fafbf252a0be204d96c4fe2367215c43a12ad80057b8f68f577",
+          "limitation": "原生 MATLAB 执行未确认。GNU Octave 的兼容性检验单列。"
+        }
+      },
+      "card_source": "mcm-modeling-statistics/references/supplemental-cards.json",
+      "card_source_sha256": "1cd3fbbcd3fa4ee45029b1da107920ab3844dbf56d0b8cc68b6e65777d526bdb"
+    },
+    {
+      "family": "statistics",
+      "id": "stat-report-odds",
+      "name": "阳性报告的误报与条件赔率",
+      "aliases": [
+        "误认赔率",
+        "阳性后误认",
+        "误报赔率",
+        "false identification odds",
+        "posterior error odds"
+      ],
+      "kind": "method",
+      "purpose": "先固定比较单位和报告门槛，区别非来源者被误报的概率和阳性报告来自非来源者的概率。",
+      "minimum_data": [
+        "异源下特征一致率、给定一致或不一致时的报告概率、同源检出率与事前同源率。"
+      ],
+      "assumptions": [
+        "各条件概率对应同一门槛、观察者、抽样框和比较程序。检索次数与独立假设单列。"
+      ],
+      "mathematics": {
+        "notation": [
+          "q 是异源一致率，a、b 为异源下按一致与否分层的阳性概率，s 是灵敏度，π 是先验同源率。"
+        ],
+        "core": [
+          "异源误报率 f=qa+(1−q)b。异源误报赔率为 f/(1−f)。阳性后错误赔率为 (1−π)f/(πs)。"
+        ],
+        "objective_constraints": [
+          "无阳性时条件概率未定义。k 个同分布的异源比较中至少一次阳性的概率介于 f 与 min(1,kf) 之间，独立时另算 1−(1−f)^k。"
+        ]
+      },
+      "baseline": "以无测量错误的 a=1、b=0 作上游特征对照。",
+      "algorithm_steps": [
+        "先画观测、匹配和报告的条件树。",
+        "对同一分母和灵敏度比较阈值。",
+        "用先验压力区间检查误判后的结论。"
+      ],
+      "verification": [
+        {
+          "check": "四格表",
+          "method": "把真阳性与假阳性分别除以总阳性。",
+          "expected": "同一参数下与后验结果一致。"
+        },
+        {
+          "check": "空事件",
+          "method": "设定两组均无阳性。",
+          "expected": "保留未定义状态，不报零错误。"
+        }
+      ],
+      "failure_modes": [
+        "倒置条件概率。",
+        "把一次比较的后验用于经过筛选的多个对象。"
+      ],
+      "fallback": [
+        "先验或混合权重未知时只报可识别的条件概率或界，明确不可比的项目。"
+      ],
+      "references": [
+        {
+          "title": "Forensic Science Regulator, FSR-GUI-0004, 3.2.5–3.2.10",
+          "url": "https://assets.publishing.service.gov.uk/media/69c10967ed813d0d8b690c8a/FSR-GUI-0004_Guidance_-_Publication_document_-_Issue_2.pdf#page=15",
+          "checked_at": "2026-12-29",
+          "evidence": "verified_primary",
+          "checked_scope": "证据条件概率与命题概率的区别，仅用于统计教学。"
+        }
+      ],
+      "knowledge_level": "REFERENCE_IMPL_TESTED",
+      "python": {
+        "apis": [
+          "scripts/report_odds.py → report_odds"
+        ],
+        "dependencies": [
+          "Python 标准库"
+        ],
+        "implementation_notes": [
+          "无阳性时条件概率未定义。k 个同分布的异源比较中至少一次阳性的概率介于 f 与 min(1,kf) 之间，独立时另算 1−(1−f)^k。",
+          "把真阳性与假阳性分别除以总阳性。"
+        ]
+      },
+      "matlab": {
+        "apis": [
+          "scripts/report_odds.m → report_odds"
+        ],
+        "dependencies": [
+          "MATLAB 基础运算"
+        ],
+        "implementation_notes": [
+          "无阳性时条件概率未定义。k 个同分布的异源比较中至少一次阳性的概率介于 f 与 min(1,kf) 之间，独立时另算 1−(1−f)^k。",
+          "把真阳性与假阳性分别除以总阳性。"
+        ]
+      },
+      "reference_implementation": "scripts/report_odds.py",
+      "implementation_evidence": {
+        "python": {
+          "status": "PASS",
+          "scope": "Probability accounting for one report, degenerate cases, dependence bounds and optional independent search.",
+          "tests": 17,
+          "report": "tests/report_odds_evidence.json",
+          "tested_at": "2026-12-29",
+          "source_sha256": "cdf7d6d6f4e548ac1611dfa192b977334351fb5aa686a331ea68297956626f7e"
+        },
+        "matlab": {
+          "status": "STATIC_NOT_EXECUTED",
+          "path": "scripts/report_odds.m",
+          "source_sha256": "059cf5dc6f7d365c1d8ca6bf9da32c64745baa7ea19af520b812fc8b16fe991f",
+          "limitation": "原生 MATLAB 执行未确认。GNU Octave 的兼容性检验单列。"
+        }
+      },
+      "card_source": "mcm-modeling-statistics/references/supplemental-cards.json",
+      "card_source_sha256": "1cd3fbbcd3fa4ee45029b1da107920ab3844dbf56d0b8cc68b6e65777d526bdb"
+    },
+    {
+      "family": "statistics",
+      "id": "stat-benefit-account",
+      "name": "公益项目的条件增益与投入回报",
+      "aliases": [
+        "条件公益回报",
+        "每百万新增人数",
+        "incremental social return",
+        "charitable ROI",
+        "benefit per dollar"
+      ],
+      "kind": "method",
+      "purpose": "按共同结果窗口，估计每份投入对应的新增达标人数。给出假设情景和因果证据各自的边界。",
+      "minimum_data": [
+        "各互斥人群的分派数、未干预基准概率、按分派的效果差、共同窗口内全部成本与单位。"
+      ],
+      "assumptions": [
+        "差值须按分派而非完成者定义。群体不可重复计入。效果迁移需另给依据。"
+      ],
+      "mathematics": {
+        "notation": [
+          "nᵢ 为分派数，δᵢ 为每次分派改变的概率，pᵢ 为未干预风险，Kᵢ 为成本。"
+        ],
+        "core": [
+          "B=Σnᵢδᵢ。以 U 货币单位计的社会回报为 UB/ΣKᵢ。基准和 pᵢ+δᵢ 均须在 [0,1]。"
+        ],
+        "objective_constraints": [
+          "只做条件核算。合计成本必须为正，零分派时每人效果未定义。负效果保留。"
+        ]
+      },
+      "baseline": "同预算、无附加作用的情景应得到零净增益。",
+      "algorithm_steps": [
+        "明确受益对象、计量时点与分母。",
+        "外部试验、当前描述和迁移系数分列。",
+        "只有在作出续约决策前发布的结果方可用于更新。"
+      ],
+      "verification": [
+        {
+          "check": "反例",
+          "method": "让一组有害、一组有利。",
+          "expected": "保留有符号净值，合计金额只计一次。"
+        },
+        {
+          "check": "时间",
+          "method": "让效果读出晚于续约。",
+          "expected": "这期不能用该结果调整。"
+        }
+      ],
+      "failure_modes": [
+        "把高历史率解释成高新增效果。",
+        "用参加者收益率乘所有获邀者。"
+      ],
+      "fallback": [
+        "识别证据不足时保留零、负面与可解释的可迁移场景，设计分期对照。"
+      ],
+      "references": [
+        {
+          "title": "Gertler et al., Impact Evaluation in Practice, 2nd ed.",
+          "url": "https://openknowledge.worldbank.org/bitstream/handle/10986/25030/9781464807794.pdf#page=82",
+          "checked_at": "2026-12-29",
+          "evidence": "verified_primary",
+          "checked_scope": "反事实与有效对照。具体回报口径需由题面和使用者确定。"
+        }
+      ],
+      "knowledge_level": "REFERENCE_IMPL_TESTED",
+      "python": {
+        "apis": [
+          "scripts/benefit_account.py → benefit_account"
+        ],
+        "dependencies": [
+          "Python 标准库"
+        ],
+        "implementation_notes": [
+          "只做条件核算。合计成本必须为正，零分派时每人效果未定义。负效果保留。",
+          "让一组有害、一组有利。"
+        ]
+      },
+      "matlab": {
+        "apis": [
+          "scripts/benefit_account.m → benefit_account"
+        ],
+        "dependencies": [
+          "MATLAB 基础运算"
+        ],
+        "implementation_notes": [
+          "只做条件核算。合计成本必须为正，零分派时每人效果未定义。负效果保留。",
+          "让一组有害、一组有利。"
+        ]
+      },
+      "reference_implementation": "scripts/benefit_account.py",
+      "implementation_evidence": {
+        "python": {
+          "status": "PASS",
+          "scope": "Costs, assignment denominators, signed risk differences and real-valued conditional gains. Does not fit effects.",
+          "tests": 14,
+          "report": "tests/benefit_account_evidence.json",
+          "tested_at": "2026-12-29",
+          "source_sha256": "b6667a05f8daea6585a6c60bb4ad2100ba5684f15e86173198b51e6d083a4d67"
+        },
+        "matlab": {
+          "status": "STATIC_NOT_EXECUTED",
+          "path": "scripts/benefit_account.m",
+          "source_sha256": "cf0acabc77881f561d6c360e4a16b2509776719db9e94922d20a0e966da80ef6",
+          "limitation": "原生 MATLAB 执行未确认。GNU Octave 的兼容性检验单列。"
+        }
+      },
+      "card_source": "mcm-modeling-statistics/references/supplemental-cards.json",
+      "card_source_sha256": "1cd3fbbcd3fa4ee45029b1da107920ab3844dbf56d0b8cc68b6e65777d526bdb"
     }
   ],
   "counts": {
-    "cards": 240,
+    "cards": 245,
     "families": {
       "control": 6,
       "discrete": 15,
@@ -25109,20 +25675,20 @@
       "mechanisms": 19,
       "machine-learning": 43,
       "numerical": 14,
-      "optimization": 28,
+      "optimization": 29,
       "signals-images": 18,
-      "simulation": 17,
-      "statistics": 35,
+      "simulation": 18,
+      "statistics": 38,
       "time-series": 20
     },
     "kinds": {
       "model": 114,
-      "method": 124,
+      "method": 129,
       "auxiliary": 2
     },
     "knowledge_levels": {
       "THEORY_GUIDE_REVIEWED": 189,
-      "REFERENCE_IMPL_TESTED": 51
+      "REFERENCE_IMPL_TESTED": 56
     }
   },
   "portable_scope": "240 cards, 189 theory guides and 51 cards with bounded Python tests. Pretrained weights and external services are optional. MATLAB execution is reported separately. These tests do not certify a contest solution.",

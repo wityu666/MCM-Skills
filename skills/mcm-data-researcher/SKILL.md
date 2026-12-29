@@ -5,6 +5,8 @@ description: "为 MCM A、B、C 题核验题设数据，补充可复查的公开
 
 # MCM 数据与资料研究
 
+两份文件合用时先做[记录链接、资格和证据边界](../mcm-modeling-statistics/references/programme.md)检查。名称、选择菜单、原始观测和历年修订分别处理，不能自动把缺记录记为零。
+
 先读 [共享合同](../mcm-suite/references/contracts.md)。本模块区分题设观测、外部观测、文献参数、团队假设和模拟情景，避免让模型把不同来源的数据混作事实。
 
 ## 前置

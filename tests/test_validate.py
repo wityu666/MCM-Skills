@@ -21,18 +21,33 @@ def private_package(tmp_path):
     return destination
 
 
+@pytest.mark.parametrize('rule', [
+    'not-a-card / temperature / update',
+    'disc-mst not_a_fact / roads / connect',
+    'disc-mst / only-one',
+    'disc-mst / a / b|',
+    'disc-mst / ([ / c',
+])
+def test_relation_table_requires_known_cards_facts_and_nondegenerate_evidence(private_package,rule):
+    p=private_package/'skills/mcm-modeling-library/assets/method-relations.txt'
+    p.write_text(rule+'\n')
+    report=validate(private_package)
+    assert report['status']=='FAIL'
+    assert any(r['file'].endswith('assets/method-relations.txt')for r in report['errors'])
+
+
 def test_real_bundle_is_valid():
     result = validate(REPOSITORY)
     assert result['status'] == 'PASS', result['errors']
     assert result['counts']['skills'] == 26
-    assert result['counts']['cards'] == 240
-    assert result['counts']['implementation_bindings'] == 51
+    assert result['counts']['cards'] == 245
+    assert result['counts']['implementation_bindings'] == 56
     assert result['counts']['source_records'] == 326
-    assert result['counts']['task_routes'] == 208
-    assert result['counts']['example_pairs'] == 240
-    assert result['counts']['octave_files'] == 99
+    assert result['counts']['task_routes'] == 214
+    assert result['counts']['example_pairs'] == 245
+    assert result['counts']['octave_files'] == 114
     resources = json.loads((REPOSITORY/'skills/mcm-modeling-library/assets/task-routes.json').read_text())
-    assert len(resources['outputs']) == 189 and len(resources['facts']) == 187
+    assert len(resources['outputs']) == 195 and len(resources['facts']) == 195
     assert resources['outputs']['local_action_menu'] != resources['outputs']['successive_actions']
     assert resources['outputs']['review_priority'] != resources['outputs']['class_label']
     assert resources['outputs']['within_unit_trend'] != resources['outputs']['monitoring_measures']

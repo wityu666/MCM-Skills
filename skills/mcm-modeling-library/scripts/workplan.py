@@ -19,7 +19,9 @@ ACTIONS = {
     'analysis': (
         r'\b(?:calculate|compute|estimate|model|determine|derive|provide|identify|measure|'
         r'evaluate|compare|construct|explain|describe|summari[sz]e|analy[sz]e|find|'
-        r'characteri[zs]e|develop|demonstrate|prove|discuss|show|rank)\b|'
+        r'characteri[zs]e|develop(?: and analy[sz]e)?|demonstrate|prove|discuss|show|rank|'
+        r'consider|make (?:an? |the )?model|under what conditions|when (?:will|would|does|is|are))\b|'
+        r'在什么条件下|何时|考虑|在哪些条件下|'
         r'计算|求解|(?:^|请)求|估计|建模|建立|评价|比较|验证|推导|论证|给出|列出|分析|解释|说明|判断|检验|评估'
     ),
     'review': (
@@ -68,9 +70,31 @@ _BOUND = re.compile(
 )
 _CALLBACK = re.compile(
     r'\b(?:using (?:this|that|the above)|based on|these results|your (?:model|'
-    r'answer|results|forecasts)|earlier results|this (?:table|curve|forecast)|'
+    r'answer|results|forecasts)|earlier results|this (?:table|curve|forecast|is true|more|less|strategy|scenario)|'
+    r'(?:is|does|would) (?:this|that|it)\b|the current practice|such a (?:plan|strategy)|'
     r'it to|with those|the table|the results|from part \w+)\b|'
-    r'利用上述|上问|据此|前述|沿用|上表|上述|以此|以上结果|该结果|同一模型|上一步',
+    r'利用上述|上问|据此|前述|沿用|上表|上述|以此|以上结果|该结果|同一模型|上一步|该做法|这种做法|这一方案|该方案',
+    re.I,
+)
+
+
+PASSIVE = [
+    (kind, re.compile(pattern, re.I)) for kind, pattern in (
+        ('communication', r'\b(?:one|1)[- ]page (?:summary|abstract)\b|(?:一页|单页)摘要'),
+        ('communication', r'\b(?:include|attach|enclose)\s+(?:an? |the )?(?:letter|memo(?:randum)?|brief)\b|'
+                          r'(?:附上|附带|附|另交)(?:一封)?(?:信件|信|备忘录|简报)'),
+        ('review', r'\b(?:must|should|shall) be based on\b|(?:必须|应当)基于'),
+        ('decision', r'\b(?:must|should|shall)\s+(?:contain|include|specify|state)\b'
+                     r'(?=[^.;]{0,100}(?:prioriti|rank|allocation|amount|duration|time frame|schedule))|'
+                     r'(?:必须|应)(?:包含|给出|列出)(?=.{0,30}(?:排名|金额|清单|期限|时序))'),
+        ('analysis', r'\bestimated (?:return on investment|effect|cost|value)\b|'
+                     r'(?:(?:预估|估算)的?(?:投入回报|成本|效应))'),
+    )
+]
+_ELLIPSIS = re.compile(
+    r'\b(?:(?:this|that|it) is true|these (?:ones|conditions)|such (?:a )?(?:plan|strategy)|'
+    r'(?:does|can|would|is) (?:it|this|that)|this (?:strategy|method|approach)|'
+    r'(?:more|less) effective than)\b|这一说法|该结论|该方案|这种做法|是否属实|是否成立|上述(?:做法|条件)',
     re.I,
 )
 
@@ -79,7 +103,7 @@ def draft(inventory):
     """Attach draft obligations and account for every source clause."""
     tasks, retained, negatives = [], [], []
     previous = []
-    for clause in inventory['clauses']:
+    for position, clause in enumerate(inventory['clauses']):
         cid = clause['id']
         text = clause['text']
         flags = clause['flags']
@@ -97,7 +121,9 @@ def draft(inventory):
                     or _MARKER.fullmatch(clean)
                     or (kind == 'communication' and re.search(r'(?:给|为|向|将|把|针对|面向).{1,22}$', lead))
                     or re.search(
-                        r'\b(?:only|just|must|should|please|can you|you will|we need to)\s*$', lead, re.I
+                        r'\b(?:only|just|must|should|please|can you|you will|we need to|'
+                        r'explicitly|specifically|in particular|asked(?: by [^.!?]{1,80})? to|'
+                        r'tasked (?:to|with)|need you to)\s*$|(?:明确|另行|特别|务必|尤其|重点)$', lead, re.I
                     )
                 ):
                     continue
@@ -107,8 +133,28 @@ def draft(inventory):
                     and re.search(r'\b(?:the|your|a|our|this)\s+$', lead, re.I)
                 ):
                     continue
+                if re.search(r'\b(?:develop|make|construct|build) (?:an? |the )?(?:\w+ )?model to\s*$', lead, re.I) and cues:
+                    # "Develop a model to determine ..." names one output.
+                    continue
                 # More specific writing cues take precedence at one verb.
                 cues[m.start()] = (kind, m[0])
+        # Passive instructions and lists of required outputs often lack an imperative.
+        # Keep separate offsets for an audience artifact and a mathematical result.
+        for kind, pattern in PASSIVE:
+            for m in pattern.finditer(text):
+                if _NEG.search(text[:m.start()]):
+                    continue
+                if kind == 'communication' and not re.match(r'include|attach|enclose|附|另交',m[0],re.I) and any(
+                    role == kind and index < m.start()
+                    and not re.search(r'\b(?:and|plus|also|another|include)\b|以及|同时|另|和',
+                                      text[index:m.start()], re.I)
+                    for index, (role, _) in cues.items()
+                ):
+                    continue
+                if (kind != 'communication' and ('audience' in flags or
+                        (cues and not (kind == 'analysis' and re.search(r'\b(?:and|plus)\s+(?:an?\s+)?$',text[:m.start()],re.I))))):
+                    continue
+                cues.setdefault(m.start(), (kind, m[0]))
         positions = sorted(cues)
         if not positions and ('?' in text or '？' in text):
             positions = [0]
@@ -126,6 +172,13 @@ def draft(inventory):
             # draft ..."). Do not copy a later callback to the first item.
             ref = _CALLBACK.search(text[positions[j - 1] if j else 0 : end])
             prior = previous[-1:] if previous and ref else []
+            antecedents = []
+            if (position and not j and _ELLIPSIS.search(text)
+                    and 'numbered' not in flags):
+                last = inventory['clauses'][position - 1]
+                if (last['page'] == clause['page'] and 'audience' not in last['flags']
+                        and 'numbered' not in last['flags']):
+                    antecedents = [last['id']]
             tasks.append(
                 dict(
                     id=f'D{len(tasks)+1:03d}',
@@ -137,6 +190,7 @@ def draft(inventory):
                     source_excerpt=text[pos:end],
                     qualifiers=list(dict.fromkeys(m[0] for m in _BOUND.finditer(text))),
                     verify=CHECKS[kind],
+                    context_clauses=antecedents,
                     possible_upstream=prior,
                     reference_cue=ref[0] if ref else None,
                 )
@@ -162,6 +216,12 @@ def brief_lines(plan):
     lines = ['**分开验收的草稿**　原句与指代关系须逐项复核。']
     for a in plan['tasks']:
         lines.append(f"- {a['id']} / {a['clause']}　{a['verb'] or '待核问句'}　{a['verify']}")
+        if a.get('context_clauses'):
+            lines.append('  - 核清指代　' + '、'.join(a['context_clauses']))
+        if a.get('method_review'):
+            r = a['method_review']
+            lines.append('  - 分项核对　' + r['status'] + '　' + '、'.join(r['candidates'][:5]))
+            lines.extend('    - ' + s for s in r['checks'])
     for x in plan['negative_actions']:
         lines.append('- ' + x['clause'] + '　否定范围待核　' + x['verb'])
     if plan['other_clauses']:

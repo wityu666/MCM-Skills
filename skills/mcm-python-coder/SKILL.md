@@ -5,6 +5,8 @@ description: 为 MCM A、B、C 题把冻结模型实现为可复现的 Python �
 
 # MCM Python 编码
 
+按[时钟和量纲](../mcm-modeling-time-series/references/stable-paths.md)选 hourly_path、gapped_hours、annual_path 或 share_guard。按[问题结构](../mcm-modeling-library/references/study-failures.md)调用已测参考函数。布尔、零、缺失、整数单位与分母都要单测。
+
 应用[新任务对照](../mcm-modeling-library/references/decision-handoff.md)中的函数时输入真实量纲，按题面选择主路径和独立复算。先锁窗口、允许的变量、权重与预期键，再逐组计算。默认不读外部权重。
 
 生成逐起点的验证表时留出实体、起点、可见时点、目标与实际发布时间。用[预测稳定性接口](../mcm-result-verifier/references/forecast-stability.md)对齐基准与备选，另用预定键集合检测静默漏行。

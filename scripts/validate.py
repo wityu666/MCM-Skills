@@ -497,6 +497,29 @@ def validate(root):
         counts['example_pairs']=len(seen)
     except (OSError, ValueError, TypeError, AttributeError, RecursionError) as error:
         record(example_path,error)
+    relation_path=skills/'mcm-modeling-library/assets/method-relations.txt'
+    try:
+        source=resolve_resource(relation_path.parent,relation_path.name,skills)
+        facts=read_json(relation_path.with_name('task-routes.json'),skills)['facts']
+        relations=set()
+        known=set()
+        for line in source.read_text(encoding='utf-8').splitlines():
+            if line.startswith('#') or not line:
+                continue
+            parts=line.split(' / ')
+            header=parts[0].split()
+            if (not 3<=len(parts)<=9 or not header or header[0] not in family_cards or line in relations
+                    or not set(header[1:])<=facts.keys() or len(header)!=len(set(header))
+                    or any(not has_text(x) or re.compile(x,re.I).search('') for x in parts[1:])):
+                raise ValueError('Malformed or repeated mathematical relation')
+            known.add(header[0])
+            relations.add(line)
+        if not known:
+            raise ValueError('Empty mathematical relation table')
+        counts['relation_rows']=len(relations)
+        counts['relation_cards']=len(known)
+    except (OSError, ValueError, TypeError, AttributeError, RecursionError, KeyError, re.error) as error:
+        record(relation_path,error)
     compatibility = skills/'mcm-modeling-library/tests/octave_compatibility.json'
     try:
         report = read_json(compatibility, skills)

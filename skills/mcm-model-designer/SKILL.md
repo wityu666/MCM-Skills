@@ -5,6 +5,8 @@ description: "把 MCM A、B、C 题的任务、数据与候选方法转为可实
 
 # MCM 模型设计
 
+在[概率、排队与资源分派](../mcm-modeling-library/references/study-failures.md)中先确认分母、比较对象与可行信息。对参数来源有争议时，把首次结论、变更条件、原案损失与重选收益同表给出。
+
 本题结论与外部试验或已获准对读的历史资料不同，先按[外部结果与本题不一致时](references/check-disagreements.md)核同一量、基期与分母。方向冲突时求改选阈值，不能直接把外部数值当成本题参数。两个未来情景只比较差额，并在冻结方案下重算义务。
 
 见[从关系选方法](../mcm-modeling-library/references/relationship-checks.md)。一个反例可推翻“所有方案都行”，不能证明没有任何可行方案。涉及“唯一、至少、必须、全程”时给出穷举范围或证明，另核边界等号。

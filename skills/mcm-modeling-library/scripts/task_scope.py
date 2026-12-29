@@ -14,10 +14,11 @@ import sys
 
 _WRITING = re.compile(
     r'\b(?:newspaper article|public article|op[- ]ed|press release|executive summary|'
+    r'(?:one|1)[- ]page (?:summary|abstract)|summary sheet|'
     r'policy brief|public notice|information sheet|newspaper story|'
     r'letter (?:to|for)|memo(?:randum)?|guide for|briefing note)\b|'
     r'新闻稿|报刊文章|报纸文章|面向公众.{0,8}短文|备忘录|致信|建议信|执行摘要|政策简报|说明信|宣传页|给.{1,10}的信|'
-    r'英文摘要|无障碍说明|撰写图注|改写成.{0,25}建议|\b(?:draft|write|prepare)\s+(?:captions?|figure legends?)\b',
+    r'一页摘要|单页摘要|英文摘要|无障碍说明|撰写图注|改写成.{0,25}建议|\b(?:draft|write|prepare)\s+(?:captions?|figure legends?)\b',
     re.I,
 )
 _WRITE_FIRST = re.compile(
@@ -54,7 +55,7 @@ _INSTRUCTION = re.compile(
     r'explain|generate|assess|consider|submit|prepare|write|include|propose|test|show|'
     r'discuss|address|find|derive|demonstrate|must|should|require[ds]?|may not|only use|'
     r'copy|assign|arrange|place|give|draft|list|report|rank|choose|flag|produce|compute|'
-    r'locate|simulate|summari[sz]e|determine|present|translate|draw|sketch|map|plot|evaluate)\b'
+    r'locate|simulate|summari[sz]e|determine|present|translate|draw|sketch|map|plot|evaluate|make (?:a |an )?model)\b'
     r'|求出|求解|求得|(?:^|[，。；、])求[^。！？]{1,55}|画进|画出|找出|输出|给定顺序|'
     r'改写|填到|填入|压缩|沿用|安排|选出|挑选|设计|检验|分成|说明|标明|判断|测算|计算|估计|预测'
     r'|请|要求|需要|必须|不得|仅限|不超过|给出|解释|分析|估算|评估|比较|提交|建立|预测|确定|查明|提出|撰写|设计|求解|检验|论证|讨论|[?？]',

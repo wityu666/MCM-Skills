@@ -220,9 +220,11 @@ def intent_signals(text):
         other=other or hit(r'已确认|已安排|排出|单列|另外.{0,12}估计|分开核计|'
                            r'\b(?:combined loss|repeatability|randomly assigned|also requests|'
                            r'also asks|first estimate|separately estimate)\b')
-    audit=hit(r'\b(?:corrected line|without (?:proposing|doing) (?:a |any )?new|'
+    audit=hit(r'\b(?:check (?:this|that|the) (?:calculation|sum|conversion|substitution)|'
+              r'verify (?:this|that|the) (?:arithmetic|sum|denominator|substitution)|'
+              r'corrected line|without (?:proposing|doing) (?:a |any )?new|'
               r'no new analysis|already been accepted|only check|verify the supplied|signed packing|'
-              r'check the arithmetic|audit only|keep the supplied|without fitting|just correct|'
+              r'check the arithmetic|audit only|keep the supplied|without fitting a new model|just correct|'
               r'check a signed|check the signed|without any additional modelling)\b'
               r'|(?:只|仅)(?:要|需)?(?:核对|复核|验算|审查|检查|审核|查验|验收)|原值不动|核验现有|只纠正|维持原案')
     if hit(r'改写成|给.{0,8}写一段|给.{0,12}写一封|不超过.{0,9}句的说明|用.{0,12}转述|'
@@ -245,8 +247,12 @@ def intent_signals(text):
     audit_only=audit_only or (hit(
         r'校对|审稿|批注|核查|验算|核对|复核|校核|圈出|标明.{0,6}(?:错|问题)|'
         r'\b(?:audit|check|checking|review|proofread|verify|inspect)\b') and hit(
-        r'原件|校样|验收意见|已完成|同事|审稿批注|核对这句|既有.{0,6}报告|别替|不要补做|'
+        r'原件|校样|验收意见|验收单|现成的|原始单据|已发布|已完成|同事|审稿批注|核对这句|既有.{0,6}报告|别替|不要补做|'
         r'\b(?:colleague.s|completed|finished|submitted|draft|reported|the bill|signed (?:record|map|table)|quoted claim)\b'))
+    audit_only=audit_only or (hit(r'打[勾钩]|标错|指出对错|判[对正]误|写出更正|判为正确|'
+                                  r'\b(?:mark|flag|label|tick|identify)\b.{0,52}\b(?:correct|wrong|incorrect|error)\b')
+                              and hit(r'数字|账单|记录|算式|单据|表中|报表|图表|分母|'
+                                      r'\b(?:claim|table|bill|sheet|figures?|record|calculation|values?)\b'))
     writing_limit=hit(r'^\s*(?:请)?(?:只|仅)(?:需|要)?(?:写|提交|交付|给.{0,12}写|起草|提供)'
                       r'[^。！？]{0,60}(?:短文|说明|图注|摘要|简报|信|通告|标题|海报|通知)'
                       r'|^\s*(?:please\s+)?(?:write|draft|deliver|supply|prepare|provide|i need|we want|we need)\s+(?:only|just)\b'
@@ -260,6 +266,20 @@ def intent_signals(text):
         r'|(?:不再做|不需要|无需|不展开).{0,15}(?:计算|分析|求解|推导|拟合).{0,18}(?:只写|只需说明|只整理)'
         r'|\b(?:write|condense|turn|format|rewrite|draft|translate|prepare|summari[sz]e)\b.{0,64}'
         r'\b(?:assumptions|limitations|definitions|letter|notation|blurb|text for|plain english|signage|short copy)\b')
+    # Confirmed text can contain quantities, mathematical terms and future dates.
+    # Check the requested edit separately from the quoted subject.
+    writing_limit = writing_limit or hit(
+        r'\b(?:polish|tighten|edit|shorten|condense|reword|revise|paraphrase|rewrite)\b.{0,78}'
+        r'\b(?:wording|confirmed|signed.off|approved|notice|note|message|summary|statement|announcement|copy)\b|'
+        r'(?:压缩成|改成|改写为|整理为|转化成|拟成|改为|提炼为|润色成).{0,38}'
+        r'(?:一句|一条|提示|通知|导语|摘要|海报|告示|短信|短文|文字|简报|公告|标题)')
+    check_record=hit(r'复算|验算|核对|核查|查错|检查.{0,6}(?:原有|已有)|校对|指出.{0,6}错|'
+                     r'\b(?:recalculate|check|verify|audit|arithmetic|recompute|cross.check)\b')
+    fixed_record=hit(r'已排好|已经排好|已写好|已经写好|不重排|只指出|违规处|现表|原稿|勘误|已完成|既定|已填|已给出|不动|已确认|原表|原单|不要改变|不要重新|保持原|表中写|表头|现有数字|原单|原结论|无需再|'
+                     r'\b(?:accepted|signed.off|figure[s]? only|arithmetic only|entries only|unchanged|'
+                     r'confirmed|provided calculation|already fixed|correct as printed|given totals?)\b')
+    audit_only = audit_only or (check_record and fixed_record)
+    writing_limit = writing_limit or hit(r'(?:为|给|替).{1,18}写.{0,26}(?:说明|通知|导语|短文|介绍|消息|标语|公告|信|摘要)')
     if writing_limit:
         deliver=True
     elif hit(r'写成?一(?:行|句|条|段).{0,16}(?:脚注|话|提示|说明|宣传语|注释|标语)|'
@@ -276,6 +296,13 @@ def intent_signals(text):
                        r'(?!results?\b|errors?\b|intervals?\b)|(?:^|[。！？])(?:请)?(?:算出|计算|建模|求解|预测|估计|拟合|优化)')
     positive_request=hit(r'\b(?:also|separately|then|independently|and)\s+(?:build|predict|calculate|fit|estimate|forecast|optimi[sz]e)\b'
                          r'|(?:还需|另请|并且|并|再|还要|另行|同时|随后|另外|另)(?:据此)?(?:预测|拟合|算出|建立|求解|设计|计算|优化)')
+    # "不再计算" and "不要再估计" do not request a second computation.
+    if positive_request and re.search(r'(?:不|无须|无需|不要)再(?:计算|预测|求解|估计|拟合)',q):
+        remaining=re.sub(r'(?:不|无须|无需|不要)再(?:计算|预测|求解|估计|拟合)','',q)
+        positive_request=bool(re.search(r'(?:另|再|还需|并且|还要|同时|另外)(?:拟合|估计|预测|算出|计算|设计|优化|求解)|'
+                                    r'(?:^|[。！？])(?:请)?(?:估计|预测|算出|计算|设计|求解)',remaining))
+    if audit_only and hit(r'\bwithout fitting (?:an? |the )?(?:parametric )?(?:distribution|lifetime|survival)|无需拟合.{0,10}分布') and not check_record:
+        audit_only=False
     if deliver and positive_request:
         fresh=True
     if audit_only and not positive_request and hit(r'批注|校对|核查|圈出|\b(?:audit|check|checking|verify)\b'):
@@ -283,6 +310,19 @@ def intent_signals(text):
         # already audited findings still belongs to writing.
         if not hit(r'已核实|核准|已审核|审定|\b(?:approved|already verified|already audited)\b'):
             writing_limit=False
+    # A verb in a quoted artifact ("a draft caption says ...") does not
+    # turn an instruction to check it into a request for a new artifact.
+    discrepancy = hit(r'\b(?:check|compare|verify|audit|reconcile|inspect)\b|核对|复核|检查|比对') and hit(
+        r'\b(?:discrepan\w*|mismatch\w*|missing or repeated|duplicat\w*|inconsisten\w*|'
+        r'wrong denominator|same denominator|transcription error)\b|是否一致|错项|抄错|纠正|多记|漏记|重复记录|核错'
+    ) and hit(r'\b(?:sheet|file|printed|roster|published|archive\w*|signed|approved|ledger|copy|lists?)\b|'
+              r'记录|表格|已锁定|原表|归档|字典|现有')
+    if discrepancy and not positive_request and not hit(
+        r'\b(?:construct|fit|build|predict|derive|design|estimate|forecast|reassign|reallocate)\b'
+        r'|重做|重新分配|重新排序|新建|估计|预测|拟合|建模|优化配置'
+    ):
+        audit_only=True
+        writing_limit=deliver=False
     work=('writing' if writing_limit and ((no_model and not positive_request) or not (positive_request or
           re.search(r'^\s*(?:compute|calculate|predict|forecast|estimate|fit|solve|optimi[sz]e|design|simulate)\b|'
                     r'^\s*(?:请)?(?:计算|预测|拟合|估计|求解|证明|先算|先建立|优化)',q,re.I))) else
@@ -298,7 +338,8 @@ def intent_signals(text):
     return dict(work=work,requested_forecast=future,explicit_gap=blocked,
                 time_series_cue=future and regular and dated and not blocked,
                 separate_static_output=blocked and other,current_task=static_request,writing=deliver,
-                additional_work=fresh and work not in ('writing','reuse'),audit_only=audit_only)
+                additional_work=fresh and work not in ('writing','reuse'),audit_only=audit_only,
+                discrepancy_check=discrepancy and work=='reuse' and not deliver)
 
 
 def structural_matches(text):
@@ -318,7 +359,7 @@ def structural_matches(text):
             matches.append(hit[0])
         result[topic]=matches
     cue('episode-audit',r'预警|告警|报警|\b(?:alarms?|alerts?|warnings?)\b',
-        r'命中|漏报|召回|提前报|\b(?:missed|hits?|recall|detected|warnable)\b',
+        r'命中|漏报|召回|提前报|报中|找回比例|\b(?:missed|hits?|recall|detected|warnable)\b',
         r'全部|完整|独立登记|实际事件|\b(?:entire|all|independent|eligible)\b')
     cue('inventory-choice',r'少备|少订|缺货|不够用|\b(?:shortage|stockout|underage|understock\w*)\b',
         r'卖不掉|积压|剩余|滞销|多备|\b(?:surplus|leftover|unsold|overage|overstock\w*)\b',
@@ -440,7 +481,7 @@ def structural_matches(text):
         r'\b(?:straight line|linear fit|slope|regress\w*)\b|直线|斜率|回归')
     cue('scale-dynamics',r'方差|波动大小|\b(?:variance|volatility)\b',
         r'误差平方|冲击平方|平方残差|上一期方差|\b(?:squared residuals?|squared errors?|past shocks?|previous variance)\b')
-    cue('censored-duration',r'仍亮|仍在|未坏|未失效|仍没发生|\b(?:still running|not yet|still functioning|survived)\b',
+    cue('censored-duration',r'仍亮|仍在|未坏|未失效|仍没发生|\b(?:still running|not yet|still lit|still intact|still functioning|survived)\b',
         r'巡查结束|观察天数|随访|检查结束|\b(?:follow.up|last seen|censor\w*|end of observation)\b')
     cue('competing-outcomes',r'\b(?:either outcome ends|permanent exit|competing events?|removes? (?:the )?possibility)\b|结局互斥|先发生|其中一种就结束',
         r'随访|截止|失访|首次|\b(?:still open|follow.up|cutoff|censor\w*|first)\b')
@@ -708,6 +749,15 @@ def match_routes(query):
         hits = [(rule, found) for rule, found in hits if rule['id'] != 'shortest']
     if 'integer' in topics:
         hits = [(rule, found) for rule, found in hits if rule['id'] != 'allocation']
+    if 'coupled-history' in topics and re.search(r'same (?:month|quarter).{0,24}year|同月|上年同期',query,re.I) and not re.search(
+            r'joint|several series|other series|多个序列|相互影响|联合',query,re.I):
+        hits=[(r,h)for r,h in hits if r['id']!='coupled-history']
+    if 'first-occurrence' in topics and 'censored-duration' in topics and re.search(
+        r'last day|tied|observed|tracking ended|without fail|随访|仍在|观察结束|删失', query, re.I):
+        hits=[(r,h) for r,h in hits if r['id']!='first-occurrence']
+    if 'votes' in topics and re.search(r'赞成|通过门槛|否决|获通过|voting quota|weighted votes?',query,re.I) and not re.search(
+            r'eliminat|judges?|viewer|出局|淘汰|评委|观众',query,re.I):
+        hits=[(r,h)for r,h in hits if r['id']!='votes']
     if 'event-warning' in topics and not any(contains_phrase(query, t) for t in
             ('time series', 'seasonal', '时序', '时间序列', '季节性', '需求预测', 'daily demand')):
         hits = [(rule, found) for rule, found in hits if rule['id'] != 'forecast']
@@ -828,6 +878,9 @@ def match_routes(query):
     if 'discrete-capacity' in topics and 'inventory-choice' in topics and not re.search(
             r'剩余损失|每份不足|过量|缺货成本|\b(?:underage|overage|stockout|unsold|salvage|shortage cost|waste)\b',query,re.I):
         hits=[(r,h)for r,h in hits if r['id']!='inventory-choice']
+    if topics & {'cohort-distinct','positive-report'} and not re.search(
+            r'训练|分类器|带标签|二分类|训练集|\b(?:train|labeled|labelled|classifier|classification model|predict class)\b',query,re.I):
+        hits=[(r,h) for r,h in hits if r['id'] not in ('classification','misclassification')]
     if 'latent-process'in topics and not re.search(
             r'直接观测状态|状态已观测|\b(?:observed states|directly observed states)\b',query,re.I):
         hits=[(r,h) for r,h in hits if r['id']!='finite-transition']

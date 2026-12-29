@@ -5,6 +5,8 @@ description: "把已冻结并复核的 MCM A–C 结果写成完整中文与英�
 
 # MCM 中英两版论文
 
+若参考同题文章，按[不同答案怎样对读](../mcm-modeling-paper-writing/references/outstanding-transfer.md)区分作者的做法与本题新增检验。正文保留没通过的关键校验，摘要及专项信件须同步写出何时应改选或暂缓。两种语言核同一分母、时间窗和改变决定的阈值。
+
 每张图按单独截取后可读的标准复核。图注内交代实测、试算或预测，标明时间范围、单位、分母、线型和必要的条件。正文提过仍需在图注注明数据性质。定稿逐项查[中英文答案定位](../mcm-result-verifier/references/answer-map.md)。
 
 动笔前对照[要求与受众映射](../mcm-modeling-library/references/source-to-task.md)。把主要结果、基准和失效边界同时写入摘要及对应专页。说明预测在哪些跨度有验证、在哪些跨度只能给情景，写明分母和误差单位。

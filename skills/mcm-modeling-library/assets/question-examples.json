@@ -1201,6 +1201,31 @@
       "id": "opt-recourse-menu",
       "zh": "需求揭晓前做初始分配，知道需求后才允许调拨。最优期望收益、提前知道需求的价值和最小最大后悔方案各是什么？",
       "en": "Allocate stock before demand is known and transfer it afterward. Compare expected net profit, the value of perfect information and worst regret."
+    },
+    {
+      "id": "stat-all-distinct",
+      "zh": "每人独立抽一种颜色，概率并不相同。全组无人同色的机会有多大？",
+      "en": "A color is drawn independently for each visitor from unequal frequencies. How likely is it that no two visitors get the same color?"
+    },
+    {
+      "id": "stat-report-odds",
+      "zh": "两套质检在完好品上的误判率不同，报警后实际完好的赔率怎样受次品率影响？",
+      "en": "Two inspections falsely flag sound units at different rates. What are the odds a flagged item is actually sound under a given defect prevalence?"
+    },
+    {
+      "id": "sim-station-chain",
+      "zh": "旅客先排队过检，再到不同数量的服务窗口办证。服务台数怎样影响平均逗留和下游稳定性？",
+      "en": "Visitors queue at parallel inspectors and then enter a second bank of desks. Compare mean sojourn and stability as the staffing levels change."
+    },
+    {
+      "id": "stat-benefit-account",
+      "zh": "比较两个社区奖学金项目，每百万元能多让多少学生在次年返校？",
+      "en": "Under stated conditional effects, how many additional pupils return next year per million dollars in scholarship funding?"
+    },
+    {
+      "id": "opt-protected-slots",
+      "zh": "等额名额只能选一部分。若任一地区都可能完全失效，怎样让最坏剩余收益最大？",
+      "en": "Select fixed-price slots with additive benefits. Maximize the retained benefit if any one region fails completely."
     }
   ]
 }

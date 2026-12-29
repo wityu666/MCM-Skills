@@ -120,6 +120,52 @@ def check_fresh_install():
             cwd=temp,check=True,capture_output=True,text=True)
         if diagnostic.stdout.strip()!='REVIEW first_seen_after_gap UNSTABLE':
             raise ValueError('Installed panel or stability diagnostic returned the wrong status')
+        # All cases below are new, synthetic inputs. No original attachment or
+        # machine-specific environment is available to the installed modules.
+        sections = subprocess.run([
+            sys.executable, '-B', str(destination/'mcm-modeling-library/scripts/intake.py'),
+            '--breakdown','--text',
+            'Make a model for the optimal number of parallel servers. '
+            'Explicitly consider one server per incoming queue. '
+            'Under what conditions is this more effective?'],
+            cwd=temp,check=True,capture_output=True,text=True)
+        row=json.loads(sections.stdout)['tasks'][0]
+        drafts=row['draft_work']['tasks']
+        if (len(drafts)!=3 or drafts[-1]['context_clauses']!=['C002']
+                or 'sim-station-chain' not in drafts[0]['method_review']['direct']):
+            raise ValueError('Lost an assignment, condition or local method')
+        library=destination/'mcm-modeling-library'
+        compared=subprocess.run([
+            sys.executable,'-B',str(library/'scripts/reconcile.py'),
+            '--file',str(library/'assets/reader-question.txt'),
+            '--reader',str(library/'assets/reader-example.json')],
+            cwd=temp,check=True,capture_output=True,text=True)
+        record=json.loads(compared.stdout)
+        if (record.get('by_status')!={'SAME_FIRST':1}
+                or record['tasks'][0]['screen_order'][0]!='stat-all-distinct'
+                or record['tasks'][0]['reader_order'][0]['state']!='CONDITIONS_OPEN'):
+            raise ValueError('Installed independent reading changed the initial screen or lost a condition')
+        kernel = subprocess.run([
+            sys.executable, '-I','-B','-c',
+            "import sys; sys.path[:0]=sys.argv[1:];"
+            "from distinct_bounds import distinct_bounds; from report_odds import report_odds;"
+            "from station_chain import station_chain; from benefit_account import benefit_account;"
+            "from protected_slots import protected_slots; from stable_paths import hourly_path;"
+            "from gapped_hours import gapped_hours; from share_guard import share_guard;"
+            "assert distinct_bounds(3,[.5,.5])['distinct']==[0,0];"
+            "assert report_odds(0,0,0,0,1)['wrong_given_positive'] is None;"
+            "assert station_chain(2,[2],[1])['status']=='UNSTABLE';"
+            "assert benefit_account([100],[.2],[.25],[1e6])['difference']==25;"
+            "assert protected_slots([9,8,6,5],[1,1,2,3],2)['protected']==6;"
+            "assert hourly_path([1.]*673)['path']==[1.]*48;"
+            "assert gapped_hours([None]+[0.]*671)['support'][0]==27;"
+            "assert share_guard(range(0,16,2),41,point_limit=2)['point_bound']==2;"
+            "print('KERNELS_OK')",
+            *[str(destination/('mcm-modeling-'+s)/'scripts') for s in
+              ('statistics','simulation','optimization','time-series')]],
+            cwd=temp,check=True,capture_output=True,text=True)
+        if kernel.stdout.strip()!='KERNELS_OK':
+            raise ValueError('Reference kernels unavailable after fresh installation')
         verifier = destination/'mcm-result-verifier'
         selection = subprocess.run([
             sys.executable, '-I', '-B', '-c',
@@ -278,7 +324,9 @@ def check_fresh_install():
             raise ValueError('Empty bilingual workspace did not report controlled missing evidence')
     return {'status': 'PASS', 'scope': 'TEMPORARY_FRESH_INSTALL_AND_READBACK',
             'modules': len(EXPECTED_SKILLS), 'precheck': initial['status'],
-            'identical_reinstall': 'REUSED', 'installed_cli_checks': 20,
+            'identical_reinstall': 'REUSED', 'installed_cli_checks': 23,
+            'independent_reading':'PASS',
+            'linked_obligations':'PASS', 'local_kernels':'PASS',
             'independent_method_review':'PASS',
             'bilingual_lookup':'PASS', 'boundary_examples':'PASS',
             'answer_anchors':'PASS', 'changed_paper':'REJECTED',

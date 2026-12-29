@@ -5,6 +5,8 @@ description: "为 MCM A、B、C 题比较数学规划与随机搜索，先定义
 
 # MCM 优化与不确定性决策
 
+每个固定名额等成本、整组可能失效时，可用[前缀和扫描与独立整数核验](references/protected-slots.md)。先确认失效组数和边际增益，再分开报告原案、承诺成本与允许重选的结果。
+
 遇到先决定、再看到需求、最后调整时，先查[单期损失和两阶段补救](references/stock-and-recourse.md)。不要把情景知情上界当成可以执行的收益，也不要把全局网络决策缩成各地独立订货。
 
 名额与需求不确定时，比较[统一预约上限和事后补救](../mcm-modeling-library/references/decision-kernels.md)。若有尺寸约束，按同页的布局核验函数查轮廓、朝向和间隙，再区别可行值与上界。

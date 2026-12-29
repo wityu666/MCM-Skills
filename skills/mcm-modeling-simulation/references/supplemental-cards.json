@@ -334,5 +334,113 @@
         "limitation": "MATLAB 本体未执行。兼容性核对见模型库 Octave 记录。"
       }
     }
+  },
+  {
+    "family": "simulation",
+    "id": "sim-station-chain",
+    "name": "多服务台排队与逐站稳定性",
+    "aliases": [
+      "Erlang C",
+      "串联服务台",
+      "共享队列",
+      "多服务台排队",
+      "tandem queues",
+      "multiserver queue"
+    ],
+    "kind": "method",
+    "purpose": "给定持续到达、各工序并行台数与单台服务率，比较平均逗留、等待及容量，识别首个失稳环节。",
+    "minimum_data": [
+      "公共时间单位、平均到达率、各站台数与单台速率、排队方式及下游能否阻塞上游。"
+    ],
+    "assumptions": [
+      "泊松到达、独立指数服务、每站访问一次、无限缓冲、稳定。独立排队用等概率随机分流，进入下一站时重新混合。"
+    ],
+    "mathematics": {
+      "notation": [
+        "各站台数 c，单台速率 μ，到达率 λ，a=λ/μ，ρ=a/c。"
+      ],
+      "core": [
+        "B₀=1，Bⱼ=aBⱼ₋₁/(j+aBⱼ₋₁)，等待概率 C=Bc/(1−ρ+ρBc)，平均等待 C/(cμ−λ)。"
+      ],
+      "objective_constraints": [
+        "总均值为各站等待加服务时间之和。单站 ρ≥1 则稳态均值不可用。独立分流等待为 ρ/(μ−λ/c)。"
+      ]
+    },
+    "baseline": "相同资源比较共享等待与独立等概率分流。",
+    "algorithm_steps": [
+      "检查服务台及出口逐站负荷。",
+      "遍历可行台数并明示扩建如何改变后续容量。",
+      "用同一到达序列和随机数配对检验其他排队规则。"
+    ],
+    "verification": [
+      {
+        "check": "稳态",
+        "method": "用小台数的平稳分布直接求等待概率。",
+        "expected": "与阻塞公式递推一致。"
+      },
+      {
+        "check": "边界",
+        "method": "令任一出口达到饱和。",
+        "expected": "即使其他站富余，平均逗留仍不可用。"
+      }
+    ],
+    "failure_modes": [
+      "把无限等待空间与下游会回堵的现场混同。",
+      "把吞吐峰值当作平均等待最短。"
+    ],
+    "fallback": [
+      "高峰、车型门槛、有限缓冲或上游阻塞改用逐事件模拟，逐车核进出与剩余。"
+    ],
+    "references": [
+      {
+        "title": "Carnegie Mellon, Introduction to queueing, Erlang C",
+        "url": "https://www.andrew.cmu.edu/course/18-847F/lectures/queueing_intro_2019.pdf#page=28",
+        "checked_at": "2026-12-29",
+        "evidence": "verified_primary",
+        "checked_scope": "单站多服务台的等待概率。串联需另证流量与离站过程。"
+      }
+    ],
+    "knowledge_level": "REFERENCE_IMPL_TESTED",
+    "python": {
+      "apis": [
+        "scripts/station_chain.py → station_chain"
+      ],
+      "dependencies": [
+        "Python 标准库"
+      ],
+      "implementation_notes": [
+        "总均值为各站等待加服务时间之和。单站 ρ≥1 则稳态均值不可用。独立分流等待为 ρ/(μ−λ/c)。",
+        "用小台数的平稳分布直接求等待概率。"
+      ]
+    },
+    "matlab": {
+      "apis": [
+        "scripts/station_chain.m → station_chain"
+      ],
+      "dependencies": [
+        "MATLAB 基础运算"
+      ],
+      "implementation_notes": [
+        "总均值为各站等待加服务时间之和。单站 ρ≥1 则稳态均值不可用。独立分流等待为 ρ/(μ−λ/c)。",
+        "用小台数的平稳分布直接求等待概率。"
+      ]
+    },
+    "reference_implementation": "scripts/station_chain.py",
+    "implementation_evidence": {
+      "python": {
+        "status": "PASS",
+        "scope": "Open, nonblocking M/M/c series with pooled or equally randomly split service and overload gates.",
+        "tests": 34,
+        "report": "tests/station_chain_evidence.json",
+        "tested_at": "2026-12-29",
+        "source_sha256": "511d6fb2815b3924a1d4f25edb31fa0a98cbb981b5db5d104a6a95ff2be8f981"
+      },
+      "matlab": {
+        "status": "STATIC_NOT_EXECUTED",
+        "path": "scripts/station_chain.m",
+        "source_sha256": "3c831c4863fb910fa43c8dd3a2126b47678139960463dae023150422084cff8d",
+        "limitation": "原生 MATLAB 执行未确认。GNU Octave 的兼容性检验单列。"
+      }
+    }
   }
 ]

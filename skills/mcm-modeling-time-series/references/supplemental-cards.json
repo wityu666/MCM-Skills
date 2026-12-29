@@ -154,7 +154,8 @@
       "core": [
         "D 从最后一个整周期均值、最多三季同相位偏差和同相位中位斜率出发。每步衰减因子为 0.8^(1/m)。",
         "P=(N+S+2D)/4。在验证路径比较 (1−w)S+wP。按最差留一折增益选 w。",
-        "另一路将结构候选 F 的偏差均值 d=mean|F−S| 限到 L，缩放系数 min(1,L/d)。d=0 则保持不变。"
+        "另一路将结构候选 F 的偏差均值 d=mean|F−S| 限到 L，缩放系数 min(1,L/d)。d=0 则保持不变。",
+        "年序列按近远窗口的方向一致性组合阻尼斜率。有界占比的保守候选另乘 g=1/(1+(s/L)²)。以末值为参照，平均位移最多为预算系数乘 L/2。"
       ],
       "objective_constraints": [
         "不得使用尚未发布的标签。延迟空档不计入评价损失，预测必须跨过该空档。",
@@ -182,7 +183,8 @@
     "failure_modes": [
       "用训练内拟合优度判定多步准确度。",
       "因为历史太短就断言候选比基准差。",
-      "将偏差预算宣称为未来误差带。"
+      "将偏差预算宣称为未来误差带。",
+      "政策突变无法由过去平滑外推。不同时间分母、供给上限和总量假设都要重算。全程预算不能限制末点增损。"
     ],
     "fallback": [
       "验证不足时分列基准和条件路径，记录行动翻转点。小时周期另查星期、班次和例外日。"
@@ -206,37 +208,43 @@
     "knowledge_level": "REFERENCE_IMPL_TESTED",
     "python": {
       "apis": [
-        "scripts/path_forecast.py → guard_path, bounded_path"
+        "scripts/path_forecast.py → guard_path, bounded_path",
+        "scripts/stable_paths.py → annual_path",
+        "scripts/share_guard.py → share_guard"
       ],
       "dependencies": [
         "Python 标准库"
       ],
       "implementation_notes": [
         "不得使用尚未发布的标签。延迟空档不计入评价损失，预测必须跨过该空档。",
-        "对每折截断前缀，独立计算五个固定权重的损失。"
+        "对每折截断前缀，独立计算五个固定权重的损失。",
+        "年度接口须先核连续年份与口径。原始量与占比拆开验证，动量冲突时慢趋势归零。占比收缩仅作单独比较。"
       ]
     },
     "matlab": {
       "apis": [
-        "scripts/guard_path.m → guard_path 和 scripts/bounded_path.m"
+        "scripts/guard_path.m → guard_path 和 scripts/bounded_path.m",
+        "scripts/annual_path.m → annual_path",
+        "scripts/share_guard.m → share_guard"
       ],
       "dependencies": [
         "MATLAB 基础运算"
       ],
       "implementation_notes": [
         "不得使用尚未发布的标签。延迟空档不计入评价损失，预测必须跨过该空档。",
-        "将基准自身、候选和独立数列作为真实值。"
+        "将基准自身、候选和独立数列作为真实值。",
+        "年度接口须先核连续年份与口径。原始量与占比拆开验证，动量冲突时慢趋势归零。占比收缩仅作单独比较。"
       ]
     },
     "reference_implementation": "scripts/path_forecast.py",
     "implementation_evidence": {
       "python": {
         "status": "PASS",
-        "scope": "Rolling disjoint complete paths, fixed publication gaps, seasonal alignment, adverse MAE bound, flat-tail and invalid input tests.",
+        "scope": "Rolling paths with publication gaps, robust annual slopes, limits under arbitrary targets, share shrinkage, invalid inputs and unit conversions.",
+        "tests": 144,
         "report": "tests/path_forecast_evidence.json",
-        "source_sha256": "43e02df98b4b1b504496ae739d24d79ad148a6e8ef24d494bf4b934ef1281f9d",
-        "tests": 25,
-        "tested_at": "2026-12-27"
+        "tested_at": "2026-12-29",
+        "source_sha256": "43e02df98b4b1b504496ae739d24d79ad148a6e8ef24d494bf4b934ef1281f9d"
       },
       "matlab": {
         "status": "STATIC_NOT_EXECUTED",
@@ -274,7 +282,9 @@
       "core": [
         "对目标相位取前面最近一个完整日或周的值，或取训练窗中同星期同小时的观测中位数。",
         "在不重叠的整条路径上计算验证损失。相对于日重复的优势去掉最有利一折后仍为正才切换。",
-        "另将最后观测相对于本时段中位数的偏差指数衰减，叠加目标时段中位数。最大值另在同起始时段且不重叠的完整历史块上估计。"
+        "另将最后观测相对于本时段中位数的偏差指数衰减，叠加目标时段中位数。最大值另在同起始时段且不重叠的完整历史块上估计。",
+        "完整连续小时路径按每折相对损失的负四次幂组合。恰好零损失时仅在零损失候选间均分。以相对昨日的平均位移限制全窗增损。",
+        "少量缺格时保留原钟表。以同刻三份中位数与一份均值混合为中心，组合水平与偏差的回归，并限制相对原路径的平均偏移。"
       ],
       "objective_constraints": [
         "Python 用 None 标缺，MATLAB 用 NaN。目标缺项整窗退出。缺少任何所需相位的供体时拒绝输出。",
@@ -303,7 +313,8 @@
       "去掉空行后仍按每24行重复。",
       "以补值为验证目标。",
       "只在周一比较昨天和上周便推广到全部日期。",
-      "逐步典型值的最大值可能低估真实峰值。按部署损失检查峰值、低估与缺报，不能把块分位数解释成未来保证。"
+      "逐步典型值的最大值可能低估真实峰值。按部署损失检查峰值、低估与缺报，不能把块分位数解释成未来保证。",
+      "峰值发生时刻有偏移时，逐时最优值的最大值会系统性低估整窗峰值。独立检查低估率与峰值误差。"
     ],
     "fallback": [
       "仅保留有完整供体的基准，按缺失机制重建网格。对例外日使用另行验证的情景。"
@@ -321,38 +332,45 @@
     "python": {
       "apis": [
         "scripts/calendar_paths.py → weekly_guard, phase_reversion",
-        "scripts/phase_bridge.py → phase_bridge"
+        "scripts/phase_bridge.py → phase_bridge",
+        "scripts/stable_paths.py → hourly_path, hourly_batch",
+        "scripts/gapped_hours.py → gapped_hours"
       ],
       "dependencies": [
-        "Python 标准库"
+        "Python 标准库",
+        "NumPy 用于 48 格路径"
       ],
       "implementation_notes": [
         "Python 用 None 标缺，MATLAB 用 NaN。目标缺项整窗退出。缺少任何所需相位的供体时拒绝输出。",
-        "使用严格的周序列。核每天与每周重复的误差，再扰动未使用日期。"
+        "使用严格的周序列。核每天与每周重复的误差，再扰动未使用日期。",
+        "48 格接口只适合已发布、等间距、无未来空档的前缀。少于四个完整回测窗口退回昨日，单独峰值留缺。"
       ]
     },
     "matlab": {
       "apis": [
         "scripts/weekly_guard.m → weekly_guard 和 scripts/phase_reversion.m",
-        "scripts/phase_bridge.m → phase_bridge"
+        "scripts/phase_bridge.m → phase_bridge",
+        "scripts/hourly_path.m → hourly_path",
+        "scripts/gapped_hours.m → gapped_hours"
       ],
       "dependencies": [
         "MATLAB 基础运算"
       ],
       "implementation_notes": [
         "Python 用 None 标缺，MATLAB 用 NaN。目标缺项整窗退出。缺少任何所需相位的供体时拒绝输出。",
-        "删除一个小时相位的历史数据或一个验证目标。"
+        "删除一个小时相位的历史数据或一个验证目标。",
+        "48 格接口只适合已发布、等间距、无未来空档的前缀。少于四个完整回测窗口退回昨日，单独峰值留缺。"
       ]
     },
     "reference_implementation": "scripts/calendar_paths.py",
     "implementation_evidence": {
       "python": {
         "status": "PASS",
-        "scope": "Phase alignment and gaps, calendar and anomaly paths, non-overlapping historical maxima, held-origin checks and bounds. No guarantee of actual coverage.",
+        "scope": "Complete and gapped clocks, calendar and anomaly paths, historical block peaks, 48 hourly slots, rolling prefix fits, deterministic tie ordering, validation loss and displacement limits.",
+        "tests": 140,
         "report": "tests/calendar_paths_evidence.json",
-        "source_sha256": "a03d01707a9244c40f6accd3622d004ac6590e233fd40f287f673ecaff10a903",
-        "tests": 36,
-        "tested_at": "2026-12-29"
+        "tested_at": "2026-12-29",
+        "source_sha256": "a03d01707a9244c40f6accd3622d004ac6590e233fd40f287f673ecaff10a903"
       },
       "matlab": {
         "status": "STATIC_NOT_EXECUTED",

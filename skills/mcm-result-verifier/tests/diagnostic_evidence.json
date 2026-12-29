@@ -1,7 +1,7 @@
 {
   "status": "PASS",
   "scope": "Forecast matching and stability, comparison clocks, event denominators, rolling labels, result bindings and bilingual reporting checks. Diagnostic only.",
-  "release": "1.4.0",
+  "release": "1.5.0",
   "tests": 227,
   "entrypoint": "python3 -B -m pytest -q --import-mode=importlib -p no:cacheprovider skills/mcm-result-verifier/tests",
   "execution_context": "This repository. Outcome counted from generated JUnit XML.",
@@ -87,7 +87,7 @@
       "sha256": "2fb395c680489acb54a98c3c9f8d68837ad9a90bcda5ec8315f2456f78f3972a"
     }
   ],
-  "previous_report_sha256": "24dc709cee5aef03e539c7d332bfe2e2c0319d37e7577173a8466c8bea50922f",
+  "previous_report_sha256": "86ec6ffe6bb1eab2c8f0cec4f19564b489afc9d5d76cf1dbc3ffc13bc470524c",
   "matlab_status": "NOT_EXECUTED",
   "real_case_reproduced": false
 }

@@ -1,0 +1,1 @@
+Eight independent draws from four equally likely colors. What is the probability that at least two draws have the same color?

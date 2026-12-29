@@ -1,8 +1,8 @@
 {
   "status": "PASS",
-  "scope": "Phase alignment and gaps, calendar and anomaly paths, non-overlapping historical maxima, held-origin checks and bounds. No guarantee of actual coverage.",
-  "tests": 36,
-  "entrypoint": "python3 -B -m pytest -q -p no:cacheprovider --import-mode=importlib skills/mcm-modeling-time-series/tests/test_calendar_paths.py skills/mcm-modeling-time-series/tests/test_phase_bridge.py",
+  "scope": "Complete and gapped clocks, calendar and anomaly paths, historical block peaks, 48 hourly slots, rolling prefix fits, deterministic tie ordering, validation loss and displacement limits.",
+  "tests": 140,
+  "entrypoint": "python3 -B -m pytest -q -p no:cacheprovider --import-mode=importlib skills/mcm-modeling-time-series/tests/test_calendar_paths.py skills/mcm-modeling-time-series/tests/test_phase_bridge.py skills/mcm-modeling-time-series/tests/test_stable_paths.py skills/mcm-modeling-time-series/tests/test_gapped_hours.py",
   "test_date": "2026-12-29",
   "runtime": {
     "python": "3.13.5",
@@ -17,6 +17,14 @@
     {
       "path": "scripts/phase_bridge.py",
       "sha256": "49c3db1fead01471ef6005face42ca92864ff26f30463e2dcfe309e5c903be5b"
+    },
+    {
+      "path": "scripts/stable_paths.py",
+      "sha256": "6c37353d4672ab5d5f4cae926df6e0096a7f083cc76fa49101b82d0f5129c643"
+    },
+    {
+      "path": "scripts/gapped_hours.py",
+      "sha256": "8119bdadcab30e3d7de9cff9dada958742f8ade059bdb59ecef577afdc409822"
     }
   ],
   "test_files": [
@@ -27,6 +35,14 @@
     {
       "path": "tests/test_phase_bridge.py",
       "sha256": "ad708e66aa517cff5fa609f4bca671b395fae98c1c080d1296ce86f1d8e5085c"
+    },
+    {
+      "path": "tests/test_stable_paths.py",
+      "sha256": "84853b5c4e762b2236826521d477ffe24f99fd30900ea25bb3ddbf9d5309faaf"
+    },
+    {
+      "path": "tests/test_gapped_hours.py",
+      "sha256": "76ebab768c88eff8bb43f5b57cd72676a3121faee4f0c8163529cd5bbe51f517"
     }
   ],
   "matlab_status": "NOT_EXECUTED",

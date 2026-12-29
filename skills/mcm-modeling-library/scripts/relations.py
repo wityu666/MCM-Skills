@@ -9,6 +9,11 @@ import re
 # Each row describes a task's mathematical signature. Different rows may
 # lead to the same topic. Keep negative and competing interpretations in tests.
 SIGNATURES = (
+    ('normal-impact',r'惯量|inertia',r'铰轴|铰链|固定轴|自由平移|axis|pivot|hinged',
+        r'法向|frictionless|normal',r'相对.{0,5}速|恢复系数|restitution|separation speed'),
+    ('surface-recession',r'侵蚀|衬层|衬片|涂层|冲刷|磨损|erosion|lining',
+        r'剪切应力|切向应力|切应力|shear stress',r'厚度|thickness|毫米|wear',
+        r'临界|不超过|超过|threshold|exceeds?'),
     # Discrete objects, graphs, and consecutive choices.
     (
         'one-to-one',
@@ -363,7 +368,7 @@ def relations(text):
 def pinned(text):
     return bool(
         re.search(
-            r'固定轴|固定支点|铰接|绕.{0,5}支点|固定转轴|'
+            r'固定轴|固定支点|铰轴|铰链|转轴|铰接|绕.{0,5}支点|固定转轴|'
             r'\b(?:hinged|pivoted|fixed (?:pin|pivot)|pinned (?:at|to|rod|bar)|fixed axis)\b',
             text,
             re.I,

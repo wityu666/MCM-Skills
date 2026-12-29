@@ -14,6 +14,8 @@ from query_models import validate_cards, unique_object, reject_constant, nonfini
 from match_tasks import task_routes, dependency_plan, task_id, brief
 from task_scope import inventory
 from workplan import draft
+from obligations import review
+from math_evidence import RULE_DIGEST
 
 _META = {'id', 'problem_id', 'title', 'language', 'contest', 'problem', 'year'}
 _TASK = {
@@ -105,7 +107,7 @@ def standalone(obj, *, related=False, local_model=None, breakdown=False, compare
         item = task_routes(t, index, cards, parents) if parents and key not in coupled else initial[key]
         item['source'] = inventory(t['request'])
         if breakdown:
-            item['draft_work'] = draft(item['source'])
+            item['draft_work'] = review(draft(item['source']), item['source'], t, item, cards, index, task_routes)
         item['depends_on'] = graph[key]
         item['affected_if_changed'] = [k for k in tasks if k != key and key in ancestors[k]]
         if key in coupled:
@@ -123,6 +125,7 @@ def standalone(obj, *, related=False, local_model=None, breakdown=False, compare
         background_scope='Retained for manual reconciliation. No method facts inferred.',
         catalog_sha256=hashlib.sha256(source).hexdigest(),
         task_routes_sha256=hashlib.sha256((folder / 'task-routes.json').read_bytes()).hexdigest(),
+        method_relations_sha256=RULE_DIGEST,
         coupled_tasks=loops,
         tasks=product,
     )

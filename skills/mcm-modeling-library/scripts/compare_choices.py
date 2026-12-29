@@ -11,6 +11,7 @@ import hashlib
 
 from query_models import unique_object, reject_constant, version_conflict, route_index
 from task_scope import history_only
+from math_evidence import EXTRA, VETO
 
 KEYS = {'task_id', 'target', 'relation', 'method', 'source', 'baseline', 'disproof'}
 
@@ -90,6 +91,9 @@ def compare(report, cards, choices):
                     if m['card'] == cid and m.get('role') not in ('diagnostic', 'contrast', 'relaxation')
                 ]
                 invariant = set.intersection(*instances) if instances else set()
+                invariant.update(EXTRA.get(cid, ()))
+                if cid in ('sim-station-chain', 'stat-all-distinct') and VETO[cid].search(row['request']):
+                    denied.append('原问的抽样或排队机制与该模型不相容。')
                 if cid == 'mech-normal-impact' and declared.get('pivot_impact'):
                     invariant = (invariant - {'free_impact'}) | {'pivot_impact'}
                 if cid in (

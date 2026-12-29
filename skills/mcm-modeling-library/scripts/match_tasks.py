@@ -15,6 +15,7 @@ import sys
 from task_scope import banned_cards, coverage, history_only, inventory, split_notes, writing, writing_only
 from evidence_review import review_evidence, relation_checks, conditional_projection, fixed_work_checks
 from target_mode import target_mode
+from math_evidence import match_basis, RULE_DIGEST, EXTRA, VETO
 
 from query_models import (contains_phrase, forward_numeric, intent_signals, knowledge_gaps, match_routes, named_cards, narrow_context, pinned, reject_constant, route_index, search,
                           unique_object, validate_cards, version_conflict)
@@ -360,6 +361,9 @@ def task_routes(task, index, cards, upstream=()):
     communication = kind in ('communication', 'mixed') or bool(
         COMMUNICATION.search(request) or COMMUNICATION.search(deliverable) or
         writing(request) or writing(deliverable) or intent['writing'])
+    if intent['work']=='reuse' and kind not in ('mixed','communication') and (
+            intent.get('discrepancy_check') or (not COMMUNICATION.search(request) and not writing(request))):
+        communication=False
     outputs = task.get('output_types', [])
     available = route_index()['outputs']
     if (not isinstance(outputs, list) or any(not isinstance(s,str) or s not in available for s in outputs)
@@ -483,6 +487,12 @@ def task_routes(task, index, cards, upstream=()):
     if kind == 'communication' or (not kind and communication and matches):
         # No model should be assigned to a communication artifact by accident.
         matches = []
+    if not original_kind and communication and not split and re.search(
+            r'\b(?:develop|construct|build|make) (?:an? |the )?(?:\w+ )?model (?:to|that|for)\b|'
+            r'(?:建立|构建).{0,12}模型(?:来|以|并|，|用于)',request,re.I):
+        note='题面同时要求建模和文稿。按原句拆开数学交付与面向读者的材料并分别核对。'
+        split.append(note)
+        gaps.append(note)
     no_model=intent['work']in ('writing','reuse','insufficient') and not outputs and kind!='mixed'
     if intent['work']=='reuse' and outputs and kind!='mixed':
         gaps.append('原文像是在复核已有结论，但声明了数学输出。核对是否另有新关系要估，已有结果不因类型标注就自动重算。')
@@ -675,11 +685,15 @@ def task_routes(task, index, cards, upstream=()):
             if card['id'] == 'opt-lp' and facts.get('integer_decisions') is True:
                 role = 'relaxation'
             required = list(method['requires'])
+            if role in ('candidate','baseline'):
+                # A known false prerequisite also vetoes more general routes.
+                required.extend(k for k in EXTRA.get(card['id'], ())
+                                if facts.get(k) is False and k not in required)
             if rule['id']=='normal-impact' and (pinned(text) or facts.get('pivot_impact')):
                 required=['pivot_impact','impact_inputs']
                 if facts.get('free_impact'):
                     gaps.append('固定轴文字与自由靶体标注明显冲突。先拆清两个受力条件。')
-            if card['id']=='disc-knapsack' and 'item-selection'in topics:
+            if card['id']=='disc-knapsack' and 'item-selection'in topics and 'one_resource' not in required:
                 required.append('one_resource')
             if card['id']=='disc-flow' and 'bottleneck-flow'in topics:
                 required.append('divisible_or_integral')
@@ -734,7 +748,14 @@ def task_routes(task, index, cards, upstream=()):
                 role='support_only'
             if (card['id'] in {'sim-mm1','sim-finite-capacity'} and 'operations-rule' in topics
                     and not (facts.get('markov_queue') and facts.get('single_server'))):
-                role='contrast'
+                # A finite M/M/c/K queue can have several parallel servers.
+                finite_service = (card['id']=='sim-finite-capacity'
+                    and re.search(r'poisson|泊松',request,re.I)
+                    and re.search(r'exponential|指数分布',request,re.I)
+                    and re.search(r'\b(?:full|block|turn\w* away|lost|reject\w*)\b|满员|拒绝|阻塞',request,re.I)
+                    and not re.search(r'batch service|批量服务|priority|优先级',request,re.I))
+                if not finite_service:
+                    role='contrast'
             if card['id'] == 'mech-heat-diffusion-cn' and missing_mechanisms:
                 role = 'contrast'
             if rule['id'] == 'space-time-spread' and missing_mechanisms:
@@ -764,6 +785,12 @@ def task_routes(task, index, cards, upstream=()):
             if role not in ('contrast', 'relaxation', 'diagnostic'):
                 required.extend(sorted(task_requirements.get(card['id'],set()).difference(required)))
             option=route_card(card, required, facts, role, labels)
+            if card['id'] in ('stat-all-distinct', 'sim-station-chain') and VETO[card['id']].search(text):
+                reason = ('抽样不放回或安排不重复，需要另核是否存在随机占位。'
+                          if card['id']=='stat-all-distinct' else
+                          '出现拒绝、离开或有限等待空间，稳态无阻塞链只可作假设对照。')
+                option['failed'].append(reason)
+                option['disposition']='REJECTED'
             if rule['id']=='normal-impact' and pinned(text) and facts.get('free_impact'):
                 option['failed'].append('支承条件冲突')
                 option['disposition']='REJECTED'
@@ -888,10 +915,12 @@ def task_routes(task, index, cards, upstream=()):
                         if method['disposition'] != 'REJECTED':
                             method['disposition']='CONDITIONAL'
             compare = comparison_order(propagation)
+    if 'programme-impact' in topics and facts.get('identification') is not True:
+        gaps.append('效果归因未确认。把按分派的增量写为情景输入，保留零效应和有害情景，列最早能取得真值和据此行动的时间。')
     if 'intervention' in topics and not (facts.get('identification') and facts.get('intervention_timing')):
         # Lack of attribution cannot preclude a conditional decision model.
         # Retain independent planning/constraint tasks and their own gates.
-        compare = [r for r in compare if r['card_id']=='inverse-identifiability' or
+        compare = [r for r in compare if r['card_id'] in ('inverse-identifiability','stat-benefit-account') or
                    index[r['card_id']]['family'] in ('optimization','discrete','control','mechanisms') or
                    (r['topic'] in ('operations-rule','traffic','queues') and
                     set(outputs) & {'service_counterfactual','operating_performance','capacity_and_wait'})]
@@ -1007,6 +1036,7 @@ def task_routes(task, index, cards, upstream=()):
         prefer={
             'scheduled-flow':'disc-time-expanded-flow','one-to-one':'disc-matching',
             'signed-source':'disc-bellman-ford','fixed-layout':'opt-packing-witness',
+            'competing-outcomes':'stat-competing-incidence',
             'smooth-interpolant':'num-spline','varying-coefficients':'stat-mixed-effects',
             'widest-relation':'eval-fuzzy-relation-closure','discovery':'mech-weak-sindy',
             'latent-process':'ml-hmm','coupled-history':'ts-var','long-equilibrium':'ts-vecm',
@@ -1066,7 +1096,7 @@ def task_routes(task, index, cards, upstream=()):
               'INSUFFICIENT' if no_model and forecast=='INSUFFICIENT'else
               'CANDIDATES' if compare else 'MANUAL_REVIEW')
     mode,basis=target_mode(request,decision,forecast,topics)
-    return {'task_id': task_id(task), 'kind': original_kind or ('communication_review' if communication else 'unspecified'),
+    row = {'task_id': task_id(task), 'kind': original_kind or ('communication_review' if communication else 'unspecified'),
             'forecast_mode':mode,'mode_basis':basis,
             'work_review':decision,'forecast_review':forecast,'forecast_assessment':evidence,
             'conditional_projection':projection,
@@ -1078,6 +1108,13 @@ def task_routes(task, index, cards, upstream=()):
             'acceptance': task.get('acceptance'), 'source_anchor': task.get('source_anchor'),
             'dependencies': task.get('dependencies', []), 'declared_facts': task.get('method_facts', {}),
             'communication_output': communication, 'mentions': mentions, 'routes': routes, 'gaps': gaps}
+    if not no_model and not upstream and not intent['explicit_gap']:
+        match_basis(row, task.get('request') or '', index, facts, route_index(), route_card, history_only)
+        if row.get('math_evidence'):
+            observed = {x['card_id'] for x in row['math_evidence'] if x.get('support',{}).get('scope')=='conjunction'}
+            row['forecast_mode'], row['mode_basis'] = target_mode(
+                request, row['work_review'], forecast, topics, relations=observed)
+    return row
 
 
 def review_project(root):
@@ -1210,6 +1247,7 @@ def review_project(root):
             or any(row['gaps'] for row in output) else 'CANDIDATES_ONLY',
             'scope':SCOPE, 'contest':'MCM', 'year':context['year'], 'problem':context.get('problem'),
             'context_sha256':context_hash, 'problem_sha256':fingerprint, 'catalog_sha256':catalog_hash,
+            'method_relations_sha256':RULE_DIGEST,
             'task_routes_sha256':hashlib.sha256((LIBRARY/'assets/task-routes.json').read_bytes()).hexdigest(),
             'model':model_info, 'coupled_tasks':groups, 'unresolved':problem.get('unresolved',[]),
             'coverage':alignment,
@@ -1304,6 +1342,13 @@ def brief(report):
             options = [m['name'] + ('（待核）' if m['disposition']=='CONDITIONAL' else '')
                        for m in row['comparison_order'][:3]]
             lines.append('可先比较 ' + '、'.join(options) + '。前提和对照见下文。')
+        for item in row.get('math_evidence', []):
+            if item.get('support',{}).get('scope')=='conditional alternative only':
+                support=item['support']
+                lines.append('只找到部分关系　%d / %d 组线索。另查最低输入和缺失条件。' % (support['confirmed_groups'],support['required_groups']))
+            lines.append('关系依据　'+item['card_id']+'　'+'、'.join('“'+v['text']+'”'for v in item['fragments']))
+            lines.append('用于核对的关系　'+item['relation'])
+            lines.append('首个检查　'+item['countercheck'])
         seen = set()
         for route in row['routes']:
             lines.append('')

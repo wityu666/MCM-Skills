@@ -5,6 +5,8 @@ description: "为 MCM A、B、C 题依据响应域、抽样结构与估计目标
 
 # MCM 统计模型与推断
 
+先辨别[全体互异、一次误报与报告后赔率](references/distinct-and-report.md)各自的分母。涉及资助、录取或新项目效果时，先看[人群与条件增量](references/programme.md)，明确哪些数仅为假设。
+
 固定分数转成有限名额行动时，按[阈值与超额审查](references/cutoff-rule.md)核误报和漏报。新批核验不能重选阈值或事后截掉超限对象。
 
 先检查[分母、分层、未决结果与风险集](references/denominators.md)。从样本描述推到目标总体必须有抽样与跟踪依据。对已知构成下缺失的二元标签，先给无假设上下界。

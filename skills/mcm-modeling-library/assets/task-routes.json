@@ -187,7 +187,15 @@
     "pivot_impact": "靶体初始静止且绕固定轴转动，轴上支承不施加冲击力矩，已知轴惯量和垂直力臂",
     "mode_operator": "已给相容质量、刚度或经质量归一的振动算子，阻尼和约束已核",
     "neighbor_metric": "只按允许的特征定义距离，尺度、近邻数、边界同距和权重有依据",
-    "calibration_groups": "区间和端点预先定义，每个分箱的真实样本数与成功数已核实"
+    "calibration_groups": "区间和端点预先定义，每个分箱的真实样本数与成功数已核实",
+    "iid_categories": "同分布独立抽取的联合类别分布、有效分辨率与总体规模均可说明",
+    "report_process": "同一门槛下的异源误报、同源检出与比较抽样口径可以对齐",
+    "open_stages": "逐站台数、服务率和分流规则可核，稳态无阻塞串联假设可辩护",
+    "assigned_effect": "效果是给定或有证据支持的按分派增量，计量窗口一致且不可重复计算",
+    "programme_cost": "资源投入、共同开支、目标人群与结果分母有记录",
+    "equal_margins": "名额等价等成本，非负边际收益可加，同人后续批次的边际收益不递增",
+    "single_outage": "每单位只属于一组，恰好考察最多一组整体失效，事后不能重选",
+    "unique_link": "有可核的记录键、版本、取值口径与未匹配原因"
   },
   "routes": [
     {
@@ -912,7 +920,10 @@
         "shear stress",
         "critical shear",
         "临界剪应力",
-        "剪切应力"
+        "剪切应力",
+        "wall stress",
+        "壁面应力",
+        "excess stress"
       ],
       "context_any": [
         "waves",
@@ -935,7 +946,11 @@
         "scour",
         "wear depth",
         "退蚀",
-        "冲蚀"
+        "冲蚀",
+        "wear through",
+        "lining",
+        "磨穿",
+        "减薄"
       ],
       "baseline": "先算临界以下无退蚀与恒定应力的贯穿时刻，再逐段累计失效。",
       "methods": [
@@ -13417,6 +13432,408 @@
       "additional_conditions": [
         "initial_law"
       ]
+    },
+    {
+      "id": "cohort-distinct",
+      "pattern_ids": [
+        "P09",
+        "P10"
+      ],
+      "signals": [
+        "all distinct",
+        "no two",
+        "all different",
+        "each one is unique",
+        "are unique",
+        "is different",
+        "any two share",
+        "birthday problem",
+        "coincidence among",
+        "no repeats",
+        "all unique",
+        "全体不同",
+        "都不同",
+        "互异",
+        "无人重复",
+        "没有两个",
+        "至少一对",
+        "无重复",
+        "互不相同",
+        "无人同色"
+      ],
+      "context_any": [
+        "probability",
+        "chance",
+        "likely",
+        "how often",
+        "among",
+        "independent draws",
+        "each subject",
+        "every human",
+        "ever lived",
+        "sampled",
+        "sample",
+        "随机",
+        "群体",
+        "全组",
+        "概率",
+        "几率",
+        "机会",
+        "抽取",
+        "抽样",
+        "同色"
+      ],
+      "methods": [
+        {
+          "card": "stat-all-distinct",
+          "requires": [
+            "iid_categories"
+          ]
+        }
+      ],
+      "baseline": "从总体大小与判别尺度得到无序对数。先试少量均匀类别，另给不要求独立的并集界。",
+      "check": "核单个、任意一对和至少一对三个事件。更换分辨率后，检查二阶矩相同、三阶矩不同的反例。",
+      "fallback": "缺共同分布时给概率界或条件情景。不得按物理特征数量直接声称现实全异。",
+      "unless": [
+        "different from",
+        "all different costs",
+        "each is different from",
+        "no two adjacent",
+        "no two jobs",
+        "no two tasks",
+        "no two teams",
+        "各不相同的权重",
+        "分配给不同",
+        "不得重复分配"
+      ]
+    },
+    {
+      "id": "positive-report",
+      "pattern_ids": [
+        "P09",
+        "P10"
+      ],
+      "signals": [
+        "misidentification",
+        "false identification",
+        "wrong identification",
+        "false positive",
+        "falsely flag",
+        "flagged item",
+        "wrong given",
+        "误认",
+        "误报赔率",
+        "误判赔率",
+        "误判率",
+        "误识别",
+        "报警后",
+        "阳性后"
+      ],
+      "context_any": [
+        "odds",
+        "conditional probability",
+        "positive report",
+        "prior probability",
+        "prior odds",
+        "given a positive",
+        "prevalence",
+        "odds ratio",
+        "reporting threshold",
+        "赔率",
+        "先验",
+        "实际完好",
+        "条件概率",
+        "已报警",
+        "已判定",
+        "后验"
+      ],
+      "methods": [
+        {
+          "card": "stat-report-odds",
+          "requires": [
+            "report_process",
+            "denominator"
+          ]
+        }
+      ],
+      "baseline": "在同样阈值、同样人群、同一比较次数下画真值与报告的交叉表。",
+      "check": "分开特征相同、异源误报、阳性后的错误率和重复搜索。未知先验时改变基率检查结果是否翻转。",
+      "fallback": "缺少程序误差或阳性数时标注不可识别，给条件概率或界。"
+    },
+    {
+      "id": "service-series",
+      "pattern_ids": [
+        "P09",
+        "P04"
+      ],
+      "signals": [
+        "tollbooth",
+        "tollbooths",
+        "toll booth",
+        "toll booths",
+        "parallel servers",
+        "parallel inspectors",
+        "tandem queues",
+        "service desks",
+        "service desk",
+        "payment counters",
+        "service windows",
+        "service channels",
+        "parallel queues",
+        "parallel counters",
+        "service stations",
+        "checkouts",
+        "并行服务台",
+        "收费亭",
+        "并行柜台",
+        "多服务台",
+        "服务窗口",
+        "串联排队",
+        "分流排队",
+        "安检口",
+        "收银台"
+      ],
+      "context_any": [
+        "waiting",
+        "delay",
+        "arrivals",
+        "queue",
+        "queues",
+        "integer count",
+        "per incoming",
+        "optimal number",
+        "how many",
+        "service rate",
+        "throughput",
+        "stationary",
+        "sojourn",
+        "clearance",
+        "one per",
+        "stability",
+        "number of",
+        "time spent",
+        "等待",
+        "每条",
+        "一对一",
+        "一台",
+        "排队",
+        "开几个",
+        "多少",
+        "吞吐",
+        "延误",
+        "到达",
+        "停留",
+        "逗留",
+        "稳定",
+        "通行时间",
+        "时间最短",
+        "最优数量"
+      ],
+      "methods": [
+        {
+          "card": "sim-station-chain",
+          "requires": [
+            "markov_queue",
+            "open_stages"
+          ]
+        },
+        {
+          "card": "sim-events",
+          "requires": []
+        }
+      ],
+      "baseline": "固定每阶段台数和可达性。分别试共用一列与随机等分，比较容量和全程时间。",
+      "check": "逐站核负荷。阻塞、合流或高峰导致稳态失真时，按同一批到达回放，记录未离场者。",
+      "fallback": "无出口代价时只报扩建代价的切换点或敏感区。用反例区分仅比较一个扩建与同时胜过全部备选。"
+    },
+    {
+      "id": "programme-impact",
+      "pattern_ids": [
+        "P08",
+        "P10"
+      ],
+      "signals": [
+        "return on investment",
+        "return-on-investment",
+        "charitable return",
+        "social return",
+        "benefit per dollar",
+        "additional pupils",
+        "incremental beneficiaries",
+        "number of additional",
+        "公益回报",
+        "公益投资回报",
+        "每百万",
+        "每万元",
+        "新增受益",
+        "多让多少",
+        "增量回报"
+      ],
+      "context_any": [
+        "charity",
+        "charitable",
+        "donation",
+        "philanthropic",
+        "grant",
+        "scholarship",
+        "students",
+        "pupils",
+        "beneficiaries",
+        "per million",
+        "per dollar",
+        "philanthropy",
+        "慈善",
+        "捐赠",
+        "项目",
+        "返校",
+        "资助",
+        "教育",
+        "新增",
+        "受益人",
+        "学生",
+        "拨款"
+      ],
+      "methods": [
+        {
+          "card": "stat-benefit-account",
+          "requires": [
+            "assigned_effect",
+            "programme_cost"
+          ]
+        },
+        {
+          "card": "inverse-identifiability",
+          "requires": [],
+          "role": "diagnostic"
+        }
+      ],
+      "baseline": "以未新增效果作对照。给出对象、观察窗、单位成本和逐年约束，报告资金冲突的处理。",
+      "check": "先判可识别性，再列效应为零、有害与减弱的情景。划清首次可见数据和首次能修订的行动日期。",
+      "fallback": "缺效果依据时给条件核算、收支与补证设计，不把名次解释为投入产生的增益。"
+    },
+    {
+      "id": "one-group-loss",
+      "pattern_ids": [
+        "P03",
+        "P11"
+      ],
+      "signals": [
+        "any one group",
+        "any one region",
+        "one entire group",
+        "largest group fails",
+        "one whole group",
+        "any single group",
+        "a single region",
+        "one cluster",
+        "one region fails",
+        "any one district",
+        "整组失效",
+        "单组失效",
+        "任一地区",
+        "任一组",
+        "任一州",
+        "一个地区失效",
+        "单个区域"
+      ],
+      "context_any": [
+        "fail",
+        "lost",
+        "outage",
+        "loss",
+        "fails",
+        "disappears",
+        "retain",
+        "surviv",
+        "损失",
+        "丧失",
+        "失效",
+        "损坏",
+        "停摆",
+        "中断",
+        "保留",
+        "瘫痪"
+      ],
+      "methods": [
+        {
+          "card": "opt-protected-slots",
+          "requires": [
+            "integer_decisions",
+            "equal_margins",
+            "single_outage"
+          ]
+        },
+        {
+          "card": "opt-robust",
+          "requires": [
+            "uncertainty_set"
+          ]
+        }
+      ],
+      "baseline": "先算同样名额下常态收益最大值，再损失贡献最大的一组。",
+      "check": "用小规模子集穷举或独立整数规划核对最坏保留及常态机会成本，另查换入、换出和移交量。",
+      "fallback": "成本不等、多组耦合或最低批次存在时转完整约束模型。"
+    },
+    {
+      "id": "linked-subset",
+      "pattern_ids": [
+        "P08",
+        "P10"
+      ],
+      "signals": [
+        "defendable subset",
+        "defensible subset",
+        "linked records",
+        "link the records",
+        "match the records",
+        "join the files",
+        "merge both",
+        "join two",
+        "crosswalk",
+        "关联两张",
+        "合并两份",
+        "匹配两个",
+        "有依据的子集",
+        "关联两份",
+        "连接两表",
+        "按编号匹配"
+      ],
+      "context_any": [
+        "data sets",
+        "datasets",
+        "data files",
+        "identifiers",
+        "keys",
+        "records",
+        "tables",
+        "roster",
+        "rows",
+        "spreadsheets",
+        "records from",
+        "sources",
+        "数据集",
+        "表格",
+        "数据表",
+        "记录",
+        "来源",
+        "标识",
+        "字段",
+        "编号",
+        "清单"
+      ],
+      "methods": [
+        {
+          "card": "stat-empirical-summary",
+          "requires": [],
+          "role": "baseline"
+        }
+      ],
+      "baseline": "回读每个原件，列出实际字段、观测行、键、缺失标记和版本。",
+      "check": "先核一对多、总分机构、名称变更及口径冲突，列连接前后人数、重复数和失配原因。变量选择菜单不算观测。",
+      "fallback": "没有可靠键时只报两份边际分布和待核连接，不按相似名称合并。",
+      "additional_conditions": [
+        "unique_link"
+      ]
     }
   ],
   "gaps": [
@@ -13620,7 +14037,10 @@
         "shear stress",
         "critical shear",
         "临界剪应力",
-        "剪切应力"
+        "剪切应力",
+        "wall stress",
+        "壁面应力",
+        "excess stress"
       ],
       "context_any": [
         "waves",
@@ -13643,7 +14063,11 @@
         "scour",
         "wear depth",
         "退蚀",
-        "冲蚀"
+        "冲蚀",
+        "wear through",
+        "lining",
+        "磨穿",
+        "减薄"
       ],
       "note": "仅表示经标定的表面退蚀。波浪和水沙比例改变材料强度与形状时须另建关系，缺失时不能报最佳配比。",
       "route": "surface-recession"
@@ -14218,6 +14642,24 @@
     ],
     "switched_path": [
       "switching-state"
+    ],
+    "population_distinctness": [
+      "cohort-distinct"
+    ],
+    "report_error_odds": [
+      "positive-report"
+    ],
+    "station_delay": [
+      "service-series"
+    ],
+    "conditional_program_return": [
+      "programme-impact"
+    ],
+    "protected_allocation": [
+      "one-group-loss"
+    ],
+    "linked_source_audit": [
+      "linked-subset"
     ]
   }
 }

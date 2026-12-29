@@ -5,9 +5,13 @@ description: "根据 MCM A、B、C 题的结构与数据匹配 baseline 和候�
 
 # MCM 方法匹配
 
+默认运行[独立判断与原序核对](../mcm-modeling-library/references/independent-routing.md)的两遍流程。需要批量核查时，先用数学目录保存读题判断，再用 reconcile.py 检查缺项、顺序差异与禁用条件。不要把两路结论混成一个得分。
+
+遇到每个人与所有人对、排队系统的共用与独占、条件增量与历史表现混淆时，参阅[三类错配反例](../mcm-modeling-library/references/study-failures.md)。以当前问题所求量为先，不能仅因背景相似而采用。
+
 若独立选定的方法未出现在主候选中，使用[提名与复核](../mcm-modeling-library/references/compare-choices.md)对照原题、主要关系、必需条件与首个反例。只在有用时运行工具。写清保留与淘汰理由，原始排名不回填。
 
-先从原文写下**交付对象、范围和首个可验关系**，再看卡片。候选须直接产出题目要的量，能够给同一量的简单方法单列为基准。仅能求解中间式、做诊断或补全输入的卡不排进主方法。独立推导后可用[双语查找](../mcm-modeling-library/references/retrieval.md)补漏，逐项核被排除的前提。没有合适主卡时写出缺失关系，保留自行推导的路线。拒绝无证据的外推时仍解其余目标。
+先从原文写下**交付对象、范围和首个可验关系**，再看卡片。对照[实际触发的原文、受限分支与待核条件](../mcm-modeling-library/references/relation-evidence.md)，不要让主题相近的词替代目标量。候选须直接产出题目要的量，能够给同一量的简单方法单列为基准。仅能求解中间式、做诊断或补全输入的卡不排进主方法。独立推导后可用[双语查找](../mcm-modeling-library/references/retrieval.md)补漏，逐项核被排除的前提。没有合适主卡时写出缺失关系，保留自行推导的路线。拒绝无证据的外推时仍解其余目标。
 
 直接处理原题时，先按[原文到方案](../mcm-problem-analyst/references/reasoned-intake.md)独立推导。逐问明确要不要新建模、可算部分、主关系、验证和反例。区分无需预测、证据够用、分支待定与证据不足，写出理由。能从给定数字解出的量直接算出。脚本提供线索，漏检或误配时以题意和数学复核为准。
 

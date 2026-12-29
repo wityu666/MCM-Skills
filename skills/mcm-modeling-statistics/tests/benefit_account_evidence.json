@@ -1,0 +1,26 @@
+{
+  "status": "PASS",
+  "scope": "Costs, assignment denominators, signed risk differences and real-valued conditional gains. Does not fit effects.",
+  "tests": 14,
+  "entrypoint": "python3 -B -m pytest -q -p no:cacheprovider --import-mode=importlib skills/mcm-modeling-statistics/tests/test_benefit_account.py",
+  "test_date": "2026-12-29",
+  "runtime": {
+    "python": "3.13.5",
+    "numpy": "2.1.3",
+    "scipy": "1.15.3"
+  },
+  "source_files": [
+    {
+      "path": "scripts/benefit_account.py",
+      "sha256": "b6667a05f8daea6585a6c60bb4ad2100ba5684f15e86173198b51e6d083a4d67"
+    }
+  ],
+  "test_files": [
+    {
+      "path": "tests/test_benefit_account.py",
+      "sha256": "1c46aad96565a5fe2d42117053594bff38c1843fdbb167d527aee711d28aff70"
+    }
+  ],
+  "matlab_status": "NOT_EXECUTED",
+  "real_case_reproduced": false
+}

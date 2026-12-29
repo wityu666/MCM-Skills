@@ -5,6 +5,10 @@ description: 对 MCM A、B、C 题的冻结 Python 或 MATLAB 结果做风险定
 
 # MCM 结果复核
 
+对每个提前期比较原基准。额外核全窗、峰值、末点、删一地区与单一对象是否受损。无可评分样本写 N/A。条件分组可看[投入和重选](../mcm-modeling-optimization/references/protected-slots.md)。
+
+[小时与年度候选](../mcm-modeling-time-series/references/stable-paths.md)只读取起点前缀。核每折目标已经成熟，检查同相位、单位和首个可用时刻。将峰值、末点、全程与未发布原因分别回算。
+
 对重复发出的预测，按[已计划的完整日历](references/path-audit.md)核对未发、未评分和已评分的数量。删一月、删一站或换时间偏移后样本不足的，报告缺失对象，不能把检验空白当作改善。
 
 若目标是多期峰值，用[峰值反例与历史块](../mcm-modeling-time-series/references/phase-bridge.md)核对。逐点预测的最大值未必代表整窗最大值的典型水平。分别计短期、整窗、末点、低估量与缺标签对象。

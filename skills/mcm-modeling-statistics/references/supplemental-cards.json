@@ -1116,5 +1116,328 @@
         "limitation": "MATLAB 本体未执行。兼容性核对见模型库 Octave 记录。"
       }
     }
+  },
+  {
+    "family": "statistics",
+    "id": "stat-all-distinct",
+    "name": "有限分类下的全体互异概率与相依界",
+    "aliases": [
+      "全体互异",
+      "无重复概率",
+      "生日问题",
+      "占位概率",
+      "birthday problem",
+      "no repeat probability",
+      "all distinct probability"
+    ],
+    "kind": "method",
+    "purpose": "由单次观测的类别分布估计整个群体至少出现一对相同标签的概率及补事件。",
+    "minimum_data": [
+      "总体规模、每次取值的完整联合质量函数、同一分辨率下的相同判据。"
+    ],
+    "assumptions": [
+      "个体独立同分布。有同源、族群聚集或配对抽样时需改写联合概率。"
+    ],
+    "mathematics": {
+      "notation": [
+        "n 为人数，Sᵣ=Σ pᵢʳ，X 为相同类别的无序对数。"
+      ],
+      "core": [
+        "λ=C(n,2)S₂，E[X²]=λ+6C(n,3)S₃+6C(n,4)S₂²。λ>0 时 λ²/E[X²]≤P(X>0)≤min(1,λ)。"
+      ],
+      "objective_constraints": [
+        "精确递推按每个非零类别更新 aₖ←aₖ+k pᵢ aₖ₋₁，k 从大到小。成本与 n 及支持集大小的积成正比。大样本先算界，接近一时直接读小概率一侧。"
+      ]
+    },
+    "baseline": "均匀 M 类的互异概率为 ∏ⱼ₌₀ⁿ⁻¹(1−j/M)。n>M 时为零。",
+    "algorithm_steps": [
+      "对齐总体、对象及比较者的分辨率，再核分布。",
+      "把共享一个人的两对和四个不同人的两对分开计数。",
+      "列碰撞界与全异界，低维时另作精确递推。"
+    ],
+    "verification": [
+      {
+        "check": "同二阶矩",
+        "method": "比较二类等概率和三类概率 (2/3,1/6,1/6)，均抽三次。",
+        "expected": "两例成对概率都是 1/2，群体全异分别为 0 与 1/9。"
+      },
+      {
+        "check": "小例",
+        "method": "枚举所有有序抽取结果。",
+        "expected": "递推值落在两侧界内。"
+      }
+    ],
+    "failure_modes": [
+      "把一个人对其他人的比较次数当成所有人对数。",
+      "将共享个体的相等事件当独立事件连乘。"
+    ],
+    "fallback": [
+      "若只有成对概率上界，先给并集界。没有联合结构时不虚构精确群体概率。"
+    ],
+    "references": [
+      {
+        "title": "MIT OpenCourseWare, 14.30 Lecture 3",
+        "url": "https://ocw.mit.edu/courses/14-30-introduction-to-statistical-methods-in-economics-spring-2009/9c89201451ee315f78f75d1dcdfef47e_MIT14_30s09_lec03.pdf#page=4",
+        "checked_at": "2026-12-29",
+        "evidence": "verified_primary",
+        "checked_scope": "均匀生日问题及所有人对的计数。高阶矩界在本套件内另行推导。"
+      }
+    ],
+    "knowledge_level": "REFERENCE_IMPL_TESTED",
+    "python": {
+      "apis": [
+        "scripts/distinct_bounds.py → distinct_bounds"
+      ],
+      "dependencies": [
+        "Python 标准库"
+      ],
+      "implementation_notes": [
+        "精确递推按每个非零类别更新 aₖ←aₖ+k pᵢ aₖ₋₁，k 从大到小。成本与 n 及支持集大小的积成正比。大样本先算界，接近一时直接读小概率一侧。",
+        "比较二类等概率和三类概率 (2/3,1/6,1/6)，均抽三次。"
+      ]
+    },
+    "matlab": {
+      "apis": [
+        "scripts/distinct_bounds.m → distinct_bounds"
+      ],
+      "dependencies": [
+        "MATLAB 基础运算"
+      ],
+      "implementation_notes": [
+        "精确递推按每个非零类别更新 aₖ←aₖ+k pᵢ aₖ₋₁，k 从大到小。成本与 n 及支持集大小的积成正比。大样本先算界，接近一时直接读小概率一侧。",
+        "比较二类等概率和三类概率 (2/3,1/6,1/6)，均抽三次。"
+      ]
+    },
+    "reference_implementation": "scripts/distinct_bounds.py",
+    "implementation_evidence": {
+      "python": {
+        "status": "PASS",
+        "scope": "Exact enumeration versus recurrence and second-moment bounds for independent categorical draws.",
+        "tests": 39,
+        "report": "tests/distinct_bounds_evidence.json",
+        "tested_at": "2026-12-29",
+        "source_sha256": "6960164194e8a99881ccb4636fb74a0321097777313aaf4bdc314dd27a5638de"
+      },
+      "matlab": {
+        "status": "STATIC_NOT_EXECUTED",
+        "path": "scripts/distinct_bounds.m",
+        "source_sha256": "a229b26bee860fafbf252a0be204d96c4fe2367215c43a12ad80057b8f68f577",
+        "limitation": "原生 MATLAB 执行未确认。GNU Octave 的兼容性检验单列。"
+      }
+    }
+  },
+  {
+    "family": "statistics",
+    "id": "stat-report-odds",
+    "name": "阳性报告的误报与条件赔率",
+    "aliases": [
+      "误认赔率",
+      "阳性后误认",
+      "误报赔率",
+      "false identification odds",
+      "posterior error odds"
+    ],
+    "kind": "method",
+    "purpose": "先固定比较单位和报告门槛，区别非来源者被误报的概率和阳性报告来自非来源者的概率。",
+    "minimum_data": [
+      "异源下特征一致率、给定一致或不一致时的报告概率、同源检出率与事前同源率。"
+    ],
+    "assumptions": [
+      "各条件概率对应同一门槛、观察者、抽样框和比较程序。检索次数与独立假设单列。"
+    ],
+    "mathematics": {
+      "notation": [
+        "q 是异源一致率，a、b 为异源下按一致与否分层的阳性概率，s 是灵敏度，π 是先验同源率。"
+      ],
+      "core": [
+        "异源误报率 f=qa+(1−q)b。异源误报赔率为 f/(1−f)。阳性后错误赔率为 (1−π)f/(πs)。"
+      ],
+      "objective_constraints": [
+        "无阳性时条件概率未定义。k 个同分布的异源比较中至少一次阳性的概率介于 f 与 min(1,kf) 之间，独立时另算 1−(1−f)^k。"
+      ]
+    },
+    "baseline": "以无测量错误的 a=1、b=0 作上游特征对照。",
+    "algorithm_steps": [
+      "先画观测、匹配和报告的条件树。",
+      "对同一分母和灵敏度比较阈值。",
+      "用先验压力区间检查误判后的结论。"
+    ],
+    "verification": [
+      {
+        "check": "四格表",
+        "method": "把真阳性与假阳性分别除以总阳性。",
+        "expected": "同一参数下与后验结果一致。"
+      },
+      {
+        "check": "空事件",
+        "method": "设定两组均无阳性。",
+        "expected": "保留未定义状态，不报零错误。"
+      }
+    ],
+    "failure_modes": [
+      "倒置条件概率。",
+      "把一次比较的后验用于经过筛选的多个对象。"
+    ],
+    "fallback": [
+      "先验或混合权重未知时只报可识别的条件概率或界，明确不可比的项目。"
+    ],
+    "references": [
+      {
+        "title": "Forensic Science Regulator, FSR-GUI-0004, 3.2.5–3.2.10",
+        "url": "https://assets.publishing.service.gov.uk/media/69c10967ed813d0d8b690c8a/FSR-GUI-0004_Guidance_-_Publication_document_-_Issue_2.pdf#page=15",
+        "checked_at": "2026-12-29",
+        "evidence": "verified_primary",
+        "checked_scope": "证据条件概率与命题概率的区别，仅用于统计教学。"
+      }
+    ],
+    "knowledge_level": "REFERENCE_IMPL_TESTED",
+    "python": {
+      "apis": [
+        "scripts/report_odds.py → report_odds"
+      ],
+      "dependencies": [
+        "Python 标准库"
+      ],
+      "implementation_notes": [
+        "无阳性时条件概率未定义。k 个同分布的异源比较中至少一次阳性的概率介于 f 与 min(1,kf) 之间，独立时另算 1−(1−f)^k。",
+        "把真阳性与假阳性分别除以总阳性。"
+      ]
+    },
+    "matlab": {
+      "apis": [
+        "scripts/report_odds.m → report_odds"
+      ],
+      "dependencies": [
+        "MATLAB 基础运算"
+      ],
+      "implementation_notes": [
+        "无阳性时条件概率未定义。k 个同分布的异源比较中至少一次阳性的概率介于 f 与 min(1,kf) 之间，独立时另算 1−(1−f)^k。",
+        "把真阳性与假阳性分别除以总阳性。"
+      ]
+    },
+    "reference_implementation": "scripts/report_odds.py",
+    "implementation_evidence": {
+      "python": {
+        "status": "PASS",
+        "scope": "Probability accounting for one report, degenerate cases, dependence bounds and optional independent search.",
+        "tests": 17,
+        "report": "tests/report_odds_evidence.json",
+        "tested_at": "2026-12-29",
+        "source_sha256": "cdf7d6d6f4e548ac1611dfa192b977334351fb5aa686a331ea68297956626f7e"
+      },
+      "matlab": {
+        "status": "STATIC_NOT_EXECUTED",
+        "path": "scripts/report_odds.m",
+        "source_sha256": "059cf5dc6f7d365c1d8ca6bf9da32c64745baa7ea19af520b812fc8b16fe991f",
+        "limitation": "原生 MATLAB 执行未确认。GNU Octave 的兼容性检验单列。"
+      }
+    }
+  },
+  {
+    "family": "statistics",
+    "id": "stat-benefit-account",
+    "name": "公益项目的条件增益与投入回报",
+    "aliases": [
+      "条件公益回报",
+      "每百万新增人数",
+      "incremental social return",
+      "charitable ROI",
+      "benefit per dollar"
+    ],
+    "kind": "method",
+    "purpose": "按共同结果窗口，估计每份投入对应的新增达标人数。给出假设情景和因果证据各自的边界。",
+    "minimum_data": [
+      "各互斥人群的分派数、未干预基准概率、按分派的效果差、共同窗口内全部成本与单位。"
+    ],
+    "assumptions": [
+      "差值须按分派而非完成者定义。群体不可重复计入。效果迁移需另给依据。"
+    ],
+    "mathematics": {
+      "notation": [
+        "nᵢ 为分派数，δᵢ 为每次分派改变的概率，pᵢ 为未干预风险，Kᵢ 为成本。"
+      ],
+      "core": [
+        "B=Σnᵢδᵢ。以 U 货币单位计的社会回报为 UB/ΣKᵢ。基准和 pᵢ+δᵢ 均须在 [0,1]。"
+      ],
+      "objective_constraints": [
+        "只做条件核算。合计成本必须为正，零分派时每人效果未定义。负效果保留。"
+      ]
+    },
+    "baseline": "同预算、无附加作用的情景应得到零净增益。",
+    "algorithm_steps": [
+      "明确受益对象、计量时点与分母。",
+      "外部试验、当前描述和迁移系数分列。",
+      "只有在作出续约决策前发布的结果方可用于更新。"
+    ],
+    "verification": [
+      {
+        "check": "反例",
+        "method": "让一组有害、一组有利。",
+        "expected": "保留有符号净值，合计金额只计一次。"
+      },
+      {
+        "check": "时间",
+        "method": "让效果读出晚于续约。",
+        "expected": "这期不能用该结果调整。"
+      }
+    ],
+    "failure_modes": [
+      "把高历史率解释成高新增效果。",
+      "用参加者收益率乘所有获邀者。"
+    ],
+    "fallback": [
+      "识别证据不足时保留零、负面与可解释的可迁移场景，设计分期对照。"
+    ],
+    "references": [
+      {
+        "title": "Gertler et al., Impact Evaluation in Practice, 2nd ed.",
+        "url": "https://openknowledge.worldbank.org/bitstream/handle/10986/25030/9781464807794.pdf#page=82",
+        "checked_at": "2026-12-29",
+        "evidence": "verified_primary",
+        "checked_scope": "反事实与有效对照。具体回报口径需由题面和使用者确定。"
+      }
+    ],
+    "knowledge_level": "REFERENCE_IMPL_TESTED",
+    "python": {
+      "apis": [
+        "scripts/benefit_account.py → benefit_account"
+      ],
+      "dependencies": [
+        "Python 标准库"
+      ],
+      "implementation_notes": [
+        "只做条件核算。合计成本必须为正，零分派时每人效果未定义。负效果保留。",
+        "让一组有害、一组有利。"
+      ]
+    },
+    "matlab": {
+      "apis": [
+        "scripts/benefit_account.m → benefit_account"
+      ],
+      "dependencies": [
+        "MATLAB 基础运算"
+      ],
+      "implementation_notes": [
+        "只做条件核算。合计成本必须为正，零分派时每人效果未定义。负效果保留。",
+        "让一组有害、一组有利。"
+      ]
+    },
+    "reference_implementation": "scripts/benefit_account.py",
+    "implementation_evidence": {
+      "python": {
+        "status": "PASS",
+        "scope": "Costs, assignment denominators, signed risk differences and real-valued conditional gains. Does not fit effects.",
+        "tests": 14,
+        "report": "tests/benefit_account_evidence.json",
+        "tested_at": "2026-12-29",
+        "source_sha256": "b6667a05f8daea6585a6c60bb4ad2100ba5684f15e86173198b51e6d083a4d67"
+      },
+      "matlab": {
+        "status": "STATIC_NOT_EXECUTED",
+        "path": "scripts/benefit_account.m",
+        "source_sha256": "cf0acabc77881f561d6c360e4a16b2509776719db9e94922d20a0e966da80ef6",
+        "limitation": "原生 MATLAB 执行未确认。GNU Octave 的兼容性检验单列。"
+      }
+    }
   }
 ]

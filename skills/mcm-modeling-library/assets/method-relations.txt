@@ -1,0 +1,486 @@
+# One rule per line. Header = catalog ID and required fact keys.
+## Each subsequent group separated by " / " needs its own non-overlapping phrase.
+## Alternatives within a group are regular expressions joined by "|".
+
+
+# control
+ctrl-arx-identification measured_delay / series|samples?|readings?|记录|序列|采样 / input|command|external|外部|输入|控制信号 / past outputs|previous responses?|lagged outputs?|先前输出|过去.{0,7}输出|响应滞后 / coefficien|identif|estim|估计|辨识|系数
+ctrl-arx-identification measured_delay / command|stimulus|input|control signal|指令|输入|激励 / delay|lag|past|previous|滞后|过去|上[一步]|前.{0,4}步 / output|response|coefficients?|air speed|响应|输出|系数|辨识
+ctrl-kalman-linear observed_states / errors?|noise|disturbance|误差|噪声|扰动 / prior|initial|初值|初始 / covariance|variance|标准差|方差 / reading|sensor|measurement|读数|观测|传感器 / estimate|uncertainty|update|修正|估计|更新
+ctrl-kalman-linear observed_states / noise|noisy|measurement variance|process variance|covariance|噪声|方差|扰动|噪音 / measur|sensor|reading|camera|observ|观测|测量|传感器|相机|读数 / update|propagat|prior|posterior|every second|state estimate|滤波|更新|先验|位置|估计状态|融合
+ctrl-lqr-discrete linear_feedback feedback_plant / control|feedback|指令|控制|反馈|调节量 / quadratic|squared|(?:x|\))(?:²|\^2)|二次|平方 / unlimited|infinite|steady|stabili|gain|indefinite|each step|调节器|系数|增益|无限|无穷|终点|稳定|比例
+ctrl-pid control_history / error|offset|偏差|误差|温差 / accumulat|running total|summed|积分|累计|累加 / change|slope|difference|derivative|current rate|微分|差分|斜率|变化 / adjust|controller|overshoot|damp|regulate|limit|超调|调节|饱和|控制
+ctrl-pid control_history / error|当前温差|偏差|偏离|误差值|误差 / proportional|integral|accumulated|累计|积分项|比例项 / derivative|rate of change|anti.windup|微分|饱和|变化速度|变化率|变化快慢
+ctrl-state-space / position|displacement|位置|位移 / velocity|speed|速度 / force|input|推力|外力|驱动 / period|held|sample|constant|fixed|更新|采样|间隔|不变 / recurrence|propagat|next|exact|递推|精确|读数
+ctrl-state-space observed_states / hidden|internal|system|unobserved|隐藏|内部|状态 / input|control|forced|输入|控制量 / sensor|measurements?|observations?|输出|传感器|观测 / update|propagat|steps?|discreti|采样|推进|递推|下一
+ctrl-state-space / state|displacement|actuator|velocity|状态|速度|位移 / sensor equation|matrix update|采样模型|测量方程|observation matrix|output matrix|transition matrix|sample and hold|measurement equation|观测方程|离散化|输出矩阵|状态转移矩阵|零阶保持
+
+# discrete
+disc-bellman-ford signed_reach / (?<!un)directed|arcs?|edges?|有向|边权 / (?<!non)(?<!non-)(?<!non )negative (?!non)|below zero|rebate|travel credit|negative fare|(?<!非)负权|负值|返还|补贴|负边 / shortest|cheapest|source|cycle|start|起点|最短|最小费用|负环
+disc-community observed_network / links?|pairs?|symmetric|undirected|对称|无向|连边 / within|internal|内部|组内 / random|expected|degrees?|随机|期望|度数 / objective|partition|group|community|divide|划分|分组|社区|圈子
+disc-community observed_network / edges?|links?|networks?|degrees?|weighted graph|graph|nodes?|网络|节点|边权 / clusters?|partition|within|modules?|groups?|划分|社群|组内|社区 / degree|expected|modular|random|期望|度数|模块度|随机
+disc-dijkstra nonnegative_edges / nodes?|vertices|roads?|edges?|stations?|路网|节点|有向边|顶点|道路 / non.negative|positive (?:length|weight)|非负|正边权|均为正 / shortest|least.time|fastest|最短|最快|最少耗时
+disc-dp / stages?|steps?|each (?:day|week)|periods?|每天|每日|逐年|时段|每周 / remaining|capacity|store|inventory|carry over|left at|容量|剩余|库存|结转|余量 / maximize|cheapest|minimum|least cost|terminal|backward|最小|最低|最大|倒推|最佳|最优 / choices?|actions?|decision|can choose|pick|安排|决策|可选|如何分配
+disc-dp / stage|sequential|finite horizon|horizon of|日末|逐日|每天|末日|逐期|阶段|有限期|分期|每轮 / remaining|state|budget|stock|剩余|状态|结转|库存 / backward|terminal|recursion|optimal|maximum total|递推|逆推|倒推|最低后续|从.{0,4}向前|最省|最优|最大总|终值
+disc-flow divisible_or_integral / arc|corridor|conduit|boundary|directions?|[a-z]\s*→\s*[a-z]|通道|边表|走廊|管道|容量 / capacities|each.{0,16}at most|limits?|cap\b|上限|每.{0,4}最多|瓶颈|容量 / maximum|greatest|largest|bottleneck|upper bound|throughput|最大的|上界|总流量|传输量|流量最大|总通过
+disc-flow divisible_or_integral / source|sink|terminal|pipes?|arcs?|edges?|corridors?|[a-z]\s*[→>]\s*[a-z]|通道|管网|管线|源点|汇点|管道|起点|终点|有向边 / capacit|limits?|bounds?|容量|上限 / largest flow|maximum|throughput|max flow|how much|as much|cut\b|最大|最多|最小割|吞吐
+disc-floyd observed_network / from every|all pairs|every.other|each to every|任意两|各点之间|所有节点 / table|matrix|pairs|矩阵|距离表|时间表 / shortest|least|fastest|minimum|最短|最快|最小 / intermediate|through|permitted|interchange|中间|经过|途经
+disc-floyd observed_network / all.pairs|every (?:ordered )?pair|any (?:ordered )?pair|each pair|distance matrix|全对|任意两|所有点对|各对|每对|距离矩阵 / minimum (?:travel|riding|ticket|transit|journey)|fares?|distance table|shortest|cheapest route|rides?|距离矩阵|两点距离|路费|最短|票价 / intermediate|allowed|middle|via|through|matrix|transit|closing|转乘|中间|允许|矩阵|经过|中转|途经
+disc-floyd observed_network / all.pairs|any two|every (?:pair|node|station)|所有点对|任意两|全对|每两 / shortest|minimum.{0,18}time|cost|distance|最短|最少时间|最低费用|距离 / table|matrix|intermedi|via|transit|矩阵|表格|中间|中转
+disc-graph-composition observed_network / layers?|two graphs?|subnet|networks?|两张图|两个子网|多个网络|层间 / combine|cross|merg|product|intersect|合并|切换|叠加|乘积|直积 / verti|nodes?|edges?|labels?|节点|顶点|边|身份|编号
+disc-graph-composition observed_network / layers?|networks?|vertices|图层|网络|节点 / disjoint|cartesian product|merge (?:the )?graphs|same vertices|edge by edge|inter.layer|积图|并图|笛卡尔积|合成|层间|合并节点 / node|edges?|connect|顶点|边|连接
+disc-knapsack one_resource / kilograms?|weigh|mass|weight|capacity|装载|重量|载重|总质量 / at most once|only one|once or|cannot be split|either take|indivisible|整件|不能拆|各一件|每件|只能选一次 / values?|points?|profit|benefit|reward|价值|分值|得分|收益 / maximize|highest|best|choose|最高|最大|选择
+disc-knapsack one_resource / capacity|budget|kg\b|weight limit|weight of|重量|承重|容量|预算|公斤|千克 / each (?:at most|only|once)|one of each|at most one|once each|indivisible|cannot split|items?|objects?|每件|一份|不可分|不能拆|不拆|不可重复|每个最多|每种最多 / profit|scores?|benefit|value|worth|points?|得分|分值|收益|价值|效用|总分|最高分|回报|利润
+disc-matching bipartite_pairs / 各[派接带分用]|每人|每组|各有|one (?:worker|guide|source).{0,15}each / 恰好一|各.{0,4}一[个场件人]|one per|exactly one / 不能|资格|排除|总.{0,4}分|总费用|forbidden|compatible|permitted / 安排|配对|分派|分配|assign
+disc-matching bipartite_pairs / assigned?|pairing|pairs?|match|分派|分配|配对|匹配|搭配|安排|指派 / one.to.one|at most one|at most once|only once|without reus|不重复|只能一次|最多一|至多一|各一次|恰好一|不得重复|一对一|各.{0,5}一[个间位项单人]|每.{1,6}各一|都要有人|各一次 / eligible|minimum|maximum|cost|total|compatible|最多|最少|最多能|总耗时|总分|总额|总成本|合适|适配|最高|总和|得分|费用最低|允许
+disc-matching bipartite_pairs / each.{0,20}one|once per|unique partner|a different|每.{1,7}一|互不重复|不同的|各自|各分 / qualified|eligible|compatible|cannot|inadmissible|not all|资格|合格|不允许|禁止|可选|无法|有资格 / pairs?|assigned|match|filled|allocation|job|positions?|岗位|名额|安排|组队|配对|派给|指派
+disc-matching bipartite_pairs / workers?|agents?|各.{1,4}一[个间项人]|一人一|两组|岗位 / once|allowed|forbidden|banned|incompatible|禁|不能同时|只.{0,3}一|不可重复|不能分配 / highest|lowest|total|总.{0,6}分|最大|最佳|最高|最低
+disc-mincost-flow static_flow / shipments?|ship|freight|route|transport|warehouse|depot|dispatch|运输|送货 / direct|transit|intermediate|forward|via|中转|转发|直达 / costs?|per (?:item|unit|ton|kg|crate)|运费|单价|每件 / capacity|up to|limits?|maximum|容量|运力|至多|上限 / smallest|lowest|minimum|cheapest|least|最低|最少
+disc-mincost-flow static_flow / capaci|upper bound|上限|容量|运力 / price|cost|charge|per unit|运费|费用|成本|单价 / conservation|transship|demand|stock|supply|send|delivery|需求|中转|供应|供给|发货|配送 / cheapest|minim|least|最少|最低|最小|省钱
+disc-mincost-flow static_flow / receive exactly|supply|demand|orders?|sources?|shipments?|per bundle|供量|出货|需求|实收 / cost|charges?|prices?|价格|费用|成本|运费 / limits?|up to|no more than|capacities|上限|运力|容量 / cheapest|cheaper|minimum|least expensive|总费用|最低|最小
+disc-mincost-flow static_flow / supply|shipment|warehouses?|depots?|must ship|factories|plants?|source|suppliers?|供给|仓库|库房|供应|发出 / demand|deliver|receive|shops?.{0,18}need|orders?|destinations?|需求|必达|送达|需要|缺口|已定 / per.unit|unit costs?|cost per|cheapest|minimum cost|运费|单位费用|每件|总费用|成本最小
+disc-mst vertex_network / 沟|网络|电缆|线路|连线|路段|段|光纤|管线|link|wire|cable / 双向|无向|铺一次|一条只|undirected|once per link / 通信|互通|互相到达|相互可达|全连通|到达其余|connected|link all / 费用|造价|施工费|总价|最低|最少|cost|shortest
+disc-mst vertex_network / connected|connect all|link (?:all|between)|reach (?:every|all)|连通|连成|全部相连|互通|任意两.{0,8}都能|均能互达|连接所有|全部互联 / costs?|length|cheapest|total weight|布线|总长|造价|耗资|费用|代价|成本|最短 / paid (?:for )?once|undirected|both directions|tree|cycle|no loops|wires?|cables?|trench|无向|双向|付一次|只付|只计一次|环路|线缆|电缆|树
+disc-mst vertex_network / no redundancy|tree|laid once|pay once|undirected|two.way|无向|双向|不需要备用|只铺一次 / connect|span|can reach|reach one another|连通|互通|互达|所有站点|连接|任意两 / total|cheapest|cost|minimum length|总长|最省|总费用|造价|总价
+disc-network-metrics observed_network / paths?|graph|vertices|shortest|最短路|图中|节点 / through|between|intermediate|bridge|fraction|经过|中介|分摊|途经|占比 / pairs?|centrality|normalize|how many|点对|中心性|归一|数量|最短路径
+disc-network-metrics observed_network / graph|edges?|links?|networks?|vertices|nodes?|网络|连接|节点|顶点 / shortest|distances?|paths?|neighbou?rs?|最短|经过|路径|邻居 / degree|brokerage|central|clustering|proportion|fraction|hub|intermedi|中转|中介|比例|度数|聚集
+
+# evaluation
+eval-ahp preferences / pairwise|two at a time|两两|成对 / judg[e]?ments?|reciprocal|consisten|判断矩阵|正互反|一致性 / weights?|criteria|priorities|权重|指标|准则
+eval-dea / units?|frontier|生产单元|决策单元|前沿 / inputs?|resources?|投入|资源 / outputs?|产出 / efficiency|efficient|效率
+eval-entropy-weights / proportions?|column sums?|normaliz|归一|占比|比例 / information content|diversity|entropy|dispersion|差异|熵|离散程度 / weight|importance|权重|赋权
+eval-factor-analysis profile_sample / latent|common factors?|潜在|公因子|共同因子 / loadings?|covariance|correlation|载荷|协方差|相关矩阵 / unique variance|specific|diagonal|factors?|因子|独有方差|特殊方差|对角
+eval-fuzzy-comprehensive preferences / membership|隶属度 / grades?|ratings?|evaluation matrix|评语|等级|评价矩阵 / synthesis|combined|aggregate|composite|weights?|合成|综合|权重
+eval-fuzzy-relation-closure relation_scale / max.min|strongest|largest|最大最小|最强 / path|chain|transitivit|链|传递|路径 / weakest|minimum|bottleneck|relation matrix|最弱|瓶颈|关系矩阵
+eval-grey-relation / reference sequence|ideal sequence|参考序列|母序列|参照列 / absolute (?:gaps?|difference)|distinguishing coefficient|绝对差|分辨系数 / association|grade|coefficients?|关联|系数|排序
+eval-indicator-transforms / benefit|cost.type|smaller is better|larger is better|效益型|成本型|越小越好|越大越好 / indicator|direction|scale|normali[zs]|指标|同向|尺度|归一化
+eval-pca profile_sample / variance|eigenvector|covariance|方差|特征向量|相关矩阵 / retain|principal|projection|orthogonal|direction|保留|投影|正交|方向 / features?|components?|variables?|dimension|matrix|特征|成分|变量|降维|矩阵
+eval-rank-sum-ratio / ranks?|orderings?|秩次|秩和 / sum|average|ratio|相加|求和|平均|比值 / criteria|indicators?|row|columns?|指标|列|行
+eval-topsis preferences / ideal|best and worst|理想|最优与最劣 / distances?|closeness|正负距离|距离|接近度 / alternative|rank|score|排序|得分|方案
+
+# games
+game-nash payoff_law / simultaneous|at the same time|independent choice|payoff matrix|同时|收益矩阵|各自选择 / switch|unilateral|deviat|best respon|change alone|单方面|单独改|独自改变|单边|最佳反应|单独换 / profit|payoff|choice|action|收益|赚|策略|组合
+game-nash payoff_law / unilater|best replies|neither player|no player|no one can|无一方|换策略|单边|单方|同时选择 / payment|utility|earn|payoffs?|profit|效用|收益|利益|收入 / actions?|deviation|improve|move|gain|switch|改进|增加|更好|改变|改选|换
+game-nash-bargaining payoff_law / disagreement|fallback|outside option|bargain|walk away|no deal|破裂|谈不成|谈崩|各自另|不合作|底线|谈判|保底 / gains?|surplus|above|多拿|额外收益|多得|增益|剩余|超出 / product|multiply|times|geometric mean|相乘|乘积|几何平均|再乘
+game-replicator payoff_law / population|strategies|types|behavior|策略|群体|行为 / above.average|mean payoff|average.{0,12}payoff|greater than.{0,10}mean|高于平均|平均收益|平均值 / shares?|proportion|spreads?|frequenc|evolve|比例|占比|演化|变化|普及
+game-replicator payoff_law / frequenc|population|fraction|share|proportion|群体|频率|占比|比例|份额 / average payoff|mean fitness|average fitness|mean payoff|平均收益|平均适应度|平均支付 / evol|time derivative|grows?|changes?|演化|增长|变化|微分
+game-shapley / joining|joins|coalition|入场|加入|联盟 / average|equally|permutations?|ordering|平均|先后|排列|等可能 / additional|increment|marginal|benefit|added|contribution|节省额|额外|增量|新增|边际 / receives?|credit|split|share|总数|分配|分摊|收益|应分
+game-shapley / join|permutation|adding one|coalition|联盟|加入|次序 / marginal|incremental|increase in|extra|additional|边际|增加|贡献|增量 / mean|average|equally likely|split|allocat|平均|分摊|分配|等可能
+game-shapley / \borders?\b|permutations?|sequences?|顺序|排列|次序 / extra (?:saving|value|profit)|\bjoining\b|marginal|added value|joins?|边际|新增|加入|增量 / credits?|share|split|average|allocation|equally|分摊|平均|分配|分成|分账|贡献
+game-stackelberg payoff_law / commits?|announces?|first move|posts|leader|先定|先动|先宣布 / sees|observes?|reacts?|followers?|responses?|观察|看到|后来|知晓|跟进 / rewards?|payoff|profit|earnings?|net return|收益|利润|所得|支付 / choice|choose|ties?|maximi|动作|选择|最高|最大|最优
+game-stackelberg payoff_law / announces?|commits?|leader|moves? first|先定|先行|率先|先承诺|先公布 / observes?|followers?|subsequent|respond|跟随|随后|观察|得知|看到 / maximi[zs]e|income|earnings?|profit|payoff|best|optimal|利润|收益|最优|最有利
+game-weighted-voting rule_quota / votes?|赞成|反对 / quota|majority|passes?|通过|门槛|至少 / one more|pivotal|change|influence|power|block|原先|改变|加上|按块|影响力 / other|remaining|coalition|combination|其余|组合|其他|联盟
+game-weighted-voting rule_quota / votes?|council|coalition|表决|投票|票|席位 / threshold|pass|majority|at least|quota|过半|通过|达到|门槛 / turn|pivotal|swing|critical|power|revers|决定性|改变|扭转|反转|权力|翻转
+game-weighted-voting rule_quota / quota|threshold|majority|门槛|配额|过半|通过线|达到.{0,9}通过|过半数 / votes?|voters?|voting|票数|赞成票|反对票|表决|投票|席位 / pivotal|swing|decisive|winning|changes? (?:the )?result|关键|决定性|翻转|扭转|摆动|改变结果
+game-zero-sum payoff_law / row|player|opponent|payoff matrix|行动|双方|收益矩阵|对手|行方 / zero.sum|sum to zero|loss of the other|loses|worst.case|guaranteed|guarantee|opposing|零和|对方的损失|相反数|最坏|保证收益|保底 / mix|probabilit|randomi|strateg|value of the game|混合|概率|随机|策略|博弈值
+
+# inverse
+inverse-identifiability forward_model / parameters?|coefficients?|分开测|两个数|两个量|二者|参数组合|参数|系数 / same (?:output|curve|observations?|data|response)|identify|uniquely|separat|distinguish|identifi|区分|识别|唯一确定|分别估计|同样的观测|能否分辨 / product|ratio|sums?|observ|测量|观测|商|乘积|相同|比值|测得|读数
+inverse-nonlinear-calibration forward_model / fit|estimate|拟合|估计|校准|常数|参数 / nonlinear|exponen|exp\s*\(|e\s*\^|saturat|正弦|指数|非线性|饱和 / residual|bounds?|observations?|measurements?|least.squares|读数|标准差|测得|观测|测量|残差|记录|误差平方
+inverse-tikhonov inverse_linear / (?:reconstruct|recover)|反演|恢复 / adjacent difference|squared.{1,22}jump|sum of squared differences|相邻差|平滑项 / noise|residuals?|errors?|测量误差|残差 / trade|penalty|plus|regulariz|加上|权衡|惩罚
+inverse-tikhonov inverse_linear / inverse|deblur|ill.condition|reconstruct|recover|反演|还原|复原|病态|反卷积 / roughness|smoothness|penal|正则|惩罚|平滑约束 / squared|quadratic|norm|second difference|平方|范数|二次|二阶差分
+inverse-tsvd inverse_linear / singular|orthogonal|orthonormal|奇异|正交|主轴 / gains?|ampli|invers|noise|小分量|放大|增益|噪声|反演 / discard|truncat|cut.off|retain|reject|drop|舍弃|截去|丢弃|去掉|截断|保留|阈值
+
+# mechanisms
+mech-battery-soc-rc-thermal discharge_profile thermal_inputs / battery|cell voltage|Ah cell|电芯|电量|电池|荷电 / capacitor|polariz|relax|parallel|RC\b|电容|极化|松弛|支路|并联 / terminal|voltage|current|load removal|电流|电压|断开|静置|放电
+mech-discrete-logistic / generat|discrete steps?|逐代|每一代|下一代 / density|remaining capacity|1\s*[-−]|unoccupied|余量|剩余容量|密度 / stable|chaos|period|oscillat|fixed point|收敛|稳定|周期|分岔|振荡
+mech-discrete-logistic / generational|generations?|iterat|map|recurren|下一代|逐代|世代|映射|迭代 / density|carrying|bifurcat|period.doubl|1\s*[-−]\s*[nx]|倍周期|分岔|承载|最大容量|密度制约
+mech-heat-diffusion-cn heat_domain / temperature|heat|thermal|温度|导热 / diffusivity|conduction|导温|热扩散|扩散 / rod|long|bar|strip|one.dimension|长杆|窄带|薄棒|一维 / interior|ends?|tips|boundary|两端|端点|内点 / start|initial|step|evol|开始|初始|更新|时间步
+mech-heat-diffusion-cn heat_domain / temperature|heat|thermal|温度|导热|扩散 / rod|length|thin strip|along a bar|long bar|一维|长杆|细棒|两端|长度方向 / initial|initially|time evolution|after|温度随|起始|开始|初始|初温 / fixed|ends|boundar|两端|恒温|指定温度
+mech-heat-diffusion-cn heat_domain / diffusiv|thermal diffus|temperature|heat equation|导热|温度|热扩散|温升|导温系数 / initial|time step|transient|unsteady|space step|起始|初始|初温|时间步|瞬态|非稳态 / interior|rod|strip|slab|boundar|both ends|grid|thickness|discreti|implicit|内点|两端|杆|棒|网格|边界|厚度|一维|差分
+mech-linear-compartments linear_transfer / 搅匀|搅拌|均匀混合|充分混合|well.mixed / 循环|流量|交换|回流|恒定|exchange|per hour / 每小时|每分|单位时间|速率|flow|rate / 体积|容积|千克|浓度|示踪|volume|mass|concentration|tracer
+mech-linear-compartments linear_transfer / well.mixed|mixing|stirred|搅拌|混匀|混合均匀 / transfer|flow|exchange|转移|流率|交换|排放 / mass|amount|stock|content|存量|质量|含量 / per (?:min|hour)|rate|ratio|每分|每时|比例|速率
+mech-linear-compartments linear_transfer / mixed|well.stirred|均匀混合|充分混合|混匀 / exchange|fixed rate|flow rate|fraction|flow between|per hour|per minute|流率|流量|每分钟|每小时 / amounts?|inventory|mass|tracer|stock|concentrat|含量|质量|浓度|存量
+mech-linear-compartments linear_transfer / compartments?|reservoirs?|tanks?|pools?|分室|传输率|相连|流到|转送|交换率|液箱|水槽|水池|槽内|储槽|槽之间 / flow|mix|transfer|portion|fraction|混匀|搅匀|转移|流出|自身存量|流入 / constant rate|per (?:hour|minute|day)|balance|conserv|守恒|每[秒分时天日]|每小时|总量|比例
+mech-logistic-growth carrying_law / adoption|adopters?|new members|用户|使用者|消费者|人数|普及 / potential|population|remaining|unused|人群|未开通|未使用|还没|可容纳 / fraction|proportion|share|比例|占比|百分比 / continuous|time until|when|达到|持续|何时|多久
+mech-logistic-growth carrying_law / existing|current|active users|现有|当前|在用 / pool|uniform|remaining|potential|潜在|均匀|总体 / no one leaves|no exits?|without replacement|no repeats?|不重复|不会重复|无人退出|不再重复 / continuous|rate|increase|增长|每月|连续
+mech-logistic-growth carrying_law / fixed pool|fixed population|known upper limit|ceiling|target pool|总量固定|最大容量|人数上限 / rate|growth|new adoption|增长|增加|新增|招募 / remaining|proportion|fraction|share|still available|剩余|未占|未达到|比例 / continuous|grows?|when|how long|多久|连续|何时
+mech-logistic-growth carrying_law / grow|increas|accumulat|生长|增长|繁殖|增加 / carrying|capacity|limiting size|saturat|still free|remaining space|space left|can support|容量|承载|余量|剩余空间|未占|上限|饱和 / rate|continuous|density|per capita|速率|比例|密度|连续|正比|增长率
+mech-logistic-growth carrying_law / remaining|unused|capacity|carrying|maximum population|剩余|承载|资源有限|空余|饱和 / rate|growth|increasing|增长|正比 / maximum.{0,16}increase|inflection|continuous|when|time until|reach|拐点|最快|连续|何时|达到
+mech-lorenz initial_law / butterfly|chaotic|chaos|convection|混沌|对流|蝴蝶 / attractor|three (?:coordinates|states|equations)|three.dimension|sensitive|initial conditions|初值敏感|三维|吸引子 / trajectories|parameter|equilibr|trajectory|phase|轨迹|平衡点|相图|参数
+mech-lotka-volterra initial_law / predator|prey|consumer.resource|捕食|猎物|天敌 / encounter|interaction|predation|equilibr|growth|相遇|相互作用|平衡|种群|增长 / rate|per capita|product|nullcline|正比|速率|乘积|死亡率|相平面
+mech-ode-ivp initial_law / inlet|supply rate|inflow|流入|入流|输入速率 / outlet|outflow|leak|排出|出流|泄漏 / depth|height|water level|head|液位|高度|水深 / time|per second|per minute|多久|时间|每秒 / first|starting|initial|起初|初始|首次
+mech-ode-ivp initial_law / initial|start(?:ing|s)? (?:at|with)|at time zero|初始|初值|初态|起初 / derivative|differential equation|rate of change|proportional to|time constant|与.{1,12}成正比|变化率|导数|微分方程|时间常数 / reach|evol|cross|first|trajectory|time until|多久|时间|何时|轨迹|界限|首次
+
+# machine-learning
+ml-adaboost labels / weak (?:learners?|classifiers?)|stumps?|弱学习器|弱分类器|树桩 / reweight|misclassified|weighted error|错分|重加权|权重 / rounds?|vote|iteration|aggregate|投票|轮次|迭代|加权
+ml-adaboost labels / weak classifier|decision stump|weak learner|弱分类器|弱学习器|树桩 / misclassif|incorrect|错分|错误分类 / weights?|combin|focus|加权|权重|组合
+ml-anfis labels / fuzzy|membership|模糊|隶属度 / consequents?|if.then|rules?|后件|规则 / neural|adaptive|least squares|backprop|神经|自适应|最小二乘|反向传播
+ml-association-apriori transaction_units / baskets?|transactions?|receipts?|shopping|购物篮|交易|小票|订单 / frequently|frequent|support|at least|minimum|subsets?|频繁|至少|支持度|出现次数 / items?|sets?|bundles?|products?|supersets?|组合|集合|商品|项集|子集
+ml-association-fpgrowth transaction_units / transactions?|baskets?|购物篮|交易 / prefix|conditional tree|compress|pattern tree|前缀|压缩|条件树|模式树 / frequen|support|mine|频繁|支持度|挖掘
+ml-bayesian-network / parent|directed acyclic|parents?|有向无环|父节点|父结点 / conditional|factoriz|independen|条件概率|独立|因子分解 / joint|probability|inference|posterior|联合|推断|后验
+ml-cnn labels labeled_images / convolution|卷积 / pixels?|images?|feature maps?|像素|图像|特征图 / filter|pool|kernel|stride|channels?|滤波|池化|核|步幅|通道
+ml-collaborative-filtering rating_history / user|customer|viewer|member|subscriber|listener|subscriber|reader|会员|听众|读者|用户|顾客|读者 / items?|ratings?|movies?|购买|物品|评分|电影 / recommend|unseen|missing|unrated|推荐|未看|未评分|补全
+ml-dbscan feature_matrix / within|neighbou?r|radius|distance|半径|米内|邻域|距离 / dense|cluster|at least|minimum|聚集|至少|密度|核心点 / isolated|outlier|noise|border|孤立|边缘点|噪声|离群 / connected|region|expand|group|reach|集区|连接|延伸|扩展|连通
+ml-dbscan feature_matrix / clusters?|groups?|分组|组数|簇 / dense|density|irregular|密集|密度|不规则 / noise|outliers?|isolated|噪声|离群|孤立
+ml-dbscan feature_matrix / neighbou?rhood|neighbou?rs?|radius|半径|邻域|邻点 / noise|dense|core|density|噪声|密度|核心点 / clusters?|border|points?|分群|聚类|边界点|点集
+ml-decision-tree labels / split|cut.off|partition|threshold|阈值|划分|切分 / impurity|gini|entropy|information gain|squared error|不纯度|基尼|熵|增益|平方误差 / leaf|node|branch|树|叶子|节点|分支
+ml-elm labels / random|随机 / fixed|frozen|unchanged|固定|不训练|不变 / hidden|neurons?|隐藏|隐层 / least.squares|pseudoinverse|output weights?|最小二乘|广义逆|输出权重
+ml-fuzzy-cmeans feature_matrix / groups?|clusters?|几组|群组|分群|簇 / partly|membership|partial|fractional|部分|隶属度|同时属于 / center|centre|means?|centroid|中心|均值
+ml-fuzzy-cmeans feature_matrix / membership|隶属度 / clusters?|centroids?|聚类|簇中心|分群 / fuzz|exponent|distances?|模糊|加权|幂次|距离
+ml-gaussian-mixture / pooled (?:distribution|measurements|sample)|unlabelled|unlabeled|unknown labels|mixture|components?|mixed|混合|成分 / normal|gaussian|正态|高斯 / covariance|mean|responsibilit|latent|density|协方差|均值|后验|隐变量|密度
+ml-gaussian-process / sparse|noisy|irregular locations|地点|少量|带噪|空间 / predict|estimate|interpolat|预测|估计|插值 / uncertainty|posterior|kriging|不确定|不确定性|后验 / continuous|kernel|covariance|连续|核函数|协方差
+ml-gaussian-process / covariance|kernel|协方差|核函数 / posterior|predictive|interpolate|后验|插值|预测 / variance|uncertainty|noisy|prior|方差|先验|不确定|噪声
+ml-gradient-boosting labels / regression trees?|weak learners?|trees?|回归树|弱学习|树模型 / negative gradient|residuals?|负梯度|残差 / fit|sequential|increment|shrinkage|累加|拟合|逐轮|迭代
+ml-grnn labels / kernels?|bandwidth|核函数|带宽 / weighted (?:average|mean)|weighted sum|加权平均|加权和 / response|regression|predict|连续响应|回归|预测
+ml-hierarchical-clustering feature_matrix / merge|agglomerat|合并|并成 / pair|two clusters?|两组|各组|组间|跨组 / dissimilarity|difference|distance|score|分数|差异|距离 / every step|each round|sequence|closest|smallest|nearest|每轮|依次|次序|最小|最近
+ml-hierarchical-clustering feature_matrix / merge|linkage|hierarchy|dendrogram|合并|树状|层次 / clusters?|groups?|聚类|簇|分组 / nearest|farthest|distance|average|nearest|最近|最远|距离|平均
+ml-hmm ordered_history transition_evidence / states?|regimes?|状态|模式 / observes?|observing|record.{0,16}only|visible|只能看到|仅记录|观测 / given|conditional|depends?|给定|条件 / followed|switch|transition|remain|next|转移|保持|下[一期] / probability|probabilities|chance|概率|可能性
+ml-hmm ordered_history / hidden|unseen|unobserved|隐藏|看不见|隐含 / operating mode|state|process|模式|状态|过程 / signals?|emits?|observed|measurements?|观测|信号 / path|sequence|switch|infer|trajectory|路径|序列|切换|估计
+ml-hmm ordered_history / hidden|unseen state|unobserved|not observable|看不到|隐状态|隐含状态|隐藏|不可见|未观察 / emission|readings?|symbols?|observations?|发射|读数|观测|符号 / transition|likeliest|most likely|posterior|转移|最可能|后验
+ml-hopfield / symmetric|对称 / weight|connection|权重|权值|连接 / energy|memory|recall|attractor|asynchronous|能量|记忆|联想|异步
+ml-kmeans feature_matrix / centroids?|centres?|centers?|质心|簇中心|聚类中心 / reassign|nearest|assign|partition|分配|归类|最近 / means?|average|squared|cluster|均值|平均|平方|簇
+ml-knn labels neighbor_metric / nearest|closest|neighbours?|neighbors?|最近|近邻|邻居 / label|vote|predict|classify|投票|类别|标签|预测 / distance|training|tie|scaled|距离|训练|并列|归一
+ml-lightgbm labels / histogram|直方图 / leaf.wise|leaf with|grow the leaf|leaves|叶子|叶节点|叶优先 / tree|split|gain|树|分裂|增益
+ml-lstm labels ordered_history / recurrent|sequence|history|past|历史|序列|循环 / memory|long delay|long.term|forgotten|长期|保留|记忆 / gates?|selective|forget|门|忘记|选择性
+ml-lstm labels ordered_history / memory|cell|记忆|细胞 / gate|forget|gating|门控|遗忘门 / recurrent|sequence|time step|input|序列|递归|循环|输入
+ml-lvq labels / prototype|codebook|原型|码本 / nearest|winner|最近|胜者 / class|label|toward|away|类别|标签|拉近|推远
+ml-mlp-bp labels / hidden layer|fully connected|feed.forward|隐藏层|全连接|前馈 / backprop|chain rule|gradient|反向传播|链式法则|梯度 / weights?|loss|activat|权重|损失|激活
+ml-mlp-bp labels / multilayer|multiple layers|多层 / networks?|feedforward|前馈|神经网络 / generaliz|backprop|activat|validation|验证集|泛化|反向传播
+ml-naive-bayes labels / class|label|类别|分类 / conditionally independent|independent given|conditional independence|条件独立|给定.{1,7}独立 / prior|posterior|probability|smoothing|先验|后验|概率|平滑
+ml-narx labels ordered_history / nonlinear|非线性 / exogenous|inputs?|外生|输入 / lags?|delays?|histories|past|滞后|延迟|历史 / outputs?|response|输出|响应
+ml-perceptron labels / linear classifier|hyperplane|binary classifier|线性分类|超平面|二分类器 / misclassif|mistakes?|wrong label|错分|错误分类 / update|weights?|convergence|更新|权值|收敛
+ml-pnn labels / class.conditional|each class|class densities|类别密度|每类|类条件 / kernel|parzen|gaussian|核函数|高斯 / posterior|prior|discriminant|后验|先验|判别
+ml-probability-calibration calibration_pairs / classifier|frozen|predicted scores?|classifier scores?|predicted probabilities|predicted risk|打分|分数|评分|预测概率|封存|冻结 / actual|empirical|probabilit|frequenc|observed|实际|频率|概率|真实 / calibrat|reliab|odds|logit|bins?|rescal|rank order|log\s*\[|校准|排序|分箱|分档|分组|真实频率
+ml-probability-calibration calibration_pairs / predicted|score|classifier|打分|预测概率|分数 / fraction|actual|frequency|empirical|observed|实际|频率|实测|真实 / bin|reliab|calibrat|校准|可靠性|档内|分箱
+ml-random-forest labels / trees?|决策树|多棵树|森林 / bootstra|random subset|with replacement|有放回|随机选|随机抽 / aggregat|features?|votes?|out.of.bag|subsets?|特征|投票|袋外|平均
+ml-rbf-network labels / radial|gaussian basis|径向|高斯基 / centers?|centres?|widths?|中心|宽度 / output weights?|linear combination|hidden|隐层|输出权重|线性组合
+ml-rnn labels ordered_history / hidden state|隐状态|隐藏状态 / previous|recurr|time steps?|上一|递归|循环 / sequence|prediction|shared|序列|预测|共享
+ml-rvm labels / relevance vector|sparse bayesian|相关向量|稀疏贝叶斯 / precision|posterior|kernel|精度|后验|核
+ml-shap / prediction|features?|outputs?|预测|特征|模型输出 / marginal|coalition|permutations?|shapley|contribution|边际|联盟|贡献|排列 / explain|baseline|attribute|attribution|解释|基准|归因
+ml-smote labels / minority|少数类 / neighbou?rs?|近邻|邻居 / synthe|interpolat|line segment|oversampl|合成|插值|线段|过采样
+ml-som feature_matrix / lattice|map|grid|格点|拓扑|网格 / winner|best matching|获胜|胜者|最佳匹配 / neighbours?|neighbors?|radius|邻域|半径 / update|learning|weight|更新|学习率|权重
+ml-som feature_matrix / grid|二维格|网格 / observation|data|sample|数据|样本 / topology|neighbou?r|adjacen|similar|拓扑|相似|邻近|相邻 / dimension|high.dimensional|map|represent|表示|高维|投影|映射
+ml-svc labels / margin|间隔|超平面 / class|separat|classifier|分类|分开|类别 / slack|kernel|largest|maximi|support vector|松弛|核函数|最大|支持向量
+ml-svr labels / epsilon|insensitive|tolerance tube|ε|不敏感|容忍带 / regression|fit|predict|回归|预测|拟合 / margin|kernel|deviation|tube|error|间隔|核函数|误差|偏差|带外
+ml-wavelet-network labels / wavelet|小波 / scale|dilat|伸缩|尺度 / hidden|activat|neural network|神经|隐层|激活
+ml-xgboost labels / hessians?|second.order|二阶导|二阶梯度 / gain|split|leaf weights?|叶权|分裂|增益 / regulari[sz]|gradient|penalty|正则|梯度|惩罚
+
+# numerical
+num-bisection continuous_bracket difference_defined / root|zero|threshold|求根|零点|根的|方程解 / sign|bracket|opposite|变号|异号|夹住 / halve|middle|midpoint|continuous|endpoints?|halving|中点|对半|二等分|连续|端点
+num-bisection continuous_bracket difference_defined / bracketed|sign change|变号|异号 / continuous|monotone|连续|单调 / interval|tolerance|精度|范围|区间
+num-cosine-similarity / vectors?|embeddings?|向量 / angle|direction|dot product|inner product|夹角|方向|点积|内积 / similar|scale|unit length|lengths?|magnitudes?|相似|归一|长度|倍数|模长
+num-eigen mode_operator / eigenvalue|eigenvector|linear operator|eigenmode|特征向量|特征值|振型|固有频率 / matrix|spectrum|mode|oscillat|矩阵|谱半径|正交|线性算子|模态
+num-finite-difference observation_grid / derivative|instantaneous rate|gradient|jacobian|导数|瞬时速率|雅可比|斜率|梯度 / readings?|samples?|nearby|neighbou?r|网格|采样|观测|测点|读数 / spacing|centered|centred|side|finite difference|step size|间隔|两侧|端点|步长|差分
+num-grid-interpolation interpolation_domain / grid|rectangle|cell|bilinear|corners?|axes|网格|矩形|格点|格子|轴|双线性|四角 / linear|interpolat|straight line|直线|内插|插值|线性 / either|each|both|along|direction|between|inside|方向|分别|四个|另一|之间|角点
+num-lagrange observation_grid / polynomial|多项式 / interpolation|through|basis|passes|插值|基函数|通过 / distinct|nodes?|degree|barycentric|all points|节点|重心|互异|次数|次多项式|所有点
+num-laplace / initial|causal|step input|impulse|初值|初始|阶跃|脉冲 / transform|complex frequency|frequency domain|复频域|变换 / differential|transfer function|poles?|time domain|微分|时域|极点|传递函数
+num-linear-systems / equations?|matrix|方程组|矩阵 / inconsistent|residual|least squares|minimum length|最小残差|最小二乘|相容 / rank|unique|norm|solution set|秩|唯一|解集|范数
+num-linear-systems / equations?|matrix|矩阵|方程组 / rank deficient|rank.deficien|null.space|pseudoinverse|minimum norm|overdetermined|欠定|超定|最小范数|秩亏|零空间|广义逆
+num-newton-interpolation observation_grid / nodes?|points?|knots?|节点|数据点 / divided differences?|差商|逐阶差分 / polynomial|append|add|table|interpolat|表格|列表|插值|增加|追加|多项式
+num-newton-root difference_defined / root|solve|zero of|求根|方程的根|零点 / tangent|derivative|secant|导数|切线|割线 / iterate|iteration|initial guess|converge|初值|初猜|迭代|收敛
+num-piecewise-linear observation_grid / adjacent|neighbou?r|successive|knots?|相邻|邻近|节点 / straight line|linear|line segment|直线|线段|分段线性 / connect|between|interpolat|fill|中间|插值|内插|补齐|连接
+num-quadrature observation_grid / area under|integral|integrate|total distance|积分|曲线下|面积|总路程|累计量 / readings?|sampled|uniform grid|equally spaced|observations?|等距|等间隔|采样|读数|数据点 / weigh|subinterval|trapezoid|step|quadratic|two methods|步长|梯形|二次|求积|分段
+num-quadrature / integrate|integral|net amount|area under|累计|总量|积分 / trapez|parabol|quadratic|uneven|unequally|nodes?|samples?|offsets?|intervals?|二次|节点|离散|采样|间隔|测得 / mesh|grid|error|spacing|refine|accuracy|精度|误差|步长|加密
+num-quadrature / arc.length|length of.{0,45}curve|弧长|曲线长度 / numerical|integral|integrate|积分|数值 / refinement|error|mesh|step size|精度|加密|步长|误差
+num-spline spline_boundary observation_grid / cubic|three.degree|三次 / derivative|slope|curvature|second.order|一阶|二阶|导数|斜率|曲率 / piecewise|knots?|interpolat|分段|节点|插值|相邻|接头|各段
+num-spline spline_boundary / passing|pass through|interpolat|smooth curve|smoothly|join|穿过|连接|经过|插值 / cubic|second derivative|curvature|二阶|三次|曲率 / both ends|boundary|continuous|slopes?|natural|knots?|两端|边界|连续|斜率|衔接
+num-symbolic / symbolic|closed form|解析式|闭式|符号 / simplify|differentiat|derive|factorize|eliminate|微分|推导|化简|消元|因式分解 / parameters?|functions?|polynomial|函数|多项式|参数
+
+# optimization
+opt-abc / food sources?|nectar|蜜源|食物源 / employed|onlookers?|scouts?|雇佣蜂|跟随蜂|侦察蜂
+opt-aco / pheromone|信息素 / evaporat|reinforce|trail|挥发|蒸发|更新 / paths?|edges?|route|路线|路径|边
+opt-adam / gradient|梯度 / moment|exponential average|一阶矩|二阶矩|指数滑动 / bias correction|bias.correct|偏差校正|偏置校正|无偏修正
+opt-afsa / school of fish|fish swarm|人工鱼|鱼群 / visual|foraging|crowd|视野|觅食|拥挤
+opt-fuzzy / fuzzy|隶属|模糊 / constraints?|bounds?|goal|约束|目标 / satisfaction|tolerance|membership|aspiration|容忍|满意度|满足度|隶属度
+opt-ga feasibility_decoder / chromosomes?|genetic|染色体|种群 / crossover|mating|交叉|配对 / mutation|fitness|变异|适应度
+opt-gp / expression tree|program tree|表达式树|程序树 / mutation|subtree|crossover|交叉|子树|变异
+opt-kkt / constraint|inequalit|constraints?|boundar|约束|不等式|可行域 / multiplier|complementary|stationarity|active set|乘子|互补|驻点|活跃集 / optim|gradient|minimi|maximi|最优|极值|梯度|最小
+opt-local-methods / gradient descent|quasi.newton|line search|trust region|梯度下降|拟牛顿|线搜索|信赖域 / step|objective|direction|converge|步长|目标|下降方向|收敛
+opt-lp continuous_only linearizable / divisible|fractional|continuous (?:amounts?|quantities|variables)|可分割|可连续|任意比例|小数 / linear|per unit|resource|production|线性|单位|资源|生产 / maximi|minimi|profit|cheapest|cost|最大|最小|利润|最低
+opt-milp integer_decisions linearizable / binary decision|integer|yes.or.no|open (?:or )?close|integer.value|整数|是否开|零一|二元变量|不可拆|只能开|整车 / constraints?|capacity|per period|limits?|each|resources?|约束|容量|每个|上限|预算|资源 / minimize|maximize|minimise|maximise|minimum|least|maximum|最低|最大|最少|最小|最多
+opt-multiobjective / objectives?|criteria|指标|目标 / conflicting|trade.off|dominat|Pareto|不可兼得|相冲突|非支配|帕累托|权衡 / frontier|solutions?|designs?|plans?|前沿|解集|替代方案|备选|选择
+opt-nlp / nonlinear|non.linear|非线性 / constraint|feasible|inequalit|可行|约束|不等式 / optim|minimi|maximi|优化|最优|最大|最小
+opt-nsga2 / non.dominated|nondomination|非支配 / crowding|拥挤 / population|selection|fronts?|种群|排序|选择
+opt-pso / particle|粒子 / personal best|individual best|个体最优|自身最优 / global best|swarm|群体最优|全局最优
+opt-qp quadratic_form / quadratic|squared deviations|平方和|二次型|二次目标 / linear constraints?|equality|positive (?:semi)?definite|线性约束|正定|半正定|等式约束 / minimi|cost|portfolio|risk|最小|成本|风险
+opt-robust uncertainty_set / uncertainty set|bounds on|intervals? of possible|range of costs|box uncertainty|不确定集合|参数区间|允许范围|盒式|扰动范围 / worst|guarantee|all reali[zs]ations|所有可能|任意取值|最坏|最不利|保障 / choose|minimi|design|decision|plan|方案|最小|规划|决策|选择
+opt-sa / temperature|温度 / accept|接受 / worse|uphill|metropolis|更差|劣解|较差
+opt-stochastic scenario_probabilities / scenario|outcomes?|随机需求|场景|情景|离散分布 / probability|probabilities|分布|概率 / expected cost|expected profit|average cost|expected value|期望成本|期望收益|平均费用|期望值
+
+# signals-images
+sig-box-counting / boxes|grids?|方格|网格|盒子 / count|cover|occupied|计数|覆盖|非空|相交 / scale|log.log|dimension|fractal|尺度|双对数|维数|分形
+sig-box-counting / cover|occup|squares?|boxes|覆盖|方格|盒子 / count|number|多少|数量|计数 / side length|logarithm|resolution|scales?|doubling|边长|对数|尺度|分辨率
+sig-camera-calibration observed_images / world coordinates?|checkerboard|calibration board|控制点|棋盘格|标定板|三维点 / project|pixels?|image points?|投影|像素|图像点 / camera|intrinsic|focal|rotation|外参|内参|相机|焦距
+sig-chan-vese / contour|轮廓 / inside|outside|regional|piecewise.constant|区域|内外 / intensit|mean|perimeter|boundary length|灰度|均值|周长|长度
+sig-chirplet / frequency|频率 / chirp|linear sweep|linearly|线性变化|扫频|调频 / window|gaussian|local|atom|窗口|高斯|局部|原子
+sig-convex-hull coordinate_plane / convex|smallest fence|taut|凸|橡皮筋 / points?|corners?|coordinates?|点集|点位|拐点|坐标 / enclos|contain|boundary|vertices|polygon|包围|包含|顶点|多边形|边界
+sig-delaunay-voronoi coordinate_plane / service areas?|stations?|hospitals?|facility|hubs?|clinics?|设施|场站|服务点|诊所|站点 / closest|nearer|nearest|最近|距离最小 / equidistant|ties?|perpendicular|polygons?|bisector|regions?|cells?|多边形|垂直平分|区域|等距|分界
+sig-delaunay-voronoi coordinate_plane / nearest|closest|equidistant|最近|等距 / sites?|hubs?|service|regions?|territor|网点|基站|服务|区域|站点 / map|partition|cells?|boundar|divide|划分|分区|分界|覆盖|边界
+sig-dft-fft / sampl|waveform|signal|采样|信号 / frequency|sinusoid|spectrum|spectral|harmonic|频率|频谱|正弦|谐波 / peak|amplitude|resolution|bin|leakage|component|峰|分辨率|幅度|幅值|泄漏|分量
+sig-emd / extrema|local maxima|envelopes?|极值|极大|包络 / sifting|subtract|intrinsic mode|oscillation|筛分|减去|模态|振荡
+sig-frft / rotation|rotate|angle|旋转|角度 / time.frequency|fractional order|时频|分数阶 / signal|transform|domain|信号|变换|域
+sig-gaussian-smoothing / kernel|blur|smooth|平滑|模糊|卷积 / gaussian|standard deviation|高斯|标准差 / pixels?|images?|noise|灰度|像素|图像|噪声
+sig-gaussian-smoothing / noise|denois|blur|image|去噪|像素|图像|噪声 / smooth|average|convol|kernel|平滑|加权平均|卷积|中心 / bell|squared distance|standard deviation|normal kernel|sigma|方差|钟形|正态|距离平方|标准差
+sig-hilbert-analytic / single.component|narrow.band|analytic signal|窄带|单分量|解析信号 / envelope|instantaneous|包络|瞬时 / phase|amplitude|frequency|幅值|振幅|相位|频率
+sig-hilbert-analytic / envelope|instantaneous frequency|包络|瞬时频率 / phase|analytic signal|quadrature|窄带|相位|解析信号|正交分量
+sig-ica independent_sources / independent|non.gaussian|独立源|独立成分|相互独立|非高斯 / mixed|mixing|linear combin|weighted sum|混合|叠加|线性组合 / recover|unmix|separat|source|信源|分离|还原|恢复
+sig-linear-filter / attenuate|suppress|preserve|抑制|保留|衰减 / frequency|band|hz\b|频率|频段|赫兹 / samples?|sampling|digital|response|filter|采样|数字|响应|信号|滤波
+sig-linear-filter / stop.band|pass.band|cut.off frequenc|reject.{0,10}band|低通|高通|阻带|通带|截止频率 / sample|frequency|signal|filter|采样|频率|滤波|信号
+sig-morphology / mask|binary|foreground|white regions?|二值|掩模|前景 / holes?|gaps?|specks?|thin lines?|shrink|expand|孔洞|小点|空洞|缝隙|细线|毛刺 / remove|fill|structuring|bridge|clean|填平|清除|填补|去除|保留
+sig-morphology / binary|mask|image|pixel|二值|掩膜|图像|像素 / structuring element|erosion|dilat|opening|closing|结构元|膨胀|腐蚀|开运算|闭运算
+sig-nurbs / control points?|poles?|控制点 / polynomial|paramet|curve|quadratic|圆弧|形状|有理|曲线 / weights?|denominator|normalize|权值|权重|分母|归一
+sig-nurbs / control (?:point|polygon|vertices)|控制点|控制多边形|控制顶点 / weights?|rational|加权|权重|有理 / knots?|curves?|circle|arc\b|splines?|tangent|rail|曲线|圆弧|圆形|节点|样条|切线
+sig-otsu / grey|gray|histogram|pixel|intensit|灰度|直方图|像素 / threshold|split|segment|阈值|分割|二值 / variance|class means|foreground|between.class|方差|前景|类间
+sig-schwarz-christoffel / polygon|多边形 / conformal|angle.preserv|保角|共形 / half.plane|prevertices|disk|半平面|原像|圆盘
+sig-wavelet-dwt / scales?|multiresolution|multilevel|多层|多尺度|多分辨 / detail|approximation|sub.band|decompos|细节|近似|子带|分解 / reconstruct|downsampl|coefficients?|wavelet|重构|降采样|系数|小波
+
+# simulation
+sim-agent / agent|individual|行人|个体|主体 / interact|behaviou?r|preference|reaction|偏好|行为|交互|反应 / simulat|emergen|collective|仿真|涌现|模拟|整体
+sim-agent / \bindividuals?\b|travellers?|residents?|walkers?|个体|居民|行人|主体 / interact|influence|neighbours?|相互|周边|相邻|影响|邻近 / simulat|behav|emerg|rules?|动态|仿真|模拟|规则
+sim-brownian walk_law / independent|独立 / disjoint|nonoverlap|increment|不相交|不重叠|增量 / variance|方差 / drift|normal|Gaussian|正态|漂移
+sim-brownian walk_law / increments?|steps?|增量|步长 / independent|独立 / gaussian|normal|variance|正态|高斯|方差 / drift|diffusion|proportional to|standard deviation|漂移|扩散|时间长度|成正比|标准差
+sim-cellular / cells?|grid|lattice|array|网格|方格|格点 / neighbou?rs?|left and right|相邻|邻居 / all.{0,32}together|simultaneous|synchronous|同一时刻|同步|同时 / tick|step|update|state|时刻|下一步|变化
+sim-cellular / cells?|sites?|positions?|grid|lattice|格子|格点|细胞|网格|位置 / neighbou?rs?|adjacent|left and right|相邻|左右|邻居 / simultaneously|previous|before|all at once|synchronously|同时|上一|同步|并行 / step|turn|time|iterat|update|每次|下一|步|更新|时刻
+sim-cellular / neighbours?|neighbors?|adjacent|邻居|邻域|相邻 / update together|previous (?:state|display|configuration)|ring|array|grid|cell|同步|前一时刻|lattice|格点|网格|方格 / synchronous|simultaneous|updates?|each step|every second|同步|同时|更新|每步
+sim-events / arriv|job|service|到达|服务|排队|顾客 / simulation|next event|queue|timestamp|discrete event|模拟|仿真|事件|队列|逐个 / wait|delay|blocked|served|processing|完成|等候|等待|延误|流失
+sim-finite-capacity finite_capacity markov_queue / inter.arrival|arrivals?|到达|到来|来客|进店 / exponential|指数分布|泊松 / no more|turn away|capacity|leaves?|blocked|reject|满员|占满|等候|车位 / cannot enter|loss|blocked|rejected|进不了|离开|拒绝|阻塞|流失
+sim-finite-capacity finite_capacity markov_queue / poisson|泊松 / exponential|指数 / full|turn.{0,12}away|拒绝|满员 / inside|capacity|space|rooms?|waiting places|座位|最多|上限|有限
+sim-finite-capacity finite_capacity markov_queue / poisson|exponential|指数分布|泊松 / room for|can be inside|including (?:those|the one)|can (?:stay|fit|enter)|only.{1,18}(?:places|slots|chairs|seats)|limit|capacity|including those|最多|容量|上限|含服务 / block|refus|denied|lost|turn.{0,36}away|full|拒绝|阻塞|损失|满员|流失
+sim-finite-capacity finite_capacity markov_queue / poisson|exponential|泊松|指数 / at most|inside|room for|including|capacity|places?|slots?|最多|容量|上限|容纳 / loss|rejected|refused|admission|turn.{0,12}away|full|流失|拒绝|阻塞|满员
+sim-finite-source source_pool / machines?|repair|设备|维修|机器 / finite|working|functioning|fleet|only .{1,12}operating|台数|正常|可用|有限 / fail|break|exponential|坏|故障|失效|指数分布
+sim-gibbs / conditional distribution|conditional on|full conditional|条件分布|给定其余 / components?|coordinates?|alternat|in turn|successive|交替|逐个|逐维|轮流 / draw|sampl|抽样|采样|更新
+sim-importance / \brare|small probability|low probability|稀有|罕见|小概率 / likelihood ratio|weights?|density ratio|密度比|似然比|权重 / sampl|proposal|variance|分布|抽样|采样|方差
+sim-markov transition_rule / states?|状态|格子|所在位置 / probability|chance|proportion|概率|机会|百分之 / transition|depend.{0,16}(?:only|current)|moves? (?:to|back)|next step|下一步|转移|跳到|跳回|只看当前|只看现在|留在
+sim-markov transition_rule / state|moves?|transition|changes? to|变成|转为|转到|状态 / probabilities|probability|chance|概率|机会 / steps?|remain|after|eventually|next|若干步|之后|下一|将来|长期|最终
+sim-mcmc / posterior|target distribution|后验|目标分布 / chain|warm.up|burn.in|mixing|链|预热|混合 / draw|sample|effective sample|diagnostic|采样|抽样|有效样本|收敛
+sim-mdp sequence_policy nonanticipative_law / condition|mode|state|情况|状态|工况 / action|policy|alternative|choose|动作|决策|方案 / probability|chance|transition|概率|可能性|转移 / earnings?|reward|discount|payoff|value|收入|报酬|收益|价值 / future|continuing|long.run|next|discount|长期|未来|下期|折现
+sim-mdp sequence_policy nonanticipative_law / states?|状态|好坏 / actions?|decision|choos|policy|controls?|动作|操作|决策|行动|选择|可选 / probabilit|transition|stochastic|chance|概率|转移|随机|机会 / reward|discount|payoff|long.run|value function|收益|回报|净收入|折现|折扣|打.{0,3}折|长期|价值
+sim-mh / proposal|candidate|提议|候选分布 / accept|reject|拒绝|接受 / density|ratio|chain|draw|比率|密度|采样|链
+sim-mm1 single_server markov_queue / poisson|泊松 / single|one (?:exponential|server|clerk|desk)|一台|一个|单个 / exponential|指数 / wait|busy|queue|service|稳定|等待|队列|排队
+sim-mm1 single_server markov_queue / single (?:server|clerk|counter)|one (?:server|clerk|agent|worker|desk)|单[台窗人]|一个窗口|一名 / poisson|泊松 / exponential|memoryless|指数分布|无记忆 / wait|queue|利用率|等待|排队
+sim-monte-carlo / simulate|repeated|independent draws|随机抽取|反复|模拟|抽样 / independent|replications|trials|独立|(?<!不)重复 / error|estimate|probability|精度|误差|估计|概率
+
+# statistics
+stat-anova replicated_units / randomi[sz]ed|随机分配 / interaction|相互作用|交互 / average|means?|effect|均值|平均|影响
+stat-anova replicated_units / design|factor|randomi[zs]|treatment|experiment|实验|因素|处理|随机 / main effect|interaction|compare|differ|交互|主效应|差异|比较 / means?|response|average|平均|均值|响应
+stat-anova replicated_units / groups?|treatments?|levels?|组|处理|水平 / means?|averages?|均值|平均数 / overall test|compare|differ|between|within|factor|差异|显著|相同|组内|组间|方差分析
+stat-anova replicated_units / randomized|randomised|随机 / interacted|interaction|交互 / mean|average|contrast|均值|平均|差异
+stat-bootstrap resampling_units / resampl|with replacement|抽回|重抽|有放回|重采样 / samples?|original|observations?|blocks?|样本|观测|数据块 / confidence|interval|variability|uncertaint|standard error|区间|标准误|不确定|波动
+stat-bradley-terry repeated_pairs / duel|pairwise|win|beat|两两|对阵|配对|获胜|胜负 / ratings?|chances?|likelihood|odds|probabilit|胜率|胜算|概率 / strengths?|ability|ranking|skill|实力|相对|强弱|能力|名次
+stat-bradley-terry repeated_pairs / versus|wins?|beat|against|pairs?|pairwise|两两|获胜|两者|对阵|胜负 / appeal|skill|strength|ability|rating|实力|吸引力|强度|能力 / odds|ratio|relative|probability|chance|比率|相对|胜率|几率|概率
+stat-bradley-terry repeated_pairs / pairwise|duels?|beat\b|beats\b|one.on.one|head.to.head|二选一|一对|成对|两两|对阵|胜负|击败 / chance|winning|probabilit|odds|胜率|胜算|胜出|概率 / strength|abilit|skill|rank|merit|相对强弱|吸引力|实力|强度|能力|潜力值|排名
+stat-correlation / variables?|ranks?|measurements?|两个量|两列|变量 / monoton|linear|单调|线性 / associat|correlat|相关|联系|关系
+stat-correlation / ranks?|linear relationship|scatter|散点|秩次|线性关系 / coefficient|association|monotonic|corr[e.]|单调|系数|关联
+stat-discrete-time-survival event_clock follow_up / risk set|hazard|at risk|风险集|首次发生|发生风险 / discrete|each period|each month|per year|每期|逐月|按年|分期 / odds|logit|probability|predict|概率|预测|几率
+stat-distribution-families / probability density|distribution family|probability model|pmf|cdf|概率分布|概率密度 / support|probability mass|random variable|likelihood|samples?|histogram|支持集|取值范围|随机变量|拟合|样本|直方图 / parameters?|estimate|family|moments?|quantile|fit|分布族|矩估计|参数|分位数|估计
+stat-distribution-families / distribution|density|概率分布|分布族|密度 / observed|sample|fit|观测|样本|拟合 / tail|reliable|model|parameters?|durations?|尾部|参数|持续时间
+stat-elasticnet labels / square|l2\b|二范数|平方 / absolute|l1\b|绝对值|一范数 / mixture|combine|mixed|penalties|mixing|hybrid|同时|混合|组合|两种惩罚
+stat-em / unobserved|missing|latent|未观测|缺失|未知类别|隐含 / alternat|expected|posterior|iterat|交替|迭代|后验|期望 / assignments?|likelihood|parameters?|似然|参数|权重 / estim|update|infer|求解|估计|更新
+stat-em / latent|missing values?|incomplete data|隐变量|潜变量|缺失数据 / expected (?:log|complete)|expectation|期望|条件均值 / maximi|log.likelihood|iterate|最大化|迭代|似然
+stat-glm / link function|exponential family|连接函数|链接函数|指数族 / variance|response|mean|logarithm|均值|响应|方差|对数
+stat-hypothesis-tests null_invariants / p.value|significance|test statistic|原假设|检验统计量|显著性 / differ|reject|null|effect size|差异|拒绝|效应量|零假设
+stat-intervals / normal|Gaussian|正态 / sample|observation|independent|随机抽|样本|相互独立 / single|future|new|next|下一|单独抽|未来|新观测 / confidence|two.sided|cover|percent|%|区间|范围|双侧
+stat-intervals / confidence interval|prediction interval|置信区间|预测区间 / mean|new observation|variance|margin of error|prediction|均值|新观测|方差|误差限|预测值
+stat-ks-test / empirical (?:distribution|cdf)|累计频率|经验分布 / supremum|maximum (?:absolute |vertical )?(?:gap|difference|distance)|largest vertical|最大距离|最大差|最大偏差|上确界
+stat-lasso labels / coefficients?|regression|predictors?|回归|系数|自变量 / absolute values?|l1\b|one.norm|一范数|绝对值 / spars|zero|optim|penal|shrink|regulari|惩罚|置零|压成零|稀疏|收缩
+stat-lda feature_matrix labels / classes|categories|groups|分类|类别|组间 / equal|same|common|shared|共同|相同|共享 / covariance|spread|within.class|协方差|类内 / project|separat|discrimin|区分|分类|投影
+stat-lda feature_matrix labels / classes|groups?|类别|分组 / common covariance|shared covariance|within.class|pooled covariance|共同协方差|共享协方差|类内散度|组内协方差 / discrimin|separat|classif|projection|判别|分类|投影|分离
+stat-logit labels binary_outcome / odds|probability.{0,15}divided by|概率除以|发生与未发生|机会比 / constant factor|multipli|by a factor|multiplier|倍数|倍增|乘.{0,4}常数 / group|probabilit|changes?|概率|每增|每多
+stat-logit labels binary_outcome / odds|logit|log.odds|胜算|比值比|对数几率 / predictor|coefficient|increase|linear|factor|自变量|变化|系数|增加|线性 / probability|binary|yes.no|probabilities|概率|二分类|是否
+stat-logit binary_outcome labels / log.odds|odds ratio|logit\b|对数几率|对数胜算|优势比|对数赔率 / binary|probability|risk|class|regress|概率|二分类|回归|风险
+stat-mixed-effects grouping panel / slopes?|intercepts?|斜率|截距 / vary|different|random|随机|不同|各自 / groups?|clusters?|classes|subjects?|sites|分组|班级|组间|个体|站点 / variance|normal|distribution|partial pooling|收缩|协方差|正态|方差|分布
+stat-mixed-effects panel grouping / repeated|multiple|each|within|每个|同一|重复 / baseline|intercept|slopes?|平均水平|截距|斜率 / specific|between|group|random|不同|组间|随机 / Gaussian|covariance|normal|正态|方差|协方差
+stat-mixed-effects grouping panel / repeated|more than one|multiple|each|within|多次|重复|每个|同一 / random|partial pooling|hierarch|correlated|随机效应|组间随机|组别差异|随机截距 / slope|intercept|vary|trend|baseline|斜率|截距|基线|趋势
+stat-negative-binomial count_outcome overdispersion / counts?|number of|次数|计数|个数 / variance|方差 / exceeds?|larger|greater|quadratic|squared mean|overdisp|远高|高于|大于|过度离散|过离散|均值平方
+stat-ols labels / residuals?|errors?|differences?|残差|误差 / sum of squares|sum of squared|least squares|平方和|最小二乘 / slope|line|regression|coefficients?|直线|回归|斜率|系数
+stat-panel-fixed-effects panel grouping / remove|control|subtract|eliminate|扣除|消去|消除|控制|剔除 / constant|invariant|fixed|unchanging|unchanged|不变|固定|固有 / within|over time|repeated|same|单个|同一|自身|组内 / time|period|year|week|时段|年份|季度|时间|月份|周
+stat-panel-fixed-effects panel grouping / fixed.effects?|within (?:a |the |each |the same )?(?:group|unit|person|site|firm|school|store|entity)|同一.{0,6}(?:不同|变化|随)|个体内|固定效应|组内变化|不随时间|长期不变 / time|waves?|weekly|common shock|year|period|month|共同|各期|时间|月份|周|同期|年度 / demean|change|coefficient|effect|slope|difference|变化|效应|估计|差分|剔除|系数
+stat-pls feature_matrix labels / scores?|components?|projection|weights?|线性组合|潜变量|成分|得分|投影|方向 / covariance|covary|cross.covari|协方差|协变 / response|outputs?|outcomes?|predict|目标|响应|输出|预测 / largest|maximi[zs]|greatest|shared|maximal|最大|共同|尽可能大
+stat-pls feature_matrix labels / supervised|predict|response|预测|响应 / input|variable|features?|independent|输入|自变量|特征 / components?|linear combines?|scores|latent|低维|成分|得分|方向 / covary|covariance|vary together|共同变化|协变|协方差
+stat-poisson count_outcome / counts?|number of events|次数|计数|件数 / exposure|per unit time|variance.{0,50}mean|mean.{0,18}variance|offset|暴露|单位时间|偏置项|均值.{0,24}方差|方差(?:等于|近似等于|约等于|与)均值|运行时长 / rate|regress|fit|log|率|拟合|回归|对数
+stat-ridge labels / squared|l2\b|二次|平方 / regulari[zs]|penal|shrink|正则|惩罚|收缩 / estimat|coefficients?|predict|回归|系数|连续值
+stat-ridge labels / coefficients?|regress|linear predictor|slope|系数|回归|斜率 / squared norm|squares|l2\b|二范数|平方和|平方范数|二次惩罚 / penal|shrink|regulari|约束|惩罚|正则|收缩
+stat-spatial-lag / neighbours?|neighbors?|adjacency|邻接|相邻|邻居 / dependent variable|outcome|response|因变量|结果变量|响应 / spatial weights?|spillover|lagged|weighted average|equal weights|self.weight|feedback|simultaneous|空间权重|滞后|溢出|加权平均
+stat-vif feature_matrix / predictors?|regressors?|explanatory|independent variables|解释变量|自变量|特征列 / regress|explained|回归|决定系数 / variance inflation|each.{0,50}others|rest of|multicollinearity|其余|方差膨胀|共线性
+stat-vif feature_matrix / variance|uncertainty|方差|不确定性 / inflat|explained by|倍数|放大|被其他|其余 / collinear|regressors?|predictors?|explanatory|共线|解释变量|自变量
+stat-wls / regression|least squares|line of best fit|拟合|回归|直线|残差平方 / variances?|uncertaint|standard deviation|精度|方差|标准差 / invers|proportional|known|weights?|已知|倒数|成反比|权重
+
+# time-series
+ts-adf-ljungbox ordered_history / unit root|单位根 / serial correlation|autocorrelation|自相关 / series|residual|序列|残差
+ts-adf-ljungbox ordered_history / unit root|autocorrelation|white noise|单位根|自相关|白噪声 / test|lag|statistic|检验|滞后|统计量 / series|residual|sequence|序列|残差|样本
+ts-arima ordered_history / differenc|integrated series|差分|单整 / auto.regressive|autoregressive|moving average|lags?|innovations?|自回归|滑动平均|滞后|新息 / nonstationary|stationary|forecast|平稳|预测|序列
+ts-arma ordered_history / stationary|平稳 / autoregressive|auto.regressive|lags?|自回归|滞后 / moving.average|shocks?|innovations?|past errors?|滑动平均|新息|冲击|过去误差
+ts-cointegration ordered_history / linear (?:combination|relation)|price spread|价差|线性组合 / random|wander|individual|nonstationary|非平稳|不平稳|各自 / stationary|stable|稳定|平稳
+ts-cointegration ordered_history / non.stationary|nonstationary|random walks?|unit roots?|非平稳|随机游走|单位根 / linear combination|spread|residual|线性组合|价差|残差 / stationary|stable|平稳|稳定
+ts-ets ordered_history / level|水平 / trend|趋势 / seasonal|season|annual pattern|年内|季节 / update|smoothing|更新|平滑
+ts-ets ordered_history / smoothing|smoothed|smooth|exponential|平滑|指数 / trend|level|season|水平|趋势|季节 / forecast|recursion|update|damp|预测|更新|递推|阻尼
+ts-garch ordered_history / residuals?|deviations?|errors?|偏差|残差|误差 / variance|volatil|方差|波动 / squared|square|平方 / previous|lagged|上一次|上一轮|上期|前一期|上次 / forecast|predict|conditional|预报|预测|条件
+ts-garch ordered_history / errors?|deviations?|innovations?|shocks?|偏差|残差|新息|冲击 / forecast|predict|conditional|预报|预测|条件 / variance|volatility|方差|波动 / previous|squared|past|上次|上一|平方
+ts-garch ordered_history / conditional variance|volatility|time.varying variance|波动率|条件方差(?!为)|波动聚集 / squared|past variance|previous|cluster|平方(?!米|毫米|厘米|千米)|上一期|过去|集聚
+ts-gm11 ordered_history / accumulat|累加 / first.order|single series|一阶|单变量 / background value|grey|exponential|背景值|灰色|指数
+ts-gm1n ordered_history / accumulat|累加 / driving|exogenous|multiple input|驱动|外生|多输入 / grey|background value|灰色|背景值
+ts-gm21 ordered_history / accumulat|累加 / second.order|二阶 / grey|whiten|灰色|白化
+ts-mgm-ago-white ordered_history / accumulated|累加 / coupled|multivariate|vector|联立|向量|耦合 / whitening|grey|matrix exponential|白化|灰色|矩阵指数
+ts-moving-average ordered_history regular_clock / moving|rolling|trailing|last (?:few|three|four|five)|滚动|移动|最近.{1,6}个 / mean|average|均值|平均 / forecast|recursive|smooth|predict|递推|预测|平滑
+ts-naive ordered_history forecast_clock / last|latest|most recent|上次|上一次|最后|末次|最近 / value|observation|reading|figure|读数|实测|观测值|数值 / forecast|hold|repeat|use as|next period|直接|预测|下一期|沿用 / unchanged|constant|repeat|carry|保持|延用|不变|原样|作为
+ts-naive ordered_history forecast_clock / last (?:value|observation|measurement)|latest value|末值|最后一个值|最后一次观测 / persisten|unchanged|repeat|constant|na.ve forecast|keep|复制|保持不变|原样|朴素 / forecast|ahead|未来|预测|预报
+ts-sarima ordered_history complete_season / monthly|quarterly|seasonal|periodic|逐月|每月|季度|季节 / one year|a year|annual|same month|上年|同期|去年 / differenc|subtract|remove|差分|相减|减去 / shock|innovation|lag|error|过去|滞后|新息|冲击 / predict|forecast|预测|外推
+ts-sarima ordered_history complete_season / lag|correlated|difference|自相关|相差|差分 / annual|season|year earlier|same month|周期|上年同期|季节 / forecast|predict|prediction|预测|外推 / errors?|residual|shocks?|series|monthly|序列|月度|残差|新息
+ts-sarima ordered_history complete_season / seasonal|same (?:month|quarter|day).{0,20}(?:year|season|week)|yearly cycle|previous year|year.earlier|同期|weekly pattern|每年|季节|年周期 / differenc|lags?|差分|滞后 / auto.regressive|autoregressive|innovations?|new shocks?|previous .{0,14}difference|disturbances?|moving.average|自回归|滑动平均|残差|新息
+ts-seasonal-naive complete_season forecast_clock / repeat|copy|same (?:hour|slot)|沿用|复用|照搬|复制|照抄|最近一次 / season|phase|same position|period|cycle|last week|last year|same weekday|同轮|同期|周期|轮回|周[一二三四五六日]|上周|去年|节律 / forecast|ahead|future|predict|baseline|未来|基准|预报|预测|之后|下一
+ts-var ordered_history series_relation / series|multivariate|aligned|序列|多变量|多维 / joint|each|all|both|联合|相互|各自 / past|last.{1,12}days?|lag|previous|前几期|过去|滞后 / forecasting|predict|correlated|covariance|预测|协方差|相互影响
+ts-var ordered_history / two series|multiple series|joint|multivariat|两条序列|多个序列|联合|多变量 / lagged|lags?|past values?|滞后|历史值 / forecast|both|each other|simultaneous|同时|相互|预测|彼此
+ts-vecm ordered_history / cointegrat|协整 / correction|adjustment|restore|修正|调整|拉回 / changes?|difference|short.run|短期|差分|变化
+
+# discrete
+disc-time-expanded-flow transfer_calendar / transit|travel time|delivery|ship|到达|运输|发运|送达 / by (?:day|time|hour)|deadline|shift|period|days?|hours?|截止|期限|时间窗|时段|天内|小时内|第.{0,3}期 / capacity|inventory|wait|hold|storage|overnight|中转|留存|库存|等候|容量|运力|上限|存放
+
+# inverse
+inverse-share-bounds additive_score single_elimination / vote|ballot|投票|票数|票占比 / eliminat|exit|淘汰|出局 / bound|range|feasible|unknown|可行|反推|范围|区间|未知
+
+# mechanisms
+mech-discharge-cutoff discharge_profile affine_ocv / voltage|电压 / charge|capacity|remaining|荷电|电量 / threshold|first reaches|fall.{0,12}below|shutdown|runs out|截止|耗尽|降到|首次 / drop|ohm|current|ampere|电流|电阻|放电
+mech-discharge-cutoff discharge_profile affine_ocv / battery|Ah cell|cell voltage|charge fraction|load profile|电芯|电池|荷电 / discharge|load|voltage|电压|负载|放电 / cutoff|cut.off|shutdown|earliest|first|stop working|empty charge|run.out|关机阈值|停机阈值|runtime|threshold|耗尽|首次|截止|低于|续航
+mech-weak-sindy library_excited observed_states / nois|discret|uneven|噪声|离散|不等距 / smooth.{0,15}windows?|vanish|integration by parts|test functions?|光滑|端点为零|分部积分 / few|sparse|subset|short equation|稀疏|少量|少数 / integrat|derivative|differenc|导数|求导|积分
+mech-weak-sindy observed_states library_excited / derivatives?|differentiat|求导|导数 / integration by parts|weak form|smooth weights?|integral windows?|弱形式|分部积分|权函数|测试函数 / sparse|terms|select|筛选|少数|稀疏
+mech-weak-sindy library_excited observed_states / noisy|noise|噪声|含噪 / library|sparse|候选项|稀疏|函数库|候选函数|筛项|少数几项 / test function|integral|derivatives?|equation|weak form|试验函数|检验函数|分部积分|权函数|导数|方程|弱形式
+
+# optimization
+opt-calibrated-box linear_cost_box feasible_menu / box|joint interval|预测盒|同时区间|联合区间 / worst|upper cost|最坏|最不利|最大成本 / cost|plans?|alternatives?|成本|备选|决策
+opt-scenario-cvar scenario_probabilities / losses|loss\b|cost|损失|代价 / worst|most severe|largest|尾部|最差|最不利|最坏 / average|conditional mean|expected shortfall|平均|期望损失|条件均值 / percent|fraction|%|分位|比例
+opt-scenario-cvar scenario_probabilities / loss|costs?|payoffs?|risk|损失|亏损|代价|成本|赔付 / upper tail|tail risk|worst.{0,14}(?:%|percent|fraction|quantile)|largest .{0,14}(?:%|percent)|尾部|最(?:坏|差|惨|倒霉|糟|不利).{0,10}(?:%|成|部分|比例|百分)|损失最大的|最严重 / expectation|probabilit|average|mean|expected|mass|平均|概率|分位
+
+# statistics
+stat-conformal-box exchangeable calibration_holdout / common multiplier|joint|whole|two ranges|simultaneous|all coordinates|所有目标|联合|同时|整组 / widen|ranges?|intervals?|bounds?|upper|扩宽|区间|上下界 / exchangeable|calibration|scores?|可交换|校准 / cover|percent|probabilit|quantile|order statistic|覆盖|概率|分位
+stat-conformal-box exchangeable calibration_holdout / simultaneous|joint|all targets|all outputs|同时|联合|全部目标 / intervals?|prediction bounds?|box|rectang|区间|预测界|矩形|预测盒 / calibration|exchangeab|held.out|residual|rank|校准|可交换|误差|残差|次序
+
+# mechanisms
+mech-heat-triangle / triangles?|triangular|三角 / edges?|boundary|边缘|边界 / exchange|flow|heat flux|换热|热流 / nodal|linear shape|piecewise linear|节点|分片线性 / conductivity|导热
+mech-heat-triangle / triangles?|三角 / heat|温度|热量 / boundary|edges?|rim|边缘|边界|周边 / through|linearly|linear|线性|厚度 / exchange|convection|hot air|换热|热风|对流
+mech-heat-triangle / triangle|triangular|三角|二维网格|二维离散|平面网格 / boundary|edges?|perimeter|边缘|周边|四周|边界 / convection|heat transfer|换热|对流 / temperature|heat capacity|热容|初温 / conduction|conductivity|导热
+mech-normal-impact / moment of inertia|inertia|转动惯量 / fixed pin|axis|hinge|pivot|free to|自由平移|自由转动|铰轴|铰链|转轴|固定轴|固定支点 / rebound|restitution|separation|恢复系数|分离|反弹 / normal|frictionless|法向|法线|正撞|无摩擦|忽略摩擦 / speed|velocity|angular|速度|速率|转多快|角速度|转速
+mech-specular-reflection / refractive index|indices (?:are|of)|index of refraction|折射率 / lossless|neither.{0,20}absorbs|no absorption|无损|不吸收 / non.?magnetic|magnetic response|无磁|非磁 / normal|straight back|squarely|polariz|incidence plane|正入射|偏振|法向 / reflects?|reflected|reflectance|power fractions?|bounces|反射|回波
+mech-specular-reflection / index|indices|折射率 / negligible absorption|neglect absorption|无吸收|忽略吸收 / wavelength|波长 / incidence|perpendicular|极化|偏振 / reflected|coherent|相干|反射
+mech-specular-reflection / refractive indices|refractive index|折射率 / no absorption|nonabsorbing|lossless|无损 / normal|angle|plane of incidence|入射角|入射面 / wavelength|波长 / coherent|polariz|相干|偏振
+mech-connected-inundation / grid|cell|pixel|格子|网格|方格|共边 / same datum|common datum|同一基准|同一高程|统一基准 / sea|coast|shore|海岸|为海|海边|沿海 / connected|adjacent|common edge|share an edge|共边|连通|邻接 / tide|level|water height|潮位|水位
+mech-shear-erosion / thickness|thick|厚度|毫米厚 / stress|shear|剪应力|切应力|切向应力|剪切|壁面应力 / exceed|threshold|critical|超过|阈值|临界 / per minute|per hour|rate|速率|每秒|每分钟|每小时 / exposed|pierce|wear|贯穿|露底|磨穿|穿透|耗尽|露出|暴露
+
+# optimization
+opt-weight-regions feasible_menu common_scale / shares?|fraction|balance|weight|importance|偏重|总分|比例给|占.{0,5}比例 / varies|remainder|rest|remaining|余下|剩下|变化|改变|调节 / wins?|rank first|chosen|best|top|并列|第一|最优|排名 / intervals?|ties?|switch|首选|换位|区间|切换|临界
+opt-weight-regions common_scale feasible_menu / weight|权重|权衡 / first choice|wins|preferred|optimal|最优|首选|优胜|获选 / varies|range|interval|change|breakpoint|变化|改变|区间|范围|临界
+opt-weight-regions common_scale feasible_menu / weights?|weighted sum|权重|加权 / alternatives?|options?|plans?|choices?|方案|备选|选项 / switch|breakpoints?|interval|ties?|ranges?|切换|临界|区间|分界|并列|相同
+opt-minimax-regret common_scale full_scenarios / commit|before.{0,26}known|must select|事先|承诺|之前选择 / best|in hindsight|foregone|最优|最好|最佳 / largest|smallest|worst|最大|最差|最坏 / lost|loss|regret|gap|shortfall|difference|遗憾|少得|多付|差距|差额
+opt-minimax-regret full_scenarios common_scale / knowing.{1,36}advance|had we|in advance|choices?|scenario|states?|columns?|情景|场景|状态|情形 / hindsight|had known|could have|best (?:in|for|under) each|regret|事后|早知道|事先知道|后悔|各情景最|如果知道 / worst|maximum|largest|最坏|最大|最不利|最糟
+opt-minimax-regret full_scenarios common_scale / with hindsight|opportunity loss|could have|knowledge|perfect information|事后|后悔|先知道|本可|多花 / best|excess|gap|lost|shortfall|difference|最优|最省|损失|差额|多付 / max|minim|worst|largest|最坏|最差|最糟|最大|最高
+opt-packing-witness orthogonal_outline / pack|placement|inside|摆放|放置|容器 / coordinate|orientation|width|rectangles?|rotation|坐标|旋转|长宽|矩形 / check|overlap|separation|clearance|fit|检查|重叠|间距|放得下|排得下
+opt-packing-witness orthogonal_outline / pack|fit|arrange|layout|摆放|排列|放下|装入 / rotate|orientation|width|radius|diameter|coordinates|旋转|半径|坐标|直径|宽度|朝向 / overlap|inside|rectang|circle|boundary|重叠|矩形|圆形|圆盘|边界|不相交
+opt-reservation-menu attendance_model recourse_terms / reservation|ticket|booking|预约|订位|订票 / show|attendance|turn up|no.show|arriv|不到场|出席|到场|不出现 / sell|how many|limit|capacity|vouchers?|多少|上限|应该.{0,4}接受|名额|容量
+opt-reservation-menu attendance_model recourse_terms / reserv|book|sell.{0,8}ticket|预约|售票|预订|超售 / show (?:up|rates?)|no.shows?|attendance|arrivals?|到场|出席|到店|爽约|到达 / seats?|capacity|compensation|refund|seating|座位|容量|补偿|退款|名额
+
+# discrete
+disc-ordered-schedule ordered_motion shift_invariant / prescribed sequence|prescribed order|consecutive starts|ordered slots?|fixed positions?|给定顺序|上一.{0,3}与下一|相邻任务 / between|successive|headways?|separat|immediate|相邻|间隔|邻接 / finish|complete|horizon|deadline|time limit|全部完成|截止|结束 / start|departure|leav|启动|发车|出发
+disc-ordered-schedule ordered_motion shift_invariant / fixed order|in order|cannot pass|no overtaking|same order|顺序固定|顺位|紧邻|前后顺序|保序|上一.{0,3}与下一|相邻两|先后顺序|不能超|不可超|不准超 / gap|spacing|separat|headway|conflict|window|间隔|间距|冲突|窗口 / departure|schedule|start|time|出发|时刻|安排|日程
+disc-ordered-schedule ordered_motion shift_invariant / cannot pass|fixed sequence|must not pass|precedence|no passing|不能超越|不许超车|固定次序|保序|顺序不能变 / interval|time|departure|start|depart|出发|时刻|间距|发车 / complet|maximum|how many|horizon|finish|完成|期末|最多|截止|结束
+
+# statistics
+stat-episode-recall episode_list event_clock / alerts?|warnings?|预警|报警|提醒 / eligible|recall|miss|timely|命中|召回|漏报|可达|报中|找回|有机会|预告|能预警 / episodes?|events?|dedup|cooldown|事件|冷却|去重
+
+# inverse
+inverse-rank-support rank_rule focal_exit / rank|排序|名次 / eliminat|bottom|last place|末位|淘汰|末二|倒数 / permutations?|possible orders?|how many|counts?|几种|多少|排列|计数
+inverse-vote-replay joint_shares / ballot|votes?|选票|投票|票数 / fixed|same|identical|固定|相同|同一|不变 / scoring|rank|rule|percentage|规则|排名|名次|百分比
+
+# statistics
+stat-choice-logit full_choice_sets single_choice labels / available|menu|alternatives?|菜单|可选|可借|候选|可用 / one|chosen|selected|一件|一项|一个|一位|被选|只选 / odds|log.ratio|probabilit|比值|概率|概率比 / choice|attribute|difference|utilities|chosen|属性|效用|差值|候选|偏好
+stat-choice-logit full_choice_sets single_choice labels / alternatives?|choice sets?|available routes?|menus?|candidate set|available products?|选项集合|available options?|备选|选择集|候选|可选 / one (?:out of|of the)|which (?:one|option)|one (?:route|product|item|winner|option)|exactly one|选一|一个被选|只取其一|仅一个 / odds|probability|utilities|probabilities|utility|效用|概率|胜算|可能性
+
+# control
+ctrl-local-menu action_grid stage_separable / choose|setting|动作|档位|选一|选档 / independent|no effect|cannot affect|unchanged|不影响|互不影响|独立|无关 / future|next|tomorrow|budget|period|后续|下[一期步]|以后|预算|逐期
+ctrl-local-menu stage_separable action_grid / actions?|setting|档|动作|选项 / independently|does not change|does not affect|no influence|独立选|不改变|不会改变|互不影响 / later|tomorrow|next|future|逐次|下一|以后|后续|未来
+
+# mechanisms
+mech-route-work trace_known traction_law / drag|rolling|resist|traction|阻力|滚阻|牵引 / metres per second|m/s|velocity|accelera|speed|速度|加速|减速 / mass|kilograms?|incline|slope|hill|climb|上坡|坡度|质量 / work|energy|power|功率|做功|能量
+mech-route-work trace_known traction_law / route|distance|slope|grades?|climb|路段|路线|坡度|里程 / speed|velocity|motion|速度|车速 / work done|total work|energy cost|mechanical work|做功|能耗|功差 / power|drag|wind|force|功率|阻力|力|风向
+mech-route-work trace_known traction_law / force|drag|traction|resistance|牵引力|阻力|拉力|摩擦力 / speed|distance|velocity|路段|速度|行程|匀速|距离 / work\b|energy|joule|耗能|省功|做功|焦耳|能耗|功差
+mech-steady-bar bar_segments / thermal conductivity|conductance|热导率|导热|传导系数 / insulated|steady|constant temperature|稳态|长期保持|绝热 / heat source|internal heating|heat per|supply heat|供热|发热|热源|热功率 / junction|flux|temperature|maxim|接缝|热流|最热|温度
+mech-steady-bar bar_segments / conductivity|导热系数|热导率 / steady|equilibrium temperature|稳态|平衡温度|不随时间 / end|source|flux|insulated|端温|两端|热源|热流|发热
+
+# simulation
+sim-merge-queue slot_capacity movement_shares / merge|downstream|confluence|汇合|汇入|下游 / storage|spare space|waiting space|spill|queues?|排队|储存|容量|回堵 / arrivals?|demand|flow|lane|throughput|enter|release|入口|出发|车道|车流|到达|扩容|上游
+sim-merge-queue slot_capacity movement_shares / spillback|receiving|downstream|storage limit|下游|回堵|接收能力|排队空间 / queue|merge|bottleneck|lanes?|汇入|排队|车道|瓶颈|合流 / flow|demand|arriv|capacity|rate|depart|流量|到达|需求|通行|放行|容量
+sim-fluid-wait fluid_input / 来料|进料|流入|每分钟|进水|inflow / 预支|匀速|连续|线性|分段|linear|continuous / 缓冲|排空|清空|料斗|库存|空仓|积压|backlog|tank / 存料|剩余|最多|超过|高于|峰值|maximum|overflow
+sim-fluid-wait fluid_input / inflow|input rate|per minute|流入|进料|入流 / empt|no backlog|空[罐桶槽池斗]|不能留到|不能预支 / output rate|service rate|capacity|outflow|出口|取走|处理速度|排放 / excess|above|rises?|peak|maximum|峰值|超过|最多|最大|最长
+sim-fluid-wait fluid_input / piecewise|continuous|segments?|逐段|分段|连续|流体|匀速|线性增|线性降 / arrival rate|service rate|capacity|inflow|到达率|服务率|每分钟|进料|取走|注入|入流|到达强度 / wait|backlog|queue|排队|等待|积压|积多少|排空|清空|最大存量|最多积
+
+# statistics
+stat-share-account denominator_pair / rate|share|ratio|比重|比例|率|占比 / structure|composition|mix|sources?|share|来源|构成|权重|结构 / change|variation|contribution|百分点|变化|变动|贡献 / decompose|split|parts?|分解|拆成|两部分|各组
+stat-share-account denominator_pair / weighted|compose|composition|group weights?|权重|结构|构成 / within|change in shares?|份额变化|内部|组内|占比变化|自身.{0,7}率|各自|本身|率变化 / decompose|contribution|attribute|交互项|拆成|分解|贡献|拆分
+stat-share-account denominator_pair / proportions?|shares?|rates?|ratio|比率|比例|占比|份额 / contributions?|comes from|explain|split|changes?|贡献|变化|变动|分解 / composition|mix|group weights?|within groups|构成|比重|各组|组内|自身
+stat-empirical-summary / median|quantile|percentile|z.score|中位数|分位数|标准分 / sample|observations?|measurements?|sorted|样本|顺序|数据|观测|实测
+stat-risk-set follow_up exact_times independent_censor / censored|删失|失访 / survival|still functioning|lifetime|生存|存活|寿命|尚未失败 / probability|estimate|risk set|product|概率|估计|风险集|乘积
+stat-risk-set independent_censor follow_up exact_times / withdrawn|tracking end|end of observation|censor|失访|删失|结束观察|跟踪结束 / still|surviv|intact|failure|lifetime|未坏|尚未|仍然|寿命|生存 / time|probability|at risk|estimate|概率|风险集|估计
+stat-risk-set follow_up independent_censor exact_times / withdrew|censor|observation end|lost to follow|withdrawal|退出观察|删失|观察结束|随访截止 / survive|survival|functioning|risk set|unfailed|尚未|未失效|仍能运行|风险集|存活 / estimate|probability|chance|curve|概率|估计|曲线
+stat-stratified-share group_sampling / groups?|strata|stratum|classes|regions?|区域|名册|各区|类内|各层|各自|各组 / sample|draw|抽取|抽样|抽查 / randomly|random|equal probability|without replacement|等概率|随机|不重复|无放回 / proportion|total|rate|share|总体|比例|合计|全市
+stat-stratified-share group_sampling / separate|each|different|分层|各层|各类|分别 / sampl|draw|抽样|抽查|抽取 / population|overall|combined|all units|总体|合计|全体|总计 / without replacement|random|uncertainty|误差|不放回|随机|方差
+stat-stratified-share group_sampling / strata|strati[f]|within each group|each stratum|层内|分层|各层|类内|组内|各类|分别独立抽 / sample|random|随机|抽样|抽查|抽取 / population|overall|total|fraction|总体|全体|比例|总数
+stat-competing-incidence follow_up absorbing_events / permanent|cannot return|prevents|never|nobody can|永久|不可能再 / withdrawal|exit|dies?|withdraw|terminal|competing|退出|转出|终止 / end|administrative|lost to|follow.up|censor|观察结束|删失|失访 / probability|incidence|cumulative|概率|累计|累积
+stat-competing-incidence absorbing_events follow_up / censored|删失|失访|观察结束|observation ends?|follow.up ends?|administrative end / competing|other causes?|permanent exit|prevents?|can never|precludes?|permanent withdrawal|cannot thereafter|竞争|其他原因|永久|不可能再 / incidence|cumulative|probability|首次发生|概率|累积
+stat-standardized-bounds observed_margins fixed_mix / common|equal|standard|same|uniform|统一|都按|同一|相同|标准化 / missing|unknown|not observed|缺失|遗失|未知 / bounds?|endpoints?|largest|smallest|possible|最小|最大|上下限|范围|端点 / percentage|share|proportion|weights?|比|率|成|%
+stat-standardized-bounds observed_margins fixed_mix / common (?:mix|weights?|composition)|same (?:mix|proportions)|按相同|统一构成|共同权重|统一权重 / missing|unknown|unobserved|未观测|未知|遗失|缺失|缺报|缺记录 / range|difference|bound|区间|范围|上下界|差值|百分点差|最[高低]|可能差
+stat-capacity-cutoff review_budget comparable_scores complete_binary / threshold|cutoff|门槛|阈值 / review|audit|inspect|screen|missed|false positive|漏报|漏掉|误送|复核|送审 / budget|capacity|at most|quota|名额|上限|最多|限额
+
+# discrete
+disc-delivery-cut one_hop shared_loss / surplus|donor|direct supply|deliver|supply|可供|放出|出库|发出|余量|供方|剩余 / deficit|shortfall|gap|receive|缺口|受方|实收|接收 / link|losses|loss rate|流失|直管|直达|不能中转|不可中转|线路|通道|损耗|传输
+
+# time-series
+ts-path-forecast ordered_history regular_clock / forecast|predict|预报|预测 / path|trajectory|multi.step|horizon|完整路径|多步|提前期|全程 / seasonal|damp|naive|baseline|季节|阻尼|基准|朴素
+ts-calendar-paths ordered_history weekly_clock / hourly|every hour|小时|逐时 / weekday|day.of.week|weekend|weekly|星期|每周|周末|工作日 / forecast|predict|next|ahead|baseline|预测|预报|基准|未来
+ts-paired-lags ordered_history lag_clock / lag|shifted|yesterday|滞后|昨天|上周 / error|loss|forecast accuracy|误差|损失|准确率 / release|same (?:date|time|origin)|common|available|发布时间|同一天|相同起点|可用|共同
+
+# optimization
+opt-single-period complete_demand single_period / demand|sales|需求|销售 / leftovers?|unsold|left over|unused|salvage|剩余|剩下|滞销|未卖出|残值 / order|stock|purchase|备货|订货|进货|采购|订购 / costs?|loss|profit|price|代价|亏损|收益|利润|进价
+opt-single-period complete_demand single_period / unsold|leftovers?|salvage|unused|left over|overage|剩货|卖不掉|剩余|残值|报废|积压 / lost sales|left without|short supply|lost order|shortage|unmet|underage|out of stock|缺货|不足|少订|少备|售罄 / stock|order|quantity|prepare|备货|进货|订购|订多少|备多少
+opt-recourse-menu recourse_menu / today|initial|before|up.front|first|先付|事先|事前 / after|then|observed|revealed|之后|揭晓|事后 / response|adjustment|may choose|option|补救|变更|调整|追加 / knowledge|information|in advance|second.stage|cost|expected|expectation|提前|信息|成本|期望
+opt-recourse-menu recourse_menu / before|initially|commit|prior to|事先|先选|事前|提前|先决定 / after|observ|revealed|known|recourse|揭晓|得知|观察|看到|事后|补救 / adapt|adjust|revise|additional order|second decision|switch|reorder|change (?:plan|order)|再订|补救|改选|第二次决策|增购|追加
+
+# Constraints expressed as equality, margins or availability
+eval-pca profile_sample / direction|linear combination|weights?|projection|方向|系数|合成|线性组合 / variance|方差 / maxim|largest|greatest|最大|最高 / norm|squared|unit vector|center|centre|retained|explained|平方和|中心化|保留|减去.{0,7}均值
+game-weighted-voting rule_quota / votes?|票数|投票|表决 / 才能通过|否决变为|通过线|quota|threshold|require.{0,20}votes / others?|remaining|combination|其他|其余|组合 / 改为赞成|由否决|原先|决定性|变为通过|改变|pivotal|flip|losing to winning
+disc-ordered-schedule ordered_motion shift_invariant / 相邻|前后两|consecutive|adjacent / 发车|出发|启动|depart|start / gap|separation|between|相隔|间隔|间距 / 逢|第.{0,22}趟|依次|顺序|顺位|顺次|order|sequence|slots / 最多|完赛|跑完|完成|finish|number
+sig-camera-calibration observed_images / camera|lens|相机|镜头 / principal point|focal|焦距|光心|光轴 / pixels?|image coordinates|像素|照片 / coordinates?|projection|point|坐标|映射|投影|标记点
+ts-paired-lags ordered_history lag_clock / release|published|publication|时点|公布|发布 / copy|copies|lag|preceding|滞后|照抄|回看 / both|common|simultaneous|共同|可比|都可 / forecast|mean absolute error|errors?|误差|预测|检验
+ml-dbscan feature_matrix / 距离|相距|半径|radius|distance / 至少|最少|包含自己|算上自己|at least|minimum / 中心点|核心|核心点|core|dense / 孤立|离群|噪声|单列|标记|outlier|noise|isolated
+sim-cellular / grid|cell|行.{0,6}列|格子|网格 / neighbours?|左右|上下|邻居|邻接 / every step|previous|together|同时|每一轮|上一轮|每轮|同步 / stays|switch|turns?|状态|改变|点亮|变化|变成
+opt-minimax-regret full_scenarios common_scale / each (?:state|scenario)|weather|每种|各情形|各情景|每个状态 / best|most profitable|highest|最赚|最省|最划算|最佳|最优 / foregone|loss|shortfall|少赚|少得|多花|差额|损失差 / largest|worst|最坏|最差|最大|最糟
+mech-logistic-growth carrying_law / eligible|potential|fixed pool|总数|潜在|人数上限 / recruits?|adopt|join|推广|新增|转化 / fraction|remaining|share|剩余|比例|占比 / continuous|rate|reach|连续|速度|速率
+stat-all-distinct iid_categories / no two|everyone|every human|all the|all distinct|all unique|at least one pair|all of them|all different|none repeat|each visitor|每人|所有人|群体|全组|总体|至少一对|全部 / same|identical|distinct|duplicates?|repeat|different|coincidence|unique|share|match|同色|相同|重复|相异|互异|一样|不同 / probability|likely|chance|probable|odds|几率|概率|可能性|机会
+stat-report-odds report_process denominator / misidentification|wrong identification|false positive|wrongly|falsely|false match|误报|误认|误判|误识别 / odds|prior|prevalence|posterior|conditional on|赔率|先验|基率|阳性后|后验 / evidence|comparison|compare|sources?|positive|test|identification|alarm|flagged|观察|报告|比较|已判|证据|检测|报警
+sim-station-chain markov_queue open_stages / parallel servers?|service desks?|service windows?|inspection desks?|booths?|tollbooths?|checkouts?|counters?|parallel inspectors|服务台|服务窗口|收费亭|柜台|安检口|收银台 / queues?|waiting|delay|arrivals?|rate|sojourn|lane|lanes|poisson|排队|延误|到达|逗留|延迟|车道|通行时间 / how many|number of|allocate|one per|one (?:toll)?booth|optimal|average|mean|stable|stability|几个|数量|布设|每条|一一对应|稳定|最优|最少|平均
+stat-benefit-account assigned_effect programme_cost / return on investment|return-on-investment|social return|incremental|additional|benefit per|回报|增量|新增|多让 / grant|charitable|philanthropy|scholarship|beneficiaries|donation|charity|公益|资助|教育|奖学金|捐款 / estimated|estimate|measure|per dollar|per million|how many|ROI|appropriate|估算|计算|多少|每万|每百万|估计
+opt-protected-slots integer_decisions equal_margins single_outage / any one|any single|one entire|whole group|one region|single district|任一组|任一地区|单个区域|一个分组|任一州 / outages?|fail|lost|loss|disappear|失效|受损|瘫痪|损失 / retain|benefit|surviv|worst|guarantee|protect|剩余|最坏|保障|保住|保留|收益 / slots?|grants?|choose|select|fixed.price|equal cost|units|名额|等额|批次|分配|选择
+opt-milp integer_decisions linearizable / grants?|funding|investment|donations?|拨款|资助|预算 / duration|each year|annual|per year|how long|逐年|持续|每年|年度 / select|choose|allocation|identify|identifies|prioriti|recommend|分配|选择|排名|优先|安排 / amounts?|budget|funds|how much|money|金额|经费|总额|多少
+ts-calendar-paths ordered_history forecast_clock / hourly|hours?|每小时|逐小时|小时 / next 48|48.hour|two days|daily season|weekly season|daily (?:and |or )?weekly|48 小时|48小时|两天|日周期|周周期 / forecast|predict|future|path|预测|预报|曲线|轨迹
+ts-path-forecast ordered_history forecast_clock / annual|yearly|years? (?:ahead|from now|into the future)|long.term|每年|年度|逐年|年后|多年|长期 / shares?|bounded|proportions?|percentages?|levels?|份额|比例|占比|百分比|水平 / forecast|predict|trajectory|extrapolate|project|预测|外推|预报|推演
+disc-time-expanded-flow transfer_calendar / departures?|发车|出发时刻|可发运 / trips?|arcs?|links?|班次|运输|路段 / capacities|capacity|限运|容量 / forwarded|store[ds]?|buffer|hold.?over|留存|转运|中转 / costs?|freight|费用|运费
+# Mathematical operations expressed as implied constraints and outcomes.
+opt-single-period complete_demand single_period / once|before demand|advance|up front|一早|事先|提前|只能订|当天|一次性 / shortage|unfilled|too few|unsold|fewer|under.order|少.{0,5}(?:一|每)|不足|缺货|少赚 / excess|too many|left over|over.order|surplus|过量|多.{0,6}一|剩余|积压 / demand|sales|requests|需求|销量|客流 / average|expected|平均|期望|均摊 / loss|profit|cost|损失|订多少|最优|成本
+sim-fluid-wait fluid_input / flow|supply rate|arrival rate|influx|inflow|流量|入流|来料|供给速率 / waiting|accumulat|buffer|holding|backlog|蓄积|积压|排队|滞留 / throughput|processing|capacity|drain|出流|放行|处理能力 / threshold|over|above|more than|超过|高于|越过 / uninterrupted|duration|longest|consecutive|连续|最长|多久
+num-bisection continuous_bracket difference_defined / smooth|continuous|平滑|光滑|连续 / decreas|opposite sign|changes sign|递减|减少|异号 / increas|sign change|端点|递增|两端 / endpoints?|interval|bracket|opposite|相反|相交|交点|两端 / precision|tolerance|error|accuracy|误差|精度
+stat-correlation / paired|ranks?|ratings?|scores?|成对|配成|排序|评分|等级 / tied|ties|rank|equal scores?|ordinal|并列|同分|同名次|相同的分 / monotone|monotonic|strength|direction|强弱|单调|正相关|负相关
+disc-community observed_network / groups?|clubs?|circles?|cluster|若干组|若干类|分成|划分|协作圈|社团 / edge totals?|links?|weights?|pairs?|undirected|无向|不计方向|连边|成对|配对|两两 / within|inside.{0,16}group|内部|组内|圈内|类内|团内 / random|chance|expected|随机|期望|预期 / total|activity|strength|degree|总量|总次数|连接数|度数
+mech-ode-ivp initial_law / release|released|initial|drop|fall|初始|释放|降落 / drag|resistance|air density|风阻|阻力|空气密度 / speed|velocity|velocity squared|速率|速度 / ground|reaching|arriv|落地|到达
+stat-panel-fixed-effects panel / monthly|annual|repeated|annually|逐月|每月|历年|多期 / same|each entity|each unit|同一|每个 / do not change|constant over|time.invariant|不随时间|固定差异|不变 / separate|distinct|individual|各自|分别 / baseline|intercept|effects|基线|截距|效应
+num-quadrature / readings?|sampled|logged|measured|recorded|测点|记录|读数 / vary at a constant rate|affine|straight line|piecewise linear|linear between|相邻.{0,10}线性|直线|匀速变化|分段线性 / during|total|cumulative|kilowatt.hours?|distance travelled|总量|累计|总里程|总电量|总耗能 / power|output|flow|rate|speed|功率|流速|变化率|速率
+ml-hmm ordered_history transition_evidence / modes?|states?|regimes?|工况|状态 / distribution|likelihood|分布|条件观测|似然 / moving between|switch|depends only|transition|转移|切换|仅取决 / entire|single sequence|most likely|whole|joint path|整个|整条|整段|最可能 / sequence|observations?|recordings?|readings?|观测|读数|序列
+sim-mdp scenario_probabilities nonanticipative_law / measures?|actions?|choices?|decide|措施|决策|动作|决定 / states?|levels?|grades?|condition|状态|等级|所处 / probabili|chance|转移|概率 / future|discount|long.run|折算|折现|贴现|长期 / payoff|reward|earn|profit|revenue|benefit|收益|成本|回报
+disc-matching bipartite_pairs / pairing|assignment|matches|allocation|派给|配对|搭配 / acceptable|eligible|qualified|can cover|compatible|准许|能胜任|允许|可服务 / separate|distinct|different|one each|one per|simultaneous|same time|同时|不同|一场|独占 / aggregate|total|overall|合计|总 / rating|score|profit|quality|cost|评价|评分|质量|得分|成本
+ts-ets ordered_history complete_season / daily|weekly|monthly|quarterly|每日|日度|月度 / rhythm|seasonal|weekend|calendar|节律|周期|季节 / growth|trend|increas|slope|速度|趋势|增长 / gradually|over time|evolve|changing|缓慢|逐渐|随时间 / forecast|future|predict|预测|未来
+ts-garch ordered_history forecast_clock / residuals?|errors?|innovations?|残差|误差|偏差 / conditional|next|future|条件|下一 / standard deviation|variance|volatility|标准差|方差|波动 / previous|prior|historical|past|history|此前|过去|上期|历史|前期 / size|squared?|surprise|magnitude|大小|平方|幅度|波动程度
+opt-minimax-regret full_scenarios common_scale / each|every|under|各种|每种|各自 / scenarios?|states?|conditions?|outcomes?|情景|情况|状态|条件 / cheapest|least costly|best under|best possible|最低成本|最优值|最低价|最便宜 / difference|extra cost|foregone|missed|excess|额外|损失|多付|差值 / largest|maximum|worst|最多|最坏|最大 / as small|minimi[sz]e|smallest|最小|尽量少
+stat-choice-logit full_choice_sets single_choice labels / available options?|menus?|what they saw|展示|可选|看到的|能选 / one (?:alternative|item)|single selection|only one|恰好|只买|其中一|只选 / odds|ratio|relative chance|之比|概率比|相对机会 / attributes?|preferences?|feature differences|偏好|自身|属性差异|属性 / probabilit|likelihood|概率|被选中
+sim-brownian walk_law / drift|diffusion|displacement|漂移|位移 / independent|独立 / normally distributed|normal increments?|Gaussian|正态|高斯 / variance|diffusivity|方差 / proportional|elapsed|time interval|时间间隔|成正比
+ml-shap / outputs?|program|model|estimate|模型|模型输出|估计值 / inputs?|features?|covariates?|输入|特征|变量 / average change|increment|marginal|credit|平均改变量|边际|归因 / every possible order|permutations?|all orders|all sequences|排列|不同次序|所有顺序 / reference|missing|subsets?|baseline|替代|子集|基准|参考
+mech-heat-triangle / plane|flat|planar|plate|平面|薄板|薄片|薄坯 / edge|perimeter|boundary|rim|边缘|边界|四周 / thickness|insulated|厚度|隔热 / heat transfer|convect|exchange coefficient|换热 / uniform|thermal properties|initial|温度|同温|初温|热物性
+disc-flow divisible_or_integral / directed|one.way|单向|有向 / split|branch|merge|junction|分流|岔口|分叉|合流 / each link|each arc|capacity|capacities|每段|各段|每条边|容量 / steady|throughput|no loss|steady.state|不积压|不丢|最大流|稳态 / maximum|at most|how many|最多|最大|多少
+eval-pca profile_sample / standardized|standardised|标准化 / linear combination|线性组合 / orthogonal|perpendicular|垂直|正交 / projected|project|projection|投影 / variance|variability|variation|变异|变差|方差
+sim-markov transition_rule / next (?:day|period|night)|moves between|where .{0,32}go|去往|到达|下一个|次日|第二晚|转到 / proportion|probability|fraction|probabilities|比例|概率|可能性 / memoryless|not depend|unaffected|unchanged|不受.{1,10}影响|更早|只和|只取决|仅依赖 / starting|current|initial|tonight|初始|今晚|当前|清点 / after|later|number|how many|多少|后.{0,5}数量
+game-stackelberg / first|before|commits?|先行|先公布|先做|先出|先定 / reply|response|responds?|最优应对|回应|跟随|应答 / profits?|payments?|payoffs?|reward|利润|收益|回报 / highest|most profitable|optimal|best|最优|最佳|最高|最大 / announce|post|commit|choose|select|公布|宣布|确定|选择
+mech-shear-erosion / surface|thickness|厚度|余厚 / stress|shear|剪应力|切应力 / exceeds?|threshold|critical|临界|超过|阈值 / rate|per hour|proportional|每小时|正比|速率 / breached|breach|wear|through|pierce|冲穿|贯穿|穿透|磨透|耗尽
+mech-normal-impact / fixed pin|hinge|axis|铰接|固定轴|转轴 / inertia|惯量 / approach speed|relative speed|入射速度|接近速度|相对速度 / fraction|coefficient|restored|recovered|恢复|比例 / perpendicular|line of impact|力臂|冲击线|垂距 / initially stationary|at rest|静止|初速为零
+disc-ordered-schedule ordered_motion shift_invariant / fixed order|no passing|in sequence|依次|不能越过|顺位|不能超越|不得超车 / speed|mode|option|速度|方式|档位 / headway|separation|gap|间隔 / consecutive|adjacent|preceding|相邻|前后 / deadline|by the time|how many|截止|最多|之前|关闭前
+mech-logistic-growth carrying_law / recruit|reproduce|users?|members?|用户|学生|个体|增长 / proportional|正比 / unmet|remaining|not yet|fraction|尚未|剩余|比例 / fixed|unchanged|constant|不变|恒定|固定 / continuous|rate|连续|速率 / when|until|reach|多久|何时|达到
+stat-spatial-lag / neighbours?|neighbors?|spatial|邻区|相邻|街区|邻接 / weights?|rows?|row sums?|份额|行和|每行|权重 / simultaneous|contemporaneous|feedback|mutual|相互|同期|互相 / given|exogenous|covariates?|外生|外部给定|外部 / other|effect|influence|impact|变动|影响|其余
+stat-mixed-effects grouping panel / each|every|逐人|每位|每名|每人|各自 / repeated|multiple|measurements?|多次|多周|每周|重复|不同次数 / borrow|partial pooling|shrink|sharing information|借用|共享信息|部分汇合|收缩 / slope|trend|rate|weekly|进步速度|斜率|变化速度|缩短|变化率
+
+stat-all-distinct iid_categories / at least two|a pair|any two|two of|two or more|sharing a|at least one pair|有两人|至少两|任意两|一对以上 / match|same|share|repeat|coincid|duplicat|相同|一样|重合|重复|同一|相等 / probability|chance|likely|how often|可能性|概率|几率 / independent|uniform|random|drawn|categories|抽样|随机|独立|均匀
+ts-path-forecast ordered_history forecast_clock / future|ahead|next|coming|years from|未来|之后|接下来 / yearly|years|annual|年度|多年|年后 / shares?\b|proportions?\b|fraction of|mix|percentage|占比|份额|比重|比例 / predict|forecast|project|extrapolat|预测|外推|预计
