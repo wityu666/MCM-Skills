@@ -1,0 +1,26 @@
+{
+  "status": "PASS",
+  "scope": "Matched rate arithmetic, component reversal, duplicate and empty scopes, unchanged within-unit rates.",
+  "tests": 13,
+  "entrypoint": "python3 -B -m pytest -q -p no:cacheprovider --import-mode=importlib skills/mcm-modeling-statistics/tests/test_share_account.py",
+  "test_date": "2026-12-27",
+  "runtime": {
+    "python": "3.13.5",
+    "numpy": "2.1.3",
+    "scipy": "1.15.3"
+  },
+  "source_files": [
+    {
+      "path": "scripts/share_account.py",
+      "sha256": "a43ab98ccdc45895fa73b43d30aaa2892a0645ea3df7d46294bd60f8302c2b5b"
+    }
+  ],
+  "test_files": [
+    {
+      "path": "tests/test_share_account.py",
+      "sha256": "fd492b8e992c9791b2d9753cb565ff1f40b90fbb010b01c431d0fc47c10d2a31"
+    }
+  ],
+  "matlab_status": "NOT_EXECUTED",
+  "real_case_reproduced": false
+}

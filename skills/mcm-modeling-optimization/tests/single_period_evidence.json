@@ -1,0 +1,26 @@
+{
+  "status": "PASS",
+  "scope": "Asymmetric one-period empirical loss and restricted menus, checked against direct enumeration.",
+  "tests": 19,
+  "entrypoint": "python3 -B -m pytest -q -p no:cacheprovider --import-mode=importlib skills/mcm-modeling-optimization/tests/test_single_period.py",
+  "test_date": "2026-12-27",
+  "runtime": {
+    "python": "3.13.5",
+    "numpy": "2.1.3",
+    "scipy": "1.15.3"
+  },
+  "source_files": [
+    {
+      "path": "scripts/single_period.py",
+      "sha256": "9a1dd3c874dc26fa88fe8ec5304b309cb31152428394d58bb9ce7b48b62dccf8"
+    }
+  ],
+  "test_files": [
+    {
+      "path": "tests/test_single_period.py",
+      "sha256": "b05b1b8741f318daefa108fd8a3c9dc0be8f7ad961180982a76f4c6627485c8b"
+    }
+  ],
+  "matlab_status": "NOT_EXECUTED",
+  "real_case_reproduced": false
+}

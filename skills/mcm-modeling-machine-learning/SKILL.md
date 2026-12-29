@@ -5,6 +5,8 @@ description: "为 MCM A、B、C 题按标签、距离、时点与预测目标选
 
 # MCM 机器学习模型与验证
 
+跨时期或跨站点的主张要接受[整组留出与效用检查](../mcm-result-verifier/references/forecast-stability.md)。只在验证期选择特征、校准器和报警阈值。若总体正确率和稀有类别覆盖方向相反，交付两种代价和回退选项。
+
 同一问既要概率分布又要类别时，分别与历史均值和训练众数比较。按[组成与分类评分](../mcm-result-verifier/references/forecast-evaluation.md)检查均值切档、直接分类和少数类召回。报告分布与类别都要核训练支持，模型分歧可触发复核。二分类时间窗口先判断是否应按[独立事件](../mcm-result-verifier/references/event-alerts.md)验收。
 
 本技能用于 MCM A、B、C 题的赛时建模、历年题训练与指定材料复现。默认中文协作，完整中英两版论文交付沿用 `mcm-suite` 约定，英文版用于正式提交；Python 与 MATLAB 按当前主路线选择；年度规则、数据许可、冻结与交付由 `mcm-suite` 及当前题目合同负责。

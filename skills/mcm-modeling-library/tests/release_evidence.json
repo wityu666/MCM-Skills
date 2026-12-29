@@ -1,11 +1,11 @@
 {
   "status": "PASS",
-  "scope": "Catalog, bilingual retrieval, task outputs, physical, operational, independent-stage and grouped-decision applicability, dependency handoff and fact screening. No automatic certification of a model choice.",
-  "release": "mcm-portable-1.3.2",
-  "tests": 262,
-  "entrypoint": "python3 -B -m pytest -q -p no:cacheprovider --import-mode=importlib skills/mcm-modeling-library/tests",
-  "execution_context": "This repository. Captured results checked from JUnit XML.",
-  "test_date": "2026-12-26",
+  "scope": "Bilingual task screening, explicit exclusions, role and source alignment, physical conditions and distinct target scopes. No claim of semantic completeness.",
+  "release": "1.4.0",
+  "tests": 570,
+  "entrypoint": "python3 -B -m pytest -q --import-mode=importlib -p no:cacheprovider skills/mcm-modeling-library/tests",
+  "execution_context": "This repository. Outcome counted from generated JUnit XML.",
+  "test_date": "2026-12-29",
   "runtime": {
     "python": "3.13.5",
     "numpy": "2.1.3",
@@ -13,31 +13,87 @@
   },
   "source_files": [
     {
+      "path": "scripts/compare_choices.py",
+      "sha256": "3c65f97facf244da58bf04c36cbd677a7f52a4db6c82c74776c8fe95f9f087f4"
+    },
+    {
+      "path": "scripts/evidence_review.py",
+      "sha256": "72eb5f2d3ca6ed0a9214faf049f4d986609035da94b29930726b822e64197c34"
+    },
+    {
+      "path": "scripts/fetch_retriever.py",
+      "sha256": "e76b9291de9e0e75dc547578305a083c2e478591d34bf79d4df4a3c8f74a8384"
+    },
+    {
+      "path": "scripts/intake.py",
+      "sha256": "a5f12fab781fe66954411c3a8c0e025d0fdd926e4ce5d8e63acf4c50eec7e18c"
+    },
+    {
+      "path": "scripts/local_similarity.py",
+      "sha256": "fd58f4bc3ef774dd8e141aad4b23e7732ad57392956f0073127ebdddecf25d3e"
+    },
+    {
       "path": "scripts/match_tasks.py",
-      "sha256": "8939906f04b64368f5583320ec988ddd9ea2193b9a2770c3ef99e0c37600a5fd"
+      "sha256": "761b2d27d6a6a33a1c7e798726044795ed39fb7f2f762ff7ffe6df11d2eec1fe"
     },
     {
       "path": "scripts/query_models.py",
-      "sha256": "8f6ad08bfe4b366ee2fa5ff1881956247907277a34d40c4213d77a7875df579f"
+      "sha256": "6a35db022a45a837c2393b30860397d8c053dbc2a0bb569000812fe0c4e68fe6"
+    },
+    {
+      "path": "scripts/related_questions.py",
+      "sha256": "2154abcf19b7963b4e4cf40bc235a131756eeba6dd04faf3258e0b385bd3df6a"
+    },
+    {
+      "path": "scripts/relations.py",
+      "sha256": "e7921e568421b47326a9dc3de0648c98932dab6d1653629a36a5aaaf7a481f6d"
+    },
+    {
+      "path": "scripts/target_mode.py",
+      "sha256": "a7602bcd503a57489afb9c41191b379288a22430c0908b0b0f230df3cfe1397f"
+    },
+    {
+      "path": "scripts/task_scope.py",
+      "sha256": "82bd45b6ed09670dd718a991ea95ac3279a521c4b3a1ed000562dbaea6d478d3"
     },
     {
       "path": "scripts/validate_model_contract.py",
       "sha256": "2d76a08a04e3a73bad345dfdf5cd0f5f5d5fa70af1751cd69ccce59810bee8eb"
     },
     {
-      "path": "assets/task-routes.json",
-      "sha256": "0f078880ffa0fa75e315bbc3861de2f61726f0a1c264858cbd45a9ba695efa6b"
+      "path": "scripts/workplan.py",
+      "sha256": "c648a62f7d35d73ce3722d4b0534bae97d2e41b180d42ddd1be37e6552284042"
     },
     {
       "path": "assets/catalog.json",
-      "sha256": "f453fda0e334acfa2cb80a2d39711fdae986a521c8003ab22741af35c1d6c77f"
+      "sha256": "f19473dc41a004086f96de915413c4c6e40a0a32e7aa543d08a70723d4088271"
+    },
+    {
+      "path": "assets/task-routes.json",
+      "sha256": "8c27660274309176daac7acfb3822091eecbb1f4ea1edd13134c5c419e553093"
     },
     {
       "path": "assets/model-contract.json",
       "sha256": "1c472f92ffb26946aa7a2815c07a168dfbdf8527905d6d2729921b6c383c51e8"
+    },
+    {
+      "path": "assets/question-examples.json",
+      "sha256": "c9f831480d5967e39adea5fd65cc96235a5c77e3caa49490ec572a3e3112ea49"
+    },
+    {
+      "path": "assets/intake-example.json",
+      "sha256": "f6af182cf4163d94658f84c2d25b48b2634e5e730c9e2bc0cf32f714d870c41a"
+    },
+    {
+      "path": "assets/independent-example.json",
+      "sha256": "7670d1c7ee2d21a82f6f3dc1b071921a35c7459b688cb3952f1f312269791f51"
     }
   ],
   "test_files": [
+    {
+      "path": "tests/test_applied_transfer.py",
+      "sha256": "38c30b771ad7322aefae9905f569fef9f6be36a2c2cb8079726bfc707b00a212"
+    },
     {
       "path": "tests/test_contextual_screening.py",
       "sha256": "cce1b8441843b2f6de8f00af90121326da68cda722929274dde1c15cbd96b0a9"
@@ -49,6 +105,14 @@
     {
       "path": "tests/test_group_choice_screens.py",
       "sha256": "6c3ea527e5b1377178e762d85c33fa90becf2569bc2b891519e877a8e99ec729"
+    },
+    {
+      "path": "tests/test_independent_proposal.py",
+      "sha256": "41d4424f065391e917d9c4f88948a41d2cfe5edcb5d6b6cdb3bb774b4a161655"
+    },
+    {
+      "path": "tests/test_intake.py",
+      "sha256": "62b70ac381bfc9522e2926f5499f9719589d99bd2a394b2a0cb5c94c3bd4b6d3"
     },
     {
       "path": "tests/test_later_questions.py",
@@ -71,11 +135,31 @@
       "sha256": "25847f475e0810ecb77ab4fb37519ab00473654483a2d9fcaf4dcfdbd2fe9290"
     },
     {
+      "path": "tests/test_question_retrieval.py",
+      "sha256": "2aa6dd07c58d6afabe39fba2ba892435ffdf8b8960ba8981086ae6dafbfe6e96"
+    },
+    {
+      "path": "tests/test_relations.py",
+      "sha256": "f06b4093b3651e1ff195b4e6a92b87db9feb61da435eb0b744bf4f858f732d1e"
+    },
+    {
+      "path": "tests/test_target_mode.py",
+      "sha256": "4a47c9b2e1fceb728fc0d5b1a1afc97b337c22a34417c7b28ff59422e333ea6f"
+    },
+    {
+      "path": "tests/test_task_scope.py",
+      "sha256": "ad151f1a10dd1004083e8a71040e7ac683811ed7ada33e7c78800c41fbd3e97b"
+    },
+    {
       "path": "tests/test_tools.py",
       "sha256": "775db13c7a04dfa5a3a45912f19df66c2b32dc941290bf0366f548a87844e15f"
+    },
+    {
+      "path": "tests/test_trial_behaviors.py",
+      "sha256": "6c9fc85066b43bf8b3b99953cc18b543c7a4b93123b1a6e1244c779b4fd8e629"
     }
   ],
+  "previous_report_sha256": "be4001b05b8c2b5915f2d779899838449c8fa5e0e1d4b4d67f4c69627b9795fc",
   "matlab_status": "NOT_EXECUTED",
-  "real_case_reproduced": false,
-  "previous_report_sha256": "7802cf0423f5561850ef0330a8668c77dd6f9560294b44ed027fa6e51eca19e9"
+  "real_case_reproduced": false
 }

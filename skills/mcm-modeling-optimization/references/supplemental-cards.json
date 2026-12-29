@@ -659,5 +659,225 @@
         "limitation": "MATLAB 本体未运行。兼容性试验单列，不能据此认定工具箱或现场数据适用。"
       }
     }
+  },
+  {
+    "family": "optimization",
+    "id": "opt-single-period",
+    "name": "单期库存的非对称损失与经验备货量",
+    "aliases": [
+      "报童模型",
+      "缺货和剩余",
+      "过量和不足",
+      "损耗与缺货",
+      "单期备货",
+      "newsvendor",
+      "single period inventory",
+      "newsvendor model"
+    ],
+    "kind": "method",
+    "purpose": "在看到当期需求前选择备货量，以单位过量损失与单位不足损失衡量代价。",
+    "minimum_data": [
+      "历史完整需求或带概率的场景，正的单位过量和不足代价，可选生产档位。"
+    ],
+    "assumptions": [
+      "仅一次决策，损失线性、无跨期库存与联动约束。观测销售若受库存上限截断，须先还原需求或给界。"
+    ],
+    "mathematics": {
+      "notation": [
+        "q 为投放量，D 为随机需求。u 是少投一单位的损失，c 是多投一单位的损失。"
+      ],
+      "core": [
+        "L(q)=Σpᵢ[c(q−Dᵢ)₊+u(Dᵢ−q)₊]。无其他限制时可取累计概率首次达到 u/(u+c) 的实测需求。"
+      ],
+      "objective_constraints": [
+        "只给部分可行档位时逐个比较。经验损失最小不证明下个时段最优。"
+      ]
+    },
+    "baseline": "与现有投放量、零投放和经验中位数按同一天需求重算。",
+    "algorithm_steps": [
+      "核未满足需求、售罄、退货和过期。",
+      "在验证期之前锁成本和概率。比较候选档位的浪费、缺货与损失。",
+      "留整日或整周重放，改变代价比并报告改选条件。"
+    ],
+    "verification": [
+      {
+        "check": "全枚举",
+        "method": "在随机整数需求上枚举所有整数档位。",
+        "expected": "最小损失相同。"
+      },
+      {
+        "check": "档位外",
+        "method": "限制可行量并重算，检查平局。",
+        "expected": "选择可行量。"
+      }
+    ],
+    "failure_modes": [
+      "把售罄数量当需求上限。",
+      "把线性插值分位数当成离散损失最优备货量。"
+    ],
+    "fallback": [
+      "供给受限或存在保质期结转时改用库存平衡和多期决策。"
+    ],
+    "references": [
+      {
+        "title": "UT Dallas, Supply Network inventory notes",
+        "url": "https://personal.utdallas.edu/~metin/SuNet/01inventory.pdf",
+        "checked_at": "2026-12-27",
+        "evidence": "verified_primary",
+        "checked_scope": "单期随机需求下的报童模型。"
+      }
+    ],
+    "knowledge_level": "REFERENCE_IMPL_TESTED",
+    "python": {
+      "apis": [
+        "scripts/single_period.py → single_period"
+      ],
+      "dependencies": [
+        "Python 标准库"
+      ],
+      "implementation_notes": [
+        "只给部分可行档位时逐个比较。经验损失最小不证明下个时段最优。",
+        "在随机整数需求上枚举所有整数档位。"
+      ]
+    },
+    "matlab": {
+      "apis": [
+        "scripts/single_period.m → single_period"
+      ],
+      "dependencies": [
+        "MATLAB 基础运算"
+      ],
+      "implementation_notes": [
+        "只给部分可行档位时逐个比较。经验损失最小不证明下个时段最优。",
+        "限制可行量并重算，检查平局。"
+      ]
+    },
+    "reference_implementation": "scripts/single_period.py",
+    "implementation_evidence": {
+      "python": {
+        "status": "PASS",
+        "scope": "Asymmetric one-period empirical loss and restricted menus, checked against direct enumeration.",
+        "report": "tests/single_period_evidence.json",
+        "source_sha256": "9a1dd3c874dc26fa88fe8ec5304b309cb31152428394d58bb9ce7b48b62dccf8",
+        "tests": 19,
+        "tested_at": "2026-12-27"
+      },
+      "matlab": {
+        "status": "STATIC_NOT_EXECUTED",
+        "path": "scripts/single_period.m",
+        "source_sha256": "0a4ba0dbbb1950847c16c6c5847e82de46c0e25b12a1e2f427962912b739339c",
+        "limitation": "MATLAB 本体未执行。兼容性核对见模型库 Octave 记录。"
+      }
+    }
+  },
+  {
+    "family": "optimization",
+    "id": "opt-recourse-menu",
+    "name": "有限两阶段决策、完整补救与信息价值",
+    "aliases": [
+      "两阶段菜单",
+      "事后调配",
+      "事前决策",
+      "完美信息价值",
+      "two stage recourse",
+      "value of perfect information",
+      "recourse menu"
+    ],
+    "kind": "method",
+    "purpose": "在所有情景共用一个事前决定。看到所属情景后，才从允许的补救动作中选最好项，并对比知情上界和最小最大后悔。",
+    "minimum_data": [
+      "按事前方案、情景、补救动作列出的净收益。可选有依据的情景概率。"
+    ],
+    "assumptions": [
+      "完整观察情景后才能调整，所有情景均为必须可行。净收益已含事前成本一次。不同情景无跨情景预算。"
+    ],
+    "mathematics": {
+      "notation": [
+        "x 为事前方案，s 为情景，y 为允许的补救动作，U 为含成本的总效用。"
+      ],
+      "core": [
+        "Vₓₛ=max_y U(x,s,y)。Bₛ=max_x Vₓₛ。后悔值为 Bₛ−Vₓₛ。",
+        "有概率时最优可执行期望为 max_x ΣpₛVₓₛ，完美信息价值为 ΣpₛBₛ 减去该值。"
+      ],
+      "objective_constraints": [
+        "只有所有情景均有可行补救的方案才入选。没有概率时只比较情景和后悔。"
+      ]
+    },
+    "baseline": "把不补救作为允许的一个动作。分别与逐情景任意改初配、固定初配、实际允许补救作比较。",
+    "algorithm_steps": [
+      "为每格含事前费用地计算完整收益，保留全部并列补救。",
+      "逐列求知情上界，逐行检查最坏后悔与事前可执行性。",
+      "给出一组可回放行动并穷举较小的完整策略菜单交叉核验。"
+    ],
+    "verification": [
+      {
+        "check": "交叉枚举",
+        "method": "穷举逐情景补救的笛卡尔积，比较各事前方案的可执行期望。",
+        "expected": "与逐格取最大再加权一致。"
+      },
+      {
+        "check": "无共同方案",
+        "method": "各情景有解，但每个固定计划都在至少一处无解。",
+        "expected": "明确返回无共同方案。"
+      }
+    ],
+    "failure_modes": [
+      "把逐情景最优当作可先执行的行动。",
+      "将禁止动作的收益补零或给未知情景分配等概率。"
+    ],
+    "fallback": [
+      "情景只部分可见时按共同观测束缚补救，改用场景树和非预见约束。"
+    ],
+    "references": [
+      {
+        "title": "Steimle et al., Multi-model Markov decision processes",
+        "url": "https://btdenton.engin.umich.edu/wp-content/uploads/sites/138/2021/05/SteimleA-2021-1.pdf#page=8",
+        "checked_at": "2026-12-27",
+        "evidence": "verified_primary",
+        "checked_scope": "知情上界与信息价值。此处只做有限的两阶段菜单比较。"
+      }
+    ],
+    "knowledge_level": "REFERENCE_IMPL_TESTED",
+    "python": {
+      "apis": [
+        "scripts/recourse_menu.py → recourse_menu"
+      ],
+      "dependencies": [
+        "Python 标准库"
+      ],
+      "implementation_notes": [
+        "只有所有情景均有可行补救的方案才入选。没有概率时只比较情景和后悔。",
+        "穷举逐情景补救的笛卡尔积，比较各事前方案的可执行期望。"
+      ]
+    },
+    "matlab": {
+      "apis": [
+        "scripts/recourse_menu.m → recourse_menu"
+      ],
+      "dependencies": [
+        "MATLAB 基础运算"
+      ],
+      "implementation_notes": [
+        "只有所有情景均有可行补救的方案才入选。没有概率时只比较情景和后悔。",
+        "各情景有解，但每个固定计划都在至少一处无解。"
+      ]
+    },
+    "reference_implementation": "scripts/recourse_menu.py",
+    "implementation_evidence": {
+      "python": {
+        "status": "PASS",
+        "scope": "Enumerated finite plans and adaptive choices, including ties, infeasibility, missing probabilities and information value.",
+        "report": "tests/recourse_menu_evidence.json",
+        "source_sha256": "7d7213051cb3d81e79244e585fadbcd9f4c1d5921bbbc6addffc1446616d8be4",
+        "tests": 22,
+        "tested_at": "2026-12-27"
+      },
+      "matlab": {
+        "status": "STATIC_NOT_EXECUTED",
+        "path": "scripts/recourse_menu.m",
+        "source_sha256": "6d530f27bfe5376cdbfaccaee84df41f369aaabe37ac5be24d4e837d41f16121",
+        "limitation": "MATLAB 本体未执行。兼容性核对见模型库 Octave 记录。"
+      }
+    }
   }
 ]

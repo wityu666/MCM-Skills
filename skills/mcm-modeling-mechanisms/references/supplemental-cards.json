@@ -349,7 +349,7 @@
   },
   {
     "id": "mech-normal-impact",
-    "name": "偏心法向碰撞与刚体有效质量",
+    "name": "法向瞬时碰撞与能量传递（自由体或固定轴）",
     "family": "mechanisms",
     "kind": "model",
     "aliases": [
@@ -359,13 +359,14 @@
       "normal impulse",
       "coefficient of restitution"
     ],
-    "purpose": "由接触力臂、质量、转动惯量和恢复系数核短碰撞中的冲量、动能与平均功率。",
+    "purpose": "给定法向速度和恢复系数，计算静止自由刚体或固定轴靶体的接触冲量、速度与能量。",
     "minimum_data": [
-      "法向相对速度、接触点相对质心的垂直力臂、质量、惯量和恢复系数。",
-      "报告平均功率必须知道接触历时。"
+      "来球质量、法向入射速度、恢复系数、力臂及相应惯量。自由体另给靶体质量。",
+      "报告平均功率必须知道接触历时。",
+      "若为固定轴，使用相对该轴的转动惯量 Iₚ 和垂直力臂，另算支承反力时还要质心位置与总质量。"
     ],
     "assumptions": [
-      "瞬时接触，自由刚体初始静止，来球沿法线，忽略切向冲量与外力矩。"
+      "瞬时接触，靶体初始静止，来球沿法线。自由体无外冲量。固定轴分支另取轴上力矩为零的理想支承。"
     ],
     "mathematics": {
       "notation": [
@@ -373,46 +374,49 @@
       ],
       "core": [
         "1/M_eff=1/M+r²/I，J=(1+e)v/(1/m+1/M_eff)。",
-        "E=J²/(2M_eff)，耗散=(1−e²)v²/[2(1/m+1/M_eff)]。"
+        "E=J²/(2M_eff)，耗散=(1−e²)v²/[2(1/m+1/M_eff)]。",
+        "固定轴只用 J=(1+e)v/(1/m+r²/Iₚ)，ω=Jr/Iₚ。靶体能量为 Iₚω²/2。"
       ],
       "objective_constraints": [
-        "需 0≤e≤1。输出为静止靶体的动能增量。没有历时只能给能量。"
+        "需 0≤e≤1。没有接触历时不能报告平均功率。"
       ]
     },
     "algorithm_steps": [
       "绘制受力、法向与力臂，声明参考系。",
-      "由冲量和恢复方程求出球速度、靶体平动与角速度。",
+      "自由体用线动量与绕质心角动量。固定轴用关于支点的角动量。两者均在接触点列法向恢复条件。",
       "查沿杆位置变化及恢复、接触时间和柔性修正。"
     ],
     "python": {
       "apis": [
-        "scripts/physical_limits.py → impact"
+        "scripts/physical_limits.py → impact",
+        "scripts/physical_limits.py → pivot_impact"
       ],
       "dependencies": [
         "NumPy"
       ],
       "implementation_notes": [
-        "需 0≤e≤1。输出为静止靶体的动能增量。没有历时只能给能量。",
+        "需 0≤e≤1。没有接触历时不能报告平均功率。",
         "两质量相同，e=1，r=0。"
       ]
     },
     "matlab": {
       "apis": [
-        "scripts/physical_limits.m → physical_limits('impact',...)"
+        "scripts/physical_limits.m → physical_limits('impact',...)",
+        "scripts/physical_limits.m → physical_limits('pivot',...)"
       ],
       "dependencies": [
         "MATLAB 基础运算"
       ],
       "implementation_notes": [
-        "需 0≤e≤1。输出为静止靶体的动能增量。没有历时只能给能量。",
+        "需 0≤e≤1。没有接触历时不能报告平均功率。",
         "保持速率，将力臂取反。"
       ]
     },
-    "baseline": "零力臂的中心碰撞，或等质量完全弹性碰撞。",
+    "baseline": "自由体用等质量、中心冲击作对照。固定轴在零力臂下角动量增量为零。",
     "verification": [
       {
         "check": "等质量",
-        "method": "两质量相同，e=1，r=0。",
+        "method": "自由靶体，两质量相同，e=1，r=0。",
         "expected": "入射球停止。"
       },
       {
@@ -426,7 +430,7 @@
       "挥动的击球体不可直接使用静止靶体能量。"
     ],
     "fallback": [
-      "若需真实甜区，另加击前速度剖面、支点或柔性模态校准，分清瞬时和平均功率。"
+      "若受力不只来自法向接触或支点有冲击力矩，需重列冲量条件。挥动及柔性振动须另建模。"
     ],
     "references": [
       {
@@ -449,16 +453,16 @@
     "implementation_evidence": {
       "python": {
         "status": "PASS",
-        "scope": "Four separate limited baselines with analytic cases, energy, flood connectivity and input guards. Test count covers the shared file, not all tests per individual method.",
+        "scope": "Limited physical models, including pinned and free impact, strict and inclusive connectivity, and input checks. File-level tests, not a count for each individual model.",
         "report": "tests/physical_limits_evidence.json",
-        "source_sha256": "d94fe3305a8ad7bd9c1f57da5af51d13d4d89e25494b502482f520083f40eb17",
-        "tests": 40,
-        "tested_at": "2026-12-26"
+        "source_sha256": "6e64ea78b8452384db5d3b7484a22e67689739c0ce97b4722b09487e033ecf44",
+        "tests": 54,
+        "tested_at": "2026-12-29"
       },
       "matlab": {
         "status": "STATIC_NOT_EXECUTED",
         "path": "scripts/physical_limits.m",
-        "source_sha256": "d98b8ae149e4b330389bef69e93190af9bf709e6b694c785e7e85b2b123afca1",
+        "source_sha256": "962fc68c39d7d4722252792c7ead65d2237966090d03f5af0b737130127c1ccc",
         "limitation": "MATLAB 本体未运行。兼容性试验单列，不能据此认定工具箱或现场数据适用。"
       }
     }
@@ -565,16 +569,16 @@
     "implementation_evidence": {
       "python": {
         "status": "PASS",
-        "scope": "Four separate limited baselines with analytic cases, energy, flood connectivity and input guards. Test count covers the shared file, not all tests per individual method.",
+        "scope": "Limited physical models, including pinned and free impact, strict and inclusive connectivity, and input checks. File-level tests, not a count for each individual model.",
         "report": "tests/physical_limits_evidence.json",
-        "source_sha256": "d94fe3305a8ad7bd9c1f57da5af51d13d4d89e25494b502482f520083f40eb17",
-        "tests": 40,
-        "tested_at": "2026-12-26"
+        "source_sha256": "6e64ea78b8452384db5d3b7484a22e67689739c0ce97b4722b09487e033ecf44",
+        "tests": 54,
+        "tested_at": "2026-12-29"
       },
       "matlab": {
         "status": "STATIC_NOT_EXECUTED",
         "path": "scripts/physical_limits.m",
-        "source_sha256": "d98b8ae149e4b330389bef69e93190af9bf709e6b694c785e7e85b2b123afca1",
+        "source_sha256": "962fc68c39d7d4722252792c7ead65d2237966090d03f5af0b737130127c1ccc",
         "limitation": "MATLAB 本体未运行。兼容性试验单列，不能据此认定工具箱或现场数据适用。"
       }
     }
@@ -603,7 +607,7 @@
         "zᵢ 地面高程，H 相对水位，O 为既有海域，a 为单格面积，C 为可达集。"
       ],
       "core": [
-        "从 O 出发，只经过有效且 zᵢ<H 的格。A=a|C∖O|，V=aΣᵢ∈C∖O(H−zᵢ)。"
+        "从 O 出发，只经过有效且满足水位判据的格。默认 zᵢ<H，题面含等号则 zᵢ≤H。A=a|C∖O|，V=aΣᵢ∈C∖O(H−zᵢ)。"
       ],
       "objective_constraints": [
         "掩膜为逻辑数组。未观测格为障碍且深度未知。海水种子不计入新增淹没。"
@@ -623,7 +627,8 @@
       ],
       "implementation_notes": [
         "掩膜为逻辑数组。未观测格为障碍且深度未知。海水种子不计入新增淹没。",
-        "在低地外围设比水面高的一圈格。"
+        "在低地外围设比水面高的一圈格。",
+        "接触水面可通行时显式选择含等号。深度为零的格也可能连通其他低地。"
       ]
     },
     "matlab": {
@@ -635,10 +640,11 @@
       ],
       "implementation_notes": [
         "掩膜为逻辑数组。未观测格为障碍且深度未知。海水种子不计入新增淹没。",
-        "地形与种子固定，升高水位。"
+        "地形与种子固定，升高水位。",
+        "接触水面可通行时显式选择含等号。深度为零的格也可能连通其他低地。"
       ]
     },
-    "baseline": "先算低于水面的总面积作为静态上界，再比较四邻域与八邻域。",
+    "baseline": "按同一严格或含等号约定先算高程合格总面积作为上界，再比较四邻域与八邻域。",
     "verification": [
       {
         "check": "围堤",
@@ -672,16 +678,16 @@
     "implementation_evidence": {
       "python": {
         "status": "PASS",
-        "scope": "Four separate limited baselines with analytic cases, energy, flood connectivity and input guards. Test count covers the shared file, not all tests per individual method.",
+        "scope": "Limited physical models, including pinned and free impact, strict and inclusive connectivity, and input checks. File-level tests, not a count for each individual model.",
         "report": "tests/physical_limits_evidence.json",
-        "source_sha256": "d94fe3305a8ad7bd9c1f57da5af51d13d4d89e25494b502482f520083f40eb17",
-        "tests": 40,
-        "tested_at": "2026-12-26"
+        "source_sha256": "6e64ea78b8452384db5d3b7484a22e67689739c0ce97b4722b09487e033ecf44",
+        "tests": 54,
+        "tested_at": "2026-12-29"
       },
       "matlab": {
         "status": "STATIC_NOT_EXECUTED",
         "path": "scripts/physical_limits.m",
-        "source_sha256": "d98b8ae149e4b330389bef69e93190af9bf709e6b694c785e7e85b2b123afca1",
+        "source_sha256": "962fc68c39d7d4722252792c7ead65d2237966090d03f5af0b737130127c1ccc",
         "limitation": "MATLAB 本体未运行。兼容性试验单列，不能据此认定工具箱或现场数据适用。"
       }
     }
@@ -787,17 +793,249 @@
     "implementation_evidence": {
       "python": {
         "status": "PASS",
-        "scope": "Four separate limited baselines with analytic cases, energy, flood connectivity and input guards. Test count covers the shared file, not all tests per individual method.",
+        "scope": "Limited physical models, including pinned and free impact, strict and inclusive connectivity, and input checks. File-level tests, not a count for each individual model.",
         "report": "tests/physical_limits_evidence.json",
-        "source_sha256": "d94fe3305a8ad7bd9c1f57da5af51d13d4d89e25494b502482f520083f40eb17",
-        "tests": 40,
-        "tested_at": "2026-12-26"
+        "source_sha256": "6e64ea78b8452384db5d3b7484a22e67689739c0ce97b4722b09487e033ecf44",
+        "tests": 54,
+        "tested_at": "2026-12-29"
       },
       "matlab": {
         "status": "STATIC_NOT_EXECUTED",
         "path": "scripts/physical_limits.m",
-        "source_sha256": "d98b8ae149e4b330389bef69e93190af9bf709e6b694c785e7e85b2b123afca1",
+        "source_sha256": "962fc68c39d7d4722252792c7ead65d2237966090d03f5af0b737130127c1ccc",
         "limitation": "MATLAB 本体未运行。兼容性试验单列，不能据此认定工具箱或现场数据适用。"
+      }
+    }
+  },
+  {
+    "family": "mechanisms",
+    "id": "mech-route-work",
+    "name": "同轨迹分段牵引功与临界阻力差",
+    "aliases": [
+      "同轨迹功差",
+      "风阻临界值",
+      "坡段加速度",
+      "等速功率差",
+      "traction work difference",
+      "ground speed and airspeed",
+      "route work"
+    ],
+    "kind": "method",
+    "purpose": "比较两种配置在给定、连续的地速轨迹上的有符号机械功，回答哪段占优、整程能量和临界参数。另用恒功率轨迹比较计时目标。",
+    "minimum_data": [
+      "逐段路程、坡角正弦、进出速度、地面风的轴向和横向分量，采用 SI 单位。",
+      "平动质量差及等效转动质量差、滚阻系数、气密度、基准减备选的阻力面积差。"
+    ],
+    "assumptions": [
+      "各段匀加速，前向视风，滚动无滑移，非换件系统相同。",
+      "横风影响系数及可用偏航范围须有依据，未知则只作情景。"
+    ],
+    "mathematics": {
+      "notation": [
+        "s=sin θ，地速 v，轴向视风 u=v+h，横向风 w，Λ=√(u²+w²)。h 为正表示迎风。",
+        "质量差 Δm，等效转动质量差 Δi=Δ(I/r²)，阻力面积收益 ΔA，偏航系数 c。"
+      ],
+      "core": [
+        "ΔE=Σ[ΔmgL(s+Cᵣ√(1−s²))+(Δm+Δi)(v₁²−v₀²)/2−ρΔA J/2]。",
+        "J=∫uΛ(1+c w²/Λ²) dx。段时间为 2L/(v₀+v₁)，区间平均功差为总功差除以总时间。"
+      ],
+      "objective_constraints": [
+        "ΔE<0 时备选净做功较少。斜率非零时求等效面积，检验有利一侧。只在轴向单调情况下用二分解迎风切点。",
+        "有制动时净功和正牵引能耗不同。恒功率、操控条件、回收效率和横风转矩不在本函数范围。"
+      ]
+    },
+    "baseline": "平路匀速同车同速比较，两个配置完全一致时差值为零。",
+    "algorithm_steps": [
+      "拆出固定前提和换件差异，分别写地速、来流及坡度定义。",
+      "先核一段运动校准和功率正负。用同一轨迹合计整程，再单列恒功率下的用时变化。",
+      "用测量区间两端找反转。逆向视风、速度不连续、超偏航范围时中止。"
+    ],
+    "verification": [
+      {
+        "check": "独立积分",
+        "method": "以时间积分 P(t) 并比较距离积分，包含匀速和小速度差。",
+        "expected": "同一轨迹的功差一致。"
+      },
+      {
+        "check": "闭合速度",
+        "method": "升降速后回到原速度，合计所有动能差。",
+        "expected": "固定惯量下净动能差为零。"
+      }
+    ],
+    "failure_modes": [
+      "把迎风速度当作地面做功速度，或将各段功率直接相加。",
+      "由未标定面积或阈值外推宣称实战必胜。"
+    ],
+    "fallback": [
+      "只报临界面积和测量需求。超出适用域的结果标缺，换用标定曲线。"
+    ],
+    "references": [
+      {
+        "title": "Martin et al., Validation of a Mathematical Model for Road Cycling Power",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/28121252/",
+        "checked_at": "2026-12-27",
+        "evidence": "verified_primary",
+        "checked_scope": "功率模型的实验背景。积分与差值工具独立推导。"
+      },
+      {
+        "title": "Capelli et al., Energy cost and efficiency of riding aerodynamic bicycles",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/8223520/",
+        "checked_at": "2026-12-27",
+        "evidence": "verified_primary",
+        "checked_scope": "特定整车牵引对照，不能据此标定任一后轮的面积差。"
+      }
+    ],
+    "knowledge_level": "REFERENCE_IMPL_TESTED",
+    "python": {
+      "apis": [
+        "scripts/route_work.py → route_work, speed_exit, bracket_power"
+      ],
+      "dependencies": [
+        "Python 标准库"
+      ],
+      "implementation_notes": [
+        "ΔE<0 时备选净做功较少。斜率非零时求等效面积，检验有利一侧。只在轴向单调情况下用二分解迎风切点。",
+        "以时间积分 P(t) 并比较距离积分，包含匀速和小速度差。"
+      ]
+    },
+    "matlab": {
+      "apis": [
+        "scripts/route_work.m → route_work。速度校准与求根需另写驱动"
+      ],
+      "dependencies": [
+        "MATLAB 基础运算"
+      ],
+      "implementation_notes": [
+        "ΔE<0 时备选净做功较少。斜率非零时求等效面积，检验有利一侧。只在轴向单调情况下用二分解迎风切点。",
+        "升降速后回到原速度，合计所有动能差。"
+      ]
+    },
+    "reference_implementation": "scripts/route_work.py",
+    "implementation_evidence": {
+      "python": {
+        "status": "PASS",
+        "scope": "Prescribed traces only. Independent quadrature, kinetic cancellation, signed area, domain errors and a separate axial bracket in Python.",
+        "report": "tests/route_work_evidence.json",
+        "source_sha256": "56a534af281ea10a7e43efa81319e8fbf81ea4e36daa2c82608b9ca224151384",
+        "tests": 17,
+        "tested_at": "2026-12-27"
+      },
+      "matlab": {
+        "status": "STATIC_NOT_EXECUTED",
+        "path": "scripts/route_work.m",
+        "source_sha256": "99035249e63009d499f06a47d2004fca210d483d6dd4f65fa5c01bedf4c7c1c4",
+        "limitation": "MATLAB 本体未执行。兼容性核对见模型库 Octave 记录。"
+      }
+    }
+  },
+  {
+    "family": "mechanisms",
+    "id": "mech-steady-bar",
+    "name": "分段稳态导热与内热源极值",
+    "aliases": [
+      "一维稳态导热",
+      "分段热源",
+      "最热位置",
+      "端部热流",
+      "steady conduction",
+      "piecewise heating",
+      "steady bar",
+      "distributed heater"
+    ],
+    "kind": "method",
+    "purpose": "对截面导热系数分段不变、端温已知且侧面绝热的一维棒，求全域温度极值及端部流出功率。",
+    "minimum_data": [
+      "从左到右各段长度、导热系数乘面积、单位长度发热功率和左右端温。"
+    ],
+    "assumptions": [
+      "稳态一维，每段 kA 恒定且正，线热源恒定。界面温度连续，无接触热阻、集中热源和侧向散失。"
+    ],
+    "mathematics": {
+      "notation": [
+        "q 为向右的热流功率，a=kA，s 为有符号的单位长发热功率，u 为距段左端的距离。"
+      ],
+      "core": [
+        "dq/du=s，q=−a dT/du。q(u)=q₀+su，T(u)=T₀−(q₀u+su²/2)/a。",
+        "先由全长积分满足左右端温差求首段入口热流，再逐段传递端部值。"
+      ],
+      "objective_constraints": [
+        "各段取两端及内部 q=0 处比较。平坦极值区间只返回一个见证。左端向外的热流为左端 q 的相反数。"
+      ]
+    },
+    "baseline": "无热源、各段同材时用端温直线。热源开启时核端部流出和。",
+    "algorithm_steps": [
+      "将所有界面和载荷变化列为分段点，统一 W、m、K。",
+      "每段交接 T 与 q，核右端边界残差。",
+      "独立按等效导热与分布载荷求解界面温度，再检查左右镜像。"
+    ],
+    "verification": [
+      {
+        "check": "代数系统",
+        "method": "由界面流出平衡组成线性系统，比较内节点温度。",
+        "expected": "与分段解析解吻合。"
+      },
+      {
+        "check": "热流守恒",
+        "method": "检查对称内热源、热汇与不同段的无热源。",
+        "expected": "左右流出量和等于总发热量。"
+      }
+    ],
+    "failure_modes": [
+      "把稳态空间边值当成单点随时间冷却。",
+      "只查端点，遗漏内部热点。"
+    ],
+    "fallback": [
+      "有侧向散热或接触热阻时修改方程和界面条件，再查极值。"
+    ],
+    "references": [
+      {
+        "title": "MIT OpenCourseWare, 1-D Heat Conduction Solutions",
+        "url": "https://ocw.mit.edu/courses/3-185-transport-phenomena-in-materials-engineering-fall-2003/927ddb6b3dfc423de5570a0070614129_handout_htrans.pdf#page=2",
+        "checked_at": "2026-12-27",
+        "evidence": "verified_primary",
+        "checked_scope": "稳态一维导热与均匀热源。界面拼接由守恒推导。"
+      }
+    ],
+    "knowledge_level": "REFERENCE_IMPL_TESTED",
+    "python": {
+      "apis": [
+        "scripts/steady_bar.py → steady_bar"
+      ],
+      "dependencies": [
+        "Python 标准库"
+      ],
+      "implementation_notes": [
+        "各段取两端及内部 q=0 处比较。平坦极值区间只返回一个见证。左端向外的热流为左端 q 的相反数。",
+        "由界面流出平衡组成线性系统，比较内节点温度。"
+      ]
+    },
+    "matlab": {
+      "apis": [
+        "scripts/steady_bar.m → steady_bar"
+      ],
+      "dependencies": [
+        "MATLAB 基础运算"
+      ],
+      "implementation_notes": [
+        "各段取两端及内部 q=0 处比较。平坦极值区间只返回一个见证。左端向外的热流为左端 q 的相反数。",
+        "检查对称内热源、热汇与不同段的无热源。"
+      ]
+    },
+    "reference_implementation": "scripts/steady_bar.py",
+    "implementation_evidence": {
+      "python": {
+        "status": "PASS",
+        "scope": "Piecewise distributed sources. Reference assembly from segment conductances, mirror tests and boundary checks.",
+        "report": "tests/steady_bar_evidence.json",
+        "source_sha256": "c7e53ff3f71f63c18f843e44a9457feacf4f68a11cacd4bebfd061193df01839",
+        "tests": 19,
+        "tested_at": "2026-12-27"
+      },
+      "matlab": {
+        "status": "STATIC_NOT_EXECUTED",
+        "path": "scripts/steady_bar.m",
+        "source_sha256": "96d5bbed7690ab7e75ca091f5f08ce7d22ead720440986adc7b8ed639a94d2fa",
+        "limitation": "MATLAB 本体未执行。兼容性核对见模型库 Octave 记录。"
       }
     }
   }

@@ -1,0 +1,26 @@
+{
+  "status": "PASS",
+  "scope": "Initially empty fluid queue with piecewise linear rates, clearance, area, peaks, and strict excursions.",
+  "tests": 15,
+  "entrypoint": "python3 -B -m pytest -q -p no:cacheprovider --import-mode=importlib skills/mcm-modeling-simulation/tests/test_fluid_wait.py",
+  "test_date": "2026-12-27",
+  "runtime": {
+    "python": "3.13.5",
+    "numpy": "2.1.3",
+    "scipy": "1.15.3"
+  },
+  "source_files": [
+    {
+      "path": "scripts/fluid_wait.py",
+      "sha256": "bd544b4d272e80033cd1dec66da12bc3eeec950887ebafec4c9b7ff7c6ebfb5b"
+    }
+  ],
+  "test_files": [
+    {
+      "path": "tests/test_fluid_wait.py",
+      "sha256": "c00d6cfbacec685b868c4b1bcae1787db39110fb1f1b60a96143f0b346999731"
+    }
+  ],
+  "matlab_status": "NOT_EXECUTED",
+  "real_case_reproduced": false
+}

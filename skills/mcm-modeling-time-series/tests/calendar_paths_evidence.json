@@ -1,0 +1,34 @@
+{
+  "status": "PASS",
+  "scope": "Phase alignment and gaps, calendar and anomaly paths, non-overlapping historical maxima, held-origin checks and bounds. No guarantee of actual coverage.",
+  "tests": 36,
+  "entrypoint": "python3 -B -m pytest -q -p no:cacheprovider --import-mode=importlib skills/mcm-modeling-time-series/tests/test_calendar_paths.py skills/mcm-modeling-time-series/tests/test_phase_bridge.py",
+  "test_date": "2026-12-29",
+  "runtime": {
+    "python": "3.13.5",
+    "numpy": "2.1.3",
+    "scipy": "1.15.3"
+  },
+  "source_files": [
+    {
+      "path": "scripts/calendar_paths.py",
+      "sha256": "a03d01707a9244c40f6accd3622d004ac6590e233fd40f287f673ecaff10a903"
+    },
+    {
+      "path": "scripts/phase_bridge.py",
+      "sha256": "49c3db1fead01471ef6005face42ca92864ff26f30463e2dcfe309e5c903be5b"
+    }
+  ],
+  "test_files": [
+    {
+      "path": "tests/test_calendar_paths.py",
+      "sha256": "3655b35e2f4ac4c83bda85d4fda18adf5b3d1eb5e08eeb1b41eeed35ce435e62"
+    },
+    {
+      "path": "tests/test_phase_bridge.py",
+      "sha256": "ad708e66aa517cff5fa609f4bca671b395fae98c1c080d1296ce86f1d8e5085c"
+    }
+  ],
+  "matlab_status": "NOT_EXECUTED",
+  "real_case_reproduced": false
+}

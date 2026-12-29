@@ -30,6 +30,7 @@ python3 scripts/query_models.py --id disc-time-expanded-flow --full
 |---|---|---|
 | 复杂边界上的热量和温度 | edge_temperature | planar_mesh、thermal_inputs_2d |
 | 自由刚体法向冲量、转动与能量 | contact_transfer | free_impact、impact_inputs |
+| 固定轴法向碰撞 | contact_transfer | pivot_impact、impact_inputs，使用支点惯量，不能同时声明自由体 |
 | 光滑或高斯粗糙界面相干功率比 | coherent_power | lossless_interface、interface_inputs |
 | 给定相对水位的连通范围 | connected_footprint | elevation_datum、static_inundation |
 | 标定后表面退蚀的首次贯穿时间 | erosion_time | erosion_law、section_history |

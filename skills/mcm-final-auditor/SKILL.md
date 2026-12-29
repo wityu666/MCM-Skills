@@ -5,6 +5,10 @@ description: "整合 MCM A–C 同一冻结版本的结果、英文论文及逐�
 
 # MCM 终审与交付
 
+若有逐问要求台账，复读[双语答案与证据位置](../mcm-result-verifier/references/answer-map.md)及实际页面。名义覆盖、独立复算、文字主张和视觉检查分开处理。上游改变或另行导出即更新受影响的结论。
+
+若登记了[逐项要求映射](../mcm-modeling-library/references/source-to-task.md)，检查缺项、角色冲突和未处理的原文片段，随后逐条追到实际回答。预测改进须回查指令发出时刻、验证期选择和完整测试分母。映射完整不直接判为题目已答完。
+
 先遮住正文，只从摘要和专项文稿提取最强的一项承诺，核回原始分母、基准和最不利情景。缺失主要任务、未来信息进入选择、约束失效、单位或方案方向错误、无证据的最优主张，均优先于措辞修订。见[论证审阅](../mcm-modeling-paper-writing/references/outstanding-transfer.md)。训练评价按未决风险交付，不换算成赛事实得等级。
 
 历年题按当年题面核正文和专项页。单独的[练习计页报告](../mcm-suite/references/practice-pages.md)只能支持其声明的数字，不能替代正式终审。

@@ -1,4 +1,17 @@
 function test_physical_limits()
+    for arm=[-2 0 .5 2]
+        for e=[0 .25 1]
+            p=physical_limits('pivot',.5,2,arm,8,e,.01);
+            assert(abs(2*p.angular_after-arm*p.impulse)<1e-12);
+            assert(abs(p.ball_after-p.contact_speed+8*e)<1e-12);
+            assert(abs(.25*p.ball_after^2+p.transferred_energy+p.dissipation-16)<1e-12);
+            assert(abs(.01*p.mean_power-p.transferred_energy)<1e-12);
+        end
+    end
+    z=physical_limits('coast',[0 2 1 1],logical([1 0 0 0]),2,5,true(1,4),4,true);
+    assert(z.area==15 && z.volume==10 && z.depth(2)==0 && z.connected(2));
+    z=physical_limits('coast',[0 2 1 1],logical([1 0 0 0]),2,5);
+    assert(z.area==0 && z.isolated_area==10 && z.volume==0);
     for r=[-1.4 0 0.8]
         for e=[0 .4 1]
             z=physical_limits('impact',.2,1,.3,r,10,e,.002);
@@ -28,6 +41,8 @@ function test_physical_limits()
     z=physical_limits('erosion',[.1 3],[4 2],3,2,10);
     assert(z.elapsed==6 && ~z.failed && z.loss==0);
     bad={@() physical_limits('coast',a,b,0,1,true(2),3),...
+         @() physical_limits('coast',a,b,0,1,true(2),4,1),...
+         @() physical_limits('pivot',1,0,2,3,1),...
          @() physical_limits('impact',1,2,3,1,1,1,0),...
          @() physical_limits('reflection',1,2,pi/2,1,1,'TE'),...
          @() physical_limits('erosion',[1 2],3,0,1,1)};

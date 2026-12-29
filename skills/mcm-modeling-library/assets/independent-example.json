@@ -1,0 +1,11 @@
+[
+  {
+    "task_id": "Q1",
+    "target": "首次越过界限的时刻",
+    "relation": "对固定正阻力 k，积分 m·dv/dt=−k 得 v(t)=v₀−kt/m。若 0<u<v₀，首次达到 u 的时间为 m(v₀−u)/k。",
+    "method": "mech-ode-ivp",
+    "source": "Find when the speed first falls to 2 m/s",
+    "baseline": "同一初速无阻力时不减速。",
+    "disproof": "若仅知道初速和终速，两种阻力都可产生相同端点，却会给出不同的首次越界时间。"
+  }
+]

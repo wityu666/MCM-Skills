@@ -108,5 +108,231 @@
         "limitation": "MATLAB 本体未运行。兼容性试验单列，不能据此认定工具箱或现场数据适用。"
       }
     }
+  },
+  {
+    "family": "simulation",
+    "id": "sim-merge-queue",
+    "name": "时变到达、有限接收与回堵下的串联队列",
+    "aliases": [
+      "下游回堵",
+      "有限接收",
+      "共同放行",
+      "末批时间",
+      "排队外溢",
+      "merge queues",
+      "spillback",
+      "receiving capacity",
+      "downstream storage"
+    ],
+    "kind": "method",
+    "purpose": "核算上游放行与多个接收支路怎样相互限制，区分局部提速、系统完成、累计排队、逾期负荷和有限时域残余。",
+    "minimum_data": [
+      "同一时格和单位的到达、通行量上限、支路服务量、排队空间及各来源的流向比例。",
+      "先定义进入、离开和旁路的边界，以及各受众使用的时限。"
+    ],
+    "assumptions": [
+      "连续可分流，转向比例固定，单格内先到达后入场和服务，拒绝量留在原队列。",
+      "完全共同受阻与分流独立两种规则只代表两个可复核情景。"
+    ],
+    "mathematics": {
+      "notation": [
+        "Dᵢⱼ 是按来源能力同比截断后的拟送流量，Bⱼ 为容量，Kⱼ 为缓冲，Qⱼ 为接收存量。"
+      ],
+      "core": [
+        "ρⱼ=min(1,(Kⱼ−Qⱼ+Bⱼ)/ΣᵢDᵢⱼ)，无拟送量时取1。共同入口用最小 ρ，分流结构各用自己的 ρ。",
+        "Q′ⱼ=max(0,Qⱼ+入场量−Bⱼ)。单个无耦合时限队列的负荷上限为各后缀容量总和与对应人数之比的最小值。"
+      ],
+      "objective_constraints": [
+        "逐格检查累计到达=累计离开+两级存量。分配行和小于一的部分走旁路。",
+        "时限上限针对无外来、无下游约束的单队列。增加共享约束时只能作必要条件。"
+      ]
+    },
+    "baseline": "没有接收阻塞的单服务点递推，另留零缓冲和独立流向对照。",
+    "algorithm_steps": [
+      "统一人数、车数、附加载荷和每格服务量。",
+      "分来源记录回堵前后通行、排队及剩余。另算最紧时段和时限条件。",
+      "改变流向、延迟、并行结构和接收速率，看结论是否反转。"
+    ],
+    "verification": [
+      {
+        "check": "存量守恒",
+        "method": "逐格核流向累计和旁路，打乱来源和支路编号再映回。",
+        "expected": "累计离开和各路存量一致。"
+      },
+      {
+        "check": "最紧后缀",
+        "method": "把载荷设在临界值两侧，独立做单队列回放。",
+        "expected": "超过上限则出现残余。"
+      }
+    ],
+    "failure_modes": [
+      "把可容纳总数写成每小时接收能力。",
+      "末位局部车辆通过并不代表全网清空。"
+    ],
+    "fallback": [
+      "没有同步流量和分流证据时并列两种入口情景。按实测时格校准前不作现实指令。"
+    ],
+    "references": [
+      {
+        "title": "Daganzo, The Cell Transmission Model. Network Traffic",
+        "url": "https://escholarship.org/uc/item/9pz309w7",
+        "checked_at": "2026-12-27",
+        "evidence": "verified_primary",
+        "checked_scope": "流入、流出和交会的建模依据。此处为独立的两层队列近似。"
+      }
+    ],
+    "knowledge_level": "REFERENCE_IMPL_TESTED",
+    "python": {
+      "apis": [
+        "scripts/merge_queue.py → merge_queue, deadline_limit"
+      ],
+      "dependencies": [
+        "NumPy"
+      ],
+      "implementation_notes": [
+        "逐格检查累计到达=累计离开+两级存量。分配行和小于一的部分走旁路。",
+        "逐格核流向累计和旁路，打乱来源和支路编号再映回。"
+      ]
+    },
+    "matlab": {
+      "apis": [
+        "scripts/merge_queue.m → merge_queue，另见 scripts/deadline_limit.m"
+      ],
+      "dependencies": [
+        "MATLAB 基础运算"
+      ],
+      "implementation_notes": [
+        "逐格检查累计到达=累计离开+两级存量。分配行和小于一的部分走旁路。",
+        "把载荷设在临界值两侧，独立做单队列回放。"
+      ]
+    },
+    "reference_implementation": "scripts/merge_queue.py",
+    "implementation_evidence": {
+      "python": {
+        "status": "PASS",
+        "scope": "Two-stage fluid recursion only. Simultaneous receiving limits, conservation, independent source ordering, suffix test, missing and malformed data.",
+        "report": "tests/merge_queue_evidence.json",
+        "source_sha256": "a8a51dd50f48bb217abaf52f54d39b2d8756df918c5d0f2b1f0c83029f2b39e6",
+        "tests": 12,
+        "tested_at": "2026-12-27"
+      },
+      "matlab": {
+        "status": "STATIC_NOT_EXECUTED",
+        "path": "scripts/merge_queue.m",
+        "source_sha256": "dd96fe5c1001eaf9354a3812b928772881e0993cceea96b00056d66e634112c4",
+        "limitation": "MATLAB 本体未执行。兼容性核对见模型库 Octave 记录。"
+      }
+    }
+  },
+  {
+    "family": "simulation",
+    "id": "sim-fluid-wait",
+    "name": "时变流体队列与连续超限时长",
+    "aliases": [
+      "流体队列",
+      "连续到达",
+      "队长面积",
+      "连续等待超限",
+      "piecewise linear arrivals",
+      "fluid queue",
+      "peak queue length",
+      "time above threshold"
+    ],
+    "kind": "method",
+    "purpose": "对初始为空、到达率分段线性且处理上限分段常值的单队列，比较排空时间、峰值、队长积分及连续超过阈值的时长。",
+    "minimum_data": [
+      "分段持续时间、各段首尾到达率和单位时间处理能力，另给非负阈值。"
+    ],
+    "assumptions": [
+      "连续可分需求、无限等待空间，有队时满负荷服务。未用产能不储存，末端不自动清空。"
+    ],
+    "mathematics": {
+      "notation": [
+        "r 为到达率，c 为处理率，t 为段内时间，Q 为尚未服务队长。"
+      ],
+      "core": [
+        "令 X 为 r−c 的累计积分，Q(t)=X(t)−min_{0≤u≤t} X(u)。",
+        "在净流率变号处切段，每段以二次曲线演化，首次到零后在净流入非正期间维持零。"
+      ],
+      "objective_constraints": [
+        "超过阈值按严格大于判断，接触等值点可能切断连续超限。只有到达量正且末端已清空才给全体平均等待。"
+      ]
+    },
+    "baseline": "手算一个先空闲后过载再清空的三段例。用累计到达与累计容量的差及历史最小值复核。",
+    "algorithm_steps": [
+      "检查到达率和处理率的单位与分段。",
+      "在端点、净流率零点和清空点分别核队长。",
+      "求超线区间并积分实际非负队长，除以全部到达量。"
+    ],
+    "verification": [
+      {
+        "check": "独立反射",
+        "method": "用加密时格的累计净流量与累计最小量复核。",
+        "expected": "峰值、面积和超线时长随步长缩小而吻合。"
+      },
+      {
+        "check": "到线",
+        "method": "让队长恰好回到阈值后再次增加。",
+        "expected": "严格超限分成两段。"
+      }
+    ],
+    "failure_modes": [
+      "将闲置能力结转。",
+      "末端仍在排队时把当前面积写成全部平均总等待。"
+    ],
+    "fallback": [
+      "多级接收、有限缓冲或离散先后有影响时换用分流模型或事件模拟。"
+    ],
+    "references": [
+      {
+        "title": "Fendick and Whitt, Queueing networks with path-dependent arrival processes",
+        "url": "https://www.columbia.edu/~ww2040/FW_Qnet_online_080223.pdf#page=11",
+        "checked_at": "2026-12-27",
+        "evidence": "verified_primary",
+        "checked_scope": "非负反射背景。单队列解析分段为独立实现。"
+      }
+    ],
+    "knowledge_level": "REFERENCE_IMPL_TESTED",
+    "python": {
+      "apis": [
+        "scripts/fluid_wait.py → fluid_wait"
+      ],
+      "dependencies": [
+        "Python 标准库"
+      ],
+      "implementation_notes": [
+        "超过阈值按严格大于判断，接触等值点可能切断连续超限。只有到达量正且末端已清空才给全体平均等待。",
+        "用加密时格的累计净流量与累计最小量复核。"
+      ]
+    },
+    "matlab": {
+      "apis": [
+        "scripts/fluid_wait.m → fluid_wait"
+      ],
+      "dependencies": [
+        "MATLAB 基础运算"
+      ],
+      "implementation_notes": [
+        "超过阈值按严格大于判断，接触等值点可能切断连续超限。只有到达量正且末端已清空才给全体平均等待。",
+        "让队长恰好回到阈值后再次增加。"
+      ]
+    },
+    "reference_implementation": "scripts/fluid_wait.py",
+    "implementation_evidence": {
+      "python": {
+        "status": "PASS",
+        "scope": "Initially empty fluid queue with piecewise linear rates, clearance, area, peaks, and strict excursions.",
+        "report": "tests/fluid_wait_evidence.json",
+        "source_sha256": "bd544b4d272e80033cd1dec66da12bc3eeec950887ebafec4c9b7ff7c6ebfb5b",
+        "tests": 15,
+        "tested_at": "2026-12-27"
+      },
+      "matlab": {
+        "status": "STATIC_NOT_EXECUTED",
+        "path": "scripts/fluid_wait.m",
+        "source_sha256": "5d993f08e33c3fd8e6b650954d0e3c98e6419fef0bbc102dacf3bffa9b1ff514",
+        "limitation": "MATLAB 本体未执行。兼容性核对见模型库 Octave 记录。"
+      }
+    }
   }
 ]

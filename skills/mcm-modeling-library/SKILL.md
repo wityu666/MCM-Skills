@@ -5,6 +5,20 @@ description: "为 MCM A、B、C 题学习、检索和选择模型，按问题结
 
 # MCM 建模技能库
 
+先用自己的方程和一个小例选定主关系，再以[独立提名核对](references/compare-choices.md)查缺项。一个自动候选都没有时继续解题。切勿用读物、命中次序或自动状态替换独立结论。
+
+需要跨语言查找或没有直接命中时，按[双语例题与目标范围](references/retrieval.md)复核候选。优先对照核心关系和失败条件。方法卡与首轮建议相同也要手算核对。把自动遗漏、证据不足和方法不适用分别记录。
+
+方法名或普通动词可能产生误匹配。按[数学关系](references/relationship-checks.md)复核题面和对象。按需查[估计的分母](../mcm-modeling-statistics/references/denominators.md)、[阶段决策](../mcm-modeling-optimization/references/stock-and-recourse.md)或[多跨度预报](../mcm-modeling-time-series/references/path-forecast.md)。
+
+无需建立项目的短题，可用[裸题筛选](scripts/intake.py)及[输入示例](assets/intake-example.json)。先核[可估性和分支](references/forecast-evidence.md)。需要行动时给出实际关系与定量判断，不把程序的待核标签当成最后答案。
+
+直接处理原题时，先按[原文到方案](../mcm-problem-analyst/references/reasoned-intake.md)独立推导。逐问明确要不要新建模、可算部分、主关系、验证和反例。区分无需预测、证据够用、分支待定与证据不足，写出理由。能从给定数字解出的量直接算出。脚本提供线索，漏检或误配时以题意和数学复核为准。
+
+按[决策、量纲和失效条件](references/decision-handoff.md)核对逐问匹配。外推、汇总、处置和纯沟通即使在同一句中也要分别验收。上游查表只带来候选关系，不能据此继承测量值、时间条件或可行性。
+
+长题和混合输出用[原文定位与任务映射](references/source-to-task.md)核遗漏、类型冲突和文稿范围。逐个查看 output_review。数值预测同时查[跨度、时钟与基准选择](../mcm-result-verifier/references/forecast-stability.md)。
+
 按读数反复调节时先核[动作能否逐期独立选择](../mcm-modeling-control/references/local-actions.md)。说明哪条约束让当前选择影响下一期，信息何时可见。缺少转移依据时不能直接给出动态规划为已适用。
 
 实际决策先查[保序排程、几何见证、预订超额、交易回放与预警分母](references/decision-kernels.md)。先核状态与约束是否足够，再照示例用 Python 或 MATLAB 作反例测试。

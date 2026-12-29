@@ -351,5 +351,770 @@
         "limitation": "MATLAB 本体未运行。兼容性试验单列，不能据此认定工具箱或现场数据适用。"
       }
     }
+  },
+  {
+    "family": "statistics",
+    "id": "stat-share-account",
+    "name": "加权占比变化的组内与构成分解",
+    "aliases": [
+      "占比变化分解",
+      "分母构成",
+      "率的标准化",
+      "Kitagawa decomposition",
+      "weighted share change",
+      "within and mix effects"
+    ],
+    "kind": "method",
+    "purpose": "把总体占比变化拆为各组比例改变与分母权重迁移。适合多区域、行业或群体的对照画像。",
+    "minimum_data": [
+      "同一组别两个时点的分子与总量。口径一致且分母严格为正。"
+    ],
+    "assumptions": [
+      "总体由互斥且完备的组构成，分子是分母的一部分。相同标识表示相同范围。"
+    ],
+    "mathematics": {
+      "notation": [
+        "pᵢ 为组内占比，wᵢ 为该组分母占总分母比例。横线表示两时点算术均值。"
+      ],
+      "core": [
+        "P=Σwᵢpᵢ。ΔP=Σw̄ᵢΔpᵢ+Σp̄ᵢΔwᵢ。",
+        "两项把交互作用各分一半，交换前后时点则同时反号。"
+      ],
+      "objective_constraints": [
+        "按组别对齐，先算分子和除以分母和，再把增量换为百分点。",
+        "组别出现、退出或口径变化时另做桥接。分解本身不能给出政策因果效应。"
+      ]
+    },
+    "baseline": "先比较各组分子、分母、比率和加总。对照组均值仅作权重敏感性。",
+    "algorithm_steps": [
+      "核单位、价格基期、重复累计量和缺测码。",
+      "分别报告组内变化、权重迁移和两者合计。",
+      "检查方向反转、最差组和重标口径。"
+    ],
+    "verification": [
+      {
+        "check": "反向例",
+        "method": "构造每组均提高而总体下降的两期表。",
+        "expected": "负的构成项能解释反转。"
+      },
+      {
+        "check": "置换与闭合",
+        "method": "打乱组顺序，反向复算。",
+        "expected": "合计不随编号动，换期后符号相反。"
+      }
+    ],
+    "failure_modes": [
+      "把均值当成总量占比，或用新增记录填零。",
+      "把统计归因说成治理措施的实际收益。"
+    ],
+    "fallback": [
+      "不能对齐时先报告交集和范围差异，列出未分配量。"
+    ],
+    "references": [
+      {
+        "title": "US Census Bureau, Standardization and Decomposition of Rates",
+        "url": "https://www2.census.gov/library/publications/1993/demographics/p23-186.pdf",
+        "checked_at": "2026-12-27",
+        "evidence": "verified_primary",
+        "checked_scope": "Kitagawa 两因素标准化分解。"
+      }
+    ],
+    "knowledge_level": "REFERENCE_IMPL_TESTED",
+    "python": {
+      "apis": [
+        "scripts/share_account.py → share_account"
+      ],
+      "dependencies": [
+        "Python 标准库"
+      ],
+      "implementation_notes": [
+        "按组别对齐，先算分子和除以分母和，再把增量换为百分点。",
+        "构造每组均提高而总体下降的两期表。"
+      ]
+    },
+    "matlab": {
+      "apis": [
+        "scripts/share_account.m → share_account"
+      ],
+      "dependencies": [
+        "MATLAB 基础运算"
+      ],
+      "implementation_notes": [
+        "按组别对齐，先算分子和除以分母和，再把增量换为百分点。",
+        "打乱组顺序，反向复算。"
+      ]
+    },
+    "reference_implementation": "scripts/share_account.py",
+    "implementation_evidence": {
+      "python": {
+        "status": "PASS",
+        "scope": "Matched rate arithmetic, component reversal, duplicate and empty scopes, unchanged within-unit rates.",
+        "report": "tests/share_account_evidence.json",
+        "source_sha256": "a43ab98ccdc45895fa73b43d30aaa2892a0645ea3df7d46294bd60f8302c2b5b",
+        "tests": 13,
+        "tested_at": "2026-12-27"
+      },
+      "matlab": {
+        "status": "STATIC_NOT_EXECUTED",
+        "path": "scripts/share_account.m",
+        "source_sha256": "5d18a2d3a2020bb495e9ef7a303d17e3da99c9282e18b626cba8a36c4d856510",
+        "limitation": "MATLAB 本体未执行。兼容性核对见模型库 Octave 记录。"
+      }
+    }
+  },
+  {
+    "family": "statistics",
+    "id": "stat-empirical-summary",
+    "name": "样本分位数与逐项标准化",
+    "aliases": [
+      "四分位数",
+      "中位数",
+      "样本分位数",
+      "样本分布",
+      "五数概括",
+      "quantile summary",
+      "quartiles",
+      "percentile summary"
+    ],
+    "kind": "method",
+    "purpose": "先逐项核对分母并构造可比的描述量，再计算分位数。没有时间信息也可回答截面问题。",
+    "minimum_data": [
+      "一列原始量，或对齐的逐行正分母及分子。另给所需的分位概率。"
+    ],
+    "assumptions": [
+      "等权完整记录，样本统计的分位数采用第七类线性插值约定。"
+    ],
+    "mathematics": {
+      "notation": [
+        "n 为观测个数，q 为概率，排序从 0 起，j=(n−1)q。"
+      ],
+      "core": [
+        "令 i=floor(j)，r=j−i。Q(q)=(1−r)xᵢ+r x_min(i+1,n−1)。"
+      ],
+      "objective_constraints": [
+        "有分母时先构造每行 x，再排序。空样本没有分位数。"
+      ]
+    },
+    "baseline": "两点样本的中位数是二者均值，端点返回最小和最大。",
+    "algorithm_steps": [
+      "列出重复记录、未采样单位和不合格分母。",
+      "同时输出记录数、单位、统计口径和分位水平。"
+    ],
+    "verification": [
+      {
+        "check": "公式对照",
+        "method": "与 NumPy 的 linear 约定比较多种样本数。",
+        "expected": "结果一致。"
+      },
+      {
+        "check": "空样本",
+        "method": "空集和单个零值分别计算。",
+        "expected": "一个无可用结果，一个为零。"
+      }
+    ],
+    "failure_modes": [
+      "用总分子除以总分母替代各组比值中位数。",
+      "把样本分位数当作预测区间。"
+    ],
+    "fallback": [
+      "不同口径分表报告，按题面更换样本分位数约定。"
+    ],
+    "references": [
+      {
+        "title": "NumPy, quantile",
+        "url": "https://numpy.org/doc/stable/reference/generated/numpy.quantile.html",
+        "checked_at": "2026-12-27",
+        "evidence": "verified_primary",
+        "checked_scope": "线性插值的分位数定义。"
+      }
+    ],
+    "knowledge_level": "REFERENCE_IMPL_TESTED",
+    "python": {
+      "apis": [
+        "scripts/empirical_summary.py → empirical_summary"
+      ],
+      "dependencies": [
+        "Python 标准库"
+      ],
+      "implementation_notes": [
+        "有分母时先构造每行 x，再排序。空样本没有分位数。",
+        "与 NumPy 的 linear 约定比较多种样本数。"
+      ]
+    },
+    "matlab": {
+      "apis": [
+        "scripts/empirical_summary.m → empirical_summary"
+      ],
+      "dependencies": [
+        "MATLAB 基础运算"
+      ],
+      "implementation_notes": [
+        "有分母时先构造每行 x，再排序。空样本没有分位数。",
+        "空集和单个零值分别计算。"
+      ]
+    },
+    "reference_implementation": "scripts/empirical_summary.py",
+    "implementation_evidence": {
+      "python": {
+        "status": "PASS",
+        "scope": "Type-7 empirical quantiles and paired denominators. No population inference.",
+        "report": "tests/empirical_summary_evidence.json",
+        "source_sha256": "1971b3648a2bf39a4b5ecde1c578eed0b0e672626d41279a69e9f4638be3a7cd",
+        "tests": 15,
+        "tested_at": "2026-12-27"
+      },
+      "matlab": {
+        "status": "STATIC_NOT_EXECUTED",
+        "path": "scripts/empirical_summary.m",
+        "source_sha256": "999a596ebc44f1364d82a4c0a14d73adad121d55fd082cc50beec7105dad78d9",
+        "limitation": "MATLAB 本体未执行。兼容性核对见模型库 Octave 记录。"
+      }
+    }
+  },
+  {
+    "family": "statistics",
+    "id": "stat-risk-set",
+    "name": "右删失寿命与风险集的乘积极限估计",
+    "aliases": [
+      "右删失",
+      "存活率",
+      "寿命曲线",
+      "随访结束",
+      "在险人数",
+      "Kaplan Meier",
+      "right censored",
+      "time to failure"
+    ],
+    "kind": "method",
+    "purpose": "估计从统一起点到指定时长仍未发生首次事件的比例。保留跟踪结束时仍然正常的对象。",
+    "minimum_data": [
+      "每个对象一条从起点至事件或末次观察的时长、是否实际观测到事件、目标时长。"
+    ],
+    "assumptions": [
+      "同一入组时刻定义，没有延迟进入和竞争事件。删失独立性需论证。事件时刻准确，已知区间而非时刻时另建区间删失模型。"
+    ],
+    "mathematics": {
+      "notation": [
+        "nᵢ 为事件发生前仍在跟踪的数量，dᵢ 为这一时刻观察到的事件数。"
+      ],
+      "core": [
+        "Ŝ(t)=∏_{tᵢ≤t}(1−dᵢ/nᵢ)。并列时先按共同在险人数计算，再同时移出事件及删失。"
+      ],
+      "objective_constraints": [
+        "空样本或最后观察后还有未确定对象时返回未支持。估计至零后保持零。"
+      ]
+    },
+    "baseline": "没有删失时与直接数出超过 t 的比例对照。",
+    "algorithm_steps": [
+      "统一时间原点与删失时刻，先画在险人数。",
+      "列每次事件和删失数量，核时限处在险人数和最晚有支持时间。"
+    ],
+    "verification": [
+      {
+        "check": "删失并列",
+        "method": "用同一时刻的一个事件和一个删失手算。",
+        "expected": "两者都在该时刻发生前的风险集。"
+      },
+      {
+        "check": "超时",
+        "method": "末个时点只有删失，延长目标。",
+        "expected": "不直接外推。"
+      }
+    ],
+    "failure_modes": [
+      "把失访者当未发生，或把全部删失者删除。",
+      "只知两次巡检之间发生事件，却伪造精确时刻。"
+    ],
+    "fallback": [
+      "事件时间只知区间时报告两端情景或按区间似然估计。"
+    ],
+    "references": [
+      {
+        "title": "NIST, Kaplan-Meier product limit estimate",
+        "url": "https://www.itl.nist.gov/div898/handbook/apr/section2/apr215.htm",
+        "checked_at": "2026-12-27",
+        "evidence": "verified_primary",
+        "checked_scope": "风险集乘积与删失。"
+      }
+    ],
+    "knowledge_level": "REFERENCE_IMPL_TESTED",
+    "python": {
+      "apis": [
+        "scripts/risk_set.py → risk_set"
+      ],
+      "dependencies": [
+        "Python 标准库"
+      ],
+      "implementation_notes": [
+        "空样本或最后观察后还有未确定对象时返回未支持。估计至零后保持零。",
+        "用同一时刻的一个事件和一个删失手算。"
+      ]
+    },
+    "matlab": {
+      "apis": [
+        "scripts/risk_set.m → risk_set"
+      ],
+      "dependencies": [
+        "MATLAB 基础运算"
+      ],
+      "implementation_notes": [
+        "空样本或最后观察后还有未确定对象时返回未支持。估计至零后保持零。",
+        "末个时点只有删失，延长目标。"
+      ]
+    },
+    "reference_implementation": "scripts/risk_set.py",
+    "implementation_evidence": {
+      "python": {
+        "status": "PASS",
+        "scope": "Right censoring, tied dates, follow-up support and complete cohorts. No confidence interval.",
+        "report": "tests/risk_set_evidence.json",
+        "source_sha256": "a507d94254639b512ecdab41cc7a9737778d885c5a31a784d198f19ad0e9f630",
+        "tests": 8,
+        "tested_at": "2026-12-27"
+      },
+      "matlab": {
+        "status": "STATIC_NOT_EXECUTED",
+        "path": "scripts/risk_set.m",
+        "source_sha256": "369e6587276a6fd3c23c48715ca82c1030033c3b7e5298d39096eaa7f8a8af77",
+        "limitation": "MATLAB 本体未执行。兼容性核对见模型库 Octave 记录。"
+      }
+    }
+  },
+  {
+    "family": "statistics",
+    "id": "stat-stratified-share",
+    "name": "分层抽样比例、权重与有限总体修正",
+    "aliases": [
+      "分层抽样",
+      "分层估计",
+      "不放回抽样",
+      "总体占比估计",
+      "stratified sample",
+      "sampling without replacement",
+      "survey weighted share"
+    ],
+    "kind": "method",
+    "purpose": "针对独立各层内等概率、不放回的样本估计总体中符合条件的单位比例，展示等权组平均和标准误的差异。",
+    "minimum_data": [
+      "每层总体单位数、实际抽中数和样本阳性数，互斥分层且无重复。"
+    ],
+    "assumptions": [
+      "每层独立进行简单随机不放回抽样。非响应和复杂多阶段设计须另处理。"
+    ],
+    "mathematics": {
+      "notation": [
+        "Nₕ、nₕ、yₕ 分别是层规模、抽中数与样本阳性数。pₕ=yₕ/nₕ，wₕ=Nₕ/ΣNₕ。"
+      ],
+      "core": [
+        "总体比例估计为 Σwₕpₕ。设计方差估计为 Σ wₕ²(1−nₕ/Nₕ)pₕ(1−pₕ)/(nₕ−1)。"
+      ],
+      "objective_constraints": [
+        "全查层方差贡献为零。非全查且只抽一个时保留点估计，标准误标缺。",
+        "等权层平均描述平均一层。小样本或稀有事件不以零经验方差保证没有误差。"
+      ]
+    },
+    "baseline": "报告原始层人数与抽样率，比较总体加权估计与等权层平均。",
+    "algorithm_steps": [
+      "先定总体单位，地区均值、机构均值与记录均值分开。",
+      "按层计算估计及方差，核权重和、有限总体修正及置信区间适用性。"
+    ],
+    "verification": [
+      {
+        "check": "穷举抽样",
+        "method": "小总体逐层穷举所有可能样本，比较设计方差和方差估计均值。",
+        "expected": "两者一致。"
+      },
+      {
+        "check": "边界",
+        "method": "分别用全查、零阳性和非全查单个观测检验。",
+        "expected": "无依据的方差显示缺失。"
+      }
+    ],
+    "failure_modes": [
+      "把抽样行均值当成总体率。",
+      "按个体抽样的方差套进整群或重复样本。"
+    ],
+    "fallback": [
+      "不等概率抽样使用实际设计权重和设计方差，缺框架时只报样本。"
+    ],
+    "references": [
+      {
+        "title": "Valliant et al., PracTools for finite population samples",
+        "url": "https://journal.r-project.org/articles/RJ-2015-028/",
+        "checked_at": "2026-12-27",
+        "evidence": "verified_primary",
+        "checked_scope": "有限总体抽样、分层和不放回设计。"
+      }
+    ],
+    "knowledge_level": "REFERENCE_IMPL_TESTED",
+    "python": {
+      "apis": [
+        "scripts/group_estimates.py → stratified_fraction"
+      ],
+      "dependencies": [
+        "Python 标准库"
+      ],
+      "implementation_notes": [
+        "全查层方差贡献为零。非全查且只抽一个时保留点估计，标准误标缺。",
+        "小总体逐层穷举所有可能样本，比较设计方差和方差估计均值。"
+      ]
+    },
+    "matlab": {
+      "apis": [
+        "scripts/group_estimates.m → group_estimates，模式 share"
+      ],
+      "dependencies": [
+        "MATLAB 基础运算"
+      ],
+      "implementation_notes": [
+        "全查层方差贡献为零。非全查且只抽一个时保留点估计，标准误标缺。",
+        "分别用全查、零阳性和非全查单个观测检验。"
+      ]
+    },
+    "reference_implementation": "scripts/group_estimates.py",
+    "implementation_evidence": {
+      "python": {
+        "status": "PASS",
+        "scope": "Finite stratified proportions and first competing events. Shared module tests, including exact enumeration and tie checks.",
+        "report": "tests/group_estimates_evidence.json",
+        "source_sha256": "c8a75f773d71085ff0604a262623adb1fd5675f7f3803aeb44d338c7827aec52",
+        "tests": 20,
+        "tested_at": "2026-12-27"
+      },
+      "matlab": {
+        "status": "STATIC_NOT_EXECUTED",
+        "path": "scripts/group_estimates.m",
+        "source_sha256": "4b0fd753e8ec46fc203af9a385963c41246370ec8efeb3faf4af742d67d72a37",
+        "limitation": "MATLAB 本体未执行。兼容性核对见模型库 Octave 记录。"
+      }
+    }
+  },
+  {
+    "family": "statistics",
+    "id": "stat-competing-incidence",
+    "name": "竞争事件下的首次事件累积发生率",
+    "aliases": [
+      "竞争风险",
+      "竞争事件",
+      "累计发生率",
+      "累积发生率",
+      "永久退出",
+      "competing risks",
+      "competing events",
+      "Aalen Johansen"
+    ],
+    "kind": "method",
+    "purpose": "面对多种互斥的终止事件，估计截至给定时长实际发生指定事件的概率。",
+    "minimum_data": [
+      "逐个对象相对入组日的首次终止或删失时长、事件类型、观察截止。"
+    ],
+    "assumptions": [
+      "各人从时长零开始进入风险集。行政删失独立或给定分层后可忽略，永久阻断目标的其他终止事件并非普通删失。"
+    ],
+    "mathematics": {
+      "notation": [
+        "nᵢ 为事件前仍在险数，dᵢₖ 为第 k 类首次事件数，S 为各类终止都未发生的概率。"
+      ],
+      "core": [
+        "Fₖ(t)=Σ_{tᵢ≤t} S(tᵢ−)dᵢₖ/nᵢ，S(tᵢ)=S(tᵢ−)(1−Σₖdᵢₖ/nᵢ)。"
+      ],
+      "objective_constraints": [
+        "同刻处理事件后移出删失者。风险集用尽但仍有未确定个体时不外推。只适用于首个吸收事件。"
+      ]
+    },
+    "baseline": "没有删失时各类概率等于相应样本占比。",
+    "algorithm_steps": [
+      "按实际起点算暴露时长，标区间随访与延迟进入。",
+      "分组列风险人数、各累积发生率及差值，按完整单位重采样。"
+    ],
+    "verification": [
+      {
+        "check": "质量守恒",
+        "method": "逐期检查所有累积概率加未发生概率。",
+        "expected": "和为一。"
+      },
+      {
+        "check": "已知结果",
+        "method": "多个终止原因并列，比较手算和无删失频率。",
+        "expected": "首次原因计一次。"
+      }
+    ],
+    "failure_modes": [
+      "把永久离开当普通末访而高估实际发生率。",
+      "由两组实际差别推出处理效果。"
+    ],
+    "fallback": [
+      "需转移多次、区间删失或延迟进入时改为相应多状态或似然模型。"
+    ],
+    "references": [
+      {
+        "title": "Therneau et al., Multi-state models and competing risks",
+        "url": "https://cran.r-project.org/web/packages/survival/vignettes/compete.pdf",
+        "checked_at": "2026-12-27",
+        "evidence": "verified_primary",
+        "checked_scope": "Aalen–Johansen 的吸收状态特例。"
+      }
+    ],
+    "knowledge_level": "REFERENCE_IMPL_TESTED",
+    "python": {
+      "apis": [
+        "scripts/group_estimates.py → competing_incidence"
+      ],
+      "dependencies": [
+        "Python 标准库"
+      ],
+      "implementation_notes": [
+        "同刻处理事件后移出删失者。风险集用尽但仍有未确定个体时不外推。只适用于首个吸收事件。",
+        "逐期检查所有累积概率加未发生概率。"
+      ]
+    },
+    "matlab": {
+      "apis": [
+        "scripts/group_estimates.m → group_estimates，模式 incidence"
+      ],
+      "dependencies": [
+        "MATLAB 基础运算"
+      ],
+      "implementation_notes": [
+        "同刻处理事件后移出删失者。风险集用尽但仍有未确定个体时不外推。只适用于首个吸收事件。",
+        "多个终止原因并列，比较手算和无删失频率。"
+      ]
+    },
+    "reference_implementation": "scripts/group_estimates.py",
+    "implementation_evidence": {
+      "python": {
+        "status": "PASS",
+        "scope": "Finite stratified proportions and first competing events. Shared module tests, including exact enumeration and tie checks.",
+        "report": "tests/group_estimates_evidence.json",
+        "source_sha256": "c8a75f773d71085ff0604a262623adb1fd5675f7f3803aeb44d338c7827aec52",
+        "tests": 20,
+        "tested_at": "2026-12-27"
+      },
+      "matlab": {
+        "status": "STATIC_NOT_EXECUTED",
+        "path": "scripts/group_estimates.m",
+        "source_sha256": "4b0fd753e8ec46fc203af9a385963c41246370ec8efeb3faf4af742d67d72a37",
+        "limitation": "MATLAB 本体未执行。兼容性核对见模型库 Octave 记录。"
+      }
+    }
+  },
+  {
+    "family": "statistics",
+    "id": "stat-standardized-bounds",
+    "name": "固定目标构成的直接标准化与缺失界",
+    "aliases": [
+      "直接标准化",
+      "失访界",
+      "缺失标签界",
+      "固定构成",
+      "direct standardization",
+      "standardized rate difference",
+      "worst case missing outcomes"
+    ],
+    "kind": "method",
+    "purpose": "将两个群体的观察率换算到同一构成。二元结果丢失但组别和数量已知时，计算完整口径下差值的可达上下界。",
+    "minimum_data": [
+      "两组各自每层的成功数、已观测总量、结果缺失量。另给归一的目标权重。"
+    ],
+    "assumptions": [
+      "分层互斥且完整。每个缺失结果可独立取零或一，无总数约束、重复对象或层间耦合。"
+    ],
+    "mathematics": {
+      "notation": [
+        "wᵢ 为标准构成。yᵢ、nᵢ、uᵢ 分别为已知成功数、已观察数、缺失数。"
+      ],
+      "core": [
+        "观察率为 Σwᵢyᵢ/nᵢ。完整率的下界 L=Σwᵢyᵢ/(nᵢ+uᵢ)，上界 U=Σwᵢ(yᵢ+uᵢ)/(nᵢ+uᵢ)。",
+        "第二组减第一组的界为 L₂−U₁ 至 U₂−L₁。每一端均可用两组相反方向补全达到。"
+      ],
+      "objective_constraints": [
+        "nᵢ=0 的正权重层不能估观察率。若连该层总体都没有，不得对目标构成外推。"
+      ]
+    },
+    "baseline": "先报合并观察率和各层观察率，比较同构成结果是否改变方向。",
+    "algorithm_steps": [
+      "核验被观察到和失去结果的数量，各层口径一致。",
+      "固定同一构成，逐组计算并在界的两端给出可行补全。",
+      "若要因果解释，另查分配机制、选择偏差与共同支持。"
+    ],
+    "verification": [
+      {
+        "check": "全枚举",
+        "method": "对小例穷举所有补全计数。",
+        "expected": "差值极值与给出的两端一致。"
+      },
+      {
+        "check": "缺整层",
+        "method": "一层正权重且全未观察。",
+        "expected": "只保留完整率的边界。"
+      }
+    ],
+    "failure_modes": [
+      "把补全界解释为抽样置信区间。",
+      "把自选组的标准化率差当作干预收益。"
+    ],
+    "fallback": [
+      "缺失结果相关或总额已核定时，在可行补全集中另解极值。"
+    ],
+    "references": [
+      {
+        "title": "US Census Bureau, Standardization and Decomposition of Rates",
+        "url": "https://www2.census.gov/library/publications/1993/demographics/p23-186.pdf#page=11",
+        "checked_at": "2026-12-27",
+        "evidence": "verified_primary",
+        "checked_scope": "共同标准构成。二元失访界由单调性直接推导。"
+      }
+    ],
+    "knowledge_level": "REFERENCE_IMPL_TESTED",
+    "python": {
+      "apis": [
+        "scripts/standard_bounds.py → standard_bounds"
+      ],
+      "dependencies": [
+        "Python 标准库"
+      ],
+      "implementation_notes": [
+        "nᵢ=0 的正权重层不能估观察率。若连该层总体都没有，不得对目标构成外推。",
+        "对小例穷举所有补全计数。"
+      ]
+    },
+    "matlab": {
+      "apis": [
+        "scripts/standard_bounds.m → standard_bounds"
+      ],
+      "dependencies": [
+        "MATLAB 基础运算"
+      ],
+      "implementation_notes": [
+        "nᵢ=0 的正权重层不能估观察率。若连该层总体都没有，不得对目标构成外推。",
+        "一层正权重且全未观察。"
+      ]
+    },
+    "reference_implementation": "scripts/standard_bounds.py",
+    "implementation_evidence": {
+      "python": {
+        "status": "PASS",
+        "scope": "Two independent binary cohorts with missing labels, checked by completion enumeration.",
+        "report": "tests/standard_bounds_evidence.json",
+        "source_sha256": "75e38273a5a4b2470dfeabf447edf4761ff460f4e94519de14af19d0548baa6d",
+        "tests": 25,
+        "tested_at": "2026-12-27"
+      },
+      "matlab": {
+        "status": "STATIC_NOT_EXECUTED",
+        "path": "scripts/standard_bounds.m",
+        "source_sha256": "0d9bc90cf5aefc47b1d6637c0a40e81cba07e5533d08125c595f53817e398612",
+        "limitation": "MATLAB 本体未执行。兼容性核对见模型库 Octave 记录。"
+      }
+    }
+  },
+  {
+    "family": "statistics",
+    "id": "stat-capacity-cutoff",
+    "name": "有限复核名额下的门槛选择与留出损失",
+    "aliases": [
+      "有限复核名额",
+      "查准率与查全率",
+      "成本敏感门槛",
+      "阈值验收",
+      "screening cutoff",
+      "review threshold",
+      "decision threshold selection"
+    ],
+    "kind": "method",
+    "purpose": "从允许的分数门槛里选择符合容量且误报和漏报总损失最小的一项，再对新一批按原门槛核查。",
+    "minimum_data": [
+      "每批对象在行动前的得分、独立核定的二元标签、阈值集合、复核名额和两类代价。"
+    ],
+    "assumptions": [
+      "对象各计一次，无未结案标签，规则按分数越高越应处理。候选模型和标度固定。验证和留出不重叠。"
+    ],
+    "mathematics": {
+      "notation": [
+        "FP 是误报数，FN 是漏报数，K 是可检查量，t 是门槛。"
+      ],
+      "core": [
+        "在验证批比较 L(t)=c₁FP(t)+c₂FN(t)。仅保留送审量不超过 K 的规则。损失并列优先少送审，再取较高门槛。"
+      ],
+      "objective_constraints": [
+        "是否含等号要预定。验证期符合容量不能保证未来符合。若新批超额仍按锁定门槛报出超量，不能暗改前 K 名。"
+      ]
+    },
+    "baseline": "比较所有允许门槛。另列可用的现有规则、全部不报或预算限制的诊断。",
+    "algorithm_steps": [
+      "先冻结判定方向、等号、核验成本和共同对象。",
+      "只读取验证批，选择门槛，封存。",
+      "新批复算送审量、两类错误、查准率、召回和容量。分母零标缺。"
+    ],
+    "verification": [
+      {
+        "check": "失效",
+        "method": "让最佳验证门槛在留出批超预算。",
+        "expected": "保留失败及原门槛，不临时截断。"
+      },
+      {
+        "check": "端点",
+        "method": "全负、空名额及恰好等于门槛。",
+        "expected": "依预定规则处理，不虚构分母。"
+      }
+    ],
+    "failure_modes": [
+      "用测试标签重新选择阈值。",
+      "把同一真事件多次重复窗口当独立样本。"
+    ],
+    "fallback": [
+      "有未结案时先报实际成功数的界。处理完整事件时使用事件配对程序。"
+    ],
+    "references": [
+      {
+        "title": "Scikit-learn, Tuning the decision threshold for class prediction",
+        "url": "https://scikit-learn.org/stable/modules/classification_threshold.html",
+        "checked_at": "2026-12-27",
+        "evidence": "verified_primary",
+        "checked_scope": "分类概率与业务决策分离及独立调阈。批容量单独处理。"
+      }
+    ],
+    "knowledge_level": "REFERENCE_IMPL_TESTED",
+    "python": {
+      "apis": [
+        "scripts/cutoff_rule.py → select_cutoff, check_cutoff"
+      ],
+      "dependencies": [
+        "Python 标准库"
+      ],
+      "implementation_notes": [
+        "是否含等号要预定。验证期符合容量不能保证未来符合。若新批超额仍按锁定门槛报出超量，不能暗改前 K 名。",
+        "让最佳验证门槛在留出批超预算。"
+      ]
+    },
+    "matlab": {
+      "apis": [
+        "scripts/cutoff_rule.m → cutoff_rule，模式 select 或 check"
+      ],
+      "dependencies": [
+        "MATLAB 基础运算"
+      ],
+      "implementation_notes": [
+        "是否含等号要预定。验证期符合容量不能保证未来符合。若新批超额仍按锁定门槛报出超量，不能暗改前 K 名。",
+        "全负、空名额及恰好等于门槛。"
+      ]
+    },
+    "reference_implementation": "scripts/cutoff_rule.py",
+    "implementation_evidence": {
+      "python": {
+        "status": "PASS",
+        "scope": "Validation-only discrete cutoff and frozen-batch capacity, cost, numerator and denominator behavior.",
+        "report": "tests/cutoff_rule_evidence.json",
+        "source_sha256": "b84d6752b29a06f8977c8039cb795726f6d8c3387073f2d05f03aa6c7c227be2",
+        "tests": 13,
+        "tested_at": "2026-12-27"
+      },
+      "matlab": {
+        "status": "STATIC_NOT_EXECUTED",
+        "path": "scripts/cutoff_rule.m",
+        "source_sha256": "843fa22b420ef9a90b6feffe1ce9d591d899fc522936d685e335a5a91879816f",
+        "limitation": "MATLAB 本体未执行。兼容性核对见模型库 Octave 记录。"
+      }
+    }
   }
 ]

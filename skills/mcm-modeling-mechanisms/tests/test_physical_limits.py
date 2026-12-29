@@ -6,7 +6,40 @@ import numpy as np
 from scipy.ndimage import binary_propagation,generate_binary_structure
 import pytest
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
-from physical_limits import impact,reflection,erosion,coast
+from physical_limits import impact,reflection,erosion,coast,pivot_impact
+
+
+@pytest.mark.parametrize('offset',[-2.,0.,.5,2.])
+@pytest.mark.parametrize('e',[0.,.25,1.])
+def test_support_can_absorb_impulse_but_not_axis_moment(offset,e):
+    z=pivot_impact(.5,2.,offset,8.,e,duration=.01)
+    assert 2*z['angular_after']==pytest.approx(offset*z['impulse'])
+    assert z['ball_after']-z['contact_speed']==pytest.approx(-8*e)
+    assert .25*z['ball_after']**2+z['transferred_energy']+z['dissipation']==pytest.approx(16)
+    assert z['mean_power']*.01==pytest.approx(z['transferred_energy'])
+    if offset==0:
+        assert z['transferred_energy']==0
+        assert z['ball_after']==pytest.approx(-8*e)
+
+
+def test_pivot_and_free_are_distinct():
+    assert pivot_impact(1,4,2,6,1)['ball_after']==0
+    assert impact(1,1,4,2,6,1)['ball_after']!=0
+    for args in [(1,0,2,4,.5),(1,2,3,4,2),(1,1,True,1,0)]:
+        with pytest.raises(ValueError):pivot_impact(*args)
+    with pytest.raises(ValueError):pivot_impact(1,4,2,6,.5,duration=0)
+
+
+def test_flood_equality_changes_connectivity_not_just_depth():
+    masks=[[True,False,False,False]]
+    a=[[0,2,1,1]]
+    strict=coast(a,masks,2,5)
+    allow=coast(a,masks,2,5,include_equal=True)
+    assert (strict['area'],strict['isolated_area'],strict['volume'])==(0,10,0)
+    assert (allow['area'],allow['isolated_area'],allow['volume'])==(15,0,10)
+    assert allow['depth'][0,1]==0 and allow['connected'][0,1]
+    assert coast([[2,2]],[[True,False]],2,1,include_equal=True)['area']==1
+    with pytest.raises(ValueError):coast(a,masks,2,5,include_equal=1)
 
 
 @pytest.mark.parametrize('r,e',list(product([-1.5,-.3,0,.3,.8],[0,.4,1])))

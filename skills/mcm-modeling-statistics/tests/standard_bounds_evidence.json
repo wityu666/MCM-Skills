@@ -1,0 +1,26 @@
+{
+  "status": "PASS",
+  "scope": "Two independent binary cohorts with missing labels, checked by completion enumeration.",
+  "tests": 25,
+  "entrypoint": "python3 -B -m pytest -q -p no:cacheprovider --import-mode=importlib skills/mcm-modeling-statistics/tests/test_standard_bounds.py",
+  "test_date": "2026-12-27",
+  "runtime": {
+    "python": "3.13.5",
+    "numpy": "2.1.3",
+    "scipy": "1.15.3"
+  },
+  "source_files": [
+    {
+      "path": "scripts/standard_bounds.py",
+      "sha256": "75e38273a5a4b2470dfeabf447edf4761ff460f4e94519de14af19d0548baa6d"
+    }
+  ],
+  "test_files": [
+    {
+      "path": "tests/test_standard_bounds.py",
+      "sha256": "22177b81c1171e203941d77d40eb3859d6f68debe3aa2ff9cf7dda67f60c1191"
+    }
+  ],
+  "matlab_status": "NOT_EXECUTED",
+  "real_case_reproduced": false
+}

@@ -248,5 +248,116 @@
         "limitation": "MATLAB 本体未运行。兼容性试验单列，不能据此认定工具箱或现场数据适用。"
       }
     }
+  },
+  {
+    "family": "discrete",
+    "id": "disc-delivery-cut",
+    "name": "带共同损耗的双层供需网络可达性",
+    "aliases": [
+      "缺口与输送能力",
+      "供需割集",
+      "最小割见证",
+      "delivery cut",
+      "common transfer loss",
+      "reachable supply"
+    ],
+    "kind": "method",
+    "purpose": "总余量足够时继续检验能不能送到各需求点，给出哪些点组成瓶颈和可容忍的共同损耗。",
+    "minimum_data": [
+      "按发出量计的可用余量与每条直达通道上限、按到达量计的缺口、共同损耗率。"
+    ],
+    "assumptions": [
+      "单期可分货物，两个节点层，直送，无额外时序、跨边共享约束或中继。",
+      "每条边损耗率 λ 相同，0≤λ<1。只支持至多16个需求点的完整割集检查。"
+    ],
+    "mathematics": {
+      "notation": [
+        "sᵢ 为出发量，uᵢⱼ 为边上限，dⱼ 为到达需求。S 为需求点子集。"
+      ],
+      "core": [
+        "C(S)=Σᵢ min(sᵢ,Σⱼ∈S uᵢⱼ)。最小总缺额为 max_S [Σⱼ∈S dⱼ−(1−λ)C(S)]，包含空集。",
+        "无损仍可行时，遍历正需求集合求 1−d(S)/C(S) 的最小值。无需求或无损已不可行时不报该阈值。"
+      ],
+      "objective_constraints": [
+        "每个节点都须满足可达性。Python 另给残量网络分配见证，MATLAB 接口返回割集和最大到达量。",
+        "输入的通道上限不得重复占用同一上游配额。"
+      ]
+    },
+    "baseline": "无通道上限的共同供给池，看总量缺口是否已经为正。",
+    "algorithm_steps": [
+      "先查目标分母与发出、到达量。",
+      "枚举接收子集，找到损耗后的最大短缺。",
+      "单独限制一条边并复算，匹配流量分配或独立线性规划。"
+    ],
+    "verification": [
+      {
+        "check": "线性规划",
+        "method": "用直接运输变量和逐点供需约束复算随机小例。",
+        "expected": "与最小割相等。"
+      },
+      {
+        "check": "受限通道",
+        "method": "令一条边饱和并保留远端总余量。",
+        "expected": "报告短缺子集。"
+      }
+    ],
+    "failure_modes": [
+      "把总余量充足理解为每个需求点都能达标。",
+      "不同损耗或双向共享时直接套用公式。"
+    ],
+    "fallback": [
+      "边损耗不一时用广义流或线性规划。分期调拨增加时间维度和库存结转。"
+    ],
+    "references": [
+      {
+        "title": "Ford and Fulkerson, Maximal Flow through a Network",
+        "url": "https://www.cs.yale.edu/homes/lans/readings/routing/ford-max_flow-1956.pdf",
+        "checked_at": "2026-12-27",
+        "evidence": "verified_primary",
+        "checked_scope": "最大流最小割。共同损耗和接收子集化简为本工具推导。"
+      }
+    ],
+    "knowledge_level": "REFERENCE_IMPL_TESTED",
+    "python": {
+      "apis": [
+        "scripts/delivery_cut.py → delivery_cut"
+      ],
+      "dependencies": [
+        "Python 标准库"
+      ],
+      "implementation_notes": [
+        "每个节点都须满足可达性。Python 另给残量网络分配见证，MATLAB 接口返回割集和最大到达量。",
+        "用直接运输变量和逐点供需约束复算随机小例。"
+      ]
+    },
+    "matlab": {
+      "apis": [
+        "scripts/delivery_cut.m → delivery_cut"
+      ],
+      "dependencies": [
+        "MATLAB 基础运算"
+      ],
+      "implementation_notes": [
+        "每个节点都须满足可达性。Python 另给残量网络分配见证，MATLAB 接口返回割集和最大到达量。",
+        "令一条边饱和并保留远端总余量。"
+      ]
+    },
+    "reference_implementation": "scripts/delivery_cut.py",
+    "implementation_evidence": {
+      "python": {
+        "status": "PASS",
+        "scope": "Common-loss, two-layer capacitated routing. Max flow and all recipient cuts checked against separate linear programs.",
+        "report": "tests/delivery_cut_evidence.json",
+        "source_sha256": "7fe1a04aec486b422f50c291c526e7933307ee492b7f3c08772038f79bc939b6",
+        "tests": 20,
+        "tested_at": "2026-12-27"
+      },
+      "matlab": {
+        "status": "STATIC_NOT_EXECUTED",
+        "path": "scripts/delivery_cut.m",
+        "source_sha256": "41c8f3a522662360f01723b0f5ef0458780e97e7d4777aceaef902ab278af9f0",
+        "limitation": "MATLAB 本体未执行。兼容性核对见模型库 Octave 记录。"
+      }
+    }
   }
 ]

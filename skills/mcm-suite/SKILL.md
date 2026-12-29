@@ -5,9 +5,13 @@ description: 协调 MCM 美赛 A、B、C 题的选题、建模、数据检索、
 
 # MCM 美赛技能集入口
 
-整题训练先定一个能改变实际建议的[对照试验](../mcm-model-designer/references/decision-experiments.md)。按题目核最受约束的对象、可执行见证与失效条件。完成独立解答后才查同题参考论文。复盘用[获奖稿的论证示范](../mcm-modeling-paper-writing/references/outstanding-transfer.md)检查读者能否从摘要和专项材料找到依据。无外部评审不推算奖项。
+先独立写出每问实际要交什么、首个可验关系和一个反例，再用目录查漏。长题可用 --breakdown 提醒同句多项交付。主方法与工具冲突时，用[独立提名核对](../mcm-modeling-library/references/compare-choices.md)保留两边及理由。默认由解题者完成推导、计算与复核，不把补填表格或选择卡号交给用户。
 
-历年实战先保留题面与数据副本。按对应题面拆出可验收的量和单独沟通任务，用[输出类型和数学重述](../mcm-modeling-library/references/task-screening.md)逐问筛选。先锁模型、基准和验证口径，再看评估结果，保留负结果。复用同一测试段的改动属于事后诊断。可按[实测反例](../mcm-method-retriever/references/practice-lessons.md)补做独立检验。历史题的分段页数见[练习计页](references/practice-pages.md)，正式比赛仍走年度终审。
+先按[原文到方案](../mcm-problem-analyst/references/reasoned-intake.md)独立分析。把每个要求对应到可算的量、主关系、有效范围与能推翻结论的检验。按[原文定位](../mcm-modeling-library/references/source-to-task.md)核查定义、固定条件和专项文稿。先作答可计算部分，预测按无需、可估、按分支估或信息不足分别说明。用[数学关系和反例](../mcm-modeling-library/references/relationship-checks.md)审查脚本提示，漏检或误配时以具体关系为准。
+
+完整训练选一项会改变决定的[对照试验](../mcm-model-designer/references/decision-experiments.md)。锁定输入、主损失、基准和验证口径，再看结果。做[分跨度、删期和退回基准的代价检查](../mcm-result-verifier/references/forecast-stability.md)。输出、行动和受众各自验收，有双语成稿可用[逐项回查](../mcm-result-verifier/references/answer-map.md)寻找漏答。
+
+历年盲测隔离题面和参考答案，封存首解模型、代码、输出与中英文稿后再[对读同题获奖文章](../mcm-modeling-paper-writing/references/outstanding-transfer.md)。修订另存，用未参与选择的输入或扰动复核。复用原评估数据只算事后诊断，不推算获奖概率。参考[练习计页](references/practice-pages.md)和[历史经验](../mcm-method-retriever/references/practice-lessons.md)，正式比赛仍按本届规则。
 
 中文协作，给用户完整中文与英文两版论文；英文版用于正式提交，中文版供阅读和复核，两版同结构、同模型、同结果。遵循[双语交付约定](../mcm-paper-writer/references/bilingual-delivery.md)及用户当前数据、路线与已有授权。A 连续、B 离散、C 数据洞察是初始标签，真实题设决定模型。本套件仅处理 MCM A–C；正式提交要求依据当年 COMAP 规则与当前题设。
 

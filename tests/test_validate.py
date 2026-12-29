@@ -25,13 +25,14 @@ def test_real_bundle_is_valid():
     result = validate(REPOSITORY)
     assert result['status'] == 'PASS', result['errors']
     assert result['counts']['skills'] == 26
-    assert result['counts']['cards'] == 223
-    assert result['counts']['implementation_bindings'] == 34
+    assert result['counts']['cards'] == 240
+    assert result['counts']['implementation_bindings'] == 51
     assert result['counts']['source_records'] == 326
-    assert result['counts']['task_routes'] == 106
-    assert result['counts']['octave_files'] == 59
+    assert result['counts']['task_routes'] == 208
+    assert result['counts']['example_pairs'] == 240
+    assert result['counts']['octave_files'] == 99
     resources = json.loads((REPOSITORY/'skills/mcm-modeling-library/assets/task-routes.json').read_text())
-    assert len(resources['outputs']) == 83 and len(resources['facts']) == 103
+    assert len(resources['outputs']) == 189 and len(resources['facts']) == 187
     assert resources['outputs']['local_action_menu'] != resources['outputs']['successive_actions']
     assert resources['outputs']['review_priority'] != resources['outputs']['class_label']
     assert resources['outputs']['within_unit_trend'] != resources['outputs']['monitoring_measures']
@@ -41,6 +42,22 @@ def test_real_bundle_is_valid():
 
 @pytest.mark.parametrize('path', [
     'mcm-modeling-control/scripts/local_menu.py',
+    'mcm-modeling-library/scripts/task_scope.py',
+    'mcm-modeling-library/scripts/intake.py',
+    'mcm-modeling-library/scripts/evidence_review.py',
+    'mcm-modeling-library/scripts/related_questions.py',
+    'mcm-modeling-library/scripts/target_mode.py',
+    'mcm-modeling-library/scripts/relations.py',
+    'mcm-modeling-library/scripts/workplan.py',
+    'mcm-modeling-library/scripts/compare_choices.py',
+    'mcm-modeling-library/assets/independent-example.json',
+    'mcm-result-verifier/scripts/path_audit.py',
+    'mcm-modeling-time-series/scripts/phase_bridge.py',
+    'mcm-modeling-library/scripts/local_similarity.py',
+    'mcm-modeling-library/assets/question-examples.json',
+    'mcm-result-verifier/scripts/forecast_stability.py',
+    'mcm-result-verifier/scripts/verify_answer_map.py',
+    'mcm-result-verifier/scripts/forecast_stability.m',
     'mcm-modeling-control/scripts/local_menu.m',
     'mcm-modeling-library/scripts/query_models.py',
     'mcm-modeling-library/scripts/match_tasks.py',
@@ -260,6 +277,34 @@ def test_duplicate_json_keys_rejected(private_package):
     result = validate(private_package)
     assert result['status'] == 'FAIL'
     assert any('Duplicate JSON key' in error['error'] for error in result['errors'])
+
+
+@pytest.mark.parametrize('fault', ['unknown','duplicate','empty','new_field','wrong_language','no_pair'])
+def test_lookup_or_condition_corruption(private_package,fault):
+    assets = private_package/'skills/mcm-modeling-library/assets'
+    if fault in ('unknown','duplicate','empty'):
+        src = assets/'task-routes.json'
+        value = json.loads(src.read_bytes())
+        row = next(r for r in value['routes'] if r.get('additional_conditions'))
+        one = row['additional_conditions'][0]
+        row['additional_conditions'] = {'unknown':['bogus'], 'duplicate':[one,one], 'empty':[]}[fault]
+        fragment = 'route-level condition'
+    else:
+        src = assets/'question-examples.json'
+        value = json.loads(src.read_bytes())
+        first = value['examples'][0]
+        fragment = 'example ID or language'
+        if fault=='new_field':
+            first['score'] = 100
+        elif fault=='wrong_language':
+            first['zh'] = 'Missing original language'
+        else:
+            value['examples'].pop()
+            fragment = 'Unpaired method examples'
+    src.write_text(json.dumps(value),encoding='utf-8')
+    result = validate(private_package)
+    assert result['status']=='FAIL'
+    assert any(fragment in e['error'] for e in result['errors'])
 
 
 def test_external_symlink_is_rejected_without_reading_target(private_package, tmp_path, monkeypatch):

@@ -2,14 +2,21 @@
 
 这套技能只处理 **MCM A、B、C**。用中文协作，支持 Python 与 MATLAB 两条实现路线，正式成稿交付完整中文版和英文版，英文版用于正式提交。模型卡、选型规则、论文模板、原创参考代码和测试都在仓库内，克隆后无需原始资料盘。
 
-26 个技能覆盖 13 个数学方法家族。223 张卡中有 189 张理论指南，另有 34 张附带在特定范围内测试过的 Python 参考实现。每张卡列出适用条件、最低数据、数学定义、求解思路、可行基准和验证方法。实际题目的参数和结论仍由本题证据决定。
+26 个技能覆盖 13 个数学方法家族。240 张卡中有 189 张理论指南，另有 51 张附带在特定范围内测试过的 Python 参考实现。每张卡列出适用条件、最低数据、数学定义、求解思路、可行基准和验证方法。实际题目的参数和结论仍由本题证据决定。
 
 | 需要解决的问题 | 从这里开始 |
 |---|---|
+| 词面与实际数学问题不一致 | [独立推导和冲突复核](skills/mcm-modeling-library/references/compare-choices.md)，[中英近例](skills/mcm-modeling-library/references/retrieval.md)，保留没有命中的问题 |
+| 删一个月份、一个站点或隔日取样后是否仍有优势 | [完整日历和成组误差](skills/mcm-result-verifier/references/path-audit.md)，[峰值与逐步预测](skills/mcm-modeling-time-series/references/phase-bridge.md) |
+| 长题中计算与文稿混在一起，或模型前提不清 | [原题片段、要求与任务对应](skills/mcm-modeling-library/references/source-to-task.md)，含明确禁用和临界参数检查 |
+| 预测平均变好，换一年或换权重就变差 | [验证期锁权重、不同提前期与删期检查](skills/mcm-result-verifier/references/forecast-stability.md)，含 Python 与 MATLAB 代码 |
 | 每次观测后选择档位，需要动态规划吗 | [逐期可分条件、两步反例、独立枚举与停机分母](skills/mcm-modeling-control/references/local-actions.md) |
 | 反推得票、比较计分方式、预报变长名单中的单一选择 | [名次可行性、固定名单回放与条件 Logit](skills/mcm-modeling-inverse/references/rules-and-choices.md) |
 | 预约、排班、摆放、交易和预警的实现 | [带小例的五种方法](skills/mcm-modeling-library/references/decision-kernels.md)和[五道完整练习留下的检查](skills/mcm-method-retriever/references/solution-trials.md) |
-| 想查同类优秀论文怎样论证 | [逐篇阅读记录](skills/mcm-modeling-paper-writing/references/award-reading-ledger.json)包含 83 篇稿件的定位与建议，不含原文。先保留独立解，再作同题比较 |
+| 题目中的阈值、算例、质疑和后续动作 | [任务与证据对照](skills/mcm-modeling-library/references/decision-handoff.md) |
+| 预测多期路径，或小时数据同时有日、周节律 | [完整窗口、偏差约束与小时对照](skills/mcm-modeling-time-series/references/path-forecast.md) |
+| 比较运动配置、下游瓶颈或区域目标 | [同轨迹分段功差](skills/mcm-modeling-mechanisms/references/route-work.md)、[两级队列](skills/mcm-modeling-simulation/references/receiving-queues.md)、[分母迁移](skills/mcm-modeling-statistics/references/share-account.md)和[交付能力](skills/mcm-modeling-discrete/references/delivery-cut.md) |
+| 想查同类优秀论文怎样论证 | [逐篇阅读记录](skills/mcm-modeling-paper-writing/references/award-reading-ledger.json)包含 98 篇稿件的定位与建议，不含原文。先保留独立解，再作同题比较 |
 | 决定新增机制能否改变建议 | [能推翻建议的对照试验](skills/mcm-model-designer/references/decision-experiments.md)与[带原稿页码的 O 奖论证示范](skills/mcm-modeling-paper-writing/references/outstanding-transfer.md) |
 | 传热、冲量、界面反射、岸线和侵蚀 | [五种有适用界限的物理基准](skills/mcm-modeling-mechanisms/references/physical-limits.md) |
 | 多目标权重变化，或固定行动面对多种情景 | [权重切换区间与最小最大后悔](skills/mcm-modeling-optimization/references/switching.md) |
@@ -56,6 +63,8 @@ python3 -m pip install -r requirements.txt
 
 ## 使用
 
+建议从 **$mcm-suite** 开始。先让解题者判断每问要交的量，写一个能验算的关系，核对限制，接着查卡片和反例。纯文本脚本提供辅助检索。若它漏掉已推导的关系，按[独立提名与自动候选对照](skills/mcm-modeling-library/references/compare-choices.md)记录分歧，保留数学上成立的解法。工具不会把额外提名回填成首轮命中。
+
 ```text
 使用 $mcm-suite 分析这道 MCM C 题，先拆解任务、数据许可和输入输出，
 给出 baseline 与候选模型，再落实代码、验证和完整中英两版论文。
@@ -67,7 +76,19 @@ python3 -m pip install -r requirements.txt
 只使用我已经提供并复核的模型、数字和结论。
 ```
 
-在仓库根目录可直接试用检索和内置的季度预测例子。
+短题可直接运行以下命令，无需先建立比赛项目。先独立读原文，核[问题与数学关系](skills/mcm-modeling-library/references/relationship-checks.md)和[预测证据](skills/mcm-modeling-library/references/forecast-evidence.md)。初筛是本地规则检索，可能漏项或误解否定、指代和专业关系。NEEDS_REVIEW 需要继续求解与验算。完整论文可用[按原题要求定位两版答案](skills/mcm-result-verifier/references/answer-map.md)核查遗漏。
+
+```sh
+python3 skills/mcm-modeling-library/scripts/intake.py --text "估计当前样本中位数。只有一个时点，明年是否可预测？" --brief
+python3 skills/mcm-modeling-library/scripts/intake.py --file skills/mcm-modeling-library/assets/intake-example.json --related --brief
+python3 skills/mcm-modeling-library/scripts/intake.py --text "预测下周到达量，据此安排班次，并写一段说明给主管。" --breakdown --brief
+```
+
+套件附有 [240 对中英例题](skills/mcm-modeling-library/assets/question-examples.json)。[双语查找与使用说明](skills/mcm-modeling-library/references/retrieval.md)区分主候选、辅助查找、预测对象和证据状态。默认本地运行，不依赖外部模型。可选的 E5 只供翻阅近例，不能证明适用。需要真正作答时，请从数学关系推导目标并逐项核前提，缺重要信息时给可识别的窄结论及反例。
+
+手算对照另见[分段导热](skills/mcm-modeling-mechanisms/references/steady-bar.md)、[连续队列](skills/mcm-modeling-simulation/references/fluid-wait.md)、[阈值与超额](skills/mcm-modeling-statistics/references/cutoff-rule.md)和[小时路径与峰值](skills/mcm-modeling-time-series/references/phase-bridge.md)。
+
+运行示例可参阅[观察分母和缺失界](skills/mcm-modeling-statistics/references/denominators.md)、[单期损失与两阶段补救](skills/mcm-modeling-optimization/references/stock-and-recourse.md)、[一步滞后与多期路径](skills/mcm-modeling-time-series/references/path-forecast.md)。在仓库根目录还可运行检索和内置季度预测。
 
 ```sh
 python3 skills/mcm-modeling-library/scripts/query_models.py --query "整数规划"
@@ -86,7 +107,7 @@ python3 skills/mcm-modeling-library/scripts/match_tasks.py --outputs
 python3 skills/mcm-result-verifier/scripts/event_alerts.py skills/mcm-result-verifier/assets/alerts-demo.json
 ```
 
-匹配工具有 83 类任务提示、59 种可选输出类型和 68 项可选前提。保留英文原题，在 `structure` 用一句话说明要估计、安排或检验的量，需要时给出 `output_types`。工具按输出交替列出可比较候选。逐问核对原文、假设、许可与验证边界。纯摘要与信件不套模型。已明确依赖的敏感性分析能复用上游路线，仍须确认上游实际模型。没有可靠的专用机理时应报告缺口。
+匹配工具有 208 类任务提示、189 种可选输出类型和 187 项可选前提。保留英文原题，在 `structure` 用一句话说明要估计、安排或检验的量，需要时给出 `output_types`。工具按输出交替列出可比较候选。逐问核对原文、假设、许可与验证边界。纯摘要与信件不套模型。已明确依赖的敏感性分析能复用上游路线，仍须确认上游实际模型。没有可靠的专用机理时应报告缺口。
 
 | 阶段 | 技能 |
 |---|---|

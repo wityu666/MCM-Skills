@@ -1,0 +1,1206 @@
+{
+  "schema": 1,
+  "scope": "Original bilingual retrieval examples only. No contest answers, verified inputs, ranking or usage approval.",
+  "examples": [
+    {
+      "id": "ctrl-arx-identification",
+      "zh": "已测控制输入和响应，怎样用过去若干步的两种记录辨认有延迟的线性系统？",
+      "en": "How can past input and output readings identify a linear system with a response delay?"
+    },
+    {
+      "id": "ctrl-kalman-linear",
+      "zh": "车辆位置传感器有噪声，怎样结合运动方程与观测逐次修正位置、速度和误差范围？",
+      "en": "How should a new noisy position reading update a moving object's predicted location, velocity and uncertainty?"
+    },
+    {
+      "id": "ctrl-lqr-discrete",
+      "zh": "已知线性离散动力学，怎样选择反馈增益，使长期状态偏差和控制耗能的二次代价最小？",
+      "en": "What feedback gain minimizes a long-run quadratic penalty for tracking error and actuator effort?"
+    },
+    {
+      "id": "ctrl-pid",
+      "zh": "水温低于设定值就加热。怎样结合当前误差、累计偏差和变化速度调节，并防止执行器饱和？",
+      "en": "How should a heater respond to present and accumulated error and its rate of change when the actuator saturates?"
+    },
+    {
+      "id": "ctrl-state-space",
+      "zh": "已知输入如何改变内部存量，传感器只读到其中几项，怎样按采样间隔计算下一状态与输出？",
+      "en": "How do we propagate hidden system states under a known input and map them to sensor readings at each sample?"
+    },
+    {
+      "id": "disc-bellman-ford",
+      "zh": "有向路网部分路段有补贴、费用为负。求最小费用路径，并判断能否靠反复绕行无限降低费用。",
+      "en": "Some directed links offer rebates. Find the cheapest route and check whether a reachable negative cycle makes cost unbounded."
+    },
+    {
+      "id": "disc-community",
+      "zh": "根据成员之间的连接，能否找出组内往来频繁、组间联系较少的社群？",
+      "en": "Can we partition the social network into groups with more internal connections than expected by chance?"
+    },
+    {
+      "id": "disc-dijkstra",
+      "zh": "道路用时非负，给定起点，到各站的最短时间和实际路线分别是什么？",
+      "en": "Given nonnegative travel times on roads, find the quickest path from one depot to each destination."
+    },
+    {
+      "id": "disc-dp",
+      "zh": "报价逐次揭晓，名额有限，每次必须当场接受或拒绝。保留名额的价值是多少，怎样倒推最优行动？",
+      "en": "Offers arrive one at a time. Should we accept now or save scarce capacity for later? Work backward from the last decision."
+    },
+    {
+      "id": "disc-flow",
+      "zh": "中转点流入等于流出，各边有容量上限。从起点到终点最多能送多少？给出各边实流和割的上界。",
+      "en": "How much can we deliver through directed links of limited capacity while conserving flow at every intermediate hub? Show a feasible flow and cut."
+    },
+    {
+      "id": "disc-floyd",
+      "zh": "给定城镇间有向路段和费用，如何一次求出所有城镇对之间的最短距离？",
+      "en": "How can we compute shortest distances between every pair of towns from a table of directed links?"
+    },
+    {
+      "id": "disc-graph-composition",
+      "zh": "两个子网有同名节点，怎样合并线路并保留原来的节点身份、边和切换条件？",
+      "en": "How can two network layers be combined without merging unrelated vertices that share a label?"
+    },
+    {
+      "id": "disc-knapsack",
+      "zh": "物品不可拆，每件有重量和收益。在单一预算下选择哪些项目能让总收益最高？",
+      "en": "Which indivisible items give the greatest total value without exceeding a single weight or budget limit?"
+    },
+    {
+      "id": "disc-matching",
+      "zh": "工人只能做有资格的岗位，每人只能上一岗。能否全部配齐？找一组候选人数不足的岗位作证明。",
+      "en": "Can every job be filled by a different qualified person? Find a complete matching or a deficient set of positions."
+    },
+    {
+      "id": "disc-mincost-flow",
+      "zh": "各节点有供给或需求，线路有运价和容量。如何满足需求且让网络总运输费用最低？",
+      "en": "With supply and demand at nodes and costs and capacities on arcs, route all required shipments at minimum cost."
+    },
+    {
+      "id": "disc-mst",
+      "zh": "村庄间可铺双向电缆，怎样以最低总造价连通所有地点，不必让每条路线都最短？",
+      "en": "Which undirected links connect all sites at the least total construction cost, with no redundant cycles required?"
+    },
+    {
+      "id": "disc-network-metrics",
+      "zh": "网络里哪些站最像中转枢纽？比较连接数、经过的最短路比例和到其他站的平均距离。",
+      "en": "Which nodes act as bridges or hubs? Compare degree, how often paths pass through them and access to the rest of the network."
+    },
+    {
+      "id": "eval-ahp",
+      "zh": "专家对每对准则给了相对重要程度，怎样提取权重并检验判断是否自洽？",
+      "en": "Experts compare criteria two at a time. How can their relative priorities and consistency be checked?"
+    },
+    {
+      "id": "eval-dea",
+      "zh": "多家机构投入和产出各有几项，没有统一价格。哪些机构已达到同类最佳效率边界？",
+      "en": "Which comparable units are efficient relative to the frontier of observed combinations of inputs and outputs?"
+    },
+    {
+      "id": "eval-entropy-weights",
+      "zh": "各项指标差异大小不一，如何用样本分布提供的信息量客观分配权重？",
+      "en": "How can the dispersion and information content of each normalized indicator determine its weight?"
+    },
+    {
+      "id": "eval-factor-analysis",
+      "zh": "问卷多项评分相互相关，能否用少量共同潜在因素和各自独有的测量误差解释？",
+      "en": "Can a few latent factors and item-specific noise account for correlations among survey questions?"
+    },
+    {
+      "id": "eval-fuzzy-comprehensive",
+      "zh": "专家给出各评价等级的隶属度和指标权重，如何合成整体等级分布？",
+      "en": "How can membership scores for several grades be combined into an overall fuzzy rating?"
+    },
+    {
+      "id": "eval-fuzzy-relation-closure",
+      "zh": "已知每对对象的相似程度，怎样补足间接关系并在不同阈值下形成一致的分组？",
+      "en": "How should indirect similarities complete a fuzzy relation so that cutting it at a level produces consistent groups?"
+    },
+    {
+      "id": "eval-grey-relation",
+      "zh": "多条短曲线中，哪条随时间的变化最接近参考走势？按同尺度逐点比较差距。",
+      "en": "Which short series most closely follows the reference profile after rescaling and comparing absolute gaps?"
+    },
+    {
+      "id": "eval-indicator-transforms",
+      "zh": "评价表中既有越大越好也有越小越好和适中最好的量，如何统一方向与尺度？",
+      "en": "How should benefit, cost and target-range indicators with different units be put on a comparable scale?"
+    },
+    {
+      "id": "eval-pca",
+      "zh": "许多连续指标高度相关，能否压缩成几个彼此正交的方向，尽可能保留原来的方差？",
+      "en": "Can we replace many correlated features with a few orthogonal components retaining most of the variation?"
+    },
+    {
+      "id": "eval-rank-sum-ratio",
+      "zh": "各项指标单位不同且部分有极端值，能否先按列取名次，再按综合秩比较对象？",
+      "en": "Can rankings across unlike indicators be aggregated by ranks rather than by the magnitudes of outliers?"
+    },
+    {
+      "id": "eval-topsis",
+      "zh": "按已给指标方向和权重，哪些方案离理想点最近，且远离最差组合？",
+      "en": "Rank alternatives by their distance to the best and worst profiles for a set of weighted criteria."
+    },
+    {
+      "id": "game-nash",
+      "zh": "几家各自选择策略，已知收益矩阵。哪些组合下无人能通过单独改变选择获益？",
+      "en": "Given a payoff table, when can no player benefit by changing strategy alone? Include mixed choices if needed."
+    },
+    {
+      "id": "game-nash-bargaining",
+      "zh": "双方不合作各有保底收益，合作后的可行收益已知，怎样谈判分配额外收益？",
+      "en": "Two partners have disagreement payoffs. Which feasible agreement maximizes the product of their gains?"
+    },
+    {
+      "id": "game-replicator",
+      "zh": "群体里有几种行为，收益高于平均的行为会逐渐普及。长期各策略比例如何变化？",
+      "en": "How do shares of behaviors evolve when strategies that earn above-average rewards spread?"
+    },
+    {
+      "id": "game-shapley",
+      "zh": "知道每个参与者联盟能带来多少价值，如何按成员加入各种联盟的平均边际贡献分摊收益？",
+      "en": "How should the joint benefit be shared using each participant's marginal contribution over all joining orders?"
+    },
+    {
+      "id": "game-stackelberg",
+      "zh": "上游先承诺价格，下游看到后才定购买量。考虑对方的最优回应，上游该如何报价？",
+      "en": "One party commits to a price before the other chooses quantity. What should the leader offer anticipating a best response?"
+    },
+    {
+      "id": "game-weighted-voting",
+      "zh": "成员票数不同，决议有固定门槛，谁的加入最容易把失败提案变成通过？",
+      "en": "Given unequal voting weights and a quota, which voters are most often pivotal to a winning coalition?"
+    },
+    {
+      "id": "game-zero-sum",
+      "zh": "双方利益完全相反且可以随机选择动作，如何使最坏对手面前的期望收益最大？",
+      "en": "In a zero-sum payoff table, which probability mixture guarantees the best return against an adversary?"
+    },
+    {
+      "id": "inverse-identifiability",
+      "zh": "两组不同参数能否产生完全相同的现有读数？哪些参数只能确定组合，还要测什么才能分开？",
+      "en": "Can two distinct parameter sets reproduce the same data? Identify estimable combinations and the next measurement needed."
+    },
+    {
+      "id": "inverse-nonlinear-calibration",
+      "zh": "已知非线性方程和实验观测，如何反求物理系数并检查残差、局部多解和参数不确定性？",
+      "en": "Estimate unknown physical coefficients by fitting a nonlinear forward model to measured responses. Check sensitivity to the starting point."
+    },
+    {
+      "id": "inverse-tikhonov",
+      "zh": "反推源强的线性关系病态，怎样限制相邻量突变，避免放大读数噪声？",
+      "en": "The inverse problem is unstable. How can a smoothness penalty regularize source reconstruction from noisy measurements?"
+    },
+    {
+      "id": "inverse-tsvd",
+      "zh": "矩阵的若干奇异值特别小，求逆时怎样舍弃不稳定方向，保留可恢复信号？",
+      "en": "How can small singular directions be truncated to keep a noisy inverse problem from amplifying measurement error?"
+    },
+    {
+      "id": "mech-battery-soc-rc-thermal",
+      "zh": "手机以不同功率工作，电流、端电压、剩余电量和温升如何随时间共同变化？",
+      "en": "Under a changing load, how do charge, terminal voltage, relaxation and temperature of a battery evolve together?"
+    },
+    {
+      "id": "mech-discrete-logistic",
+      "zh": "每一代按本代数量和剩余容量的乘积更新。何时会收敛、出现两周期或更复杂的振荡？",
+      "en": "A population is updated once per generation by a nonlinear density rule. When do fixed points lose stability and cycles appear?"
+    },
+    {
+      "id": "mech-heat-diffusion-cn",
+      "zh": "长杆初始各处温度已知，两端保持指定温度。热量扩散后在不同位置和时刻读数是多少？",
+      "en": "How does temperature spread over time along a bar with a known initial profile and fixed end conditions?"
+    },
+    {
+      "id": "mech-linear-compartments",
+      "zh": "几个充分混合的水池按固定流率相连，污染物在不同池中的存量如何转移？",
+      "en": "How do amounts of a tracer change across several well-mixed tanks with constant exchanges between compartments?"
+    },
+    {
+      "id": "mech-logistic-growth",
+      "zh": "刚开始增长较快，资源有限时逐渐趋于饱和。怎样用初值和承载量推演单一种群？",
+      "en": "How will a single growing population approach its carrying capacity under continuous density-dependent growth?"
+    },
+    {
+      "id": "mech-lorenz",
+      "zh": "一个三变量非线性对流系统的初态只有极小差别，为什么后续轨迹会大幅分离？",
+      "en": "How sensitive are trajectories of a three-variable convection system to small changes in the initial state?"
+    },
+    {
+      "id": "mech-lotka-volterra",
+      "zh": "猎物和捕食者互相影响，怎样预测两类数量的共同变化、平衡和周期？",
+      "en": "How do interacting predator and prey populations grow or decline, and when can they coexist in equilibrium?"
+    },
+    {
+      "id": "mech-ode-ivp",
+      "zh": "知道当前状态、变化率和分段外部驱动。何时首次达到阈值，换环境后如何接续？",
+      "en": "Starting from known readings, how does a quantity change at a given rate? Find the first threshold crossing after a change in forcing."
+    },
+    {
+      "id": "mech-seir",
+      "zh": "接触后先有一段尚不能传播的潜伏期，怎样区分易感、已暴露、可传播和移出四种人群？",
+      "en": "How does a delay between exposure and becoming infectious affect the numbers susceptible, exposed, infectious and removed?"
+    },
+    {
+      "id": "mech-sir",
+      "zh": "一个封闭群体中有人从易感转为感染，随后退出传播过程。人数曲线和峰值何时出现？",
+      "en": "In a closed population, how do susceptible, infectious and removed counts change and when does the infectious count peak?"
+    },
+    {
+      "id": "ml-adaboost",
+      "zh": "多个弱分类器能否依次提高错分样本的权重，使组合后的分类更准确？",
+      "en": "Can we focus successive weak classifiers on misclassified observations and combine their votes?"
+    },
+    {
+      "id": "ml-anfis",
+      "zh": "使用模糊前件和线性后件，怎样利用观测同时校准隶属参数与输出系数？",
+      "en": "Can observations tune fuzzy membership functions and the linear outputs of a rule system?"
+    },
+    {
+      "id": "ml-association-apriori",
+      "zh": "交易记录中哪些商品组合经常一起出现，哪些规则的支持度、置信度和提升度足够？",
+      "en": "Which itemsets are frequent in a transaction list, and which purchase rules have high support, confidence and lift?"
+    },
+    {
+      "id": "ml-association-fpgrowth",
+      "zh": "购物篮特别多，如何压缩共同前缀、避免反复扫描，找出频繁购买的组合？",
+      "en": "Can we mine frequent combinations in a large basket log by compressing common prefixes into a tree?"
+    },
+    {
+      "id": "ml-bayesian-network",
+      "zh": "变量的条件依赖可用无环图表示。看到部分证据后，目标发生的概率如何更新？",
+      "en": "Given a directed acyclic graph of conditional dependence, how should new evidence update a target probability?"
+    },
+    {
+      "id": "ml-boosting-components",
+      "zh": "要提高树模型的训练速度，采样大梯度样本、合并稀疏变量会改变哪些环节？",
+      "en": "Which parts of a boosted tree pipeline can be accelerated by sampling informative gradients and bundling sparse features?"
+    },
+    {
+      "id": "ml-cnn",
+      "zh": "输入是标注图像，能否通过共享局部卷积核学习纹理和空间特征并进行分类？",
+      "en": "Can shared local filters learn useful visual patterns for image classification from labeled examples?"
+    },
+    {
+      "id": "ml-collaborative-filtering",
+      "zh": "用户只给少量商品打过分，能否从相似用户和物品的历史反馈推荐未看过的物品？",
+      "en": "Given sparse user ratings, which unseen items are most likely to appeal to each person?"
+    },
+    {
+      "id": "ml-dbscan",
+      "zh": "位置数据存在孤立噪声和形状不规则的密集区域，如何不预设组数找出这些簇？",
+      "en": "How can we find irregular dense groups and mark isolated observations as noise without fixing a cluster count?"
+    },
+    {
+      "id": "ml-decision-tree",
+      "zh": "希望用少数几个特征阈值形成可读的判断规则，怎样把有标签的样本划成决策分支？",
+      "en": "Which simple if-then splits on observed features give an interpretable decision rule for labeled records?"
+    },
+    {
+      "id": "ml-elm",
+      "zh": "如果隐藏节点随机初始化后不再改动，只拟合输出层，怎样快速得到非线性回归基线？",
+      "en": "Can we fit a nonlinear predictor quickly by holding random hidden features fixed and solving only for output weights?"
+    },
+    {
+      "id": "ml-fuzzy-cmeans",
+      "zh": "对象可能同时属于几个群组，如何估计软隶属度以及每组的中心？",
+      "en": "Can each observation belong partly to several groups while we estimate their centers?"
+    },
+    {
+      "id": "ml-gaussian-mixture",
+      "zh": "样本分布有多个峰，能否看成几个不同均值、方差的正态群体的混合？",
+      "en": "Can several overlapping Gaussian components explain a multimodal sample and give soft class probabilities?"
+    },
+    {
+      "id": "ml-gaussian-process",
+      "zh": "在少量带噪读数之外的地点估计连续量，并给随距离和样本密度变化的不确定性。",
+      "en": "Predict a continuous response at new sites from sparse noisy readings and quantify local uncertainty through a covariance kernel."
+    },
+    {
+      "id": "ml-gradient-boosting",
+      "zh": "先拟合一个简单模型，再用小树逐轮修正损失梯度，能否改善未见样本上的预测？",
+      "en": "Can a sequence of shallow trees that corrects the loss gradient improve prediction on unseen examples?"
+    },
+    {
+      "id": "ml-grnn",
+      "zh": "相近样本对估计值的影响更大，怎样用按距离衰减并归一的权重预测连续响应？",
+      "en": "Predict a continuous value using a normalized average of training responses weighted by a radial kernel."
+    },
+    {
+      "id": "ml-hierarchical-clustering",
+      "zh": "根据对象两两距离建立一棵层级树，从细到粗看什么距离下几组会合并。",
+      "en": "How should observations be grouped into nested clusters? Show which groups merge at different distance cutoffs."
+    },
+    {
+      "id": "ml-hmm",
+      "zh": "真实运行状态看不见，只能连续观测到伴随信号，怎样估计最可能的状态切换路径？",
+      "en": "An unseen operating mode changes over time and emits noisy signals. Infer the hidden state sequence and transition probabilities."
+    },
+    {
+      "id": "ml-hopfield",
+      "zh": "从不完整或受扰的模式出发，怎样通过反复异步更新恢复已存储的模式？",
+      "en": "Can a recurrent associative memory recover a stored pattern from a partially corrupted input?"
+    },
+    {
+      "id": "ml-kmeans",
+      "zh": "没有类别标签，指定几个中心，怎样让同簇样本到中心的平方距离和最小？",
+      "en": "Group unlabeled records around a specified number of representative centers using squared Euclidean distances."
+    },
+    {
+      "id": "ml-knn",
+      "zh": "新样本应当属于哪一类？找训练集中最相似的若干邻居，用他们的类别投票。",
+      "en": "How should the nearest labeled training examples vote to classify a new observation?"
+    },
+    {
+      "id": "ml-lightgbm",
+      "zh": "数据量很大且特征多为稀疏值，如何用直方图和逐叶分裂训练高效的树提升模型？",
+      "en": "Can histogram-based leaf-wise tree growth fit a large sparse prediction table efficiently?"
+    },
+    {
+      "id": "ml-lstm",
+      "zh": "一个很久之前的输入会影响今天的输出，怎样让序列模型有选择地保留和忘记历史信息？",
+      "en": "Can a gated recurrent memory learn long delays between past inputs and future outcomes?"
+    },
+    {
+      "id": "ml-lvq",
+      "zh": "各类别用少量已标注原型表示，怎样移动原型让本类靠近、错误类别远离？",
+      "en": "How can labeled class prototypes move toward correct examples and away from incorrectly assigned points?"
+    },
+    {
+      "id": "ml-mlp-bp",
+      "zh": "需要从多项特征学习非线性映射，如何训练多层前馈网络并用验证集控制过拟合？",
+      "en": "Fit a multilayer feedforward predictor using backpropagation and check generalization with early stopping."
+    },
+    {
+      "id": "ml-naive-bayes",
+      "zh": "已知各类别的先验，若词项在给定类别后近似独立，怎样用词频判断文本类别？",
+      "en": "How should word counts and class priors combine into a text classifier under conditional independence?"
+    },
+    {
+      "id": "ml-narx",
+      "zh": "序列的未来值同时由过去输出和延迟的外部输入决定，怎样构造闭环非线性预测？",
+      "en": "Forecast a series from lagged outputs and delayed external inputs using a nonlinear autoregressive network."
+    },
+    {
+      "id": "ml-perceptron",
+      "zh": "两个类别能否用一条直线分开？每次错分后按样本方向修正权重。",
+      "en": "Can a single linear separating rule learn from successive classification mistakes?"
+    },
+    {
+      "id": "ml-pnn",
+      "zh": "各类样本构成局部概率密度，怎样结合类别先验估计后验类别概率？",
+      "en": "Classify observations using class-specific kernel density estimates and prior probabilities."
+    },
+    {
+      "id": "ml-preprocessing-validation",
+      "zh": "部署到新站点时怎样防止同一地点或未来信息混进训练？选参和最终误差该如何分开？",
+      "en": "How should preprocessing, tuning and final evaluation be separated to prevent leakage across new sites and future dates?"
+    },
+    {
+      "id": "ml-probability-calibration",
+      "zh": "模型报八成把握时，类似样本真有八成成功吗？怎样在单独一批数据上校正概率？",
+      "en": "When the model reports an 80 percent chance, does the event occur that often? Recalibrate scores on separate data."
+    },
+    {
+      "id": "ml-random-forest",
+      "zh": "怎样通过对不同样本和特征训练多棵随机树，再平均预测，减少单棵树的波动？",
+      "en": "Can an ensemble of randomized trees stabilize predictions compared with one decision tree?"
+    },
+    {
+      "id": "ml-rbf-network",
+      "zh": "已知一些代表中心，如何利用对距离敏感的径向基函数拟合非线性响应表面？",
+      "en": "Can a linear combination of radial basis activations around chosen centers approximate a nonlinear surface?"
+    },
+    {
+      "id": "ml-rnn",
+      "zh": "每一步的隐藏状态都依赖上一步和本期观测，怎样用它预测下一个序列值？",
+      "en": "Can a recurrent hidden state summarize earlier observations to predict the next step of a sequence?"
+    },
+    {
+      "id": "ml-rvm",
+      "zh": "能否通过概率回归自动删掉不需要的基函数，只留下少数相关样本？",
+      "en": "Can a sparse Bayesian regression discard unnecessary basis functions and retain a few relevant examples?"
+    },
+    {
+      "id": "ml-shap",
+      "zh": "某个已训练模型为什么给这个样本高分？各特征相对指定参考人群贡献多少？",
+      "en": "What does each feature contribute to this model prediction relative to a specified background population?"
+    },
+    {
+      "id": "ml-smote",
+      "zh": "罕见类别在训练集中样本很少，能否只在训练折内插值合成同类样本？",
+      "en": "Can synthetic neighbors address minority class imbalance without changing the validation or test distribution?"
+    },
+    {
+      "id": "ml-som",
+      "zh": "如何把高维无标签样本投到二维网格，并尽量让特征相似的样本落在相邻单元？",
+      "en": "Can a self-organizing grid represent high-dimensional observations while keeping similar inputs near each other?"
+    },
+    {
+      "id": "ml-svc",
+      "zh": "标签已知但类别边界不直，怎样通过核函数寻找间隔最大的分类边界？",
+      "en": "Can a kernel separate two labeled classes with a wide margin when the boundary is nonlinear?"
+    },
+    {
+      "id": "ml-svr",
+      "zh": "预测连续值时小误差无需惩罚，如何拟合带容差管道的核回归模型？",
+      "en": "How can a nonlinear regressor ignore errors inside a fixed tolerance tube while penalizing larger deviations?"
+    },
+    {
+      "id": "ml-wavelet-network",
+      "zh": "能否用多个可伸缩平移的局部小波激活函数拟合信号中的多尺度模式？",
+      "en": "Can trained wavelet activations with adjustable scales and shifts fit localized changes in a signal?"
+    },
+    {
+      "id": "ml-xgboost",
+      "zh": "训练一系列树修正残差时，如何利用损失二阶信息与叶节点正则化控制复杂度？",
+      "en": "How should second-order loss information and penalties on leaf weights control a boosted tree ensemble?"
+    },
+    {
+      "id": "num-bisection",
+      "zh": "某个连续差值在区间两端异号，如何逐次缩小区间，找到两方案刚好持平的参数？",
+      "en": "Two alternatives switch order across an interval. Locate a zero of their continuous difference with a certified bracket."
+    },
+    {
+      "id": "num-cosine-similarity",
+      "zh": "两名用户的活动规模悬殊，只关心向量方向是否相似，怎样比较并处理全零记录？",
+      "en": "How similar are the directions of two nonzero vectors if their magnitudes should not matter?"
+    },
+    {
+      "id": "num-eigen",
+      "zh": "系统在平衡点附近遭受微扰会恢复还是偏离？检查线性化矩阵的特征值与时间尺度。",
+      "en": "Will a small disturbance near an equilibrium decay or grow? Inspect eigenvalues of the linearized system."
+    },
+    {
+      "id": "num-finite-difference",
+      "zh": "只有离散采样和可调用的黑箱函数，如何用邻近点估计导数并检验步长误差？",
+      "en": "Estimate derivatives or a Jacobian from neighboring function evaluations and check the step-size error."
+    },
+    {
+      "id": "num-grid-interpolation",
+      "zh": "坐标网格上只有部分点有测量，怎样估计网格内部未观测位置的数值？",
+      "en": "Estimate values at unsampled locations inside a spatial measurement grid using neighboring readings."
+    },
+    {
+      "id": "num-lagrange",
+      "zh": "只有少量不同横坐标的精确标定点，怎样构造一条通过所有节点的低次多项式？",
+      "en": "Construct an interpolating polynomial through a few distinct calibration points using basis weights."
+    },
+    {
+      "id": "num-laplace",
+      "zh": "线性微分方程有初始条件和阶跃外力，怎样在复频域中求响应再还原时域？",
+      "en": "How can a transform to the complex frequency domain solve a linear initial-value problem with step inputs?"
+    },
+    {
+      "id": "num-linear-systems",
+      "zh": "多种来源混合后测得若干总量和浓度，能否用线性方程唯一还原各来源贡献？",
+      "en": "Can linear balance equations recover the contribution of each source from several totals and concentrations?"
+    },
+    {
+      "id": "num-newton-interpolation",
+      "zh": "一批插值节点逐个新增，怎样利用差商表更新多项式而不重算所有系数？",
+      "en": "How can a divided-difference table update an interpolating polynomial when a new node is added?"
+    },
+    {
+      "id": "num-newton-root",
+      "zh": "已有接近解的初值且知道函数导数，怎样利用切线迭代快速求出方程的根？",
+      "en": "With a good starting value and a derivative, can tangent iterations locate a nearby root reliably?"
+    },
+    {
+      "id": "num-piecewise-linear",
+      "zh": "已知按时间排列的相邻读数，怎样在每两个观测点之间按直线作局部估计？",
+      "en": "Interpolate linearly between successive observation times without smoothing across distant intervals."
+    },
+    {
+      "id": "num-quadrature",
+      "zh": "瞬时功率或流量随时间改变，怎样由曲线面积得到累计总量并核数值误差？",
+      "en": "Integrate changing power or flow over time and quantify numerical error in the accumulated amount."
+    },
+    {
+      "id": "num-spline",
+      "zh": "需要一条穿过所有数据点且一阶二阶导数连续的平滑分段曲线，端点怎么处理？",
+      "en": "Fit a smooth piecewise cubic curve through all points with continuous derivatives and suitable end conditions."
+    },
+    {
+      "id": "num-symbolic",
+      "zh": "能否保留符号参数推导闭式解、边界关系和导数，再代入数据复核？",
+      "en": "Derive an exact symbolic expression, differentiate it and verify the result with numerical substitution."
+    },
+    {
+      "id": "opt-abc",
+      "zh": "连续变量的目标函数没有导数，怎样让候选点在局部搜索、按质量采样和重新探索之间切换？",
+      "en": "How can employed, onlooker and scout searches cooperate on a bounded continuous objective?"
+    },
+    {
+      "id": "opt-aco",
+      "zh": "组合路径数量极多，能否让多条随机行走路线按历史优质路径留下的痕迹逐轮更新？",
+      "en": "Search for good tours by reinforcing promising edges with pheromone and allowing competing routes to evaporate."
+    },
+    {
+      "id": "opt-adam",
+      "zh": "训练损失的不同方向梯度尺度差很多，怎样根据动量和梯度平方的历史更新步长？",
+      "en": "How can first and second moments of noisy gradients adapt the parameter update during training?"
+    },
+    {
+      "id": "opt-afsa",
+      "zh": "在连续区域中如何让一群候选依据周边密度、最优邻居和随机探查寻找好解？",
+      "en": "Can a swarm of candidate fish forage, follow neighbors and regroup to search a continuous region?"
+    },
+    {
+      "id": "opt-fuzzy",
+      "zh": "几个目标只给出可接受区间和渐变满意程度，怎样在模糊约束下求共同满意的方案？",
+      "en": "How should goals with graded satisfaction and imprecise bounds be balanced in an optimization problem?"
+    },
+    {
+      "id": "opt-ga",
+      "zh": "离散方案组合太多，能否通过编码、交叉、变异和选择产生可行且较优的新一代？",
+      "en": "Use mutation, crossover and selection to search a huge set of encoded feasible schedules."
+    },
+    {
+      "id": "opt-gp",
+      "zh": "不知道公式的结构，怎样从允许的运算符中搜索可解释的数学表达式？",
+      "en": "Discover a concise symbolic formula by evolving expression trees from allowed operators and variables."
+    },
+    {
+      "id": "opt-independent-check",
+      "zh": "求解器已交方案，如何独立复算每项原始约束、目标、资源余量和整数性？",
+      "en": "Independently audit objective values, feasibility, integrality and resource slacks of a proposed solution."
+    },
+    {
+      "id": "opt-kkt",
+      "zh": "约束最优点哪些边界真正起作用？若放宽一单位资源，最优值可能改变多少？",
+      "en": "Which constraints bind at the optimum and what is the marginal value of relaxing each resource bound?"
+    },
+    {
+      "id": "opt-local-methods",
+      "zh": "目标函数包含连续参数和上下界，只有局部起点，如何选搜索步长并排除不良驻点？",
+      "en": "Which local optimization procedure suits the available derivatives and box constraints, and how should starting points be varied?"
+    },
+    {
+      "id": "opt-lp",
+      "zh": "原料可连续分配，单价和耗用都是线性的，怎样在资源上限下得到最低总成本？",
+      "en": "Allocate divisible resources subject to linear demand and supply constraints at minimum total cost."
+    },
+    {
+      "id": "opt-milp",
+      "zh": "人员、项目或车次必须取整数，有互斥和先后条件。怎么安排才能在限制下达到最低费用？",
+      "en": "Assign indivisible jobs to time slots with capacity, precedence and either-or restrictions at least total cost."
+    },
+    {
+      "id": "opt-multiobjective",
+      "zh": "两个部门的目标互相冲突，先提高较低的完成率，再按合计收益解决并列，方案会怎样变化？",
+      "en": "Improve the worst service ratio first, then break ties by total benefit. Compare the tradeoffs between conflicting objectives."
+    },
+    {
+      "id": "opt-nlp",
+      "zh": "用一个连续几何参数控制路程或材料成本，找受限区间的最小值，逐一比较端点和驻点。",
+      "en": "Find the least cost of a design with a continuous position variable and nonlinear geometry. Compare stationary points and boundaries."
+    },
+    {
+      "id": "opt-nsga2",
+      "zh": "有多个相互冲突的目标且难以加权，怎样保持一组分布均匀的非支配解供比较？",
+      "en": "Search for a diverse set of nondominated alternatives without fixing a single set of weights."
+    },
+    {
+      "id": "opt-pso",
+      "zh": "怎样让多个连续参数候选按自身历史最优点和群体最好位置更新速度，在边界内搜索？",
+      "en": "Can particles search within bounds by updating their velocity toward personal and group best positions?"
+    },
+    {
+      "id": "opt-qp",
+      "zh": "在资源线性约束下，调整量的平方和或组合方差如何最小？",
+      "en": "Minimize a quadratic cost or variance subject to linear allocation constraints."
+    },
+    {
+      "id": "opt-robust",
+      "zh": "关键参数只能确定在一个范围里，事前必须锁定同一方案，如何保证最坏情况下仍满足期限并控制损失？",
+      "en": "Select the same feasible plan before uncertain conditions are known and minimize the worst loss across the allowed scenarios."
+    },
+    {
+      "id": "opt-sa",
+      "zh": "局部改进经常卡住，如何按逐渐降低的概率接受代价变差的邻近方案？",
+      "en": "Can a gradually cooled search escape local optima by sometimes accepting more costly neighboring solutions?"
+    },
+    {
+      "id": "opt-stochastic",
+      "zh": "可能的未来需求和概率已知，怎样在观察之前分配资源，使考虑补救后的期望收益最高？",
+      "en": "How much capacity should be committed before demand is known to maximize expected profit over scenarios with known probabilities?"
+    },
+    {
+      "id": "sig-box-counting",
+      "zh": "如何在不同网格尺度下数覆盖轮廓的方格，估计边界的尺度复杂性？",
+      "en": "How does the number of occupied boxes change with grid scale, and what does this reveal about boundary complexity?"
+    },
+    {
+      "id": "sig-camera-calibration",
+      "zh": "相机拍摄了尺寸已知的标定板，如何由像素坐标估计镜头畸变和相机相对位置？",
+      "en": "Recover a camera's intrinsic parameters, pose and distortion from images of a known calibration target."
+    },
+    {
+      "id": "sig-chan-vese",
+      "zh": "图像边界比较弱，能否按内外区域的强度均匀性和轮廓长度分割目标？",
+      "en": "Separate an object with weak edges by finding a smooth boundary between regions of different average intensity."
+    },
+    {
+      "id": "sig-chirplet",
+      "zh": "局部信号的频率在一段时间内近似线性变化，如何估计起始频率和扫频斜率？",
+      "en": "Estimate the initial frequency and local sweep rate of a signal whose frequency changes nearly linearly with time."
+    },
+    {
+      "id": "sig-convex-hull",
+      "zh": "给定一组平面坐标，求包住所有点的最小凸区域和面积，并指出它填掉的内凹部分。",
+      "en": "What is the smallest convex region containing every sampled point and how much area lies inside it?"
+    },
+    {
+      "id": "sig-delaunay-voronoi",
+      "zh": "平面上有多个服务站，怎样按最近站点划分服务区域并识别相邻站点？",
+      "en": "Which service site is nearest to each point on a map, and which sites share a boundary?"
+    },
+    {
+      "id": "sig-dft-fft",
+      "zh": "按固定间隔采样的振动中有哪些主要频率和周期？怎样排查混叠和频谱泄漏？",
+      "en": "Find dominant frequencies in uniformly sampled vibrations and check aliasing and spectral leakage."
+    },
+    {
+      "id": "sig-emd",
+      "zh": "一条非平稳信号含多种局部振荡，如何用上下包络筛分出不同时间尺度的分量？",
+      "en": "Can successive envelope subtraction separate local oscillations of a nonstationary recording into intrinsic modes?"
+    },
+    {
+      "id": "sig-frft",
+      "zh": "线性调频的信号在普通频谱上很分散，怎样寻找时频平面的旋转角使能量最集中？",
+      "en": "At which rotation angle in the time-frequency plane does a chirp concentrate most strongly?"
+    },
+    {
+      "id": "sig-gaussian-smoothing",
+      "zh": "图像有细小随机噪声，如何选平滑尺度，抑制高频噪声但少损失有用边缘？",
+      "en": "How should the width of a bell-shaped smoothing kernel balance image noise reduction and preservation of edges?"
+    },
+    {
+      "id": "sig-hilbert-analytic",
+      "zh": "在单个近窄带分量里怎样从解析信号得到瞬时幅值、相位和频率？",
+      "en": "Recover a narrowband signal's envelope, unwrapped phase and instantaneous frequency from its analytic representation."
+    },
+    {
+      "id": "sig-ica",
+      "zh": "几只传感器同时记录多个相互独立的混合声源，怎样在不知道混合系数时分离它们？",
+      "en": "Several microphones record mixtures of independent sources. How can we separate them without known mixing weights?"
+    },
+    {
+      "id": "sig-linear-filter",
+      "zh": "如何滤除传感器中的工频干扰，同时保留目标频带和可用的时间相位？",
+      "en": "Suppress interference in a chosen frequency band while preserving the desired signal and controlling phase delay."
+    },
+    {
+      "id": "sig-morphology",
+      "zh": "二值掩膜有细小孔洞和毛刺，怎样根据目标尺寸填孔、去噪并检查是否破坏连通性？",
+      "en": "Remove isolated pixels and close tiny gaps in a binary mask using a neighborhood of a chosen shape and size."
+    },
+    {
+      "id": "sig-nurbs",
+      "zh": "怎样根据控制点、节点和权重构造平滑的有理曲线，局部调整形状并保持端点？",
+      "en": "Fit a weighted rational spline curve with control points and knots while preserving endpoints."
+    },
+    {
+      "id": "sig-otsu",
+      "zh": "灰度直方图可分两群，能否自动选出让前景和背景分离最明显的单一亮度阈值？",
+      "en": "Choose a single intensity threshold that maximizes separation of foreground and background in a grayscale histogram."
+    },
+    {
+      "id": "sig-schwarz-christoffel",
+      "zh": "不规则简单多边形能否保角映射到圆盘或半平面，以便在标准区域求解？",
+      "en": "Map a simple polygon conformally to a half-plane or disk to simplify a boundary problem."
+    },
+    {
+      "id": "sig-wavelet-dwt",
+      "zh": "时序同时有缓慢趋势和瞬时尖峰，怎样分尺度定位局部变化，再去噪重构？",
+      "en": "Locate short spikes and slower changes at several scales, then reconstruct a denoised record."
+    },
+    {
+      "id": "sim-agent",
+      "zh": "个体的选择会受周围人的行为影响，如何从每个个体的决策规则推演全体拥堵或扩散？",
+      "en": "How do individual agents responding to nearby people and local constraints produce collective movement or congestion?"
+    },
+    {
+      "id": "sim-brownian",
+      "zh": "粒子位置受到连续随机扰动，无漂移时位移方差如何随时间增长？",
+      "en": "Model random continuous displacements with independent increments and variance proportional to elapsed time."
+    },
+    {
+      "id": "sim-cellular",
+      "zh": "把道路或空间划成格子，每一步按周围格子的状态同步更新，局部堵塞会怎样扩散？",
+      "en": "How do local neighbor rules on a grid generate an evolving spatial pattern or a moving traffic jam?"
+    },
+    {
+      "id": "sim-events",
+      "zh": "来客有具体到达时刻和服务时长，各窗口空闲后继续服务，如何计算等待和排队峰值？",
+      "en": "Given arrivals, service times and available servers, simulate events to find waiting times and the peak line."
+    },
+    {
+      "id": "sim-finite-capacity",
+      "zh": "等候区最多容纳固定人数，满员时后来者被拒，长期拒绝比例和实际通过率是多少？",
+      "en": "Arrivals are turned away when a limited waiting room fills. What are the long-run blocking probability and effective throughput?"
+    },
+    {
+      "id": "sim-finite-source",
+      "zh": "车间只有有限台设备，维修中的不会再次报修，同时坏了几台会影响后续到达率。平均停机多少台？",
+      "en": "With a finite number of machines, how many are typically waiting for repair if only running machines can fail?"
+    },
+    {
+      "id": "sim-gibbs",
+      "zh": "联合后验难直接抽样，但每一个参数的完整条件分布都已知，如何轮流抽样？",
+      "en": "How can we draw from a joint posterior by alternately sampling each variable from its full conditional distribution?"
+    },
+    {
+      "id": "sim-importance",
+      "zh": "极端短缺很罕见，怎样增加极端情景的抽样比例并用似然比消除偏差？",
+      "en": "Estimate a rare failure probability efficiently by oversampling adverse outcomes and correcting with likelihood ratios."
+    },
+    {
+      "id": "sim-markov",
+      "zh": "在有限位置间按给定概率转移，边界处停留，怎样计算几期后的位置分布、至少一次损失和损失期望？",
+      "en": "A limited stock moves between locations with known transition probabilities. Find the distribution after several steps and the chance of at least one lost request."
+    },
+    {
+      "id": "sim-mcmc",
+      "zh": "后验分布只知道相对密度，如何构造平稳分布正确的采样链并检查混合程度？",
+      "en": "Sample a posterior known up to a normalizing constant using a chain and diagnose mixing across runs."
+    },
+    {
+      "id": "sim-mdp",
+      "zh": "每一步看到状态后选择动作，后续状态随机变化。如何计算每种状态的长期最优策略和价值？",
+      "en": "With random transitions after each action, what state-dependent policy maximizes cumulative reward?"
+    },
+    {
+      "id": "sim-mh",
+      "zh": "可以提出一个新参数样本，但提议并不对称，怎样用接受概率保证目标分布？",
+      "en": "How can an asymmetric proposal be corrected by an acceptance ratio to sample a target density?"
+    },
+    {
+      "id": "sim-mm1",
+      "zh": "单个服务台，顾客以固定平均速率随机到达，服务时间独立且无记忆。求稳态等待时间和平均队长。",
+      "en": "With Poisson arrivals and one exponential server, is the queue stable and how long will a customer wait on average?"
+    },
+    {
+      "id": "sim-monte-carlo",
+      "zh": "多个输入有已知联合分布，系统公式很复杂，如何用随机重复模拟估计输出分布、超限概率和抽样误差？",
+      "en": "Given uncertain inputs with a joint distribution, estimate output percentiles and a failure probability by repeated random draws."
+    },
+    {
+      "id": "stat-anova",
+      "zh": "不同处理组的均值是否有差异？两个实验因素是否存在交互作用？",
+      "en": "Compare mean outcomes across treatment groups and assess whether two experimental factors interact."
+    },
+    {
+      "id": "stat-bootstrap",
+      "zh": "只有当前抽到的样本，怎样整组有放回重抽，估计统计量的标准误和不确定性？",
+      "en": "Quantify uncertainty in a statistic by resampling independent units with replacement and rebuilding the estimate."
+    },
+    {
+      "id": "stat-bradley-terry",
+      "zh": "选手交手次数不均，如何仅由两两胜负估计相对实力和下次交手的胜率？",
+      "en": "Infer relative strengths from unequal numbers of pairwise wins and losses and estimate the chance that one player beats another."
+    },
+    {
+      "id": "stat-correlation",
+      "zh": "同一组对象的两项指标是否线性相关或单调相关，异常值会改变方向吗？",
+      "en": "Are two measured variables linearly or monotonically associated, and how sensitive is the relation to outliers?"
+    },
+    {
+      "id": "stat-discrete-time-survival",
+      "zh": "未发生过目标事件的人每期重新进入在险集，怎样估计首次发生的条件概率和累计概率？",
+      "en": "For subjects still at risk each period, estimate the chance of a first event and the probability it occurs by a deadline."
+    },
+    {
+      "id": "stat-distribution-families",
+      "zh": "观测到的持续时长或损失金额应采用哪类概率分布，如何估计参数并检验尾部？",
+      "en": "Which distribution fits the observed durations or loss amounts, and how reliable are its tail probabilities?"
+    },
+    {
+      "id": "stat-elasticnet",
+      "zh": "预测变量很多且一组组高度相关，如何同时做变量筛选和系数收缩？",
+      "en": "Select predictors and stabilize groups of correlated coefficients by combining absolute and squared penalties."
+    },
+    {
+      "id": "stat-em",
+      "zh": "模型中有未观测类别，怎样交替估计各类别的后验权重和参数，提升数据似然？",
+      "en": "When class membership is latent, alternate expected assignments and likelihood maximization to estimate parameters."
+    },
+    {
+      "id": "stat-glm",
+      "zh": "响应只能取正值且方差随均值改变，如何选均值与解释变量之间的连接函数？",
+      "en": "How should a regression link and variance structure reflect the support of the response and its changing dispersion?"
+    },
+    {
+      "id": "stat-hypothesis-tests",
+      "zh": "处理顺序随机分配，每对记录可以交换标签。观察到的平均差在无效应假设下有多罕见？",
+      "en": "Within matched pairs the labels were randomized. What fraction of allowed permutations gives a difference at least as extreme as observed?"
+    },
+    {
+      "id": "stat-intervals",
+      "zh": "如何区分估计总体均值的置信区间和下一次观测的预测区间，并报告各自宽度？",
+      "en": "How wide is an interval for the population mean compared with a prediction interval for an individual observation?"
+    },
+    {
+      "id": "stat-ks-test",
+      "zh": "两组连续样本的累计分布是否一致？求两条经验分布函数之间的最大距离。",
+      "en": "Compare two continuous samples using the largest gap between their empirical cumulative distribution functions."
+    },
+    {
+      "id": "stat-lasso",
+      "zh": "特征很多但希望只保留少量非零系数，怎样选择绝对值惩罚强度？",
+      "en": "Which predictors survive a penalty on the absolute values of coefficients, selected on held-out data?"
+    },
+    {
+      "id": "stat-lda",
+      "zh": "各类别的连续特征近似正态且协方差相同，怎样用线性投影区分类别？",
+      "en": "Separate groups with a linear discriminant when their features are roughly Gaussian with a shared covariance."
+    },
+    {
+      "id": "stat-logit",
+      "zh": "每个对象只有成功或失败两种结局，怎样根据发布时已知特征估计成功概率？",
+      "en": "Estimate the probability of a binary outcome for a new case from predictors known before the outcome."
+    },
+    {
+      "id": "stat-mixed-effects",
+      "zh": "同一学校、病区或机器有多次测量，如何同时估计总体趋势和组间随机差异？",
+      "en": "Account for repeated measurements within groups using a shared trend and group-specific random effects."
+    },
+    {
+      "id": "stat-negative-binomial",
+      "zh": "各站事件计数的方差远大于均值，怎样按不同暴露量估计过度离散的次数？",
+      "en": "How can we model event counts per unit of exposure when their variance far exceeds their mean?"
+    },
+    {
+      "id": "stat-ols",
+      "zh": "连续响应能否用几个特征的线性组合解释？估计每个特征的系数、残差和预测误差。",
+      "en": "Estimate an intercept and slopes in a linear model for a continuous outcome, then examine residuals and prediction error."
+    },
+    {
+      "id": "stat-panel-fixed-effects",
+      "zh": "同一地区连续观察多年，如何控制地区固定差异和共同年份变化，比较分批实施前后的变化？",
+      "en": "Compare changes within the same sites over time, accounting for permanent site differences and common year effects."
+    },
+    {
+      "id": "stat-pls",
+      "zh": "很多共线的输入要预测多项输出，怎样提取与响应共同变化最强的低维成分？",
+      "en": "Extract supervised latent components that covary with the responses when many input variables are collinear."
+    },
+    {
+      "id": "stat-poisson",
+      "zh": "各地人口和观测时长不同，怎样用暴露量作分母比较事故次数或单位时间发生率？",
+      "en": "Model incident counts or rates per person-hour when exposure differs across areas."
+    },
+    {
+      "id": "stat-ridge",
+      "zh": "多个解释变量接近共线，怎样通过平方惩罚收缩系数、稳定连续值预测？",
+      "en": "Stabilize a linear prediction with many correlated predictors by shrinking squared coefficients."
+    },
+    {
+      "id": "stat-spatial-lag",
+      "zh": "相邻地区的数值可能互相影响，怎样根据已知邻接矩阵区分本地改变和邻近溢出？",
+      "en": "Given spatial weights, quantify local dependence and spillovers of outcomes between neighboring regions."
+    },
+    {
+      "id": "stat-vif",
+      "zh": "某个解释变量是否已几乎被其他变量线性解释？它的系数方差因此放大了几倍？",
+      "en": "How much does collinearity with the other regressors inflate each estimated coefficient's variance?"
+    },
+    {
+      "id": "stat-wls",
+      "zh": "不同仪器精度不同，已知每条读数的误差方差，怎样给更精确的观测更大权重拟合直线？",
+      "en": "Fit a linear relation when each measurement has a known error variance and reliable observations deserve more weight."
+    },
+    {
+      "id": "ts-adf-ljungbox",
+      "zh": "时间序列是否存在单位根？拟合后残差还有没有成组的自相关？",
+      "en": "Check for a unit root in the series and remaining serial correlation in fitted residuals."
+    },
+    {
+      "id": "ts-arima",
+      "zh": "历史序列有随时间变化的趋势，差分后相对稳定，如何用过去变化和预测误差推算未来值？",
+      "en": "After differencing a nonseasonal trend, how can past changes and forecast errors predict the next few observations?"
+    },
+    {
+      "id": "ts-arma",
+      "zh": "平稳观测中本期同时受前几期值和前几次随机冲击影响，怎样建模并预报？",
+      "en": "A stationary sequence depends on earlier values and past shocks. Fit its short-term dynamics and forecast future steps."
+    },
+    {
+      "id": "ts-cointegration",
+      "zh": "两个各自不平稳的长期序列之间是否存在稳定的线性组合？",
+      "en": "Two individual series wander over time. Is there a stationary long-run linear relation between them?"
+    },
+    {
+      "id": "ts-ets",
+      "zh": "观测含缓慢趋势与固定季节变化，能否每期给近期观测更大权重，递推更新水平和趋势？",
+      "en": "Update the level, trend and seasonality after each new reading using exponentially declining weights."
+    },
+    {
+      "id": "ts-garch",
+      "zh": "大波动经常连续出现，怎样根据过去冲击和历史波动预报下一期方差？",
+      "en": "Large fluctuations arrive in clusters. Predict conditional variance from earlier shocks and past volatility."
+    },
+    {
+      "id": "ts-gm11",
+      "zh": "只有很短的非负历史，能否把数据逐项累加后拟合一阶趋势，再还原到原序列？",
+      "en": "For a short nonnegative series, fit a first-order accumulated trend and restore the forecast to the original scale."
+    },
+    {
+      "id": "ts-gm1n",
+      "zh": "短序列的变化由若干外部序列驱动，未来驱动给出不同路径时如何做条件外推？",
+      "en": "Use accumulated histories of several drivers to project a short response series conditional on supplied future inputs."
+    },
+    {
+      "id": "ts-gm21",
+      "zh": "一次累加后的序列有曲率，用二阶白化方程重建时，如何核对初始条件和还原误差？",
+      "en": "Can a second-order equation capture curvature in an accumulated series? Compare boundary choices and restored errors."
+    },
+    {
+      "id": "ts-mgm-ago-white",
+      "zh": "四项短记录会相互影响，怎样在指定稀疏关系下联合拟合累加后的线性动力系统？",
+      "en": "How can four coupled short series be jointly reconstructed under a prescribed sparse system on accumulated values?"
+    },
+    {
+      "id": "ts-moving-average",
+      "zh": "只用发布时点之前最近若干个数求滚动平均，能否平滑噪声并改善短期预测？",
+      "en": "Can a trailing average of recent available observations smooth noise and improve the next forecast without using future values?"
+    },
+    {
+      "id": "ts-naive",
+      "zh": "从最近可见读数出发，直接把上一次实测作为下一期预测，误差有多大？",
+      "en": "Repeat the most recently available figure as a planning number for the next period. How large were its past misses?"
+    },
+    {
+      "id": "ts-sarima",
+      "zh": "月度需求有年度周期和季节自相关，如何对本期与上年同期的差建模并做多步预测？",
+      "en": "Monthly demand repeats annually with correlated seasonal errors. Forecast it using regular and seasonal differences."
+    },
+    {
+      "id": "ts-seasonal-naive",
+      "zh": "每次直接沿用最近一个完整周期同一位置的读数，能否作为月度或周内预测基准？",
+      "en": "Forecast each future month or weekday by repeating the latest complete cycle at the corresponding phase."
+    },
+    {
+      "id": "ts-var",
+      "zh": "几条时间序列之间有滞后影响，能否用它们各自和彼此的过去值一起预测多项指标？",
+      "en": "Several stationary time series affect one another with lags. Predict them jointly using each series' past values."
+    },
+    {
+      "id": "ts-vecm",
+      "zh": "非平稳变量之间有长期均衡关系，短期偏离长期关系后，各序列如何调整？",
+      "en": "How do nonstationary but cointegrated series adjust to departures from their long-run equilibrium?"
+    },
+    {
+      "id": "disc-time-expanded-flow",
+      "zh": "每期运力和路段旅行时间已知，要考虑在途货物与中转等待。截止日前最多送到多少、费用多少？",
+      "en": "Given transit times and changing capacities, track shipments in transit and inventory at hubs to maximize delivery by a deadline."
+    },
+    {
+      "id": "inverse-share-bounds",
+      "zh": "只知道公开分数和每轮淘汰结果，观众票数没有公布。反推出各人的可行得票占比范围。",
+      "en": "Given public scores and who was eliminated, how wide is each contestant's feasible interval of hidden vote share?"
+    },
+    {
+      "id": "ml-tabpfn4",
+      "zh": "带标签的表格样本不多，是否允许和适合比较预训练表格模型对新行的分类与回归？",
+      "en": "Can a pretrained tabular predictor be evaluated on unseen labeled rows within the data-use rules?"
+    },
+    {
+      "id": "mech-discharge-cutoff",
+      "zh": "按给定电流序列放电，电池还能工作多久？电压和剩余电量哪个会先到下限？",
+      "en": "Under a supplied current profile, when will battery voltage or available charge first reach its cutoff?"
+    },
+    {
+      "id": "mech-weak-sindy",
+      "zh": "只有含噪状态轨迹，如何避免直接求导，从候选函数里辨认少量主导演化项？",
+      "en": "Discover a sparse differential equation from noisy state measurements using integrated test functions instead of pointwise differentiation."
+    },
+    {
+      "id": "opt-calibrated-box",
+      "zh": "若多个成本系数同时落在已校准的误差盒内，哪一项可行计划的最高总成本最低？",
+      "en": "Which feasible plan has the lowest worst cost when all cost coefficients vary together inside a calibrated box?"
+    },
+    {
+      "id": "opt-scenario-cvar",
+      "zh": "有各情景发生概率和损失，均值相近时怎样比较最坏一部分概率质量上的平均损失？",
+      "en": "Given scenario probabilities, compare expected losses in the worst tail, including only the required portion at the cutoff."
+    },
+    {
+      "id": "stat-conformal-box",
+      "zh": "已有多维预测和独立校准误差，怎样让下一对象所有输出同时落在一个预测范围内？",
+      "en": "Use separate calibration residuals to form a joint prediction band covering all outputs for one new unit."
+    },
+    {
+      "id": "ts-chronos3",
+      "zh": "只有一条按时发布的历史序列，不额外训练，能否用预训练时序模型给出未来多步分位数？",
+      "en": "Can a pretrained time-series model forecast several quantiles for the next steps without fitting to this series?"
+    },
+    {
+      "id": "mech-heat-triangle",
+      "zh": "对同面积平面材料施加边缘热量，哪种外形让边缘受热更均匀、温差更小？",
+      "en": "Compare edge heating and temperature uniformity of equal-area shapes under a two-dimensional heat source."
+    },
+    {
+      "id": "mech-normal-impact",
+      "zh": "物体偏心碰撞，已知接触点、质量、惯量和恢复系数，求法向冲量、转速与能量损失。",
+      "en": "Two bodies collide off-center. Compute the normal impulse, rotation and energy loss from contact geometry and restitution."
+    },
+    {
+      "id": "mech-specular-reflection",
+      "zh": "已知界面介电特性、入射角和极化，反射波中保留多少功率？粗糙度如何影响相干部分？",
+      "en": "How do incidence angle, polarization and surface roughness affect coherent reflected power at an interface?"
+    },
+    {
+      "id": "mech-connected-inundation",
+      "zh": "海平面升高后哪些低地真正与海相连会进水，哪些洼地仍被高地隔开？",
+      "en": "After a rise in sea level, which low cells are connected to the sea and which remain isolated depressions?"
+    },
+    {
+      "id": "mech-shear-erosion",
+      "zh": "材料受流动切应力反复作用，何时开始侵蚀，累计退蚀多少，多久首次贯穿？",
+      "en": "How quickly will a surface erode under varying shear stress, and when will the remaining thickness first vanish?"
+    },
+    {
+      "id": "opt-weight-regions",
+      "zh": "两项目标的权重在零到一之间变化，求每个方案成为最优的全部区间和并列点。",
+      "en": "Across all weights for two criteria, where does each feasible option become optimal or tie for the best score?"
+    },
+    {
+      "id": "opt-minimax-regret",
+      "zh": "事情发生前必须挑一个方案，情景概率未知。相对事后最优方案，怎样把最大后悔值压低？",
+      "en": "Choose before the scenario is known. Which plan minimizes the worst gap to the best action in hindsight?"
+    },
+    {
+      "id": "opt-packing-witness",
+      "zh": "给定容器、物件长宽和旋转限制，怎样检查每个物件的摆放坐标、间距和是否重叠？",
+      "en": "Do the supplied packing coordinates fit inside the container with allowed rotations, clearance and no overlaps?"
+    },
+    {
+      "id": "opt-reservation-menu",
+      "zh": "预约者可能不出现，服务容量和事后补救有限。事前应该统一接受多少预约？",
+      "en": "How many bookings should we accept before attendance is known, given no-shows, service limits and recovery costs?"
+    },
+    {
+      "id": "disc-ordered-schedule",
+      "zh": "行程按固定次序出发且途中不会超越，怎样在季末前安排最多行程并给出每天时刻表？",
+      "en": "How many ordered trips can depart and finish before the season ends if they must not pass and must obey spacing?"
+    },
+    {
+      "id": "sim-calendar-replay",
+      "zh": "只有交易日能下单，按报价、持仓结转、买卖限制和手续费，如何逐日复核策略收益？",
+      "en": "Replay a sequence of trading decisions using only published prices, open markets, transaction fees and carried positions."
+    },
+    {
+      "id": "stat-episode-recall",
+      "zh": "同一事件可能在相邻时间窗反复触发提示，怎样只算一次命中，并区分所有事件与可提前提示的事件？",
+      "en": "An event may trigger several overlapping alarms. Count each event once and report recall among all events and warnable events."
+    },
+    {
+      "id": "inverse-rank-support",
+      "zh": "只能看到评委分和被淘汰者，哪些观众严格排名能让指定对象落在末位或末二？",
+      "en": "Which hidden audience rankings could put a given contestant in last place or the bottom two under the published rule?"
+    },
+    {
+      "id": "inverse-vote-replay",
+      "zh": "固定同一份观众票与评委分，若把百分比规则改为排名相加，谁会被淘汰？",
+      "en": "Holding all ballots and scores fixed, would replacing percentage aggregation with rank aggregation change the elimination?"
+    },
+    {
+      "id": "stat-choice-logit",
+      "zh": "每场候选名单不一样且只选一位。能否估计各人的当选概率并让整组概率之和为一？",
+      "en": "Exactly one option is chosen from a changing menu. What is the probability of each option for an unseen complete group?"
+    },
+    {
+      "id": "ctrl-local-menu",
+      "zh": "每个时刻都能独立选一档，当前行动不会改变未来状态。怎样在每条限制内逐次取最优？",
+      "en": "Choose one allowed setting at each reading when today's action does not affect later choices, information or rewards."
+    },
+    {
+      "id": "mech-route-work",
+      "zh": "给定各段坡度、风向与速度轨迹，配置改变会节省多少轮端功率或全程做功？",
+      "en": "On a route with changing grades, speeds and wind directions, how much power and total work does a new configuration save?"
+    },
+    {
+      "id": "mech-steady-bar",
+      "zh": "长杆两端温度固定，中间有分段热源。稳定后最热位置在哪里，热量从两端各流出多少？",
+      "en": "A bar has fixed end temperatures and heating along part of its length. Where is the hottest point at steady state and how much heat leaves each end?"
+    },
+    {
+      "id": "sim-merge-queue",
+      "zh": "多条路线在下游汇合，排队空间有限，入口扩容会缩短全网清空时间还是把拥堵转移？",
+      "en": "Several routes merge downstream with limited waiting space. Does opening another lane clear the network sooner or move the bottleneck?"
+    },
+    {
+      "id": "sim-fluid-wait",
+      "zh": "到达流率随时间改变，服务能力不能储存。队伍何时最长、何时排空、连续超线多久、人均等候多久？",
+      "en": "Arrivals per minute vary while service capacity is lost when idle. When does the waiting line peak, how long does it stay above the limit and when does it clear?"
+    },
+    {
+      "id": "stat-share-account",
+      "zh": "合并比例升高是由于各组比率变化，还是各组样本占总分母的比重变了？",
+      "en": "How much of the overall rate change comes from changes within groups and how much from their changing shares of the denominator?"
+    },
+    {
+      "id": "stat-empirical-summary",
+      "zh": "只根据当前测量值和每行分母，怎样得出中位数、四分位数和指定百分位？",
+      "en": "Compute the median and quartiles of today's measured values, dividing each observation by its own denominator first if required."
+    },
+    {
+      "id": "stat-risk-set",
+      "zh": "一些物件跟踪到期还未失效，还有些中途失联。如何按在险人数计算给定期限仍在使用的比例？",
+      "en": "Some items still function at their last inspection. Estimate survival through the specified time with right censoring."
+    },
+    {
+      "id": "stat-stratified-share",
+      "zh": "各层抽相同数量但规模差异大，如何按各层总体大小估计全部对象中的占比和标准误？",
+      "en": "Different strata have different sizes but equal sample counts. Estimate a population proportion and standard error under random sampling without replacement."
+    },
+    {
+      "id": "stat-competing-incidence",
+      "zh": "有人永久退出后就不可能再成功，另有人只是不再跟踪。如何求指定时限前实际成功的累计概率？",
+      "en": "A competing event permanently rules out success, while other subjects drop out of observation. What is the actual probability of success by the deadline?"
+    },
+    {
+      "id": "stat-standardized-bounds",
+      "zh": "两组构成不同，固定相同权重后排名会反转吗？部分结果缺失时真实比例差可能在哪个范围？",
+      "en": "How do rates compare at a common target mix? Give sharp bounds on the standardized difference when some binary outcomes are missing."
+    },
+    {
+      "id": "stat-capacity-cutoff",
+      "zh": "只能复核有限个对象，如何按误报漏报成本在验证批选门槛，再算新批的查准率、召回率和损失？",
+      "en": "Select a score threshold under a review budget and asymmetric error costs. Lock it before calculating precision, recall and loss in a new batch."
+    },
+    {
+      "id": "disc-delivery-cut",
+      "zh": "总余量足够但各条转运通道有上限和相同损耗，各受方能否真正收到承诺量？缺口最少多少？",
+      "en": "Total spare supply seems sufficient. With link capacities and a common delivery loss, what demand must remain unmet?"
+    },
+    {
+      "id": "ts-path-forecast",
+      "zh": "多个周期数据已经发布，怎样按相同跨度保留整条验证路径，比较趋势组合并限制相对基准的额外误差？",
+      "en": "Compare damped and seasonal forecasts on complete multi-step validation paths and cap how far a candidate may move from the baseline."
+    },
+    {
+      "id": "ts-calendar-paths",
+      "zh": "每小时都有观测，周末与工作日不同。预测未来两天时，该用昨天还是最近几周同星期同一时刻的读数？",
+      "en": "Hourly demand differs on weekdays and weekends. Forecast the next two days using daily, weekly and same-hour historical patterns."
+    },
+    {
+      "id": "ts-paired-lags",
+      "zh": "比较几条只复制指定滞后值的一步预测规则。有些数据迟报或缺失，应在哪些日期计算共同误差？",
+      "en": "Some daily records are missing or released late. Compare lagged one-step forecast rules on the same dates with available inputs and actual outcomes."
+    },
+    {
+      "id": "opt-single-period",
+      "zh": "只在开售前订一次货，缺货和过量剩余的单位损失不同，按历史需求应订多少件？",
+      "en": "How many units should be ordered once before sales begin when unsold items cost less than unmet demand?"
+    },
+    {
+      "id": "opt-recourse-menu",
+      "zh": "需求揭晓前做初始分配，知道需求后才允许调拨。最优期望收益、提前知道需求的价值和最小最大后悔方案各是什么？",
+      "en": "Allocate stock before demand is known and transfer it afterward. Compare expected net profit, the value of perfect information and worst regret."
+    }
+  ]
+}

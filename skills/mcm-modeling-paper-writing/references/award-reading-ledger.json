@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "scope": "MCM A-C. Original observations on selected passages, indexed by physical PDF page starting at 1. The linked results establish award identity only. The two older papers are additional same-problem readings. The notes describe design choices and checks, not judging rules, scores or permission to copy. No paper text is bundled.",
+  "scope": "MCM A-C. Original observations on selected passages, indexed by physical PDF page starting at 1. The linked results establish award identity only. The initial 83 records include two earlier same-problem readings. Fifteen more records cover the three additional historical problems. The notes describe design choices and checks, not judging rules, scores or permission to copy. No paper text is bundled.",
   "coverage_2022_2025": {
     "matched": 94,
     "listed": 95,
@@ -1380,6 +1380,414 @@
       ],
       "observation": "对照金牌和总牌的均值、方差，用残差图检查模型设定。",
       "transfer": "先查条件离散度和零值口径，再判断计数族，不能只凭总体方差定模型。"
+    },
+    {
+      "team": "23413",
+      "year": 2001,
+      "problem": "A",
+      "after_first_solution": true,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2001/results/2001Results.pdf",
+      "source_sha256": "1a9b736c8d0db0fbed7be9ea743b6ae04407d1ebf39aec9890567c4664a3d270",
+      "access": "embedded text",
+      "pdf_pages": 164,
+      "physical_pages": [
+        35,
+        38,
+        39,
+        40,
+        41,
+        42
+      ],
+      "observation": "将地面风、相对风和偏航角拆开，表格允许同坡出现两个切换点。对分段赛道再以总时间判定，另讨论不同车手和风阻资料的影响。",
+      "transfer": "先判断有利区间是否连通。把每段的风向投到局部切向，另算全程代价。简表只在其运动假设和风向范围内使用。",
+      "scope": "Stellenbosch University, UMAP 22(3), pp. 211–223",
+      "published_source": "https://faculty.salisbury.edu/~tvbanks/2001mcmsolutions.pdf#page=35"
+    },
+    {
+      "team": "297",
+      "year": 2001,
+      "problem": "A",
+      "after_first_solution": true,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2001/results/2001Results.pdf",
+      "source_sha256": "1a9b736c8d0db0fbed7be9ea743b6ae04407d1ebf39aec9890567c4664a3d270",
+      "access": "embedded text",
+      "pdf_pages": 164,
+      "physical_pages": [
+        49,
+        50,
+        53,
+        54,
+        55,
+        57,
+        58,
+        59
+      ],
+      "observation": "将转动惯量带进运动方程，以数值推进计算运动。查表丢失的路线细节和不同长度赛事另行讨论，给出实地核对思路。",
+      "transfer": "同一轨迹的能量差与给定功率的到达时间是两个不同问题。保留段间速度连续，报告终点动能和无法区分的差值。",
+      "scope": "United States Military Academy, UMAP 22(3), pp. 225–239",
+      "published_source": "https://faculty.salisbury.edu/~tvbanks/2001mcmsolutions.pdf#page=49"
+    },
+    {
+      "team": "496",
+      "year": 2001,
+      "problem": "A",
+      "after_first_solution": true,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2001/results/2001Results.pdf",
+      "source_sha256": "1a9b736c8d0db0fbed7be9ea743b6ae04407d1ebf39aec9890567c4664a3d270",
+      "access": "embedded text",
+      "pdf_pages": 164,
+      "physical_pages": [
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70
+      ],
+      "observation": "将平均功率比较化为风速判据，按车速和风向列出表格，并把具体计时赛和室内、道路实验中的趋势带回检查。",
+      "transfer": "取实测或有物理出处的对照，注明车手、前轮和测量口径是否改变。缺少同轮对测量时只给临界值和换轮试验。",
+      "scope": "University College Cork, UMAP 22(3), pp. 241–251",
+      "published_source": "https://faculty.salisbury.edu/~tvbanks/2001mcmsolutions.pdf#page=63"
+    },
+    {
+      "team": "656",
+      "year": 2001,
+      "problem": "B",
+      "after_first_solution": true,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2001/results/2001Results.pdf",
+      "source_sha256": "1a9b736c8d0db0fbed7be9ea743b6ae04407d1ebf39aec9890567c4664a3d270",
+      "access": "embedded text",
+      "pdf_pages": 164,
+      "physical_pages": [
+        79,
+        80,
+        81,
+        82,
+        85,
+        87,
+        88
+      ],
+      "observation": "先估单段车头时距和路段能力，再构造多源多汇路网，并用仿真核对能否实现和合流处的放行要求。",
+      "transfer": "把容量上界和能执行的时序方案分开。列最紧资源、到达顺序和末批条件，优先验证合流。",
+      "scope": "Bethel College, UMAP 22(3), pp. 257–269",
+      "published_source": "https://faculty.salisbury.edu/~tvbanks/2001mcmsolutions.pdf#page=79"
+    },
+    {
+      "team": "185",
+      "year": 2001,
+      "problem": "B",
+      "after_first_solution": true,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2001/results/2001Results.pdf",
+      "source_sha256": "1a9b736c8d0db0fbed7be9ea743b6ae04407d1ebf39aec9890567c4664a3d270",
+      "access": "embedded text",
+      "pdf_pages": 164,
+      "physical_pages": [
+        92,
+        94,
+        96,
+        99,
+        102,
+        105,
+        106,
+        107,
+        108,
+        109
+      ],
+      "observation": "先用车距关系解释流量，再用格点模型检查低速和扰动，另行讨论汇流、分流与瓶颈。流量目标和行程目标分开。",
+      "transfer": "用相同人数和时间原点，核对路段末位、网络结束、个体耗时与排队面积。一个指标的改善不能推出其他指标同向。",
+      "scope": "Duke University, UMAP 22(3), pp. 271–290",
+      "published_source": "https://faculty.salisbury.edu/~tvbanks/2001mcmsolutions.pdf#page=92"
+    },
+    {
+      "team": "312",
+      "year": 2001,
+      "problem": "B",
+      "after_first_solution": true,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2001/results/2001Results.pdf",
+      "source_sha256": "1a9b736c8d0db0fbed7be9ea743b6ae04407d1ebf39aec9890567c4664a3d270",
+      "access": "embedded text",
+      "pdf_pages": 164,
+      "physical_pages": [
+        112,
+        114,
+        115,
+        116,
+        117,
+        118,
+        119
+      ],
+      "observation": "用道路和城市组成可变网络，先重建方案，再以搜索算法比较流量和道路配置，并说明外来需求会改变路网表现。",
+      "transfer": "地图决定节点和替代边。先把现有规则作为基准，再改配置。记录搜索过的组合与没有覆盖的方向。",
+      "scope": "The Governor’s School, UMAP 22(3), pp. 291–299",
+      "published_source": "https://faculty.salisbury.edu/~tvbanks/2001mcmsolutions.pdf#page=112"
+    },
+    {
+      "team": "567",
+      "year": 2001,
+      "problem": "B",
+      "after_first_solution": true,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2001/results/2001Results.pdf",
+      "source_sha256": "1a9b736c8d0db0fbed7be9ea743b6ae04407d1ebf39aec9890567c4664a3d270",
+      "access": "embedded text",
+      "pdf_pages": 164,
+      "physical_pages": [
+        122,
+        123,
+        124,
+        125,
+        126,
+        127,
+        128
+      ],
+      "observation": "在车道数之外修正驾驶条件和重型车影响，比较分批方案，并讨论外州来车、替代路和临时接纳的实际限制。",
+      "transfer": "人数、车数、等效负荷和每小时服务量必须分开。给限制能改善时限的阈值和需要先提供的替代能力。",
+      "scope": "Harvey Mudd College, UMAP 22(3), pp. 301–310",
+      "published_source": "https://faculty.salisbury.edu/~tvbanks/2001mcmsolutions.pdf#page=122"
+    },
+    {
+      "team": "652",
+      "year": 2001,
+      "problem": "B",
+      "after_first_solution": true,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2001/results/2001Results.pdf",
+      "source_sha256": "1a9b736c8d0db0fbed7be9ea743b6ae04407d1ebf39aec9890567c4664a3d270",
+      "access": "embedded text",
+      "pdf_pages": 164,
+      "physical_pages": [
+        133,
+        134,
+        135,
+        136,
+        137,
+        138,
+        139,
+        141
+      ],
+      "observation": "明确路口更新顺序、完成标准和参与假设。把一次历史演算与实际事件并置，解释两者差异及后续道路安排。",
+      "transfer": "对齐现实参照的起点、终点和分母。观察和模拟对不上时先查参与率、临时措施及观测定义，不能用强行拟合掩盖冲突。",
+      "scope": "Lawrence Technological University, UMAP 22(3), pp. 311–321",
+      "published_source": "https://faculty.salisbury.edu/~tvbanks/2001mcmsolutions.pdf#page=133"
+    },
+    {
+      "team": "329",
+      "year": 2001,
+      "problem": "B",
+      "after_first_solution": true,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2001/results/2001Results.pdf",
+      "source_sha256": "1a9b736c8d0db0fbed7be9ea743b6ae04407d1ebf39aec9890567c4664a3d270",
+      "access": "embedded text",
+      "pdf_pages": 164,
+      "physical_pages": [
+        145,
+        146,
+        149,
+        150,
+        151,
+        152,
+        153,
+        154,
+        156
+      ],
+      "observation": "由车辆间距与车流组到达顺序推出清空时间，显式换算实际需要走指定公路的出行人数，另讨论外州交会和城市接纳。",
+      "transfer": "将全区参与、某路使用、出城比例和人均车辆负荷设为独立量。逐个改变后先找计算结论真正依赖的环节。",
+      "scope": "Wake Forest University, UMAP 22(3), pp. 323–336",
+      "published_source": "https://faculty.salisbury.edu/~tvbanks/2001mcmsolutions.pdf#page=145"
+    },
+    {
+      "team": "72969",
+      "year": 2018,
+      "problem": "C",
+      "after_first_solution": true,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2018/results/2018_MCM_Problem_C_Results.pdf",
+      "source_sha256": "634c5d2c473492c3391e96a29cf78a9539ff37d5d5fcd751375141a44df532ec",
+      "access": "embedded text",
+      "pdf_pages": 29,
+      "physical_pages": [
+        5,
+        7,
+        10,
+        12,
+        14,
+        16,
+        18,
+        19,
+        20,
+        21,
+        23
+      ],
+      "observation": "把能源画像的维度、状态异同、时间趋势和协作目标逐步连接，考察目标参数变化对约束分配的影响。",
+      "transfer": "高维画像要能追溯到最后采用的少数决策量。逐步解释选取、汇总、外推、目标和受众动作，检验目标是否可兑现。",
+      "scope": "2018 C, control 72969, matched original submission"
+    },
+    {
+      "team": "73767",
+      "year": 2018,
+      "problem": "C",
+      "after_first_solution": true,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2018/results/2018_MCM_Problem_C_Results.pdf",
+      "source_sha256": "091c742979439651db7c0ef87609277939fa4220b0ab78132366ae179a2db0ab",
+      "access": "embedded text",
+      "pdf_pages": 29,
+      "physical_pages": [
+        4,
+        8,
+        11,
+        13,
+        15,
+        18,
+        19,
+        20,
+        21
+      ],
+      "observation": "区别拟合和未来情景。先列输入变量的几条变化路径，再引入 2010–2015 年资料核对综合指标预测。",
+      "transfer": "在额外年份到手前保留首解切点。使用预测期真实协变量的关系检验，须与只看起点信息的预测分开。",
+      "scope": "2018 C, control 73767, matched original submission"
+    },
+    {
+      "team": "78577",
+      "year": 2018,
+      "problem": "C",
+      "after_first_solution": true,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2018/results/2018_MCM_Problem_C_Results.pdf",
+      "source_sha256": "3f20f747c71f454743a56b1165df44b192f4581c83b4e839755115144238c6b8",
+      "access": "embedded text",
+      "pdf_pages": 23,
+      "physical_pages": [
+        3,
+        7,
+        8,
+        13,
+        14,
+        15,
+        16,
+        18,
+        19,
+        20,
+        21
+      ],
+      "observation": "先构造清洁、可再生和排放评价，按多种赋权方法比较，再将综合得分转成发电结构目标和基金分担。",
+      "transfer": "综合分、电量占比、全部部门消费占比不能直接横比。把目标量拆回资金、执行主体和能跟踪的交付指标。",
+      "scope": "2018 C, control 78577, matched original submission"
+    },
+    {
+      "team": "80560",
+      "year": 2018,
+      "problem": "C",
+      "after_first_solution": true,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2018/results/2018_MCM_Problem_C_Results.pdf",
+      "source_sha256": "263bb6044a76dd9d19eca401b12c5dbae3457471799b177f1d936b9c71cc67a2",
+      "access": "embedded text",
+      "pdf_pages": 26,
+      "physical_pages": [
+        6,
+        7,
+        9,
+        10,
+        14,
+        16,
+        17,
+        18,
+        19,
+        20
+      ],
+      "observation": "将价格、污染外部成本和用能组成一套评价，比较供给、需求扰动和不同持续时间，并讨论跨区设施和敏感性。",
+      "transfer": "政策目标必须回到供需变化和实际约束。区分一次冲击、持续措施和自然基线，避免从单一路径断言政策收益。",
+      "scope": "2018 C, control 80560, matched original submission"
+    },
+    {
+      "team": "82150",
+      "year": 2018,
+      "problem": "C",
+      "after_first_solution": true,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2018/results/2018_MCM_Problem_C_Results.pdf",
+      "source_sha256": "ec9578edf30762c397f3eab841658dc61bd08e365b85ca64923d8e50ab5e9627",
+      "access": "embedded text",
+      "pdf_pages": 37,
+      "physical_pages": [
+        3,
+        6,
+        9,
+        12,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22
+      ],
+      "observation": "变量去重后用多指标评价与向量自回归描述状态，把进口和出口角色接到区际分配和三类协作措施。",
+      "transfer": "同一资源不可同时算本地履约与出口。先查可转出余量，再查受方净到达和分区最低条件。",
+      "scope": "2018 C, control 82150, matched original submission"
+    },
+    {
+      "team": "93324",
+      "year": 2018,
+      "problem": "C",
+      "after_first_solution": true,
+      "identity_source": "https://www.contest.comap.com/undergraduate/contests/mcm/contests/2018/results/2018_MCM_Problem_C_Results.pdf",
+      "source_sha256": "9a51f1ab013452169a7dcb8ac18cab1b99e76455afe14b26d5c030c4ffcad41f",
+      "access": "embedded text",
+      "pdf_pages": 23,
+      "physical_pages": [
+        3,
+        4,
+        8,
+        9,
+        10,
+        11,
+        12,
+        16,
+        17,
+        18,
+        19,
+        20
+      ],
+      "observation": "以度日数和产业结构解释基线需求，对照线性、指数与饱和轨迹，并在后续六年资料上比较总用能预测的走向。",
+      "transfer": "在联合冲击下保留候选互换与失效。短期走势能排除部分假设，不能直接支持几十年后的数值承诺。",
+      "scope": "Virginia Tech, UMAP 39(3), pp. 321–342",
+      "published_source": "https://drive.google.com/file/d/1KtTgeejtG2Rf-IM9e8jWEsoE1bgx4I0g/view?usp=sharing",
+      "author_page": "https://amaurais.github.io/publications/"
     }
-  ]
+  ],
+  "coverage_2001AB_2018C": {
+    "matched": 15,
+    "listed": 15,
+    "published_edited_versions": 10,
+    "local_team_pdfs": 5,
+    "note": "Physical PDF pages. Published versions may differ from entries. No associated award probabilities or representations of official scoring.",
+    "commentary": [
+      {
+        "year": 2001,
+        "problem": "A",
+        "author": "Kelly Black",
+        "printed": [
+          253,
+          256
+        ],
+        "physical": [
+          73,
+          76
+        ],
+        "link": "https://faculty.salisbury.edu/~tvbanks/2001mcmsolutions.pdf#page=73"
+      },
+      {
+        "year": 2001,
+        "problem": "B",
+        "author": "Mark Parker",
+        "printed": [
+          337,
+          343
+        ],
+        "physical": [
+          157,
+          163
+        ],
+        "link": "https://faculty.salisbury.edu/~tvbanks/2001mcmsolutions.pdf#page=157"
+      }
+    ]
+  }
 }

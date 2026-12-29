@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Install, verify bytes/reuse, and exercise a fresh bilingual workspace."""
 import json
+import hashlib
 import os
 from pathlib import Path
 import subprocess
@@ -127,6 +128,134 @@ def check_fresh_install():
             str(verifier/'scripts')], cwd=temp, check=True, capture_output=True, text=True)
         if selection.stdout.strip()!='[0.5, 1.0]':
             raise ValueError('Installed review checker failed an unresolved tie')
+        note=Path(temp)/'statement.txt'
+        note.write_text('Hold age fixed at 21 years. Estimate future demand.\n'
+                        '2. Prepare a one-page briefing note.',encoding='utf-8')
+        located=subprocess.run([
+            sys.executable,'-B',str(destination/'mcm-modeling-library/scripts/task_scope.py'),str(note)
+        ],cwd=temp,capture_output=True,text=True,check=True)
+        coverage=json.loads(located.stdout)
+        if (len(coverage['review_ids'])!=3 or 'audience'not in coverage['clauses'][-1]['flags']
+                or not coverage['locator_sha256']):
+            raise ValueError('The installed locator lost conditions or audience')
+        panel=Path(temp)/'clock.csv'
+        panel.write_text('unit,origin,available,target,released,role,actual,baseline,candidate\n'
+                         'A,0,0,1,1,validation,3,2,3\nA,1,1,2,2,validation,3,2,3\n'
+                         'A,2,2,3,3,validation,3,2,3\nA,3,3,4,4,test,1,1,3\n',encoding='utf-8')
+        command=[sys.executable,'-B',str(verifier/'scripts/forecast_stability.py'),str(panel),'--locked-at','3']
+        tested=json.loads(subprocess.run(command,cwd=temp,check=True,capture_output=True,text=True).stdout)
+        choice=tested['by_horizon'][0]
+        if choice['weight']!=1 or choice['test_selected']['origin_gain']!=-2:
+            raise ValueError('The installed forecaster rewrote a held-out loss')
+        # Standard-library examples also work without the caller's PYTHONPATH.
+        exercises=subprocess.run([
+            sys.executable,'-I','-B','-c',
+            "import sys;sys.path[:0]=sys.argv[1:];from route_work import speed_exit;"
+            "from path_forecast import bounded_path;from calendar_paths import weekly_guard;"
+            "from share_account import share_account;from delivery_cut import delivery_cut;"
+            "a=speed_exit(12,25,.2,reference=[12,8,100,.05]);"
+            "b=bounded_path([1,2]*7,2,5);c=weekly_guard(list(range(168))*4);"
+            "d=delivery_cut([8,9],[6,7],[[8,1],[9,0]]);"
+            "e=share_account({'A':[2,4]},{'A':[3,4]},disjoint=True);"
+            "print(a,b['path'][0],c['chosen'],d['shortfall'],e['within'])",
+            *(str(destination/('mcm-modeling-'+k)/'scripts')for k in
+                ('mechanisms','time-series','statistics','discrete'))],
+            cwd=temp,capture_output=True,text=True,check=True)
+        if exercises.stdout.strip()!='8.0 1.0 weekly 6.0 0.25':
+            raise ValueError('Unexpected result after moving the self-contained examples')
+        queue=subprocess.run([
+            sys.executable,'-I','-B','-c',
+            "import sys;sys.path.insert(0,sys.argv[1]);from merge_queue import merge_queue;"
+            "a=merge_queue([[4,4]],[[4,4]],[[1,0],[0,1]],[[1,4]],[0,0]);"
+            "print(int(a['pending'][-1]))",
+            str(destination/'mcm-modeling-simulation/scripts')],
+            cwd=temp,capture_output=True,text=True,check=True)
+        if queue.stdout.strip()!='6':
+            raise ValueError('The installed receiving queue lost its residual')
+        library = destination/'mcm-modeling-library'
+        solo = subprocess.run([
+            sys.executable, '-B', str(library/'scripts/intake.py'), '--file',
+            str(library/'assets/intake-example.json')], cwd=temp, check=True,
+            capture_output=True, text=True)
+        branch, check_only = json.loads(solo.stdout)['tasks']
+        if (branch['forecast_review']!='BRANCHES' or check_only['work_review']!='REUSE'
+                or check_only['comparison_order']):
+            raise ValueError('The installed screen changed a branch or started new work on a frozen result')
+        related = subprocess.run([
+            sys.executable, '-B', str(library/'scripts/intake.py'), '--file',
+            str(library/'assets/intake-example.json'), '--related', '--brief'],
+            cwd=temp, check=True, capture_output=True, text=True)
+        if ('每个分支' not in related.stdout or '按原口径复核' not in related.stdout or
+                '相似问法' not in related.stdout or branch['forecast_mode'] != 'conditional'):
+            raise ValueError('The isolated query failed to distinguish branches, reading and review')
+        independent = subprocess.run([
+            sys.executable,'-B',str(library/'scripts/intake.py'),'--text',
+            'Mass is 4 kg. Initial speed is 8 m/s. A constant 3 N opposes motion. Find when the speed first falls to 2 m/s.',
+            '--compare',str(library/'assets/independent-example.json'),'--breakdown'],
+            cwd=temp,check=True,capture_output=True,text=True)
+        inspected=json.loads(independent.stdout)
+        tested=inspected['tasks'][0]
+        if (not tested['draft_work']['tasks'] or tested['independent_review'][0]['independent']['method']!='mech-ode-ivp'
+                or not tested['independent_review'][0]['card']['mathematics'] or
+                inspected['independent_source_sha256']!=hashlib.sha256((library/'assets/independent-example.json').read_bytes()).hexdigest()):
+            raise ValueError('The installed proposal check lost a source, method, or mathematical relation')
+        boundary = subprocess.run([
+            sys.executable, '-I', '-B', '-c',
+            "import sys;sys.path[:0]=sys.argv[1:];from phase_bridge import phase_bridge;"
+            "from steady_bar import steady_bar;from fluid_wait import fluid_wait;"
+            "from cutoff_rule import select_cutoff;"
+            "a=steady_bar([[1,2,0],[2,2,8],[1,2,0]],0,0);"
+            "b=fluid_wait([[3,0,0,10],[2,6,6,2],[4,0,0,4]],4);"
+            "c=select_cutoff([(5,1),(5,0),(4,0)],[5,4],cap=2,fp_cost=1,fn_cost=3);"
+            "d=phase_bridge([1,10,1,11,1,9,1,12,1,0],horizon=2,period=2,cycles=5,tau=20,floor=0);"
+            "print(a['maximum']['temperature'],b['area'],c['policy']['cutoff'],d['median_peak'],d['quantile_peak'])",
+            *(str(destination/('mcm-modeling-'+k)/'scripts') for k in
+                ('mechanisms','simulation','statistics','time-series'))],
+            cwd=temp, check=True, capture_output=True, text=True)
+        if boundary.stdout.strip()!='6.0 16.0 5.0 10.0 11.0':
+            raise ValueError('Installed heat, queue, capacity, or peak terms failed hand calculations')
+        paired = Path(temp)/'answer-check'
+        paired.mkdir()
+
+        def place(name, body):
+            data = body.encode('utf-8')
+            (paired/name).write_bytes(data)
+            return dict(path=name, sha256=hashlib.sha256(data).hexdigest())
+
+        review_plan = place('plan.json',json.dumps(dict(criteria=[dict(id='T',expectation='total')])))
+        docs = {k:dict(**place(k+'.md',text),language=k) for k,text in
+                [('en','The measured sum is 6.'), ('zh','该组实测合计为 6。')]}
+        evidence = dict(sum=place('total.csv','a,b,total\n1,5,6\n'))
+        anchors = dict(en=dict(document='en',at=1,text='measured sum is 6'),
+                       zh=dict(document='zh',at=1,text='实测合计为 6'))
+        answer = dict(id='T', state='answered', answer='Six', boundary='One sample',
+                      evidence=['sum'],locations=anchors)
+        place('map.json',json.dumps(dict(plan=review_plan,documents=docs,sources=evidence,answers=[answer])))
+        args = [sys.executable,'-B',str(verifier/'scripts/verify_answer_map.py'),
+                '--root',str(paired),'--manifest','map.json']
+        complete = subprocess.run(args,cwd=temp,check=True,capture_output=True,text=True)
+        if json.loads(complete.stdout)['linked']!=1:
+            raise ValueError('A valid answer was not located')
+        place('zh.md','该组实测合计为 7。')
+        drift = subprocess.run(args,cwd=temp,capture_output=True,text=True)
+        if drift.returncode!=2 or json.loads(drift.stderr)['status']!='ERROR':
+            raise ValueError('A changed paper passed a stale bilingual check')
+        estimates = subprocess.run([
+            sys.executable, '-I', '-B', '-c',
+            "import sys;sys.path[:0]=sys.argv[1:];from empirical_summary import empirical_summary;"
+            "from group_estimates import stratified_fraction,competing_incidence;"
+            "from single_period import single_period;from risk_set import risk_set;"
+            "p=stratified_fraction([(100,20,2),(900,20,4)]);"
+            "i=competing_incidence([2,2,5,6],[1,2,0,2],5);"
+            "s=risk_set([2,2,5,6],[True,False,False,False],5);"
+            "q=single_period([1,3,9,10],3,1);"
+            "a=empirical_summary([1,3,9,10]);"
+            "print(round(p['estimate'],3),i['cumulative'],s['survival'],q['chosen'],a['quantiles'][1])",
+            str(destination/'mcm-modeling-statistics/scripts'),
+            str(destination/'mcm-modeling-optimization/scripts')],
+            cwd=temp, check=True, capture_output=True, text=True)
+        if estimates.stdout.strip()!='0.19 [0.25, 0.25] 0.75 9.0 6.0':
+            raise ValueError('The installed denominator or loss examples disagree with hand calculations')
         alerts = subprocess.run([
             sys.executable, '-B', str(verifier/'scripts/event_alerts.py'),
             str(verifier/'assets/alerts-demo.json')], cwd=temp, check=True,
@@ -149,7 +278,12 @@ def check_fresh_install():
             raise ValueError('Empty bilingual workspace did not report controlled missing evidence')
     return {'status': 'PASS', 'scope': 'TEMPORARY_FRESH_INSTALL_AND_READBACK',
             'modules': len(EXPECTED_SKILLS), 'precheck': initial['status'],
-            'identical_reinstall': 'REUSED', 'installed_cli_checks': 9,
+            'identical_reinstall': 'REUSED', 'installed_cli_checks': 20,
+            'independent_method_review':'PASS',
+            'bilingual_lookup':'PASS', 'boundary_examples':'PASS',
+            'answer_anchors':'PASS', 'changed_paper':'REJECTED',
+            'standalone_intake':'PASS','exposure_and_asymmetric_loss':'PASS',
+            'task_locator':'PASS','grouped_forecast':'PASS','applied_methods':'PASS','queue_residual':'PASS',
             'review_capacity': 'PASS',
             'panel_and_stability': 'PASS',
             'output_types': len(declared), 'event_alerts': 'PASS',

@@ -68,11 +68,37 @@ def reflection(n_in,n_out,angle_rad,wavelength,rms_height,polarization):
     return _finite(smooth_power=R,coherent_power=R*math.exp(-g*g),roughness_phase=g)
 
 
-def coast(elevation,sea_seeds,water_level,cell_area,*,valid=None,neighbors=4):
+def pivot_impact(ball_mass, pivot_inertia, offset, closing_speed, restitution, *, duration=None):
+    """Normal impulse on a stationary, ideally pinned body. Inertia about the pin.
+
+    Offset is the signed perpendicular moment arm. The support can transmit an
+    impulse but no impulsive moment about the axis. There is no independent
+    translational degree of freedom and no linear-momentum test for the pair.
+    """
+    m, inertia, r, v, e = _real(ball_mass,pivot_inertia,offset,closing_speed,restitution)
+    if min(m,inertia,v)<=0 or not 0<=e<=1:
+        raise ValueError('Positive mass, axis inertia and speed. Restitution must lie in [0,1].')
+    if duration is not None:
+        duration, = _real(duration)
+        if duration<=0:raise ValueError('Positive contact time required')
+    denom=1/m+r*r/inertia
+    if not math.isfinite(denom) or denom<=0:
+        raise ValueError('Rescale the pivot inertia and lever arm')
+    j=(1+e)*v/denom
+    omega=j*r/inertia
+    energy=.5*inertia*omega*omega
+    return _finite(impulse=j,ball_after=v-j/m,angular_after=omega,
+                   contact_speed=omega*r,transferred_energy=energy,
+                   dissipation=.5*(1-e*e)*v*v/denom,
+                   mean_power=energy/duration if duration is not None else None)
+
+
+def coast(elevation,sea_seeds,water_level,cell_area,*,valid=None,neighbors=4,include_equal=False):
     """Static connected inundation by prescribed water level, excluding seed cells.
 
     For a land-only area mask, mark all pre-existing sea cells as seeds.
-    Depth is positive only where wet and reachable. Missing cells are NaN.
+    With include_equal=True a zero-depth sill can connect the far side.
+    Missing cells are NaN. Area counts eligible connected non-seed cells.
     """
     level,area=_real(water_level,cell_area)
     z=np.asarray(elevation);s=np.asarray(sea_seeds)
@@ -83,9 +109,11 @@ def coast(elevation,sea_seeds,water_level,cell_area,*,valid=None,neighbors=4):
             or not np.isfinite(z[m]).all() or np.any(s&~m)):
         raise ValueError('need finite valid elevations, aligned logical masks and ocean seeds')
     z=z.astype(float)
-    wet=m&(z<level)
+    if type(include_equal) is not bool:
+        raise ValueError('Specify the boundary convention as a Boolean')
+    wet=m&((z<=level) if include_equal else (z<level))
     if np.any(s&~wet):
-        raise ValueError('sea seeds must be strictly below the given level')
+        raise ValueError('Sea seeds must satisfy the declared water level rule')
     connected=s.copy()
     todo=deque(map(tuple,np.argwhere(s)))
     offsets=[(1,0),(-1,0),(0,1),(0,-1)]

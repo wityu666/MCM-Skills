@@ -1,0 +1,30 @@
+[
+  {
+    "id": "demand",
+    "text": "Forecast weekday occupancy under the two proposed opening schedules. The council has not chosen a schedule.",
+    "forecast_evidence": {
+      "kind": "forecast",
+      "target": "Maximum weekday occupancy under each schedule",
+      "issue": "Before adoption of the timetable",
+      "support": "branches",
+      "basis": "Both opening rules have been piloted with comparable attendance and recorded departure times.",
+      "branches": [
+        {
+          "name": "Late start",
+          "basis": "Comparable pilots with that opening time and the same attendance band"
+        },
+        {
+          "name": "Early start",
+          "basis": "Matched earlier-hour pilots with full exit observations"
+        }
+      ]
+    }
+  },
+  {
+    "id": "review",
+    "text": "只要核对已有表中的总载客量，不拟合需求。",
+    "forecast_evidence": {
+      "kind": "observation"
+    }
+  }
+]

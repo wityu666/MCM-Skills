@@ -103,9 +103,189 @@
     "focal_exit": "已知单一关注对象，只检验其落在末位或末二的可能性",
     "joint_shares": "每次有一整组归一票向量，名单固定并复用同一向量，明确并列和救援假设",
     "stage_separable": "逐期可分。各步行动不改变后续信息、可行集合或回报，目标逐步可加且无跨期约束",
-    "action_grid": "可选动作有限，已逐项给出收益和本期可行性，并列与无解动作的含义明确"
+    "action_grid": "可选动作有限，已逐项给出收益和本期可行性，并列与无解动作的含义明确",
+    "difference_defined": "可在同一个物理或决策域计算两方案的差值，单位、方向和不可行点明确",
+    "continuous_bracket": "已在本子区间核准连续性且端点异号或端点是根",
+    "forecast_clock": "已还原每个预测起点的输入可知时间，特征、标签与选参记录未穿越起点",
+    "additive_series": "不同序列来自互斥完备的同一口径分解，若要约束合计，先核一致的单位和统计范围",
+    "trace_known": "已明确同一地速轨迹或可计算的分段入速、出速和长度",
+    "traction_law": "有条件明确的沿路阻力与惯量模型，来流角度、速度和工况在域内",
+    "movement_shares": "入口到接收点的分配关系与旁路口径已给定或有场景依据",
+    "slot_capacity": "同一时格内到达、服务、接收缓冲及其单位明确",
+    "denominator_pair": "两期分子与分母可核，分组互斥完整，份额定义相同",
+    "one_hop": "单期、直达、各边上限不重复占用同一额度",
+    "shared_loss": "共同交付损耗率已知或作为明确参数，无边间差异",
+    "regular_clock": "历史规则等距，已发布片段连续，空档固定且可核",
+    "weekly_clock": "按小时对齐日历，星期相位和缺失标记可核，预测时刻之前已可见",
+    "exact_times": "事件时刻有观测，非区间删失或仅知道巡检间隔",
+    "independent_censor": "右删失与未来首次事件独立或已有可接受的条件依据",
+    "complete_demand": "观察到可识别的完整需求或可界定场景，售罄没有暗中截断需求",
+    "single_period": "本期独立决策，过量和不足均为给定线性成本",
+    "interpolation_domain": "坐标、支撑域、距离刻度及内插与外推的边界可核",
+    "one_resource": "只有一个可加容量，收益可加，无互斥、平衡或几何限制",
+    "finite_jobs": "有可核验的操作时长、资源可用性和作业先后关系",
+    "divisible_or_integral": "单一可分流量或可用整数容量与积分性论证",
+    "initial_law": "初始状态、演化规律和事件边界齐全或有明确符号模型",
+    "group_sampling": "分层总体规模和实际入样概率可核，各层内独立简单随机不放回",
+    "absorbing_events": "首个终止原因可区分，竞争事件使原目标此后不再可能",
+    "assembly_clock": "可按时间重建服务、在途、返回、检修与再次可用状态",
+    "complete_units": "留出时保持同一对象与共同冲击整组，不把组内记录当独立重复",
+    "incidence_margins": "成员和事件两侧关系及活动度可核，重排约束与真实准入一致",
+    "phase_equation": "驱动频率、相位耦合函数和连续或离散更新规律可核",
+    "shape_bounds": "逐点尺寸上下限和材料总量明确，局部目标与积分测度可核",
+    "independent_sources": "端元观测方程、总量平衡和来源约束可检验",
+    "support_match": "历史与目标的对象、暴露、口径和输入范围可比",
+    "observed_margins": "两组按相同互斥层记录，结果为二元，观察到和未观察到的数量已核",
+    "fixed_mix": "目标总体的构成可用，各层有支持，丢失结果无跨对象联动约束",
+    "recourse_menu": "按事前行动、可观察情景和可行补救列出净收益，情景之间没有共享补救约束",
+    "lag_clock": "相同时间步长、各值发布时间、缺测位置和指定滞后明晰，无未经对齐的修订",
+    "force_balance": "外载、支撑方式、平衡条件和几何假设可核，载荷的单位基准明确",
+    "pulse_law": "连续演化律、跳变规则、先后次序与可行域已明确",
+    "travel_domains": "连续界面及可选区间、区内速度、路径与固定损耗都可定义",
+    "comparison_design": "有同口径的配对验证单元、分母、决策时点与目标人群",
+    "bar_segments": "分段长度、导热系数与面积、线热源和给定两端温度已核。满足稳态、侧面无散失与界面连续",
+    "fluid_input": "到达与服务是可分流率，初始队长、服务容量和排队空间条件已核",
+    "complete_binary": "逐对象独立二元结局已核定，分数在复核行动之前可得，验证批和验收批隔离",
+    "transition_rule": "已给或可从可用资料确认状态集合、转移规律、边界及初始概率",
+    "final_choice": "可行选项、优先顺序及并列标准均已明确",
+    "binary_bounds": "总人数、已知阳性数和待核数明确，每个未核标签允许分别取 0 或 1",
+    "fixed_support": "历史分组与目标场景可比，已掌握各分支内的取值及权重，但总体混合权重需另核",
+    "uniform_steps": "历史观测间隔与部署目标一致，严格使用每个起点以前可得的观测",
+    "vertex_network": "节点和无向连接的成本、可用边与连通要求已定，不含隐藏中继点或冗余度要求",
+    "measured_delay": "有输入、响应、采样频率及可辨识的输入激励，已评估延迟和异常观测",
+    "payoff_law": "各参与者可选动作、观察顺序和给定对手时的收益函数或有限支付表清楚",
+    "repeated_pairs": "配对胜负标签、重复对局单位及识别参照可核，比较图有足够连接",
+    "common_covariance": "降维只使用开发集，变量单位及协方差的尺度选择有依据",
+    "spatial_kernel": "位置单位、距离、支撑域和两点相关或插值假设明确",
+    "label_segments": "有序状态、观察序列与合理的发射及转移定义已检查",
+    "replicated_units": "原始独立单位与抽样或随机化机制以及重复观测关系明确",
+    "named_sources": "相互独立的源、混合结构、观测数量及可辨识范围明确",
+    "observed_images": "几何标定、像素尺寸、视角或灰度分布与目标对应，测量边界可追",
+    "transaction_units": "交易篮、机会总数、重复项和规则的验证样本已界定",
+    "uncertainty_weights": "每次读数有可验证的测量方差或独立精度权重",
+    "series_relation": "等间隔多变量的共同历史与时序演化、平稳或协整前提已核",
+    "feature_matrix": "数值特征单位、尺度、缺测、共线性和训练边界已核对",
+    "observed_network": "节点标识和边权定义一致，重复连接、方向和观察范围已经核对",
+    "coordinate_plane": "使用同一平面坐标系和长度单位，已核重复点、共线和研究区域的边界",
+    "quadratic_form": "目标可表成对称二次型加线性项，等式和不等式为仿射，已核变量域",
+    "rule_quota": "给定表决权重、通过门槛、并列规则及需计数的投票者集合",
+    "rating_history": "用户、物品、交互时点、缺失意义及冷启动边界明确，训练只含推荐前的记录",
+    "feedback_plant": "有可控输入和可观测输出，已核反馈时刻、目标、控制上限和稳定性",
+    "linear_feedback": "被控对象线性且按步采样，二次代价明确，可稳定性和可检测性有依据",
+    "observation_grid": "同一变量的原始刻度、采样位置和单位可核，缺点没有被当作等距观测",
+    "inverse_linear": "线性观测方程、噪声尺度和正则化依据明确，目标是连续未知量",
+    "source_pool": "有固定来源总数、可产生新请求的来源数及相应等待与修复机制",
+    "walk_law": "独立高斯增量与按时长线性增长的方差适用，起点和边界条件已给定",
+    "carrying_law": "单一状态连续增长，已确认承载量、初值和增长律，未含周期性投放或移除",
+    "stationary_changes": "已核差分阶数、变化量平稳假设、间隔和冲击记忆，测试区未参与识别",
+    "sequence_policy": "状态充分，动作、转移、即时收益与终止或折现规律明确，行动时只能利用已经揭晓的信息",
+    "bipartite_pairs": "两个集合内各成员最多用一次，许可边和边代价完备",
+    "relation_scale": "关系强度在同一尺度上，沿链取最小值、链间取最大值的含义已确认",
+    "spline_boundary": "横坐标严格递增，内点匹配两阶导数且端点条件可核",
+    "group_structure": "有分组标识与足够的组内变化，组效应和观测误差的假设可检验",
+    "signed_reach": "有向边、可重复路径、出发点与负边定义明确，给出可达负环处理",
+    "pivot_impact": "靶体初始静止且绕固定轴转动，轴上支承不施加冲击力矩，已知轴惯量和垂直力臂",
+    "mode_operator": "已给相容质量、刚度或经质量归一的振动算子，阻尼和约束已核",
+    "neighbor_metric": "只按允许的特征定义距离，尺度、近邻数、边界同距和权重有依据",
+    "calibration_groups": "区间和端点预先定义，每个分箱的真实样本数与成功数已核实"
   },
   "routes": [
+    {
+      "id": "parameter-crossing",
+      "pattern_ids": [
+        "P11"
+      ],
+      "signals": [
+        "break-even values",
+        "break-even points",
+        "break-even price",
+        "break-even point",
+        "break even",
+        "breakeven point",
+        "the same cost",
+        "equal costs",
+        "crossover values",
+        "switching threshold",
+        "switching thresholds",
+        "switching point",
+        "where the difference changes sign",
+        "profitable range",
+        "indifference point",
+        "cost parity",
+        "成本相同",
+        "盈亏平衡",
+        "收支平衡",
+        "等成本点",
+        "临界价格",
+        "盈亏临界点",
+        "临界费率",
+        "等效点",
+        "成本交点",
+        "成本相等",
+        "切换阈值",
+        "切换点",
+        "有利区间",
+        "差值变号",
+        "占优区间",
+        "求交点",
+        "无差异点"
+      ],
+      "context_any": [
+        "price",
+        "prices",
+        "options",
+        "parameter",
+        "alternatives",
+        "find",
+        "determine",
+        "costs",
+        "cost",
+        "profit",
+        "break-even",
+        "switch",
+        "fees",
+        "threshold",
+        "curve",
+        "regime",
+        "strategies",
+        "compare",
+        "方案",
+        "临界",
+        "阈值",
+        "成本",
+        "价格",
+        "盈利",
+        "利润",
+        "参数",
+        "等值",
+        "交点",
+        "费率",
+        "两种",
+        "收益",
+        "两条",
+        "策略",
+        "函数",
+        "差值"
+      ],
+      "baseline": "列两方案同条件下的原始指标和差值函数，标量参数先画出定义域、端点与可行片段。",
+      "methods": [
+        {
+          "card": "num-bisection",
+          "requires": []
+        },
+        {
+          "card": "num-symbolic",
+          "requires": []
+        },
+        {
+          "card": "opt-independent-check",
+          "requires": [],
+          "role": "diagnostic"
+        }
+      ],
+      "check": "优先做单调性或分段解析证明，补查相切和多根。每个连续异号子区间再求根，分别报告严格有利区间和等效集合。",
+      "fallback": "只有离散档位时交逐档比较及可能切换区间。跳变、无根、整段相等与资料不足分别报告。"
+    },
     {
       "id": "conditional-choice",
       "pattern_ids": [
@@ -584,7 +764,7 @@
           ]
         }
       ],
-      "check": "把击前运动、接触时长与振动分开。没有历时只报动能、冲量或速度。",
+      "check": "先区分自由靶体与固定轴。绕轴时用轴惯量，支承冲量不能漏。没有历时只报能量、冲量或速度。",
       "fallback": "静止自由靶体的法向基准不能替代挥动、弹性振动和真实接触。改变参考系需重新算能量。"
     },
     {
@@ -700,7 +880,7 @@
         "高程",
         "水位"
       ],
-      "baseline": "先算所有低于水面的格子，再检查哪些和既有水域连通。",
+      "baseline": "按题定严格或含等号水位判据筛格，以全部符合格作上界，再检查与既有水域连通。",
       "methods": [
         {
           "card": "mech-connected-inundation",
@@ -1072,7 +1252,7 @@
           ]
         }
       ],
-      "check": "以一条触发最多覆盖一个首事件的规则独立配对，核冷却期和预算。业务决策另算静默与误报代价。",
+      "check": "核对全部事件、何时能发报及独立事件命中。完整真实事件作总召回分母，可预警子集另列。误报不进真实事件分母。",
       "fallback": "完整随访缺失时，按删失和可用机会给部分结果。不得把条件召回率当成全事件召回率。"
     },
     {
@@ -1205,7 +1385,7 @@
           ]
         }
       ],
-      "check": "排序与重新训练分类器分开。未知状态单列。在相同资源下比较已确认命中数、可能范围与均匀抽查，核实并列打破及重复对象。成本不同或存在联动时再选整数模型。",
+      "check": "先算每项边际收益。容量是上界，负收益或信息不足时另给停检条件。比较误送、遗漏、入选和异常分母，未知标签给可达界。",
       "fallback": "没有预算时给出按名额变化的累计命中曲线。缺乏可比分数或真值时只给候选核查步骤，不能把未核实的记录当作阴性。"
     },
     {
@@ -1927,7 +2107,16 @@
         "相对基准",
         "比较证据",
         "策略优势",
-        "策略对照"
+        "策略对照",
+        "labels swap",
+        "swapping labels",
+        "sign flips",
+        "relabelings",
+        "relabellings",
+        "paired runs",
+        "组内交换",
+        "符号翻转",
+        "配对差"
       ],
       "context_any": [
         "evidence",
@@ -1947,7 +2136,16 @@
         "测试",
         "表现",
         "证明",
-        "证据"
+        "证据",
+        "average",
+        "difference",
+        "effect",
+        "pairs",
+        "paired",
+        "配对",
+        "平均",
+        "差异",
+        "节省"
       ],
       "baseline": "固定评估范围、信息集、资源约束与成本，在同一批输入上对比可实施基准。先保存逐场或逐期差值，再汇总。",
       "methods": [
@@ -4117,7 +4315,13 @@
         "net input",
         "水量守恒",
         "物料衡算",
-        "流入与流出"
+        "流入与流出",
+        "换热",
+        "热容",
+        "conductance",
+        "temperature difference",
+        "heat flow",
+        "温差成正比"
       ],
       "baseline": "先列控制体存量与进出通量，求完全混合或常通量特例。分区后内部换热必须成对抵消。",
       "methods": [
@@ -5351,7 +5555,7 @@
           "requires": []
         }
       ],
-      "check": "在相同物理时刻将网格加密，核边界、能量和误差收敛。",
+      "check": "核对热源、传热方向、热容量、两端条件及初态。恒温和绝热混合边界需重建离散算子。不可直接套无源零端点例程。",
       "fallback": "边界或几何不明时只考虑有依据的集总模型。"
     },
     {
@@ -5847,7 +6051,15 @@
         "ahead prediction",
         "future estimates",
         "outlook for",
-        "预测下一届"
+        "预测下一届",
+        "forecast path",
+        "monthly volume",
+        "predict the demand",
+        "project demand",
+        "预测总量",
+        "逐年外推",
+        "长期外推",
+        "后续用量"
       ],
       "baseline": "最后已知值，与有依据的同周期值同起点比较",
       "methods": [
@@ -5865,6 +6077,13 @@
             "complete_season"
           ],
           "role": "baseline"
+        },
+        {
+          "card": "ts-path-forecast",
+          "requires": [
+            "ordered_history",
+            "regular_clock"
+          ]
         },
         {
           "card": "ts-arima",
@@ -6141,8 +6360,9 @@
         {
           "card": "inverse-tikhonov",
           "requires": [
-            "linearizable"
-          ]
+            "inverse_linear"
+          ],
+          "role": "baseline"
         }
       ],
       "check": "构造产生同一观测的两组参数或检查剖面和尺度补偿。",
@@ -6818,7 +7038,7 @@
           ]
         }
       ],
-      "check": "逐步核查决策先后、转移和末期状态，不能预知未来扰动。",
+      "check": "当期动作能否改变后续可行集合？给出两步手算，记录每个节点能见的信息。不能先看到未来报价再改本期选择。",
       "fallback": "缺概率时先列情景策略及其适用范围。"
     },
     {
@@ -7222,6 +7442,5981 @@
       ],
       "check": "确认故障发生时点、持续期和能否补救。保持事前决策一致，故障后的可用信息决定补救动作。",
       "fallback": "无情景概率则保留逐情景比较。只有场景名称时先补影响量与持续时间，不默认等概率。"
+    },
+    {
+      "id": "route-work",
+      "pattern_ids": [
+        "P01",
+        "P11"
+      ],
+      "signals": [
+        "traction power",
+        "traction work",
+        "driving power",
+        "propulsive power",
+        "power required",
+        "power needed",
+        "road grade",
+        "road grades",
+        "rolling resistance",
+        "drag area",
+        "air drag",
+        "aerodynamic drag",
+        "headwind",
+        "crosswind",
+        "tailwind",
+        "equivalent inertia",
+        "轮阻",
+        "爬坡",
+        "迎风",
+        "横风",
+        "顺风",
+        "滚动阻力",
+        "牵引功",
+        "所需功率",
+        "气动阻力",
+        "风阻面积"
+      ],
+      "context_any": [
+        "road",
+        "grade",
+        "grades",
+        "travel",
+        "vehicle",
+        "bike",
+        "cyclist",
+        "rider",
+        "ground speed",
+        "wind",
+        "wheel",
+        "wheels",
+        "wattage",
+        "climb",
+        "gradient",
+        "wheelset",
+        "speed",
+        "路程",
+        "速度",
+        "坡道",
+        "坡度",
+        "风速",
+        "赛道",
+        "路段",
+        "车辆",
+        "轮组",
+        "地速",
+        "坡段",
+        "车轮",
+        "骑行"
+      ],
+      "baseline": "沿路坐标写速度、相对气流、重力、滚阻和动能变化。固定运动轨迹比较净功，固定功率要重新积分得到用时。",
+      "methods": [
+        {
+          "card": "mech-route-work",
+          "requires": [
+            "trace_known",
+            "traction_law"
+          ]
+        },
+        {
+          "card": "num-quadrature",
+          "requires": []
+        },
+        {
+          "card": "num-symbolic",
+          "requires": []
+        }
+      ],
+      "check": "先用题中短段校准减速量和单位。逐段检验正驱动、视风方向和操控范围，改变航向与输入误差后比较整程结果。",
+      "fallback": "无轮组标定则只给临界参数。缺横风曲线时保留受限情景，出域的用时不作推荐。"
+    },
+    {
+      "id": "receiving-capacity",
+      "pattern_ids": [
+        "P04",
+        "P09"
+      ],
+      "signals": [
+        "downstream storage",
+        "spillback",
+        "turning lanes",
+        "reversing lanes",
+        "lane reversals",
+        "congestion",
+        "evacuation",
+        "evacuees",
+        "merge lanes",
+        "traffic reversal",
+        "contraflow",
+        "intersection queues",
+        "traffic flow",
+        "receiving capacity",
+        "back up traffic",
+        "vehicle types",
+        "出口容量",
+        "限流",
+        "回堵",
+        "逆行",
+        "改向",
+        "撤离",
+        "疏散",
+        "车流",
+        "车辆限制",
+        "安置点",
+        "下游拥堵",
+        "排队外溢"
+      ],
+      "context_any": [
+        "reduce",
+        "reduce the",
+        "lower",
+        "control",
+        "queues",
+        "vehicles",
+        "vehicle",
+        "interstate",
+        "highway",
+        "lanes",
+        "lane",
+        "cars",
+        "road",
+        "roads",
+        "traffic",
+        "restrict",
+        "restrictions",
+        "shelters",
+        "crossing",
+        "intake",
+        "staggered",
+        "flow",
+        "capacity",
+        "routes",
+        "strategies",
+        "network",
+        "timely",
+        "throughput",
+        "queue",
+        "downstream",
+        "access",
+        "driving",
+        "入场",
+        "缓冲",
+        "下游",
+        "上游入口",
+        "排队空间",
+        "路段",
+        "汇流",
+        "负荷",
+        "通过",
+        "接收",
+        "出口",
+        "车道",
+        "车辆",
+        "道路",
+        "分流",
+        "队列",
+        "拥堵",
+        "限时",
+        "车数",
+        "疏通",
+        "上游"
+      ],
+      "baseline": "先以同一时间原点构造不改变服务规则的流量递推。分清人数、车数、等效负荷、时段能力、总容纳量和旁路。",
+      "methods": [
+        {
+          "card": "sim-merge-queue",
+          "requires": [
+            "slot_capacity",
+            "movement_shares",
+            "divisible_flow"
+          ]
+        },
+        {
+          "card": "sim-events",
+          "requires": []
+        },
+        {
+          "card": "disc-time-expanded-flow",
+          "requires": [
+            "transfer_calendar",
+            "divisible_flow"
+          ]
+        }
+      ],
+      "check": "比较共同受阻与分流独立两种入口，逐层验累计守恒、未清空量、各组时限、最后通过和最终到达。枢纽排队不能消失。",
+      "fallback": "无分流比时给接收上下界。单路最紧后缀只证必要条件，多车种、整数或共享阻塞另核。",
+      "unless": [
+        "packet loss",
+        "network packets",
+        "web traffic",
+        "network router",
+        "telecommunications",
+        "网络数据包",
+        "网络流量",
+        "网站流量",
+        "互联网"
+      ]
+    },
+    {
+      "id": "share-accounting",
+      "pattern_ids": [
+        "P06",
+        "P08"
+      ],
+      "signals": [
+        "consumption profile",
+        "usage profile",
+        "energy profile",
+        "energy profiles",
+        "resource profile",
+        "renewable fraction",
+        "share by group",
+        "fraction of total",
+        "weighted share",
+        "composition effect",
+        "rate decomposition",
+        "overall share",
+        "within-group change",
+        "share decomposition",
+        "aggregate share",
+        "use profile",
+        "能源画像",
+        "消费画像",
+        "能耗画像",
+        "供需画像",
+        "能源结构",
+        "构成分解",
+        "组内变化",
+        "占比变化",
+        "分母权重",
+        "总体占比",
+        "分组占比",
+        "各地占比"
+      ],
+      "context_any": [
+        "create",
+        "build",
+        "describe",
+        "detail",
+        "evolution",
+        "evolved",
+        "differences",
+        "change",
+        "compare",
+        "analyze",
+        "regional",
+        "across",
+        "how",
+        "sources",
+        "between",
+        "groups",
+        "by state",
+        "by region",
+        "contribution",
+        "denominator",
+        "demand",
+        "变化",
+        "比较",
+        "分解",
+        "构建",
+        "地区",
+        "总量",
+        "部门",
+        "整体",
+        "分组",
+        "建立",
+        "各省",
+        "历年",
+        "分析",
+        "跨区"
+      ],
+      "baseline": "先做可复算原表。逐项核分子、分母、量纲、缺期与重复覆盖，报告加总份额和简单均值的区别。",
+      "methods": [
+        {
+          "card": "stat-share-account",
+          "requires": [
+            "denominator_pair"
+          ],
+          "role": "baseline"
+        },
+        {
+          "card": "eval-indicator-transforms",
+          "requires": [],
+          "role": "baseline"
+        }
+      ],
+      "check": "两期可比时把总体变化拆成组内与权重迁移，按独立加总复核，构造组内改善而总体下降的例子。单期只做原表和指标方向。",
+      "fallback": "不同资料版本不拼接。没有足够同口径样本时不将降维或回归当作画像的先决条件。"
+    },
+    {
+      "id": "delivery-network",
+      "pattern_ids": [
+        "P04",
+        "P11"
+      ],
+      "signals": [
+        "deliverable surplus",
+        "transfer losses",
+        "transfer limits",
+        "receiving deficit",
+        "cross-region transfers",
+        "interstate transfers",
+        "delivery loss",
+        "supply gap",
+        "unused supply",
+        "reachable supply",
+        "donor capacity",
+        "transmission loss",
+        "输送损耗",
+        "交付损耗",
+        "剩余供给",
+        "跨区调拨",
+        "余量调剂",
+        "互济能力",
+        "输送能力",
+        "供应缺口",
+        "可达供给"
+      ],
+      "context_any": [
+        "transfer",
+        "surplus",
+        "deficit",
+        "links",
+        "capacity",
+        "exchange",
+        "recipient",
+        "donors",
+        "power",
+        "imports",
+        "supply",
+        "shortfall",
+        "routes",
+        "nodes",
+        "输送",
+        "流量",
+        "线路",
+        "通道",
+        "边容量",
+        "缺口",
+        "能否",
+        "交付",
+        "受方",
+        "余量",
+        "调拨",
+        "出发量",
+        "互济",
+        "调剂"
+      ],
+      "baseline": "分清发出量和到达量。先算无限制共同供给池，再对每个接收子集检查通道和可用供给。",
+      "methods": [
+        {
+          "card": "disc-delivery-cut",
+          "requires": [
+            "divisible_flow",
+            "one_hop",
+            "shared_loss"
+          ]
+        },
+        {
+          "card": "disc-flow",
+          "requires": []
+        },
+        {
+          "card": "opt-lp",
+          "requires": [
+            "continuous_only",
+            "linearizable"
+          ]
+        }
+      ],
+      "check": "核最紧割和流量分配。关闭一条关键通道、改变损耗并查不同接收点是否仍达标。",
+      "fallback": "不同损耗用线性规划，分期约束用扩展网络，实物线路和配额凭证不可重复。"
+    },
+    {
+      "id": "goal-setting",
+      "pattern_ids": [
+        "P03",
+        "P11"
+      ],
+      "signals": [
+        "set targets",
+        "set goals",
+        "determine targets",
+        "define targets",
+        "usage targets",
+        "consumption targets",
+        "adoption targets",
+        "quantitative targets",
+        "renewable targets",
+        "recommended goals",
+        "reduction targets",
+        "emission targets",
+        "set a target",
+        "allocate targets",
+        "制定目标",
+        "制定指标",
+        "设定目标",
+        "设定用量",
+        "确定目标",
+        "使用目标",
+        "用量目标",
+        "减排目标",
+        "消费目标",
+        "目标分配",
+        "规划指标"
+      ],
+      "context_any": [
+        "usage",
+        "energy",
+        "states",
+        "resources",
+        "policy",
+        "budget",
+        "renewable",
+        "cooperation",
+        "action",
+        "capacity",
+        "targets",
+        "years",
+        "compact",
+        "level",
+        "supply",
+        "baseline",
+        "adoption",
+        "emission",
+        "allocation",
+        "group",
+        "governments",
+        "meet",
+        "协议",
+        "消费",
+        "两期",
+        "分配",
+        "资源",
+        "互济",
+        "能源",
+        "政策",
+        "制定",
+        "排放",
+        "达标",
+        "约束",
+        "年度",
+        "部门",
+        "地区",
+        "各地",
+        "协定",
+        "缺口"
+      ],
+      "baseline": "把既有预测当成无新措施的对照。目标单独定义保底、可选增量、分摊依据和超出能力的量。",
+      "methods": [
+        {
+          "card": "opt-lp",
+          "requires": [
+            "continuous_only",
+            "linearizable"
+          ]
+        },
+        {
+          "card": "opt-multiobjective",
+          "requires": []
+        },
+        {
+          "card": "opt-robust",
+          "requires": [
+            "uncertainty_set"
+          ]
+        }
+      ],
+      "check": "比较等比例与按余量分摊，检查单位、费用、各地能力、更新时点和最差缺口。可行性未证实时给条件目标。",
+      "fallback": "优先列达标所需的最低投入或最小松弛，再谈优化。不要把目标写成自然预测。",
+      "unless": [
+        "target variables",
+        "classification targets",
+        "target label",
+        "目标变量",
+        "标签类别"
+      ]
+    },
+    {
+      "id": "hourly-paths",
+      "pattern_ids": [
+        "P07"
+      ],
+      "signals": [
+        "hourly",
+        "hour of day",
+        "hour of week",
+        "48-hour ahead",
+        "next 24 hours",
+        "same weekday",
+        "day of week",
+        "168-hour",
+        "逐小时",
+        "小时级",
+        "同一星期",
+        "同星期",
+        "周内周期",
+        "日周周期",
+        "每日同一时刻"
+      ],
+      "context_any": [
+        "forecast",
+        "predict",
+        "project demand",
+        "next",
+        "seasonality",
+        "periodicity",
+        "future",
+        "baseline",
+        "outlook",
+        "seasonal",
+        "预测",
+        "未来",
+        "外推",
+        "提前",
+        "基准",
+        "周期"
+      ],
+      "baseline": "时区、钟点和星期先对齐。同期比较昨日、上周、同星期同小时中位数及拟用模型。",
+      "methods": [
+        {
+          "card": "ts-calendar-paths",
+          "requires": [
+            "ordered_history",
+            "weekly_clock",
+            "complete_season"
+          ]
+        },
+        {
+          "card": "ts-seasonal-naive",
+          "requires": [
+            "ordered_history",
+            "complete_season"
+          ],
+          "role": "baseline"
+        },
+        {
+          "card": "ts-naive",
+          "requires": [
+            "ordered_history"
+          ],
+          "role": "baseline"
+        }
+      ],
+      "check": "按起点星期和预测跨度分开评分，删月后再查是否翻转。保留关停、重复小时和缺失标签数。",
+      "fallback": "未证实周规律时保留多周期对照，禁止默填缺时为零。"
+    },
+    {
+      "id": "forced-motion",
+      "pattern_ids": [
+        "P01"
+      ],
+      "signals": [
+        "trajectory",
+        "air resistance",
+        "launch speed",
+        "acceleration",
+        "thrust",
+        "drag force",
+        "falling object",
+        "free fall",
+        "初速度",
+        "起飞速度",
+        "落地",
+        "抛出",
+        "阻力随",
+        "水平速度",
+        "着陆",
+        "空气阻力",
+        "弹道",
+        "重力加速度"
+      ],
+      "context_any": [
+        "landing",
+        "lands",
+        "touches",
+        "flight",
+        "height",
+        "distance",
+        "starting speed",
+        "impact",
+        "fall",
+        "projectile",
+        "mass",
+        "力",
+        "高度",
+        "位置",
+        "速度",
+        "着地",
+        "风速",
+        "距离",
+        "时刻",
+        "轨迹",
+        "落点"
+      ],
+      "baseline": "由初始位置和速度写位置、速度状态方程。逐分量计算随位置或相对速度改变的力，首次到达边界时停止。",
+      "methods": [
+        {
+          "card": "mech-ode-ivp",
+          "requires": []
+        },
+        {
+          "card": "num-quadrature",
+          "requires": []
+        }
+      ],
+      "check": "与恒加速度或零阻力特解比较，加密步长并检查事件方向、初始在边界和途中未到达。",
+      "fallback": "缺初值或力律则只报可识别的参数、量纲及需要的观测。"
+    },
+    {
+      "id": "draining",
+      "pattern_ids": [
+        "P01"
+      ],
+      "signals": [
+        "drains",
+        "draining",
+        "drain time",
+        "water depth",
+        "water level",
+        "volume remaining",
+        "inflow rate",
+        "outflow",
+        "height of liquid",
+        "water leaks",
+        "empties",
+        "液位",
+        "水位",
+        "水深",
+        "流空",
+        "排空",
+        "流出量",
+        "进水",
+        "流量随",
+        "泄漏速度",
+        "水箱",
+        "液体高度"
+      ],
+      "context_any": [
+        "outlet",
+        "cross section",
+        "tank",
+        "flow rate",
+        "pipe",
+        "leak",
+        "volume",
+        "empty",
+        "supply",
+        "height",
+        "varying area",
+        "reservoir",
+        "桶",
+        "截面",
+        "出口",
+        "流速",
+        "流出",
+        "体积",
+        "高度",
+        "存量",
+        "流入",
+        "时刻",
+        "液面",
+        "多久",
+        "蓄水"
+      ],
+      "baseline": "体积由截面积沿高度积分，时间导数等于净流量。先把目标体积换算为水位，再求首次到达时刻。",
+      "methods": [
+        {
+          "card": "mech-ode-ivp",
+          "requires": []
+        },
+        {
+          "card": "num-quadrature",
+          "requires": []
+        },
+        {
+          "card": "num-bisection",
+          "requires": []
+        }
+      ],
+      "check": "定截面恒流量特解、零流量、反向、停止和奇异点单独检查。核累计流量与体积变化。",
+      "fallback": "无孔口系数、初位或截面函数时给符号式及范围。"
+    },
+    {
+      "id": "equipment-routing",
+      "pattern_ids": [
+        "P03",
+        "P04"
+      ],
+      "signals": [
+        "each vehicle",
+        "every vehicle",
+        "each driver",
+        "fleet",
+        "trucks",
+        "vans",
+        "collection routes",
+        "delivery routes",
+        "time windows",
+        "route for each",
+        "vehicle routing",
+        "orders to visit",
+        "多辆车",
+        "每辆车",
+        "车辆配送",
+        "每台车",
+        "送货",
+        "派车",
+        "多车",
+        "多条线路",
+        "配送路线",
+        "停靠顺序",
+        "收货时段",
+        "回库",
+        "不拆单",
+        "取送任务",
+        "回仓",
+        "vehicle capacity",
+        "reloading"
+      ],
+      "context_any": [
+        "delivery",
+        "deliver",
+        "visit",
+        "customers",
+        "stops",
+        "mileage",
+        "distance",
+        "depot",
+        "pickup",
+        "visiting",
+        "pick up",
+        "capacity",
+        "travel time",
+        "deliveries",
+        "仓库",
+        "载重",
+        "里程",
+        "取送",
+        "时段",
+        "站点",
+        "顺序",
+        "距离",
+        "最短",
+        "停靠",
+        "到达",
+        "运载",
+        "库房",
+        "服务时段",
+        "车程",
+        "行车",
+        "服务时间"
+      ],
+      "baseline": "把每个客户分配给一辆可行的车，车辆从仓库出发。到达、服务和等待递推，另设访问顺序消除子环。",
+      "methods": [
+        {
+          "card": "opt-milp",
+          "requires": [
+            "integer_decisions",
+            "linearizable"
+          ]
+        },
+        {
+          "card": "opt-independent-check",
+          "requires": [],
+          "role": "diagnostic"
+        }
+      ],
+      "check": "独立按车重放载荷、到达时间、末班截止、回库、客户恰一次及脱离仓库的环。小样本与枚举对照。",
+      "fallback": "大规模可给经过逐路复算的可行上界和松弛下界，不把最短路当成车队最优。"
+    },
+    {
+      "id": "resource-scheduling",
+      "pattern_ids": [
+        "P03"
+      ],
+      "signals": [
+        "machine availability",
+        "single machine",
+        "workstations",
+        "shared machine",
+        "processing time",
+        "operation times",
+        "workshops",
+        "each job",
+        "each operation",
+        "each task",
+        "machines",
+        "production line",
+        "jobs",
+        "sequence of jobs",
+        "工序",
+        "一道工序",
+        "机器",
+        "机台",
+        "车间",
+        "工位",
+        "设备互斥",
+        "同一台",
+        "先后顺序",
+        "加工时长",
+        "工件",
+        "排班"
+      ],
+      "context_any": [
+        "finish",
+        "start times",
+        "completion",
+        "starts",
+        "no overlap",
+        "earliest",
+        "one at a time",
+        "cut",
+        "processed",
+        "must be",
+        "schedule",
+        "simultaneously",
+        "makespan",
+        "precedence",
+        "wait",
+        "完成",
+        "最早",
+        "开工",
+        "开始",
+        "重叠",
+        "同时",
+        "完工",
+        "时段",
+        "占用",
+        "顺序",
+        "最短",
+        "排程",
+        "互斥"
+      ],
+      "baseline": "在作业前后约束之外，给共享设备上的每一对操作选择先后。目标按最后完工、总延误或给定偏好区分。",
+      "methods": [
+        {
+          "card": "opt-milp",
+          "requires": [
+            "integer_decisions",
+            "linearizable"
+          ]
+        },
+        {
+          "card": "opt-independent-check",
+          "requires": [],
+          "role": "diagnostic"
+        }
+      ],
+      "check": "先核最长必经链与资源总工时下界，回放每个时间区间有无冲突、换型、跨越停机或提前释放。",
+      "fallback": "工序或资源未列清时只提交可核的部分序及待核事项。"
+    },
+    {
+      "id": "coverage-sites",
+      "pattern_ids": [
+        "P03",
+        "P04"
+      ],
+      "signals": [
+        "at least one",
+        "within walking",
+        "as many residents",
+        "service radius",
+        "candidate sites",
+        "candidate locations",
+        "at most one facility",
+        "population covered",
+        "覆盖人口",
+        "步行可达",
+        "至少一处",
+        "至少一个站",
+        "服务半径",
+        "覆盖尽量多",
+        "选出位置",
+        "候选地址",
+        "候选位置",
+        "覆盖最多",
+        "开设几个",
+        "cheapest subset",
+        "minimum cost subset",
+        "set cover",
+        "double coverage",
+        "全部覆盖",
+        "覆盖每个",
+        "覆盖所有",
+        "最少布设"
+      ],
+      "context_any": [
+        "walking",
+        "minute walk",
+        "walk of",
+        "residents",
+        "homes",
+        "reach",
+        "facility",
+        "street corners",
+        "residential",
+        "neighborhoods",
+        "coverage",
+        "neighbourhoods",
+        "步行",
+        "分钟",
+        "住户",
+        "居民",
+        "地点",
+        "设点",
+        "选址",
+        "距离",
+        "网点",
+        "需求点",
+        "覆盖范围",
+        "村庄",
+        "covers",
+        "covered sites",
+        "reaches",
+        "reached",
+        "outage",
+        "冗余",
+        "点位"
+      ],
+      "baseline": "构造需求点到候选点的可达矩阵，启用点数受限，每个需求覆盖变量至多计一次。区分最大覆盖、全覆盖最少布点和最小最远距离。",
+      "methods": [
+        {
+          "card": "opt-milp",
+          "requires": [
+            "integer_decisions",
+            "linearizable"
+          ]
+        },
+        {
+          "card": "opt-multiobjective",
+          "requires": []
+        }
+      ],
+      "check": "从实际选址逐个重算到达时间和未覆盖人口。重复覆盖不增加总人数，检查容量及最差区域。",
+      "fallback": "没有候选位置或路网不可核时先给距离假设和边界敏感性。"
+    },
+    {
+      "id": "assignment-menu",
+      "pattern_ids": [
+        "P03"
+      ],
+      "signals": [
+        "preferences",
+        "preferred shifts",
+        "eligible pairs",
+        "each applicant",
+        "assign each",
+        "only one shift",
+        "one project",
+        "each volunteer",
+        "one activity",
+        "assigned to",
+        "每人",
+        "每名",
+        "每位",
+        "指派",
+        "分派",
+        "安排给",
+        "填满名额",
+        "岗位分配",
+        "至多一次",
+        "只能参加",
+        "只能选择"
+      ],
+      "context_any": [
+        "quota",
+        "seats",
+        "capacity",
+        "one of",
+        "preferred",
+        "fill",
+        "volunteer",
+        "teams",
+        "eligibility",
+        "positions",
+        "tasks",
+        "staffing",
+        "bids",
+        "名额",
+        "偏好",
+        "岗位",
+        "满意",
+        "分配",
+        "匹配",
+        "场次",
+        "活动",
+        "人员",
+        "需求人数",
+        "班次",
+        "分组",
+        "接纳"
+      ],
+      "baseline": "人和岗位分别建点。不允许的配对无边，按个人可选数、岗位需求和偏好分设约束与目标。",
+      "methods": [
+        {
+          "card": "opt-milp",
+          "requires": [
+            "integer_decisions",
+            "linearizable"
+          ]
+        },
+        {
+          "card": "disc-matching",
+          "requires": []
+        },
+        {
+          "card": "disc-mincost-flow",
+          "requires": [
+            "static_flow"
+          ]
+        }
+      ],
+      "check": "逐人检查重复、资格和未分配。逐岗核容量和硬下限。若用普通匹配，先按实际名额正确复制岗位节点。",
+      "fallback": "总人数或邻接资格不足时报告最小缺员或受限制子集。"
+    },
+    {
+      "id": "bottleneck-flow",
+      "pattern_ids": [
+        "P04"
+      ],
+      "signals": [
+        "maximum amount",
+        "how much can",
+        "at most can",
+        "how many units",
+        "flow through",
+        "capacity of each",
+        "transport as many",
+        "transfer limit",
+        "maximize deliveries",
+        "可转运",
+        "可以转运",
+        "运量",
+        "最多运",
+        "最多能送",
+        "卡住",
+        "最大通过量",
+        "发出上限",
+        "通道容量",
+        "管道容量",
+        "流量上限",
+        "可送量",
+        "重新配流",
+        "流量上界",
+        "最大输送量",
+        "可达流量",
+        "maximal throughput",
+        "directed links",
+        "directed daily links",
+        "load capacities",
+        "whole crates",
+        "可运多少",
+        "最多运送",
+        "多级中转"
+      ],
+      "context_any": [
+        "arc",
+        "pipe",
+        "routes",
+        "links",
+        "hub",
+        "origin",
+        "warehouses",
+        "rail",
+        "capacity",
+        "corridors",
+        "districts",
+        "shipment",
+        "bottleneck",
+        "码头",
+        "网络",
+        "航线",
+        "库房",
+        "中转",
+        "道路",
+        "出库",
+        "管道",
+        "连通",
+        "转运",
+        "仓库",
+        "供给",
+        "线路",
+        "容量",
+        "边",
+        "hubs",
+        "link",
+        "links to",
+        "transport limits",
+        "整箱",
+        "出发点"
+      ],
+      "baseline": "同一时间单位下建源汇和中间节点，逐边写上限，中间节点守恒。求最大可达量与对应的紧割。",
+      "methods": [
+        {
+          "card": "disc-flow",
+          "requires": []
+        },
+        {
+          "card": "disc-time-expanded-flow",
+          "requires": [
+            "transfer_calendar",
+            "divisible_flow"
+          ]
+        },
+        {
+          "card": "opt-lp",
+          "requires": [
+            "continuous_only",
+            "linearizable"
+          ]
+        }
+      ],
+      "check": "用可行流给下界，割容量给上界，两者相同方可报最优。跨期到达另设时空边。",
+      "fallback": "多商品共享或不同损耗需补耦合约束，不直接套单商品割。"
+    },
+    {
+      "id": "item-selection",
+      "pattern_ids": [
+        "P03"
+      ],
+      "signals": [
+        "indivisible",
+        "luggage",
+        "weight limit",
+        "weight allowance",
+        "pack items",
+        "subset of items",
+        "fixed allowance",
+        "choose items",
+        "fit in the bag",
+        "pack into",
+        "items should",
+        "不可分",
+        "每件物品",
+        "背包容量",
+        "装入",
+        "带哪些",
+        "总重量",
+        "重量上限",
+        "挑选物品"
+      ],
+      "context_any": [
+        "usefulness",
+        "score",
+        "capacity",
+        "total value",
+        "weight",
+        "utility",
+        "allowance",
+        "budget",
+        "pack",
+        "weight constraint",
+        "maximize",
+        "重量",
+        "效用",
+        "价值",
+        "预算",
+        "载重",
+        "总分",
+        "上限",
+        "最有用",
+        "物品",
+        "选择",
+        "总收益"
+      ],
+      "baseline": "每件取或不取，逐项加总消耗与收益。只有一个可加容量时按重量倒序做 0–1 背包。",
+      "methods": [
+        {
+          "card": "disc-knapsack",
+          "requires": []
+        },
+        {
+          "card": "opt-milp",
+          "requires": [
+            "integer_decisions",
+            "linearizable"
+          ]
+        }
+      ],
+      "check": "枚举小例，检查未重复选取、总量和边界。遇体积、互斥、成组或形状改用额外约束。",
+      "fallback": "只给物品大小而无价值时不虚构收益排序。"
+    },
+    {
+      "id": "observed-quantile",
+      "pattern_ids": [
+        "P06"
+      ],
+      "signals": [
+        "quartiles",
+        "interquartile range",
+        "sample median",
+        "empirical percentile",
+        "90th percentile",
+        "95th percentile",
+        "five number summary",
+        "分位数",
+        "四分位",
+        "中位数",
+        "百分位",
+        "五数概括"
+      ],
+      "context_any": [
+        "sample",
+        "measurements",
+        "per unit",
+        "measured",
+        "describe",
+        "today",
+        "costs",
+        "historical",
+        "values",
+        "data",
+        "记录",
+        "现有",
+        "计算",
+        "求",
+        "算出",
+        "面积",
+        "样本",
+        "今天",
+        "每",
+        "分布",
+        "统计",
+        "原始",
+        "相除",
+        "价格",
+        "观测"
+      ],
+      "baseline": "先检查缺失、单位和每行分母。按题意对原始量或逐行比值求样本分位数，标明插值规则。",
+      "methods": [
+        {
+          "card": "stat-empirical-summary",
+          "requires": [],
+          "role": "baseline"
+        }
+      ],
+      "check": "偶数样本、并列和空集必须检查。不要把样本区间当成未来预测区间。",
+      "fallback": "分母为零、抽样率或权重不同须先解释，不用均值补缺。"
+    },
+    {
+      "id": "spatial-interpolation",
+      "pattern_ids": [
+        "P02",
+        "P06"
+      ],
+      "signals": [
+        "unmeasured",
+        "unsampled",
+        "unobserved sites",
+        "spatial interpolation",
+        "unmonitored",
+        "missing locations",
+        "between stations",
+        "unmeasured locations",
+        "spatial map",
+        "未测",
+        "没有监测",
+        "没有布点",
+        "无测点",
+        "未采样",
+        "空间内插",
+        "空间插值",
+        "遮住",
+        "逐点留出",
+        "没装传感器",
+        "测不到"
+      ],
+      "context_any": [
+        "measurement",
+        "locations",
+        "coordinates",
+        "nearby",
+        "distances",
+        "stations",
+        "positions",
+        "site",
+        "map",
+        "reading",
+        "spatial",
+        "位置",
+        "坐标",
+        "地图",
+        "街区",
+        "空间",
+        "邻近",
+        "测点",
+        "经纬度",
+        "读数",
+        "分布图",
+        "高程",
+        "采样点"
+      ],
+      "baseline": "在已知坐标上先试邻近值或局部线性插值，再作空间平滑。位置预测与跨时间预测分开。",
+      "methods": [
+        {
+          "card": "num-grid-interpolation",
+          "requires": [
+            "interpolation_domain"
+          ]
+        },
+        {
+          "card": "ml-gaussian-process",
+          "requires": [
+            "interpolation_domain"
+          ],
+          "role": "baseline"
+        }
+      ],
+      "check": "坐标统一投影。依次整点或整块遮挡，重算尺度与邻域，标出凸包外和稀疏区域。",
+      "fallback": "无坐标或关联结构时不报连续分布图。"
+    },
+    {
+      "id": "censored-duration",
+      "pattern_ids": [
+        "P06"
+      ],
+      "signals": [
+        "still working",
+        "right censored",
+        "did not fail",
+        "still running",
+        "not failed",
+        "still operating",
+        "not yet failed",
+        "still in service",
+        "still active",
+        "last inspection",
+        "lost to follow-up",
+        "未发生",
+        "尚未损坏",
+        "仍然亮",
+        "还亮",
+        "未坏",
+        "未见故障",
+        "仍在用",
+        "正常运转",
+        "右删失",
+        "尚未发生",
+        "失访",
+        "未失效",
+        "仍然正常",
+        "尚未结束",
+        "没有损坏"
+      ],
+      "context_any": [
+        "failure",
+        "survival",
+        "failed",
+        "repair",
+        "failed by",
+        "installed",
+        "lifetime",
+        "probability",
+        "follow-up",
+        "dates",
+        "still",
+        "duration",
+        "observation",
+        "使用",
+        "年",
+        "月",
+        "安装",
+        "存活",
+        "比例",
+        "巡检",
+        "调查",
+        "日期",
+        "寿命",
+        "损坏",
+        "检查",
+        "事件",
+        "故障"
+      ],
+      "baseline": "统一进入时刻和末访日期，保留未发生的对象。列每一事件的风险集并估生存曲线。",
+      "methods": [
+        {
+          "card": "stat-risk-set",
+          "requires": [
+            "follow_up",
+            "exact_times",
+            "independent_censor"
+          ]
+        },
+        {
+          "card": "stat-discrete-time-survival",
+          "requires": [
+            "event_clock",
+            "follow_up"
+          ]
+        }
+      ],
+      "check": "区分右删失、区间删失和延迟进入。表中报告时限处仍在险人数与支持上限。",
+      "fallback": "只知区间时给两端情景或区间删失似然。不要将末次巡检日伪造为故障日。"
+    },
+    {
+      "id": "two-groups",
+      "pattern_ids": [
+        "P06"
+      ],
+      "signals": [
+        "randomly assigned",
+        "randomly directing",
+        "randomly allocated",
+        "randomly split",
+        "two proportions",
+        "randomized trial",
+        "treatment and control",
+        "A/B test",
+        "randomised trial",
+        "随机分配",
+        "随机分组",
+        "随机抽签",
+        "试验组",
+        "处理组",
+        "两组比例",
+        "两比例",
+        "随机派发",
+        "对照组"
+      ],
+      "context_any": [
+        "control",
+        "difference",
+        "percentage",
+        "rate",
+        "success",
+        "version",
+        "effect",
+        "proportions",
+        "visitors",
+        "comparison",
+        "proportion",
+        "outcome",
+        "比例",
+        "率",
+        "是否",
+        "差异",
+        "效果",
+        "改变",
+        "增加",
+        "减少",
+        "转化",
+        "区间",
+        "对比"
+      ],
+      "baseline": "按分配单位核两组样本数、事件数和缺访。以比例差或均值差报告效应和区间，保留原始两组分母。",
+      "methods": [
+        {
+          "card": "stat-hypothesis-tests",
+          "requires": [
+            "null_invariants"
+          ]
+        },
+        {
+          "card": "stat-intervals",
+          "requires": []
+        },
+        {
+          "card": "stat-bootstrap",
+          "requires": [
+            "resampling_units"
+          ]
+        }
+      ],
+      "check": "按原随机化方式重排，不把同一人多次记录当作独立样本。小样本或极端比例切换精确或得分区间。",
+      "fallback": "非随机且未识别时只给组间关联。"
+    },
+    {
+      "id": "inventory-choice",
+      "pattern_ids": [
+        "P03",
+        "P11"
+      ],
+      "signals": [
+        "overage",
+        "underage",
+        "stockout",
+        "waste",
+        "unsold",
+        "missed sales",
+        "unmet orders",
+        "unmet demand",
+        "perishable",
+        "shelf life",
+        "order quantity",
+        "lost sales",
+        "应订",
+        "进多少",
+        "滞销",
+        "未满足需求",
+        "卖不完",
+        "积压成本",
+        "剩余损失",
+        "缺货",
+        "卖断",
+        "售罄",
+        "备货",
+        "产多少",
+        "订货量",
+        "报废损失"
+      ],
+      "context_any": [
+        "demand",
+        "how many",
+        "order",
+        "quantities",
+        "production",
+        "daily",
+        "stock",
+        "quantity",
+        "sale",
+        "shortage",
+        "replenish",
+        "需求",
+        "卖出",
+        "每天",
+        "库存",
+        "销量",
+        "未售",
+        "售出",
+        "缺货成本",
+        "存货",
+        "成本",
+        "损失",
+        "订购",
+        "产量"
+      ],
+      "baseline": "先明确决策时点。若无跨期库存且有真实需求，按过量与不足的边际代价计算经验最优量，保留现行方案。",
+      "methods": [
+        {
+          "card": "opt-single-period",
+          "requires": [
+            "complete_demand",
+            "single_period"
+          ]
+        },
+        {
+          "card": "opt-stochastic",
+          "requires": [
+            "scenario_probabilities"
+          ]
+        }
+      ],
+      "check": "用销售加可核的未满足量还原需求。按相同未来日重放所有方案，比较浪费、缺货和净成本。",
+      "fallback": "售罄未观测损失时改用删失需求或上下界，存在结转就核跨期状态。"
+    },
+    {
+      "id": "finite-survey",
+      "pattern_ids": [
+        "P06"
+      ],
+      "signals": [
+        "without replacement",
+        "stratified sample",
+        "each stratum",
+        "sampled separately",
+        "sampling fraction",
+        "each branch",
+        "in every branch",
+        "sampling weights",
+        "分层抽样",
+        "不放回",
+        "每层抽取",
+        "每个地区抽",
+        "各分部随机",
+        "按层抽样",
+        "每家各抽",
+        "各校抽取",
+        "各档内",
+        "各层内",
+        "组内随机抽",
+        "各组分别抽",
+        "within each stratum",
+        "within each band",
+        "each subgroup"
+      ],
+      "context_any": [
+        "proportion",
+        "estimate",
+        "share",
+        "sampling error",
+        "rate",
+        "survey",
+        "fraction",
+        "strata",
+        "population",
+        "sample",
+        "占比",
+        "比例",
+        "抽样误差",
+        "平均",
+        "估计",
+        "总数",
+        "置信区间",
+        "总体",
+        "分母"
+      ],
+      "baseline": "按原抽样单位列各层总体量和抽中数。总体率用层规模加权，同层等概率不放回时用有限总体修正。等权平均回答平均一层。",
+      "methods": [
+        {
+          "card": "stat-stratified-share",
+          "requires": [
+            "group_sampling"
+          ]
+        },
+        {
+          "card": "stat-intervals",
+          "requires": []
+        }
+      ],
+      "check": "每层方差按独立抽样设计合成。用全查层、单个非全查样本、不同规模但等样本的两层作反例。",
+      "fallback": "若为整群或自选样本，换用相应抽样设计，不能外推总体。"
+    },
+    {
+      "id": "competing-outcomes",
+      "pattern_ids": [
+        "P06"
+      ],
+      "signals": [
+        "competing event",
+        "competing risk",
+        "permanently leaves",
+        "leaves can never",
+        "cannot return",
+        "precludes",
+        "never eligible again",
+        "left before",
+        "withdrawn permanently",
+        "永久退出",
+        "不能再",
+        "无法再",
+        "再也不能",
+        "竞争事件",
+        "竞争风险",
+        "退出后",
+        "先退出",
+        "不可逆退出",
+        "mutually exclusive events",
+        "irreversible loss",
+        "terminal events",
+        "不可逆终止",
+        "永久失去资格",
+        "互斥终点"
+      ],
+      "context_any": [
+        "first",
+        "incidence",
+        "before",
+        "time to",
+        "submission",
+        "event",
+        "risk",
+        "probability",
+        "follow up",
+        "membership",
+        "chance",
+        "entry",
+        "首次",
+        "发生",
+        "概率",
+        "事件",
+        "风险",
+        "入组",
+        "随访",
+        "时间",
+        "期限",
+        "at risk",
+        "censored",
+        "censoring",
+        "失访",
+        "删失"
+      ],
+      "baseline": "把每人的入组作为时长零。永久阻断目标的退出记为另一吸收事件，其余行政观察终止作右删失，按组估实际累积发生率。",
+      "methods": [
+        {
+          "card": "stat-competing-incidence",
+          "requires": [
+            "follow_up",
+            "absorbing_events",
+            "independent_censor"
+          ]
+        },
+        {
+          "card": "stat-bootstrap",
+          "requires": [
+            "resampling_units"
+          ]
+        }
+      ],
+      "check": "核目标时长的在险人数、删失独立性和概率总和。按完整个体重抽差值区间，组别比较不自行解释为干预效果。",
+      "fallback": "事件原因不清给上下界，区间删失、重复入组及延迟进入需扩展风险集。"
+    },
+    {
+      "id": "co-occurrence",
+      "pattern_ids": [
+        "P04",
+        "P06"
+      ],
+      "signals": [
+        "co-occurrence",
+        "coauthorship",
+        "co-appear",
+        "coappear",
+        "cooperation network",
+        "repeated collaboration",
+        "shared events",
+        "same teams",
+        "perform together",
+        "共同出现",
+        "重复合作",
+        "反复合作",
+        "同台",
+        "共现",
+        "共同参演",
+        "共同参加",
+        "共同署名",
+        "协作关系",
+        "合作网络"
+      ],
+      "context_any": [
+        "groups",
+        "members",
+        "teams",
+        "communities",
+        "appearances",
+        "lists",
+        "frequent",
+        "participation",
+        "团体",
+        "名单",
+        "圈子",
+        "小组",
+        "关系",
+        "同时",
+        "合作",
+        "成员",
+        "多次",
+        "出现频率"
+      ],
+      "baseline": "先构造成员×活动的二部关联，每列一场活动。按时期和可参加范围内做二边交换，保持每位成员活动次数和每场人数。对比共现或社区强度。",
+      "methods": [
+        {
+          "card": "disc-community",
+          "requires": [
+            "incidence_margins"
+          ]
+        },
+        {
+          "card": "disc-network-metrics",
+          "requires": [
+            "incidence_margins"
+          ]
+        },
+        {
+          "card": "stat-bootstrap",
+          "requires": [
+            "resampling_units"
+          ]
+        }
+      ],
+      "check": "按活动或时间成组留出，对齐重抽小组成员并查重合度。多次挑选后校正多重比较，报告交换是否充分。",
+      "fallback": "仅有名单不能推断角色或私交，重复出现不一定代表额外联系。"
+    },
+    {
+      "id": "staggered-adoption",
+      "pattern_ids": [
+        "P06"
+      ],
+      "signals": [
+        "adopted at different times",
+        "staggered adoption",
+        "rolled out in stages",
+        "not yet treated",
+        "phased rollout",
+        "different dates",
+        "staggered rollout",
+        "分批实施",
+        "陆续",
+        "分期实施",
+        "错时推行",
+        "错峰推行",
+        "从未实施",
+        "分期上线"
+      ],
+      "context_any": [
+        "change",
+        "impact",
+        "effect",
+        "treatment",
+        "untreated",
+        "before and after",
+        "policy",
+        "rates",
+        "pre-trends",
+        "intervention",
+        "改变",
+        "影响",
+        "政策",
+        "改制",
+        "作用",
+        "因果",
+        "差异",
+        "改革",
+        "实施后",
+        "未实施"
+      ],
+      "baseline": "以首次实施期分组，对每组每期用尚未或从未实施的可比单位作差分对照。先按原分母求率，再按事先约定的单位或暴露权重汇总目标窗口。",
+      "methods": [
+        {
+          "card": "stat-panel-fixed-effects",
+          "requires": [
+            "panel"
+          ]
+        },
+        {
+          "card": "stat-bootstrap",
+          "requires": [
+            "resampling_units"
+          ]
+        },
+        {
+          "card": "inverse-identifiability",
+          "requires": []
+        }
+      ],
+      "check": "核共同趋势、实施前异常与提前反应、日历冲击、邻近溢出和共同支持。按实施单位或共享冲击组聚类。普通双向固定效应单个系数不替代组期比较。",
+      "fallback": "无可比未处理组或无法排除溢出时降为关联。明确哪个处理时点和哪段效应失去支持。"
+    },
+    {
+      "id": "profile-shape",
+      "pattern_ids": [
+        "P01",
+        "P03"
+      ],
+      "signals": [
+        "thickness",
+        "cross section",
+        "material distribution",
+        "continuous profile",
+        "width profile",
+        "variable radius",
+        "可变厚度",
+        "厚度分布",
+        "截面形状",
+        "截面积沿",
+        "沿长度变化",
+        "用料分配"
+      ],
+      "context_any": [
+        "material",
+        "volume constraint",
+        "deflection",
+        "minimum compliance",
+        "mass constraint",
+        "fabrication",
+        "stiffness",
+        "minimize",
+        "材料",
+        "体积约束",
+        "挠度",
+        "刚度",
+        "形变",
+        "总用量",
+        "最小"
+      ],
+      "baseline": "以位置为自变量，局部尺寸为未知函数，约束总材料积分和逐点上下限。最小化各段贡献积分，先证可行与凸性。",
+      "methods": [
+        {
+          "card": "opt-kkt",
+          "requires": [
+            "shape_bounds"
+          ]
+        },
+        {
+          "card": "opt-nlp",
+          "requires": []
+        }
+      ],
+      "check": "对局部项 a(x)/d(x)^p，在总厚度约束下用 d=clip((p a/λ)^(1/(p+1)))，一维调乘子至用量守恒。一般形式用离散凸优化并对照加密。",
+      "fallback": "有制造最小曲率、整数或耦合约束时不能逐点截断，需重新验证全域。"
+    },
+    {
+      "id": "through-thickness",
+      "pattern_ids": [
+        "P01",
+        "P02"
+      ],
+      "signals": [
+        "core and surface",
+        "center and surface",
+        "through thickness",
+        "internal diffusion",
+        "thin sheet",
+        "evaporation",
+        "internal transfer",
+        "moisture",
+        "水分",
+        "表面交换",
+        "内部传递",
+        "厚度方向",
+        "内部扩散",
+        "表面失水",
+        "内外温差"
+      ],
+      "context_any": [
+        "both faces",
+        "thickness",
+        "diffusion",
+        "uniform approximation",
+        "exchange",
+        "coefficient",
+        "surface",
+        "表面",
+        "厚度",
+        "两面",
+        "内部",
+        "中心",
+        "均匀",
+        "传递系数"
+      ],
+      "baseline": "双面对称薄层用半厚度作长度，中心零通量，表面对流交换。与总体集总近似平行求解。先核表面交换与内部扩散的无量纲比。",
+      "methods": [
+        {
+          "card": "mech-heat-diffusion-cn",
+          "requires": [
+            "heat_domain"
+          ]
+        },
+        {
+          "card": "mech-ode-ivp",
+          "requires": []
+        },
+        {
+          "card": "num-finite-difference",
+          "requires": [
+            "heat_domain"
+          ]
+        }
+      ],
+      "check": "核面积、半厚或全厚定义、端面换热条件。以网格加密和极限解检验内部梯度与中心读数，边界不同时先重建算子。",
+      "fallback": "有源项、非齐次或混合边界时核对实际边界条件并重建离散算子。不可将无源零端点的例程直接代入。"
+    },
+    {
+      "id": "source-separation",
+      "pattern_ids": [
+        "P01",
+        "P10"
+      ],
+      "signals": [
+        "tracer",
+        "endmember",
+        "end member",
+        "source fractions",
+        "source contributions",
+        "source mixture",
+        "混合来源",
+        "各自贡献",
+        "矿物",
+        "示踪",
+        "端元",
+        "多个来源",
+        "来源比例"
+      ],
+      "context_any": [
+        "balance",
+        "concentration",
+        "total flow",
+        "mixture",
+        "mass",
+        "nonnegative",
+        "sources",
+        "分量",
+        "浓度",
+        "流量",
+        "支沟",
+        "总量",
+        "还原",
+        "稳定性"
+      ],
+      "baseline": "先用来源流量非负与加总守恒，再对每种保守标志物单列流量乘浓度的通量守恒。总量与各通量组成端元矩阵。",
+      "methods": [
+        {
+          "card": "num-linear-systems",
+          "requires": [
+            "independent_sources"
+          ]
+        },
+        {
+          "card": "inverse-identifiability",
+          "requires": []
+        },
+        {
+          "card": "inverse-tikhonov",
+          "requires": [
+            "linearizable"
+          ]
+        }
+      ],
+      "check": "用秩和奇异值核分离。两特征三来源时端元共线会失去唯一性，近共线放大浓度误差。按重复测量联合扰动。",
+      "fallback": "无法识别时只报可辨组合和可行区间。不要用正则化制造唯一真值。"
+    },
+    {
+      "id": "rotating-phase",
+      "pattern_ids": [
+        "P01"
+      ],
+      "signals": [
+        "angular speeds",
+        "angular separation",
+        "phase difference",
+        "phase locking",
+        "coupled oscillators",
+        "phase lag",
+        "相位差",
+        "角速度",
+        "角距",
+        "相位锁定",
+        "同步振荡"
+      ],
+      "context_any": [
+        "sine",
+        "coupled",
+        "fixed",
+        "synchronize",
+        "steady",
+        "oscillator",
+        "nudge",
+        "velocity",
+        "stable",
+        "separation",
+        "扰动",
+        "同步",
+        "稳定",
+        "正弦",
+        "固定",
+        "相位",
+        "恒定"
+      ],
+      "baseline": "用两个角速度相减得到相位差的一维方程，角度按周期等价。固定点需相对驱动在耦合函数的值域内。",
+      "methods": [
+        {
+          "card": "mech-ode-ivp",
+          "requires": []
+        },
+        {
+          "card": "num-eigen",
+          "requires": [
+            "local_operator"
+          ]
+        }
+      ],
+      "check": "双向同强度 k 的正弦耦合给出相位差速度 Δω−2k sin δ。逐个零点核导数符号，切点用两侧流向检查单侧稳定。",
+      "fallback": "不同方向、不同更新时钟或非对称强度应重新写差分方程，不能沿用系数 2。"
+    },
+    {
+      "id": "loan-turnover",
+      "pattern_ids": [
+        "P05",
+        "P09"
+      ],
+      "signals": [
+        "turnaround time",
+        "returns after",
+        "comes back",
+        "current loans",
+        "rental stock",
+        "rented units",
+        "loan kits",
+        "borrowed items",
+        "returned items",
+        "归还",
+        "检修后",
+        "检查后",
+        "周转时间",
+        "回收后",
+        "在借",
+        "待检"
+      ],
+      "context_any": [
+        "loan",
+        "available",
+        "out again",
+        "unfilled",
+        "returned",
+        "rentals",
+        "inventory",
+        "requests",
+        "days",
+        "kits",
+        "库存",
+        "借出",
+        "拒绝",
+        "再用",
+        "入库",
+        "需求",
+        "借用",
+        "短缺",
+        "不可用"
+      ],
+      "baseline": "逐时维护可用、已借和待检库存，从在外物品的已知归还日初始化。重放需求和新借物品占用时长，归还后经过完整检查期才可用。",
+      "methods": [
+        {
+          "card": "sim-events",
+          "requires": []
+        },
+        {
+          "card": "ctrl-state-space",
+          "requires": []
+        },
+        {
+          "card": "sim-monte-carlo",
+          "requires": [
+            "scenario_probabilities"
+          ]
+        }
+      ],
+      "check": "先以可用数量满足请求，不足部分按题意记录为拒绝或积压。总件数逐时守恒。按日历条件成组留期，分别统计拒绝请求数量。",
+      "fallback": "从未记录被拒请求时须考虑需求截断，不能把实际借出数当作全部需求。"
+    },
+    {
+      "id": "multi-period-peak",
+      "pattern_ids": [
+        "P07",
+        "P09"
+      ],
+      "signals": [
+        "any day",
+        "at any time",
+        "at least one day",
+        "every day",
+        "peak over",
+        "ever exceeds",
+        "任意一天",
+        "任一天",
+        "任何一天",
+        "有一天",
+        "整个期间",
+        "任一时段",
+        "任何时段"
+      ],
+      "context_any": [
+        "shortage",
+        "shortfall",
+        "capacity",
+        "risk",
+        "probability",
+        "exceed",
+        "staff",
+        "fail",
+        "不够",
+        "至少",
+        "概率",
+        "风险",
+        "短缺",
+        "不足",
+        "超出",
+        "超过"
+      ],
+      "baseline": "将一次完整活动的需求向量作为单位。若目标是任一期不足，统计整段峰值分布，选择满足超限概率上界的最小可行整数。",
+      "methods": [
+        {
+          "card": "opt-stochastic",
+          "requires": [
+            "scenario_probabilities"
+          ]
+        },
+        {
+          "card": "stat-bootstrap",
+          "requires": [
+            "resampling_units"
+          ]
+        },
+        {
+          "card": "sim-monte-carlo",
+          "requires": [
+            "scenario_probabilities"
+          ]
+        }
+      ],
+      "check": "按团体、场次与跨日共同波动保留相关性。整场滚动留出，核超限次数和尾部分母，补有限样本区间与失败场景。",
+      "fallback": "无可靠发生权重时只能给逐情景需要量与覆盖边界，逐日上界相加不回答联合承诺。"
+    },
+    {
+      "id": "period-volume",
+      "pattern_ids": [
+        "P07",
+        "P06"
+      ],
+      "signals": [
+        "whole week",
+        "weekly total",
+        "weekly sum",
+        "sum over",
+        "total for the next",
+        "total demand for",
+        "aggregate demand",
+        "下周七天",
+        "合计用量",
+        "一周合计",
+        "整周总量",
+        "全月合计",
+        "未来总量",
+        "总需求分位数"
+      ],
+      "context_any": [
+        "quantile",
+        "median",
+        "exceeded",
+        "percentile",
+        "forecast",
+        "interval",
+        "estimated",
+        "备货",
+        "中位",
+        "一成",
+        "区间",
+        "预报",
+        "下周",
+        "预测",
+        "分位"
+      ],
+      "baseline": "按实体先合计整段真实需求，在预测当时可见的信息下估计条件分位数。保留匹配的整期历史与相位基准。",
+      "methods": [
+        {
+          "card": "ts-naive",
+          "requires": [
+            "ordered_history"
+          ],
+          "role": "baseline"
+        },
+        {
+          "card": "stat-empirical-summary",
+          "requires": [],
+          "role": "baseline"
+        },
+        {
+          "card": "ts-seasonal-naive",
+          "requires": [
+            "ordered_history",
+            "complete_season"
+          ],
+          "role": "baseline"
+        }
+      ],
+      "check": "超过比例 α 对应分位 1−α。使用完整周或月做滚动留出，以分位损失和超出频率评分。核当时公布的日历和活动安排。",
+      "fallback": "不能把每日边际分位数相加。没有共同完整路径时先给范围或说明可用样本。"
+    },
+    {
+      "id": "conditional-trials",
+      "pattern_ids": [
+        "P06",
+        "P07"
+      ],
+      "signals": [
+        "unsold copies",
+        "return rate",
+        "returns and",
+        "number returned",
+        "success for the whole",
+        "last through",
+        "operating until",
+        "survive through",
+        "throughout the event",
+        "全程正常",
+        "是否熄灭",
+        "预定持续",
+        "从头",
+        "中途故障",
+        "持续工作",
+        "不中断",
+        "退货量",
+        "退货率",
+        "全程成功"
+      ],
+      "context_any": [
+        "probability",
+        "season",
+        "price",
+        "distribution",
+        "supplied",
+        "time",
+        "duration",
+        "operation",
+        "trials",
+        "交付",
+        "时段",
+        "概率",
+        "日志",
+        "退货",
+        "正常",
+        "时间",
+        "时长",
+        "可能性",
+        "档位"
+      ],
+      "baseline": "按预测时已知的暴露时长、发放数量、价格、日历或设备状态分层，核每个拟用场景是否有可比历史。估计全程成功概率或有限暴露下的比例。",
+      "methods": [
+        {
+          "card": "stat-logit",
+          "requires": [
+            "labels",
+            "binary_outcome"
+          ]
+        },
+        {
+          "card": "stat-glm",
+          "requires": [
+            "denominator"
+          ],
+          "role": "baseline"
+        },
+        {
+          "card": "stat-bootstrap",
+          "requires": [
+            "resampling_units"
+          ]
+        }
+      ],
+      "check": "区分正常结束、故障、退回与随访不足。每个计数受对应分母限制。按整场及时间复算条件误差，不能由条件差直接作因果判断。",
+      "fallback": "未决定选项不混合，缺少分支内可比数据时只列证据缺口。"
+    },
+    {
+      "id": "deployment-outcome",
+      "pattern_ids": [
+        "P06"
+      ],
+      "signals": [
+        "at launch",
+        "at listing",
+        "first listed",
+        "at signup",
+        "at enrollment",
+        "at sign up",
+        "at registration",
+        "at the time of",
+        "at entry",
+        "发布当天",
+        "首次发布",
+        "发布时",
+        "上架时",
+        "入组时",
+        "下单时",
+        "新用户",
+        "新卖家",
+        "新入组"
+      ],
+      "context_any": [
+        "probability",
+        "outcome",
+        "predict",
+        "first order",
+        "risk",
+        "first seven days",
+        "conversion",
+        "calibrated",
+        "eventual",
+        "概率",
+        "转化",
+        "是否",
+        "能否",
+        "小时内",
+        "天内",
+        "下单",
+        "成交",
+        "预测",
+        "风险"
+      ],
+      "baseline": "按上线对象建立完整队列。只用发出时刻可见字段，保留没有发生的完整随访对象。后续修改、结算、结果字段不得作为当时特征。",
+      "methods": [
+        {
+          "card": "stat-logit",
+          "requires": [
+            "labels",
+            "binary_outcome"
+          ]
+        },
+        {
+          "card": "ml-probability-calibration",
+          "requires": [
+            "calibration_pairs"
+          ]
+        },
+        {
+          "card": "stat-discrete-time-survival",
+          "requires": [
+            "event_clock",
+            "follow_up"
+          ]
+        }
+      ],
+      "check": "按实体隔离并按时间留后。必须等指定时长标签成熟或显式处理右删失。分预测概率区间比较实际频率、分母及不确定性。",
+      "fallback": "只有成功样本或无法关联起点时，先补全体对象、时间键、当时快照与结局跟踪。"
+    },
+    {
+      "id": "controlled-mix",
+      "pattern_ids": [
+        "P06",
+        "P11"
+      ],
+      "signals": [
+        "standardized rates",
+        "standardised rates",
+        "standardized difference",
+        "common population weights",
+        "target mix",
+        "same group mix",
+        "固定构成",
+        "标准化率",
+        "相同构成",
+        "同一构成",
+        "标准人口",
+        "同一人群构成",
+        "对齐构成"
+      ],
+      "context_any": [
+        "missing",
+        "outcomes",
+        "rates",
+        "compare",
+        "weights",
+        "strata",
+        "frequency",
+        "visits",
+        "lost",
+        "缺失",
+        "分层",
+        "比较",
+        "失访",
+        "比例",
+        "权重",
+        "风险",
+        "各层"
+      ],
+      "baseline": "用同一构成加权层内率，比较合并原始率。按已知但未观察的极端补全求界。",
+      "methods": [
+        {
+          "card": "stat-standardized-bounds",
+          "requires": [
+            "observed_margins",
+            "fixed_mix"
+          ]
+        }
+      ],
+      "check": "数量全缺和结果全缺不同。列举两组相反方向可行补全以核验锐界。标准化不能消除所有选择偏差。",
+      "fallback": "存在共享未知总额或跨层联动时在可行补全集上另求极值。"
+    },
+    {
+      "id": "paired-lag",
+      "pattern_ids": [
+        "P07"
+      ],
+      "signals": [
+        "lagged rule",
+        "copy the previous",
+        "copy yesterday",
+        "same time last",
+        "seasonal lag",
+        "lag forecasts",
+        "滞后预测",
+        "照搬前",
+        "复制上期",
+        "沿用昨日",
+        "同周期值",
+        "上一日实测",
+        "上周同期",
+        "滞后规则"
+      ],
+      "context_any": [
+        "forecast",
+        "score",
+        "error",
+        "unavailable",
+        "prediction",
+        "compare",
+        "previous",
+        "提前",
+        "误差",
+        "预测",
+        "预报",
+        "缺测",
+        "均值",
+        "日期"
+      ],
+      "baseline": "在每个预测起点只复制当时可知的指定滞后值。核对共同有值日期及未发出预报的损失。",
+      "methods": [
+        {
+          "card": "ts-paired-lags",
+          "requires": [
+            "ordered_history",
+            "forecast_clock",
+            "lag_clock"
+          ]
+        }
+      ],
+      "check": "保留实测零和预测零。真实值缺失、供体未发布、历史不足分开清点，比例分母为零时标缺。",
+      "fallback": "规则指定不得替换时只报告覆盖与可比较结果。可替换时预先约定独立回退检验。"
+    },
+    {
+      "id": "recourse-actions",
+      "pattern_ids": [
+        "P03",
+        "P05",
+        "P11"
+      ],
+      "signals": [
+        "recourse",
+        "perfect information",
+        "after observing",
+        "once demand is known",
+        "before demand is known",
+        "after demand is known",
+        "first stage decision",
+        "事后补救",
+        "完美信息",
+        "信息价值",
+        "观察后调整",
+        "知道需求",
+        "事后调配",
+        "得知需求",
+        "需求出现后",
+        "第二阶段行动"
+      ],
+      "context_any": [
+        "optimal",
+        "optimality",
+        "reward",
+        "profit",
+        "value",
+        "loss",
+        "cost",
+        "regret",
+        "benefit",
+        "payoff",
+        "decision",
+        "分配",
+        "决策",
+        "利润",
+        "收益",
+        "费用",
+        "成本",
+        "代价",
+        "后悔",
+        "补救",
+        "转运"
+      ],
+      "baseline": "固定首段动作，逐情景求可行补救，分别作期望比较和最坏后悔。完全知情者可在每个情景重做首段选择。",
+      "methods": [
+        {
+          "card": "opt-recourse-menu",
+          "requires": [
+            "recourse_menu",
+            "common_scale"
+          ]
+        },
+        {
+          "card": "opt-stochastic",
+          "requires": [
+            "scenario_probabilities"
+          ]
+        },
+        {
+          "card": "opt-milp",
+          "requires": [
+            "integer_decisions",
+            "linearizable"
+          ]
+        }
+      ],
+      "check": "事前成本只扣一次。补救动作必须基于真实可见的信息。无概率时保留可行性与后悔，不合成期望。",
+      "fallback": "只观察到部分情景时，将相同观察对应的补救绑定，再建立场景树。不估无法识别的信息价值。"
+    },
+    {
+      "id": "equilibrium-geometry",
+      "pattern_ids": [
+        "P01",
+        "P10"
+      ],
+      "signals": [
+        "sag",
+        "suspended cable",
+        "end tension",
+        "flexible cable",
+        "distributed load",
+        "cable tension",
+        "弧垂",
+        "垂度",
+        "柔索",
+        "悬索",
+        "拉索",
+        "均布荷载",
+        "静力平衡"
+      ],
+      "context_any": [
+        "horizontal",
+        "deflection",
+        "length",
+        "tension",
+        "load",
+        "equilibrium",
+        "force",
+        "extension",
+        "索长",
+        "张力",
+        "长度",
+        "伸长",
+        "合力",
+        "拉力",
+        "荷载",
+        "受力",
+        "支座"
+      ],
+      "baseline": "先由微元受力列出曲线和支座力，再由弧长守恒或已知伸长求几何未知量。最小净空、强度各自给界。",
+      "methods": [
+        {
+          "card": "num-quadrature",
+          "requires": []
+        },
+        {
+          "card": "num-bisection",
+          "requires": []
+        },
+        {
+          "card": "num-symbolic",
+          "requires": []
+        }
+      ],
+      "check": "先分清载荷按水平投影还是按弧长计。核弧长随几何参数单调，保留等号与不可行区间，回代力和长度。",
+      "fallback": "存在弹性、可动支撑或混合载荷时需材料和边界依据，避免套理想索。"
+    },
+    {
+      "id": "growth-pulses",
+      "pattern_ids": [
+        "P01",
+        "P11"
+      ],
+      "signals": [
+        "periodic harvest",
+        "annual harvest",
+        "after growth",
+        "between harvests",
+        "harvested each",
+        "after each harvest",
+        "harvest rate",
+        "harvesting",
+        "biomass",
+        "定期采收",
+        "捕捞量",
+        "每年采收",
+        "每期移除",
+        "周期收割",
+        "定期投放"
+      ],
+      "context_any": [
+        "growth",
+        "logistic",
+        "equilibrium",
+        "population",
+        "stock",
+        "tonnes",
+        "rate",
+        "season",
+        "增长",
+        "平衡",
+        "密度",
+        "增长率",
+        "承载力",
+        "种群",
+        "存量"
+      ],
+      "baseline": "先连续演化，再依题设时点改变存量。以处理后状态写一步映射，枚举有限扰动并接上长期不变区间。",
+      "methods": [
+        {
+          "card": "mech-logistic-growth",
+          "requires": [
+            "pulse_law"
+          ]
+        },
+        {
+          "card": "mech-ode-ivp",
+          "requires": []
+        },
+        {
+          "card": "opt-robust",
+          "requires": [
+            "uncertainty_set"
+          ]
+        }
+      ],
+      "check": "判局部稳定时核一步导数，长期安全另查边界。找出下一可行整数的失败路径。一个失败不能否定所有其他路径。",
+      "fallback": "增长律未知时只给符号映射及需测信息。持续采收与集中采收单列。"
+    },
+    {
+      "id": "boundary-travel",
+      "pattern_ids": [
+        "P01",
+        "P04",
+        "P11"
+      ],
+      "signals": [
+        "crossing point",
+        "cross the boundary",
+        "travel speeds",
+        "two media",
+        "shoreline entry",
+        "through the interface",
+        "跨介质",
+        "穿越界面",
+        "过界",
+        "经过边界",
+        "入水点",
+        "上岸点",
+        "分界线处"
+      ],
+      "context_any": [
+        "speed",
+        "fastest",
+        "time",
+        "distance",
+        "path",
+        "straight",
+        "速度",
+        "最短",
+        "耗时",
+        "路线",
+        "行程",
+        "时间",
+        "入口",
+        "坐标",
+        "造价",
+        "铺设",
+        "每千米",
+        "水下",
+        "管线",
+        "shore",
+        "pipeline",
+        "unit cost"
+      ],
+      "baseline": "以连续穿越位置为变量。分区域用距离乘单价或除速度，再加固定费用或等待。每个允许的连通区间分别比较。",
+      "methods": [
+        {
+          "card": "opt-nlp",
+          "requires": []
+        },
+        {
+          "card": "num-symbolic",
+          "requires": []
+        },
+        {
+          "card": "num-bisection",
+          "requires": []
+        }
+      ],
+      "check": "比较每个区间的两端和驻点。给出单调性、凸性或其他全局界。先选择位置再观察速度或单价时固定该位置重算。",
+      "fallback": "入口是给定有限节点才直接建图。离散近似需提供步长和漏解上界。"
+    },
+    {
+      "id": "paired-deployment",
+      "pattern_ids": [
+        "P06",
+        "P07"
+      ],
+      "signals": [
+        "equal weight per site",
+        "equally weighted sites",
+        "site held out",
+        "leave one site out",
+        "group holdout",
+        "error by site",
+        "成组留出",
+        "整组留出",
+        "按站留出",
+        "站点等权",
+        "每站等权",
+        "同站信息",
+        "每条记录等权",
+        "跨主体留出",
+        "整站留出"
+      ],
+      "context_any": [
+        "test",
+        "validation",
+        "prediction",
+        "forecast",
+        "model",
+        "error",
+        "预测",
+        "误差",
+        "泛化",
+        "选型",
+        "模型",
+        "训练",
+        "验证"
+      ],
+      "baseline": "先按部署对象与时间分开留出，排除未来字段。按实际承诺的实体权重比较，再给逐行口径。",
+      "methods": [
+        {
+          "card": "ml-preprocessing-validation",
+          "requires": [
+            "comparison_design"
+          ]
+        },
+        {
+          "card": "stat-bootstrap",
+          "requires": [
+            "resampling_units"
+          ]
+        }
+      ],
+      "check": "每折独立重做处理。只用已成熟标签，未见对象全部隔离。误差摘要能复核选型，不能还原下一次预测。",
+      "fallback": "只有已公布误差时先做配对汇总。无法核对数据或模型时不主张新部署准确度。"
+    },
+    {
+      "id": "steady-source",
+      "pattern_ids": [
+        "P02",
+        "P01"
+      ],
+      "signals": [
+        "steady state conduction",
+        "temperature gradient",
+        "heat generation",
+        "distributed heat source",
+        "heat leaving",
+        "heat flux",
+        "稳态导热",
+        "温度梯度",
+        "恒温边界",
+        "沿杆温度",
+        "内热源",
+        "沿棒分布"
+      ],
+      "context_any": [
+        "rod",
+        "bar",
+        "heater",
+        "conductivity",
+        "ends",
+        "watts",
+        "steady state",
+        "conducting",
+        "steady temperature",
+        "热流",
+        "热源",
+        "导热",
+        "两端",
+        "稳态",
+        "平衡温度"
+      ],
+      "baseline": "稳态空间边值。先写热流的空间导数等于线热源，再用给定端温定出积分常数，逐段传递热流和温度。",
+      "methods": [
+        {
+          "card": "mech-steady-bar",
+          "requires": [
+            "bar_segments"
+          ]
+        },
+        {
+          "card": "num-quadrature",
+          "requires": []
+        },
+        {
+          "card": "num-linear-systems",
+          "requires": [],
+          "role": "diagnostic"
+        }
+      ],
+      "check": "检查两端、界面与内部热流零点。左端流出取向右热流的相反数，左右流出和应等于总发热。不要套无源瞬态初值。",
+      "fallback": "存在对流散热、热阻跳变或系数连续变化时另立边值方程，给出网格加密与通量平衡。"
+    },
+    {
+      "id": "continuous-queue",
+      "pattern_ids": [
+        "P01",
+        "P09"
+      ],
+      "signals": [
+        "fluid queue",
+        "arrival rate",
+        "arrivals per",
+        "continuous flow",
+        "fluid inflow",
+        "continuous arrivals",
+        "line peak",
+        "流体排队",
+        "连续流入",
+        "连续到达",
+        "到达率随",
+        "每分钟到达"
+      ],
+      "context_any": [
+        "waiting",
+        "wait",
+        "queue",
+        "line",
+        "unused capacity",
+        "service",
+        "passengers",
+        "排队",
+        "空闲",
+        "队伍",
+        "等候",
+        "队长",
+        "处理能力",
+        "服务台"
+      ],
+      "baseline": "初始空队时，队长等于累计净流入减此前累计净流入的最小值。空闲时未用产能不能累积。按变化时点分段。",
+      "methods": [
+        {
+          "card": "sim-fluid-wait",
+          "requires": [
+            "fluid_input"
+          ]
+        },
+        {
+          "card": "num-quadrature",
+          "requires": []
+        }
+      ],
+      "check": "在净流率变号和排空处切段，按题意处理临界处相等，比较最长连续超线而非累计超线。队长面积除全部到达量之前须核初末存量。",
+      "fallback": "有个体时刻或优先级时转事件队列，有上游回堵时另列接收与空间约束。"
+    },
+    {
+      "id": "review-cutoff",
+      "pattern_ids": [
+        "P06",
+        "P11"
+      ],
+      "signals": [
+        "selection threshold",
+        "decision threshold",
+        "review threshold",
+        "score cutoff",
+        "cutoff score",
+        "false positives",
+        "复核门槛",
+        "阈值选择",
+        "候选门槛",
+        "送检",
+        "阈值锁定",
+        "试选批"
+      ],
+      "context_any": [
+        "capacity",
+        "recall",
+        "budget",
+        "cost",
+        "precision",
+        "validation",
+        "thresholds",
+        "分数",
+        "名额",
+        "误送",
+        "漏掉",
+        "漏报",
+        "门槛",
+        "成本",
+        "误报",
+        "损失",
+        "验证批"
+      ],
+      "baseline": "逐个给定门槛重算，按原约定处理等号。先排除超过验证容量者，再按误报和漏报代价选择并锁定。",
+      "methods": [
+        {
+          "card": "stat-capacity-cutoff",
+          "requires": [
+            "review_budget",
+            "comparable_scores",
+            "complete_binary"
+          ]
+        }
+      ],
+      "check": "验收批只用一次。分列总量、入选、实中、误送、漏掉、查准率与召回分母。若超预算报失效，不暗改成前几名。",
+      "fallback": "部分结果未知时先给真阳性数的界。多个窗口指向同一事件时单独做事件对账。"
+    },
+    {
+      "id": "finite-transition",
+      "pattern_ids": [
+        "P05",
+        "P09"
+      ],
+      "signals": [
+        "transition probabilities",
+        "moves between",
+        "finite states",
+        "probability of at least one",
+        "moves to the other",
+        "probability of ever",
+        "位置不变",
+        "转移概率",
+        "到另一站",
+        "至少流失",
+        "状态概率",
+        "初始分布",
+        "吸收概率"
+      ],
+      "context_any": [
+        "initial",
+        "step",
+        "transition",
+        "probability",
+        "stock",
+        "expected number",
+        "probabilities",
+        "days",
+        "states",
+        "可达状态",
+        "概率",
+        "每天",
+        "条件",
+        "独立",
+        "库存",
+        "车辆",
+        "期望"
+      ],
+      "baseline": "有限期按状态递推概率质量，每次转移同时追踪是否曾发生和累计次数。核边界受阻时是留在原处还是退出。",
+      "methods": [
+        {
+          "card": "sim-markov",
+          "requires": [
+            "transition_rule"
+          ],
+          "role": "baseline"
+        },
+        {
+          "card": "disc-dp",
+          "requires": []
+        },
+        {
+          "card": "sim-monte-carlo",
+          "requires": [
+            "scenario_probabilities"
+          ]
+        }
+      ],
+      "check": "逐步核概率和及总资源守恒。至少一次是 1 减零次概率，期望次数按整个分布加权。与所有短路径穷举对照。",
+      "fallback": "依赖持续时间或历史时扩维。只有外生随机转移时不必构造控制策略。"
+    },
+    {
+      "id": "finite-bounds",
+      "pattern_ids": [
+        "P06",
+        "P11"
+      ],
+      "signals": [
+        "missing labels",
+        "unresolved records",
+        "unverified cases",
+        "unreported outcomes",
+        "incomplete totals",
+        "unknown outcomes",
+        "没核清",
+        "未核清",
+        "未核验",
+        "未核实",
+        "尚未结案",
+        "未结案",
+        "遗漏标签",
+        "未得知结果",
+        "未决记录"
+      ],
+      "context_any": [
+        "bound",
+        "upper",
+        "lower",
+        "fraction",
+        "share",
+        "could",
+        "proportion",
+        "strictly",
+        "范围",
+        "比例",
+        "最少",
+        "合并",
+        "最多",
+        "比率",
+        "界",
+        "阈值",
+        "超线",
+        "异常率",
+        "总数"
+      ],
+      "baseline": "明确全体分母 N、已确认事件 k 和未核数 u。未决二元结局可分别取否或是时，总数最小 k，最大 k+u。",
+      "methods": [
+        {
+          "card": "num-symbolic",
+          "requires": []
+        },
+        {
+          "card": "stat-intervals",
+          "requires": [],
+          "role": "diagnostic"
+        }
+      ],
+      "check": "严格超过比例 a 时最少新增 floor(aN)−k+1，先与零取大，再核是否超过 u。百分数由未舍入的精确值计算。缺失上下界不能当作置信区间。",
+      "fallback": "对未知标签有共同总数或分组约束时，应在可实现的补全集内重新求界。"
+    },
+    {
+      "id": "priority-allocation",
+      "pattern_ids": [
+        "P03",
+        "P11"
+      ],
+      "signals": [
+        "minimum achievement",
+        "worst fulfillment",
+        "maximize the minimum",
+        "worst completion",
+        "worse served",
+        "maximize the smaller",
+        "目标完成率",
+        "最低达标率",
+        "完成率最低",
+        "最小服务比例",
+        "最低满足率",
+        "最大最小公平",
+        "公平分配"
+      ],
+      "context_any": [
+        "assign",
+        "teams",
+        "total",
+        "allocation",
+        "choose",
+        "groups",
+        "benefit",
+        "每组",
+        "两组",
+        "分给",
+        "分配",
+        "合计",
+        "优先",
+        "次要",
+        "并列"
+      ],
+      "baseline": "设共同下限 z，各组实际值至少为 z 乘目标。第一层最大化 z，固定最优值后再按总产出或其他规定破并列。",
+      "methods": [
+        {
+          "card": "opt-milp",
+          "requires": [
+            "integer_decisions",
+            "linearizable"
+          ]
+        },
+        {
+          "card": "opt-multiobjective",
+          "requires": []
+        }
+      ],
+      "check": "核恰好分配与不能共享，比例是否封顶。用精确分数保留第一层所有并列者，另列只求总值的差别。",
+      "fallback": "任务可以任意分割时再解线性松弛，并检查比例分母为正。"
+    },
+    {
+      "id": "weather-weights",
+      "pattern_ids": [
+        "P06",
+        "P11"
+      ],
+      "signals": [
+        "chance of rain",
+        "weather type",
+        "weather scenario",
+        "chance of dry",
+        "probability would justify",
+        "probability is unknown",
+        "各类天气",
+        "天气概率",
+        "无条件预测",
+        "分支权重",
+        "概率才值得",
+        "混合概率"
+      ],
+      "context_any": [
+        "demand",
+        "booking",
+        "capacity",
+        "crew",
+        "cost",
+        "gain",
+        "plan",
+        "profit",
+        "demand estimate",
+        "services",
+        "需求",
+        "概率",
+        "增益",
+        "费用",
+        "场景",
+        "预订",
+        "运力",
+        "盈亏"
+      ],
+      "baseline": "对给定分支分别估计需求。每个样本先做容量截断并扣一次增配成本，再在分支内平均。用未知混合权重求净增益的临界值。",
+      "methods": [
+        {
+          "card": "num-symbolic",
+          "requires": []
+        },
+        {
+          "card": "opt-stochastic",
+          "requires": [
+            "scenario_probabilities"
+          ]
+        },
+        {
+          "card": "opt-robust",
+          "requires": [
+            "uncertainty_set"
+          ]
+        }
+      ],
+      "check": "等量抽样不代表各分支等概率。区分已知条件分布与未知总体权重。若只给条件信息，保留分支结果及概率阈值。",
+      "fallback": "分支内也没有代表性样本时只给符号关系、范围及最低补充证据。"
+    },
+    {
+      "id": "paired-trend",
+      "pattern_ids": [
+        "P07"
+      ],
+      "signals": [
+        "average absolute miss",
+        "last few changes",
+        "week to week changes",
+        "rolling one step",
+        "one step ahead",
+        "recent figure",
+        "recent changes",
+        "按期回放",
+        "逐期回测",
+        "逐周回测",
+        "最近几期变化",
+        "平均增量",
+        "平均变化量"
+      ],
+      "context_any": [
+        "consecutive",
+        "recent",
+        "forecast",
+        "miss",
+        "predictions",
+        "previous",
+        "predicted",
+        "earlier",
+        "available",
+        "每期",
+        "增长",
+        "历史",
+        "预测",
+        "误差",
+        "均值",
+        "起点"
+      ],
+      "baseline": "按题给规则逐起点重算。把最后可得值、近期变化的平均和相应的加法路径分列。先算未舍入误差，锁定规则再预报下一期。",
+      "methods": [
+        {
+          "card": "ts-naive",
+          "requires": [
+            "ordered_history"
+          ],
+          "role": "baseline"
+        },
+        {
+          "card": "ts-moving-average",
+          "requires": [
+            "ordered_history"
+          ]
+        }
+      ],
+      "check": "用最近 k 个一阶差的平均时需要 k+1 期。可用两端差除以 k 独立核算。留一方向、同一批选型乐观和趋势反转分别说明。",
+      "fallback": "跨多个未发布时段时，回放每个真实提前期。只有一组历史时不承诺未来误差范围。"
+    },
+    {
+      "id": "network-tree",
+      "pattern_ids": [
+        "P04"
+      ],
+      "signals": [
+        "connect all",
+        "connect every",
+        "all locations connected",
+        "all sites connected",
+        "tree connecting",
+        "minimum spanning",
+        "连通全部",
+        "连通所有",
+        "全部连通",
+        "全部接通",
+        "互相连通",
+        "两两互通",
+        "任意两点都能",
+        "全都连通"
+      ],
+      "context_any": [
+        "build",
+        "edges",
+        "cost",
+        "least",
+        "length",
+        "cables",
+        "roads",
+        "connections",
+        "cheapest",
+        "线路",
+        "造价",
+        "总长",
+        "建设",
+        "成本",
+        "铺设",
+        "花费",
+        "最低",
+        "道路"
+      ],
+      "baseline": "以所有站都连通为约束，按边成本加入不会成环的允许边，检查是否能形成一棵树。",
+      "methods": [
+        {
+          "card": "disc-mst",
+          "requires": []
+        }
+      ],
+      "check": "用切分连接的最低代价核最优性，保留断开图、等价交换与多解。核总价和边数。",
+      "fallback": "若容许新中继、方向限制或必须抗故障，另建网络设计。",
+      "additional_conditions": [
+        "vertex_network"
+      ]
+    },
+    {
+      "id": "affiliation-network",
+      "pattern_ids": [
+        "P04"
+      ],
+      "signals": [
+        "communities",
+        "social groups",
+        "dense groups",
+        "within group ties",
+        "within-group links",
+        "more internal",
+        "community structure",
+        "紧密社群",
+        "社群结构",
+        "内部稠密",
+        "组内联系",
+        "连接更密",
+        "朋友圈",
+        "群落划分"
+      ],
+      "context_any": [
+        "edges",
+        "links",
+        "network",
+        "tie",
+        "ties",
+        "graph",
+        "interactions",
+        "connections",
+        "关系",
+        "有边",
+        "节点",
+        "图上",
+        "交往",
+        "交互",
+        "网络",
+        "来往",
+        "连接"
+      ],
+      "baseline": "先按真实节点和加权边刻画局部密度，再与保持度序列的随机重排比较。将社群内外的联系和分辨尺度分别报告。",
+      "methods": [
+        {
+          "card": "disc-community",
+          "requires": [
+            "observed_network"
+          ],
+          "role": "baseline"
+        },
+        {
+          "card": "disc-network-metrics",
+          "requires": [
+            "observed_network"
+          ],
+          "role": "baseline"
+        }
+      ],
+      "check": "改变分辨率和初值，核重叠关系、孤立节点与小社群稳定性。",
+      "fallback": "若只有特征距离而没有边，先建独立距离基准。",
+      "additional_conditions": [
+        "observed_network"
+      ]
+    },
+    {
+      "id": "pair-skill",
+      "pattern_ids": [
+        "P06"
+      ],
+      "signals": [
+        "head to head",
+        "pairwise wins",
+        "matchups",
+        "pairwise contests",
+        "win against",
+        "win probability",
+        "胜负记录",
+        "交手",
+        "两两比赛",
+        "对局结果",
+        "相对实力",
+        "成对胜负"
+      ],
+      "context_any": [
+        "wins",
+        "losses",
+        "players",
+        "strength",
+        "ability",
+        "rank",
+        "matches",
+        "contestants",
+        "probability",
+        "胜率",
+        "胜算",
+        "排名",
+        "球队",
+        "实力",
+        "胜负",
+        "队伍",
+        "选手"
+      ],
+      "baseline": "先看成对比较图。给定一个能力尺度，以两人能力差表示胜率，另查场地和先手。",
+      "methods": [
+        {
+          "card": "stat-bradley-terry",
+          "requires": [
+            "grouping",
+            "pair_results"
+          ]
+        },
+        {
+          "card": "stat-logit",
+          "requires": [
+            "labels",
+            "binary_outcome"
+          ]
+        }
+      ],
+      "check": "固定能力参照，检查不连通和全胜分离。按完整对局或未来时间留出。",
+      "fallback": "缺直接或间接对局时不跨连通分量比较。",
+      "additional_conditions": [
+        "repeated_pairs"
+      ]
+    },
+    {
+      "id": "latent-process",
+      "pattern_ids": [
+        "P06",
+        "P09"
+      ],
+      "signals": [
+        "unseen state",
+        "hidden mode",
+        "noisy emissions",
+        "unobserved state",
+        "hidden regime",
+        "latent states",
+        "internal mode",
+        "not directly observable",
+        "看不到状态",
+        "隐状态",
+        "隐藏状态",
+        "模式切换",
+        "潜在状态",
+        "无法直接观察",
+        "隐藏工况"
+      ],
+      "context_any": [
+        "transition",
+        "emission",
+        "observations",
+        "readings",
+        "sequence",
+        "switch",
+        "signals",
+        "transitions",
+        "连续",
+        "序列",
+        "观测",
+        "信号",
+        "切换",
+        "转移",
+        "记录"
+      ],
+      "baseline": "区分状态转移和观察分布，按整段序列估计，实时滤波与使用后段信息的平滑分开。",
+      "methods": [
+        {
+          "card": "ml-hmm",
+          "requires": [
+            "ordered_history",
+            "transition_evidence"
+          ]
+        }
+      ],
+      "check": "核状态数、发射分布、标签互换和长段解码稳定性，防止未来读数流回预测。",
+      "fallback": "若状态直接可见，先用计数转移矩阵。",
+      "additional_conditions": [
+        "label_segments"
+      ]
+    },
+    {
+      "id": "mixed-sources",
+      "pattern_ids": [
+        "P10",
+        "P06"
+      ],
+      "signals": [
+        "independent sources",
+        "blind source",
+        "mixed audio",
+        "microphones",
+        "source signals",
+        "未知混合",
+        "混合信号",
+        "麦克风",
+        "独立信号",
+        "独立声源",
+        "信号分离"
+      ],
+      "context_any": [
+        "separate",
+        "unmix",
+        "mix",
+        "reconstruct",
+        "recover",
+        "recordings",
+        "sensors",
+        "mixtures",
+        "分离",
+        "还原",
+        "混合",
+        "还原出",
+        "传感器",
+        "声音"
+      ],
+      "baseline": "列出瞬时混合关系，先去均值白化再寻找独立分量，原信号尺度和顺序需另核。",
+      "methods": [
+        {
+          "card": "sig-ica",
+          "requires": []
+        },
+        {
+          "card": "inverse-identifiability",
+          "requires": []
+        }
+      ],
+      "check": "核通道数、非高斯性和混合矩阵秩。用独立校准信号消除排列和符号歧义。",
+      "fallback": "若已知端元组成且为比例求解，用约束线性混合。",
+      "additional_conditions": [
+        "named_sources"
+      ]
+    },
+    {
+      "id": "predictor-reduction",
+      "pattern_ids": [
+        "P06"
+      ],
+      "signals": [
+        "lower dimensional",
+        "fewer dimensions",
+        "reduce dimension",
+        "uncorrelated components",
+        "orthogonal components",
+        "retain variance",
+        "explain most",
+        "compress correlated",
+        "维度压缩",
+        "少数综合",
+        "少数几个成分",
+        "降维",
+        "保留方差",
+        "主要成分",
+        "主成分",
+        "相互正交"
+      ],
+      "context_any": [
+        "variation",
+        "variance",
+        "indicators",
+        "features",
+        "correlated",
+        "variables",
+        "data",
+        "axes",
+        "指标",
+        "方差",
+        "相关",
+        "特征",
+        "数据",
+        "坐标",
+        "变量"
+      ],
+      "baseline": "在训练样本中确定中心与标准化口径。按投影方差求正交方向，报告保留方差和重构误差。",
+      "methods": [
+        {
+          "card": "eval-pca",
+          "requires": [
+            "profile_sample"
+          ]
+        },
+        {
+          "card": "eval-factor-analysis",
+          "requires": [
+            "profile_sample"
+          ]
+        }
+      ],
+      "check": "检查尺度、载荷方向、敏感样本与样本外重构。主轴符号不决定价值方向。",
+      "fallback": "若目标是监督预测，再检验与响应有关的方向及留出误差。",
+      "additional_conditions": [
+        "common_covariance"
+      ]
+    },
+    {
+      "id": "density-groups",
+      "pattern_ids": [
+        "P06"
+      ],
+      "signals": [
+        "outliers",
+        "isolated points",
+        "arbitrary shapes",
+        "irregular clusters",
+        "no predefined number",
+        "densely packed",
+        "dense regions",
+        "离群点",
+        "噪声点",
+        "密度相连",
+        "不规则形状",
+        "孤立点",
+        "簇数未知",
+        "任意形状"
+      ],
+      "context_any": [
+        "cluster",
+        "groups",
+        "locations",
+        "neighborhood",
+        "noise",
+        "density",
+        "clusters",
+        "grouping",
+        "分组",
+        "簇",
+        "分群",
+        "密集",
+        "聚在",
+        "聚类",
+        "归类"
+      ],
+      "baseline": "以邻域和核心点形成密度可达簇，把离群点单列。",
+      "methods": [
+        {
+          "card": "ml-dbscan",
+          "requires": []
+        },
+        {
+          "card": "ml-hierarchical-clustering",
+          "requires": []
+        }
+      ],
+      "check": "改变距离尺度、邻域和最少邻居数，记录噪声比例和簇稳定性。",
+      "fallback": "高维距离失效时重选有依据的度量。",
+      "additional_conditions": [
+        "feature_matrix"
+      ]
+    },
+    {
+      "id": "group-mean",
+      "pattern_ids": [
+        "P06"
+      ],
+      "signals": [
+        "treatment groups",
+        "three groups",
+        "multiple groups",
+        "group means",
+        "interaction term",
+        "several treatments",
+        "factor levels",
+        "three treatments",
+        "三组以上",
+        "三个组",
+        "处理组",
+        "交互作用",
+        "各组均值",
+        "均值差异",
+        "组间差异",
+        "多组均值"
+      ],
+      "context_any": [
+        "difference",
+        "mean",
+        "means",
+        "interact",
+        "effect",
+        "average",
+        "experiment",
+        "response",
+        "均值",
+        "平均",
+        "效应",
+        "显著",
+        "差异",
+        "实验",
+        "试验"
+      ],
+      "baseline": "按随机化单位列各组均值、组内残差和组间偏差，先比较无组差基准。",
+      "methods": [
+        {
+          "card": "stat-anova",
+          "requires": []
+        },
+        {
+          "card": "stat-hypothesis-tests",
+          "requires": [
+            "null_invariants"
+          ]
+        },
+        {
+          "card": "stat-mixed-effects",
+          "requires": [
+            "grouping",
+            "panel"
+          ]
+        }
+      ],
+      "check": "明确设计是否均衡、配对或重复，检验异方差和交互项，报告差值及区间。",
+      "fallback": "遇到组内相关时以整组为单位重排或作重复测量分析。",
+      "additional_conditions": [
+        "replicated_units"
+      ]
+    },
+    {
+      "id": "ordered-feedback",
+      "pattern_ids": [
+        "P05",
+        "P01"
+      ],
+      "signals": [
+        "feedback gain",
+        "feedback controller",
+        "track a setpoint",
+        "set point",
+        "error feedback",
+        "temperature controller",
+        "稳住温度",
+        "设定温度",
+        "目标水位",
+        "跟踪误差",
+        "控制增益",
+        "闭环调节",
+        "反馈调节",
+        "目标值偏差"
+      ],
+      "context_any": [
+        "input",
+        "control",
+        "target",
+        "adjust",
+        "effort",
+        "overshoot",
+        "error",
+        "regulator",
+        "quadratic",
+        "输出",
+        "控制",
+        "偏差",
+        "反馈",
+        "调节",
+        "能耗",
+        "目标",
+        "超调"
+      ],
+      "baseline": "先做恒输入或比例反馈对照。比较跟踪误差、超调、执行器限制与稳定性。",
+      "methods": [
+        {
+          "card": "ctrl-pid",
+          "requires": [
+            "control_history"
+          ]
+        },
+        {
+          "card": "ctrl-lqr-discrete",
+          "requires": [
+            "linear_feedback"
+          ]
+        },
+        {
+          "card": "ctrl-state-space",
+          "requires": []
+        }
+      ],
+      "check": "先检查状态、可控性和执行边界。线性对象和二次代价要核可稳定与可检测，其他对象需重建控制律。",
+      "fallback": "没有可控输入时改为估计或开环情景。",
+      "additional_conditions": [
+        "feedback_plant"
+      ]
+    },
+    {
+      "id": "strategic-response",
+      "pattern_ids": [
+        "P12"
+      ],
+      "signals": [
+        "unilateral",
+        "best reply",
+        "best response",
+        "independent firms",
+        "no player",
+        "simultaneous move",
+        "pure strategy",
+        "mixed strategies",
+        "one party",
+        "competing firms",
+        "单方改变",
+        "单方面",
+        "最优反应",
+        "最佳回应",
+        "同时决策",
+        "各自定价",
+        "都不愿改变",
+        "相互策略"
+      ],
+      "context_any": [
+        "profit",
+        "strategies",
+        "strategy",
+        "actions",
+        "players",
+        "price",
+        "payoff",
+        "game",
+        "choose",
+        "decision",
+        "收益",
+        "策略",
+        "价格",
+        "定价",
+        "玩家",
+        "选择",
+        "厂商",
+        "竞争"
+      ],
+      "baseline": "列出每方在对手动作固定时的收益与最佳回应，寻找没有单方改进的组合。",
+      "methods": [
+        {
+          "card": "game-nash",
+          "requires": []
+        }
+      ],
+      "check": "逐方枚举偏离，混合策略同时核支持内无差异和支持外偏离收益。",
+      "fallback": "若有先后行动和承诺，按时间倒推。",
+      "additional_conditions": [
+        "payoff_law"
+      ]
+    },
+    {
+      "id": "sequential-player",
+      "pattern_ids": [
+        "P12"
+      ],
+      "signals": [
+        "moves first",
+        "first mover",
+        "commits first",
+        "leader commits",
+        "follower",
+        "anticipating the response",
+        "responds after",
+        "先承诺",
+        "先报价",
+        "跟随者",
+        "先行动",
+        "先定价",
+        "后定价",
+        "上游先"
+      ],
+      "context_any": [
+        "price",
+        "quantity",
+        "respond",
+        "seller",
+        "retailer",
+        "supplier",
+        "profit",
+        "revenue",
+        "response",
+        "价格",
+        "产量",
+        "收益",
+        "最优反应",
+        "下游",
+        "厂商",
+        "利润",
+        "回应"
+      ],
+      "baseline": "先解后手在不同先手承诺下的最优反应，将反应函数代回先手目标。",
+      "methods": [
+        {
+          "card": "game-stackelberg",
+          "requires": []
+        }
+      ],
+      "check": "后手多解时分别说明有利和不利回应，核先手能否兑现承诺。",
+      "fallback": "无法确定先后关系时保留同时行动对照。",
+      "additional_conditions": [
+        "payoff_law"
+      ]
+    },
+    {
+      "id": "mixture-game",
+      "pattern_ids": [
+        "P12"
+      ],
+      "signals": [
+        "zero sum",
+        "adversary",
+        "worst opponent",
+        "zero-sum",
+        "mixed strategy",
+        "game value",
+        "对手最不利",
+        "最坏对手",
+        "零和",
+        "混合策略",
+        "对抗双方",
+        "最坏应对"
+      ],
+      "context_any": [
+        "loss",
+        "opponent",
+        "matrix",
+        "gain",
+        "payoff",
+        "randomize",
+        "randomise",
+        "reward",
+        "对手",
+        "收益",
+        "矩阵",
+        "损失",
+        "选取",
+        "随机"
+      ],
+      "baseline": "一方收益为对手损失时先求纯策略上下界，再用混合策略最大化保证收益。",
+      "methods": [
+        {
+          "card": "game-zero-sum",
+          "requires": []
+        }
+      ],
+      "check": "求双方对偶值并检查最坏回应，任何纯动作偏离不得突破保证。",
+      "fallback": "利益不完全相反时回到多方最佳回应。",
+      "additional_conditions": [
+        "payoff_law"
+      ]
+    },
+    {
+      "id": "voting-power",
+      "pattern_ids": [
+        "P12"
+      ],
+      "signals": [
+        "pivotal",
+        "critical voter",
+        "winning coalition",
+        "voting power",
+        "decisive vote",
+        "关键票",
+        "表决权",
+        "决定性",
+        "改变表决",
+        "关键成员",
+        "赢得表决"
+      ],
+      "context_any": [
+        "quota",
+        "threshold",
+        "voting",
+        "votes",
+        "committee",
+        "coalition",
+        "过半",
+        "权重",
+        "门槛",
+        "投票",
+        "联盟",
+        "票数",
+        "表决"
+      ],
+      "baseline": "核门槛与投票者权重，枚举某成员加入前失败且加入后成功的联盟。",
+      "methods": [
+        {
+          "card": "game-weighted-voting",
+          "requires": []
+        }
+      ],
+      "check": "明确计数对象是联盟还是排列。保留全体和并列规则，核无权力成员。",
+      "fallback": "大规模时按权重计数或用带误差的随机排列。",
+      "additional_conditions": [
+        "rule_quota"
+      ]
+    },
+    {
+      "id": "bilateral-surplus",
+      "pattern_ids": [
+        "P12"
+      ],
+      "signals": [
+        "disagreement point",
+        "walk away",
+        "outside options",
+        "bargaining solution",
+        "negotiated split",
+        "谈判破裂",
+        "谈不拢",
+        "合作破裂",
+        "谈判失败",
+        "退出收益",
+        "保留收益"
+      ],
+      "context_any": [
+        "gains",
+        "share",
+        "utility",
+        "profits",
+        "parties",
+        "fair",
+        "收益",
+        "效用",
+        "双方",
+        "分配",
+        "合作",
+        "剩余"
+      ],
+      "baseline": "核不合作回退点及双方可行改善区，在明确假设下比较收益增量乘积。",
+      "methods": [
+        {
+          "card": "game-nash-bargaining",
+          "requires": []
+        }
+      ],
+      "check": "先核个体理性和资源守恒，改变谈判权重、回退点后重新求解。",
+      "fallback": "无双方可改进的方案时保留不合作。",
+      "additional_conditions": [
+        "payoff_law"
+      ]
+    },
+    {
+      "id": "sensor-map",
+      "pattern_ids": [
+        "P02",
+        "P10"
+      ],
+      "signals": [
+        "camera",
+        "image coordinates",
+        "calibration pattern",
+        "pixel locations",
+        "checkerboard",
+        "相机",
+        "镜头",
+        "标定板",
+        "图像坐标",
+        "像素位置"
+      ],
+      "context_any": [
+        "distance",
+        "world",
+        "angles",
+        "length",
+        "calibrate",
+        "focal",
+        "distortion",
+        "perspective",
+        "measurement",
+        "projection",
+        "投影",
+        "畸变",
+        "标定",
+        "测量",
+        "三维",
+        "实际距离",
+        "尺寸"
+      ],
+      "baseline": "从配对的几何点与像素估计成像参数，分离尺度、位置和镜头畸变。",
+      "methods": [
+        {
+          "card": "sig-camera-calibration",
+          "requires": []
+        }
+      ],
+      "check": "在未用于拟合的标记点上复算重投影误差，核物理单位和视角退化。",
+      "fallback": "单张未知尺度图不能直接恢复绝对深度。",
+      "additional_conditions": [
+        "observed_images"
+      ]
+    },
+    {
+      "id": "spatial-service",
+      "pattern_ids": [
+        "P02",
+        "P04"
+      ],
+      "signals": [
+        "nearest facility",
+        "closest station",
+        "nearest site",
+        "nearest service",
+        "closest center",
+        "service regions",
+        "nearest depot",
+        "最近服务",
+        "最近的站",
+        "最近站点",
+        "最近中心",
+        "最近设施",
+        "服务分区",
+        "就近分区"
+      ],
+      "context_any": [
+        "regions",
+        "plane",
+        "map",
+        "distance",
+        "points",
+        "site",
+        "cells",
+        "customers",
+        "区域",
+        "区域边界",
+        "距离",
+        "地图",
+        "平面",
+        "坐标",
+        "分配"
+      ],
+      "baseline": "在站点固定、欧氏距离适用时用两两等距边界划出最近站分区。",
+      "methods": [
+        {
+          "card": "sig-delaunay-voronoi",
+          "requires": []
+        }
+      ],
+      "check": "检查边界并列和研究区域裁切，抽样点直接枚举所有站验证。",
+      "fallback": "有道路阻隔则改用可达网络距离，选站点另作决策。",
+      "additional_conditions": [
+        "coordinate_plane"
+      ]
+    },
+    {
+      "id": "outline-hull",
+      "pattern_ids": [
+        "P02"
+      ],
+      "signals": [
+        "smallest convex",
+        "convex enclosure",
+        "convex boundary",
+        "enclose all",
+        "rubber band",
+        "outer convex",
+        "最小凸",
+        "凸包",
+        "包住全部",
+        "凸边界",
+        "围住所有"
+      ],
+      "context_any": [
+        "points",
+        "coordinates",
+        "area",
+        "perimeter",
+        "polygon",
+        "outline",
+        "点集",
+        "坐标",
+        "面积",
+        "周长",
+        "多边形",
+        "轮廓"
+      ],
+      "baseline": "先去重和检查共线，在允许凸化时求外边界及面积。",
+      "methods": [
+        {
+          "card": "sig-convex-hull",
+          "requires": []
+        }
+      ],
+      "check": "核每个点包含性、方向和退化尺寸。独立按顶点叉积复算面积。",
+      "fallback": "要求保留内凹时另给外形重构与尺度。",
+      "additional_conditions": [
+        "coordinate_plane"
+      ]
+    },
+    {
+      "id": "basket-support",
+      "pattern_ids": [
+        "P06"
+      ],
+      "signals": [
+        "baskets",
+        "bought together",
+        "frequent combinations",
+        "items co-occur",
+        "buy together",
+        "support and confidence",
+        "购物篮",
+        "同时购买",
+        "一起购买",
+        "频繁项集",
+        "关联规则",
+        "共同购买"
+      ],
+      "context_any": [
+        "transactions",
+        "purchases",
+        "products",
+        "items",
+        "sales",
+        "pairs",
+        "订单",
+        "商品",
+        "销售",
+        "记录",
+        "交易",
+        "组合"
+      ],
+      "baseline": "以去重后的同一交易为单位，统计单项和联合频数，计算支持度、置信度及提升度。",
+      "methods": [
+        {
+          "card": "ml-association-apriori",
+          "requires": []
+        },
+        {
+          "card": "ml-association-fpgrowth",
+          "requires": []
+        }
+      ],
+      "check": "核先后方向、大宗交易和新时段重复结果。高共现不能证明一项促成另一项。",
+      "fallback": "数据为个人评分时转稀疏推荐，不能直接套购物篮。",
+      "additional_conditions": [
+        "transaction_units"
+      ]
+    },
+    {
+      "id": "ratings",
+      "pattern_ids": [
+        "P06"
+      ],
+      "signals": [
+        "recommend items",
+        "unseen items",
+        "sparse ratings",
+        "unrated items",
+        "user ratings",
+        "similar users",
+        "未评分",
+        "用户评分",
+        "相似用户",
+        "未看过",
+        "推荐物品",
+        "评分矩阵"
+      ],
+      "context_any": [
+        "preference",
+        "user",
+        "item",
+        "users",
+        "products",
+        "predict",
+        "recommend",
+        "推荐",
+        "偏好",
+        "用户",
+        "电影",
+        "商品",
+        "预测",
+        "评分"
+      ],
+      "baseline": "按目标时点重建评分矩阵，先给全局、用户和物品均值基准，再利用训练邻居或潜因子。",
+      "methods": [
+        {
+          "card": "ml-collaborative-filtering",
+          "requires": []
+        }
+      ],
+      "check": "按时间保留未见交互，单独报告新用户与新物品。未评分不代表负反馈。",
+      "fallback": "缺交集的冷启动对象先给非个性化基准。",
+      "additional_conditions": [
+        "rating_history"
+      ]
+    },
+    {
+      "id": "sample-replay",
+      "pattern_ids": [
+        "P06"
+      ],
+      "signals": [
+        "resample",
+        "draw with replacement",
+        "sampling with replacement",
+        "resampling",
+        "resampled",
+        "with replacement",
+        "有放回",
+        "重抽样",
+        "重复抽样",
+        "自助抽样",
+        "重采样"
+      ],
+      "context_any": [
+        "mean",
+        "interval",
+        "uncertainty",
+        "estimator",
+        "standard error",
+        "samples",
+        "subjects",
+        "方差",
+        "样本",
+        "区间",
+        "标准误",
+        "不确定性",
+        "估计量"
+      ],
+      "baseline": "按原抽样层级重抽完整观测单位，每次重做估计和预处理，记录统计量分布。",
+      "methods": [
+        {
+          "card": "stat-bootstrap",
+          "requires": [
+            "resampling_units"
+          ]
+        }
+      ],
+      "check": "核样本独立性、群集和时间相关性。重复同一个人的多行不能增加独立单位数。",
+      "fallback": "重复数无法修复原样本偏差，必要时校正设计或只报条件范围。",
+      "additional_conditions": [
+        "resampling_units"
+      ]
+    },
+    {
+      "id": "empirical-cdf",
+      "pattern_ids": [
+        "P06"
+      ],
+      "signals": [
+        "cumulative distribution",
+        "empirical cdf",
+        "distribution functions",
+        "distribution curves",
+        "最大垂直差",
+        "分布函数",
+        "经验累积",
+        "累积分布",
+        "累计分布"
+      ],
+      "context_any": [
+        "maximum distance",
+        "largest gap",
+        "two samples",
+        "same distribution",
+        "compare",
+        "goodness of fit",
+        "比较",
+        "最大差",
+        "同一分布",
+        "拟合优度",
+        "最大距离"
+      ],
+      "baseline": "同一横轴排序，比较两条经验分布函数的最大绝对垂直差。",
+      "methods": [
+        {
+          "card": "stat-ks-test",
+          "requires": []
+        }
+      ],
+      "check": "先核独立、连续和并列。拟合参数来自同一样本时须另作校准。",
+      "fallback": "不满足连续独立情形时按实际零假设模拟临界值。",
+      "additional_conditions": [
+        "replicated_units"
+      ]
+    },
+    {
+      "id": "unknown-combination",
+      "pattern_ids": [
+        "P10"
+      ],
+      "signals": [
+        "same observations",
+        "equally good fit",
+        "separately estimate",
+        "unique recovery",
+        "tell apart",
+        "uniquely determined",
+        "unique parameters",
+        "相同观测",
+        "相同读数",
+        "能否分开",
+        "分开估计",
+        "唯一确定",
+        "唯一识别",
+        "参数能否",
+        "不可辨识",
+        "只测到总"
+      ],
+      "context_any": [
+        "parameters",
+        "coefficient",
+        "measurements",
+        "observations",
+        "fit",
+        "rates",
+        "readings",
+        "data",
+        "参数",
+        "观测",
+        "系数",
+        "读数",
+        "规律",
+        "常数",
+        "速率"
+      ],
+      "baseline": "从观测到参数集合，先写能唯一确定的组合，构造两组同观测但目标不同的参数。",
+      "methods": [
+        {
+          "card": "inverse-identifiability",
+          "requires": []
+        },
+        {
+          "card": "inverse-nonlinear-calibration",
+          "requires": [
+            "forward_model"
+          ]
+        }
+      ],
+      "check": "以秩、剖面或反例证明缺口。检验哪一类额外独立观测能消除歧义。",
+      "fallback": "未识别时只报可行区间和最小补测。",
+      "additional_conditions": [
+        "forward_model"
+      ]
+    },
+    {
+      "id": "coupled-history",
+      "pattern_ids": [
+        "P07"
+      ],
+      "signals": [
+        "joint forecast",
+        "predict each other",
+        "jointly forecast",
+        "multiple time series",
+        "forecast them together",
+        "lagged values of each other",
+        "多变量时间序列",
+        "彼此滞后",
+        "相互滞后",
+        "多条序列",
+        "联合预测多"
+      ],
+      "context_any": [
+        "lag",
+        "lags",
+        "series",
+        "stationary",
+        "predict",
+        "forecast",
+        "history",
+        "预测",
+        "滞后",
+        "平稳",
+        "历史",
+        "序列"
+      ],
+      "baseline": "先在共同历史上做单变量基准，再估计多变量各自及彼此的滞后项。",
+      "methods": [
+        {
+          "card": "ts-var",
+          "requires": []
+        }
+      ],
+      "check": "检查量纲、平稳性、参数数与时间长度，按未来整期与逐序列基准比较。",
+      "fallback": "若只在差分后平稳，另核长期均衡约束。",
+      "additional_conditions": [
+        "ordered_history",
+        "series_relation",
+        "forecast_clock"
+      ]
+    },
+    {
+      "id": "scale-dynamics",
+      "pattern_ids": [
+        "P07"
+      ],
+      "signals": [
+        "time varying variance",
+        "changing variance",
+        "conditional variance",
+        "volatility clusters",
+        "large shocks",
+        "volatile periods",
+        "条件方差",
+        "波动聚集",
+        "波动率",
+        "波动成簇",
+        "波动幅度"
+      ],
+      "context_any": [
+        "returns",
+        "residuals",
+        "volatility",
+        "forecast",
+        "risks",
+        "risk",
+        "sequence",
+        "波动",
+        "预测",
+        "残差",
+        "时间",
+        "风险",
+        "序列"
+      ],
+      "baseline": "先去除条件均值，再由先前方差和已见冲击平方更新下一期方差。",
+      "methods": [
+        {
+          "card": "ts-garch",
+          "requires": []
+        }
+      ],
+      "check": "区分条件方差与水平预测，设均值与波动两种基准。逐期更新已观测冲击和上一期方差，检查非负与平稳、越界损失及尾部覆盖。",
+      "fallback": "样本太短或非平稳时先给滚动波动基准。",
+      "additional_conditions": [
+        "ordered_history",
+        "forecast_clock"
+      ]
+    },
+    {
+      "id": "long-equilibrium",
+      "pattern_ids": [
+        "P07"
+      ],
+      "signals": [
+        "move together",
+        "long run equilibrium",
+        "long term equilibrium",
+        "cointegrated",
+        "stable linear combination",
+        "长期均衡",
+        "稳定线性组合",
+        "长期关系",
+        "协整"
+      ],
+      "context_any": [
+        "series",
+        "nonstationary",
+        "drift",
+        "trend",
+        "prices",
+        "adjustment",
+        "平稳",
+        "序列",
+        "价格",
+        "时间",
+        "偏离",
+        "差分"
+      ],
+      "baseline": "先核各序列单整阶数，再看水平组合能否平稳。需要短期预测时另建误差修正。",
+      "methods": [
+        {
+          "card": "ts-cointegration",
+          "requires": []
+        },
+        {
+          "card": "ts-vecm",
+          "requires": []
+        }
+      ],
+      "check": "核趋势项、阶数和突变。按时点外推并与独立预测对照。",
+      "fallback": "共同趋势不足以证明因果，若无长期关系转差分建模。",
+      "additional_conditions": [
+        "ordered_history",
+        "series_relation"
+      ]
+    },
+    {
+      "id": "repeated-subject",
+      "pattern_ids": [
+        "P06"
+      ],
+      "signals": [
+        "repeated measures",
+        "nested within",
+        "random effects",
+        "measured repeatedly",
+        "within subject",
+        "each participant multiple",
+        "random intercept",
+        "重复测量",
+        "每人多次",
+        "同一对象多次",
+        "同一受试",
+        "随机截距",
+        "重复观测"
+      ],
+      "context_any": [
+        "mean",
+        "effect",
+        "variation",
+        "outcome",
+        "difference",
+        "observations",
+        "within",
+        "组内",
+        "差异",
+        "解释",
+        "组间",
+        "影响",
+        "因子",
+        "测量"
+      ],
+      "baseline": "区分组内与组间变化，按真实层级建立随机截距或斜率，明确条件和总体效应。",
+      "methods": [
+        {
+          "card": "stat-mixed-effects",
+          "requires": [
+            "grouping",
+            "panel"
+          ]
+        },
+        {
+          "card": "stat-panel-fixed-effects",
+          "requires": [
+            "panel"
+          ]
+        }
+      ],
+      "check": "看方差成分与残差相关，保留整个实体作泛化检验。",
+      "fallback": "分组过少时按组汇总，保留设计不确定性。",
+      "additional_conditions": [
+        "grouping"
+      ]
+    },
+    {
+      "id": "noisy-scale",
+      "pattern_ids": [
+        "P06"
+      ],
+      "signals": [
+        "unequal variance",
+        "known variances",
+        "measurement precision",
+        "inverse variance",
+        "different precisions",
+        "不同精度",
+        "测量方差",
+        "精度不同",
+        "已知方差",
+        "误差方差"
+      ],
+      "context_any": [
+        "regression",
+        "fit",
+        "line",
+        "variance",
+        "measurements",
+        "slope",
+        "拟合",
+        "直线",
+        "不同",
+        "加权",
+        "回归",
+        "观测",
+        "测量"
+      ],
+      "baseline": "在精度已知且误差独立时按误差方差倒数加权估计线性参数。",
+      "methods": [
+        {
+          "card": "stat-wls",
+          "requires": []
+        },
+        {
+          "card": "stat-ols",
+          "requires": [
+            "labels"
+          ]
+        }
+      ],
+      "check": "检查极端权重的杠杆作用，比较未加权结果及残差异方差。",
+      "fallback": "若误差相关，先建协方差结构。",
+      "additional_conditions": [
+        "uncertainty_weights"
+      ]
+    },
+    {
+      "id": "collinear-inputs",
+      "pattern_ids": [
+        "P06"
+      ],
+      "signals": [
+        "highly correlated predictors",
+        "multicollinearity",
+        "nearly collinear",
+        "redundant predictors",
+        "correlated regressors",
+        "highly correlated features",
+        "共线性",
+        "高度相关的自变量",
+        "高度相关的特征",
+        "自变量高度相关",
+        "变量强相关"
+      ],
+      "context_any": [
+        "regression",
+        "prediction",
+        "coefficients",
+        "fit",
+        "features",
+        "variance",
+        "回归",
+        "系数",
+        "预测",
+        "变量",
+        "特征",
+        "方差"
+      ],
+      "baseline": "先看设计秩与系数不稳定，比较线性基准和正则化回归。",
+      "methods": [
+        {
+          "card": "stat-ridge",
+          "requires": [
+            "labels"
+          ]
+        },
+        {
+          "card": "stat-vif",
+          "requires": []
+        },
+        {
+          "card": "stat-elasticnet",
+          "requires": [
+            "labels"
+          ]
+        }
+      ],
+      "check": "缩放与惩罚强度限训练折内确定，按留出目标检验收缩是否有效。",
+      "fallback": "解释系数和追求预测是两个任务，必要时分别报告。",
+      "additional_conditions": [
+        "feature_matrix"
+      ]
+    },
+    {
+      "id": "feature-attribution",
+      "pattern_ids": [
+        "P06"
+      ],
+      "signals": [
+        "individual prediction",
+        "feature contribution",
+        "each feature contributes",
+        "feature attribution",
+        "prediction explanation",
+        "explain this prediction",
+        "预测解释",
+        "特征贡献",
+        "单个预测",
+        "模型为什么",
+        "为这个样本打分"
+      ],
+      "context_any": [
+        "feature",
+        "features",
+        "model",
+        "background",
+        "score",
+        "predictor",
+        "trained",
+        "特征",
+        "得分",
+        "模型",
+        "预测",
+        "贡献"
+      ],
+      "baseline": "指定参考人群、输出尺度与特征依赖的处理，比较加入各特征对模型打分的边际贡献。",
+      "methods": [
+        {
+          "card": "ml-shap",
+          "requires": []
+        }
+      ],
+      "check": "检查贡献可加性、背景替换和近共线特征的归因变化。模型解释不能直接外推为干预收益。",
+      "fallback": "模型和背景样本不明确时不能给出唯一贡献。",
+      "additional_conditions": [
+        "feature_matrix"
+      ]
+    },
+    {
+      "id": "quadratic-penalty",
+      "pattern_ids": [
+        "P03"
+      ],
+      "signals": [
+        "sum of squares",
+        "squared adjustments",
+        "quadratic costs",
+        "quadratic cost",
+        "variance of the portfolio",
+        "minimize variance",
+        "平方和最小",
+        "二次成本",
+        "二次费用",
+        "最小方差",
+        "调整量平方和"
+      ],
+      "context_any": [
+        "constraints",
+        "linear",
+        "allocation",
+        "portfolio",
+        "resources",
+        "budget",
+        "weights",
+        "约束",
+        "分配",
+        "线性",
+        "权重",
+        "预算",
+        "上限"
+      ],
+      "baseline": "先把目标化为对称二次型，约束写成线性等式和不等式。",
+      "methods": [
+        {
+          "card": "opt-qp",
+          "requires": []
+        }
+      ],
+      "check": "核半正定条件、活跃约束、缩放和可行残差。",
+      "fallback": "非凸时局部一阶条件无法证明全局最优。",
+      "additional_conditions": [
+        "quadratic_form"
+      ]
+    },
+    {
+      "id": "system-identification",
+      "pattern_ids": [
+        "P01",
+        "P10"
+      ],
+      "signals": [
+        "input output readings",
+        "input and output",
+        "system identification",
+        "input delay",
+        "input-output data",
+        "input and response",
+        "输入输出",
+        "输入和响应",
+        "系统辨识",
+        "输入延迟"
+      ],
+      "context_any": [
+        "linear",
+        "delay",
+        "lagged",
+        "response",
+        "identify",
+        "dynamic",
+        "sampling",
+        "measured",
+        "线性",
+        "参数",
+        "延迟",
+        "采样",
+        "动态",
+        "滞后"
+      ],
+      "baseline": "以已知输入与滞后响应构造线性基准，明确采样间隔与纯延迟。",
+      "methods": [
+        {
+          "card": "ctrl-arx-identification",
+          "requires": []
+        },
+        {
+          "card": "ctrl-state-space",
+          "requires": []
+        }
+      ],
+      "check": "查激励、残差与输入是否仍相关。分开滚动一步和自由多步模拟。",
+      "fallback": "不能恢复输入时保留纯观测预测或可识别组合。",
+      "additional_conditions": [
+        "measured_delay"
+      ]
+    },
+    {
+      "id": "regularized-inverse",
+      "pattern_ids": [
+        "P10"
+      ],
+      "signals": [
+        "regularized solution",
+        "smooth reconstruction",
+        "roughness penalty",
+        "penalty on differences",
+        "相邻差的平方",
+        "正则化反演",
+        "平滑重建"
+      ],
+      "context_any": [
+        "profile",
+        "reconstruction",
+        "inverse",
+        "measurements",
+        "observations",
+        "data",
+        "数据",
+        "剖面",
+        "线性",
+        "观测",
+        "反推"
+      ],
+      "methods": [
+        {
+          "card": "inverse-tikhonov",
+          "requires": [
+            "inverse_linear"
+          ],
+          "role": "baseline"
+        },
+        {
+          "card": "opt-qp",
+          "requires": []
+        },
+        {
+          "card": "num-linear-systems",
+          "requires": [],
+          "role": "diagnostic"
+        }
+      ],
+      "additional_conditions": [
+        "inverse_linear"
+      ],
+      "baseline": "最小化加权残差平方和加相邻差平方惩罚，优先解增广最小二乘。",
+      "check": "分别报告拟合残差和光滑程度。列正则化敏感性，检验观测矩阵与惩罚算子的公共零空间。",
+      "fallback": "缺乏平滑依据时只给可辨组合、范围及需补的观测。"
+    },
+    {
+      "id": "observed-integral",
+      "pattern_ids": [
+        "P01"
+      ],
+      "signals": [
+        "accumulated amount",
+        "integrate the readings",
+        "area under the curve",
+        "net volume",
+        "累计净量",
+        "曲线下的面积",
+        "采样积分"
+      ],
+      "context_any": [
+        "observed",
+        "measured",
+        "recorded",
+        "timestamps",
+        "intervals",
+        "flow",
+        "time",
+        "采样",
+        "记录",
+        "流量",
+        "观测",
+        "速率",
+        "读数"
+      ],
+      "methods": [
+        {
+          "card": "num-quadrature",
+          "requires": []
+        },
+        {
+          "card": "num-piecewise-linear",
+          "requires": []
+        }
+      ],
+      "additional_conditions": [
+        "observation_grid"
+      ],
+      "baseline": "按实测刻度排序，逐相邻时段将平均速率乘实际时长。先核符号、缺档与起止时刻。",
+      "check": "区分正向量、净量、绝对量。比较减半采样和原始结果，在零点与突变处另分段。",
+      "fallback": "未观测的区间若无插值依据，报告缺测范围或额外假设。"
+    },
+    {
+      "id": "observed-derivative",
+      "pattern_ids": [
+        "P01"
+      ],
+      "signals": [
+        "neighboring samples",
+        "sampled derivative",
+        "central difference",
+        "numerical derivative",
+        "相邻读数",
+        "相邻的读数",
+        "采样点求导",
+        "差分求导"
+      ],
+      "context_any": [
+        "acceleration",
+        "slope",
+        "derivative",
+        "velocity",
+        "curvature",
+        "gradient",
+        "加速度",
+        "斜率",
+        "导数",
+        "梯度",
+        "变化率"
+      ],
+      "methods": [
+        {
+          "card": "num-finite-difference",
+          "role": "baseline",
+          "requires": []
+        },
+        {
+          "card": "num-spline",
+          "requires": []
+        }
+      ],
+      "additional_conditions": [
+        "observation_grid"
+      ],
+      "baseline": "分清目标是原读数的一阶还是二阶导数。内部对称差分，端点按单边公式及有效精度另列。",
+      "check": "不等距时重算局部权重。用常数、线性和抛物线核单位和阶数，检查噪声放大。",
+      "fallback": "读数不稳定时先给平滑假设和跨尺度差异。"
+    },
+    {
+      "id": "sequential-policy",
+      "pattern_ids": [
+        "P05"
+      ],
+      "signals": [
+        "discounted reward",
+        "discounted cost",
+        "long-run control",
+        "control policy",
+        "discount factor",
+        "最优控制策略",
+        "折现总成本",
+        "折扣代价"
+      ],
+      "context_any": [
+        "transition",
+        "probability",
+        "states",
+        "state",
+        "decision",
+        "action",
+        "rule",
+        "actions",
+        "策略",
+        "状态",
+        "动作",
+        "转移"
+      ],
+      "methods": [
+        {
+          "card": "sim-mdp",
+          "requires": [
+            "scenario_probabilities"
+          ]
+        },
+        {
+          "card": "disc-dp",
+          "requires": []
+        }
+      ],
+      "additional_conditions": [
+        "sequence_policy",
+        "nonanticipative_law"
+      ],
+      "baseline": "按动作分列即时值和后续状态分布。有限期倒推，长期折现时检验贝尔曼算子和收敛界。",
+      "check": "比较固定规则和允许的反馈。抽查每个状态是否能通过其他动作改善，报告残差与折现范围。",
+      "fallback": "未知转移概率仅给条件策略，不擅设期望收益。"
+    },
+    {
+      "id": "continuous-growth",
+      "pattern_ids": [
+        "P01"
+      ],
+      "signals": [
+        "carrying capacity",
+        "saturating population",
+        "density dependent growth",
+        "saturation limit",
+        "饱和生长",
+        "种群增长上限",
+        "环境容纳量",
+        "密度制约"
+      ],
+      "context_any": [
+        "asymptote",
+        "increase",
+        "initial",
+        "population",
+        "level",
+        "growth",
+        "初始",
+        "初值",
+        "种群",
+        "增长"
+      ],
+      "methods": [
+        {
+          "card": "mech-logistic-growth",
+          "requires": [],
+          "role": "baseline"
+        },
+        {
+          "card": "mech-ode-ivp",
+          "requires": []
+        }
+      ],
+      "additional_conditions": [
+        "carrying_law"
+      ],
+      "baseline": "由单位存量增长与剩余容量的关系推导连续变化，先核零和承载量两个特解。",
+      "check": "求目标阈值在初态和极限之间的可达性。检查承载量与速率能否同时识别及识别误差。",
+      "fallback": "多种群、季节驱动和集中跳变需要相应状态或切换。"
+    },
+    {
+      "id": "readable-tree",
+      "pattern_ids": [
+        "P06"
+      ],
+      "signals": [
+        "decision tree",
+        "decision rules",
+        "single feature splits",
+        "if then rules",
+        "sorting chart",
+        "分类规则树",
+        "分支判断",
+        "树状判断"
+      ],
+      "context_any": [
+        "classification",
+        "labels",
+        "examples",
+        "depth",
+        "features",
+        "branches",
+        "标签",
+        "特征",
+        "类别",
+        "分类"
+      ],
+      "methods": [
+        {
+          "card": "ml-decision-tree",
+          "requires": [
+            "labels"
+          ]
+        }
+      ],
+      "additional_conditions": [
+        "labels"
+      ],
+      "baseline": "从训练数据选择可解释的特征切点，限制深度和每叶支持数，并以固定标签基准对照。",
+      "check": "按真正部署的对象留出。检查同一对象泄漏、阈值等号、缺失特征和最深路径。",
+      "fallback": "纯排序分数已给且只定门槛时，用验证批度量误报、漏报和容量。"
+    },
+    {
+      "id": "differenced-history",
+      "pattern_ids": [
+        "P07"
+      ],
+      "signals": [
+        "stationary changes",
+        "differenced series",
+        "differences are stationary",
+        "past innovations",
+        "差分后平稳",
+        "平稳差分",
+        "历史冲击项"
+      ],
+      "context_any": [
+        "forecast",
+        "predict",
+        "residual",
+        "trend",
+        "series",
+        "project",
+        "预测",
+        "预报",
+        "序列",
+        "滞后"
+      ],
+      "methods": [
+        {
+          "card": "ts-arima",
+          "requires": [
+            "ordered_history"
+          ]
+        },
+        {
+          "card": "ts-arma",
+          "role": "candidate",
+          "requires": []
+        }
+      ],
+      "additional_conditions": [
+        "stationary_changes",
+        "forecast_clock",
+        "ordered_history"
+      ],
+      "baseline": "用最后值对照，再在稳定差分上估计短记忆关系。若变化量有自回归或误差项，分别核阶次。",
+      "check": "多步预测递推后累计还原到原量纲。保留各跨度的留出误差和残差相关诊断。",
+      "fallback": "支持不足时保留短记忆基准及无趋势路径。"
+    },
+    {
+      "id": "joint-calibration",
+      "pattern_ids": [
+        "P06"
+      ],
+      "signals": [
+        "joint prediction band",
+        "simultaneous coverage",
+        "entire vector",
+        "exchangeable sample",
+        "联合预测范围",
+        "共同覆盖",
+        "同时覆盖"
+      ],
+      "context_any": [
+        "intervals",
+        "residuals",
+        "errors",
+        "holdout",
+        "calibration",
+        "exchangeable",
+        "误差",
+        "区间",
+        "校准",
+        "整组"
+      ],
+      "methods": [
+        {
+          "card": "stat-conformal-box",
+          "requires": [
+            "exchangeable",
+            "calibration_holdout"
+          ]
+        }
+      ],
+      "additional_conditions": [
+        "exchangeable",
+        "calibration_holdout"
+      ],
+      "baseline": "分离训练和校准样本，对每个完整样本取按预定尺度缩放的坐标最大绝对残差。",
+      "check": "按有限样本上取整阶统计量确定半宽。若超出样本支持则没有有限界。逐条核整向量覆盖和宽度。",
+      "fallback": "时间漂移或不可交换的对象只能另作时间外检验，不宣称分布无关保证。"
+    },
+    {
+      "id": "random-increments",
+      "pattern_ids": [
+        "P09"
+      ],
+      "signals": [
+        "Brownian motion",
+        "variance grows with time",
+        "gaussian increments",
+        "independent increments",
+        "随机游走极限",
+        "独立正态增量",
+        "布朗运动"
+      ],
+      "context_any": [
+        "drift",
+        "displacement",
+        "diffusion",
+        "variance",
+        "passage",
+        "position",
+        "方差",
+        "位置",
+        "穿越",
+        "位移"
+      ],
+      "methods": [
+        {
+          "card": "sim-brownian",
+          "role": "candidate",
+          "requires": []
+        },
+        {
+          "card": "sim-monte-carlo",
+          "requires": [
+            "scenario_probabilities"
+          ]
+        }
+      ],
+      "additional_conditions": [
+        "walk_law"
+      ],
+      "baseline": "按时间步长平方根缩放标准化随机增量，先核均值和方差随时长的变化。",
+      "check": "首次离开区间和终点越界分列。用桥接或边值解核时间步漏检，再报告模拟误差。",
+      "fallback": "驱动有色或增量相关时应另建相关结构。"
+    },
+    {
+      "id": "finite-repairs",
+      "pattern_ids": [
+        "P09"
+      ],
+      "signals": [
+        "finite customer source",
+        "machine repair",
+        "machine interference",
+        "machine breakdowns",
+        "有限顾客源",
+        "有限源排队",
+        "机器维修",
+        "有限台设备"
+      ],
+      "context_any": [
+        "service",
+        "machines",
+        "failed",
+        "repairs",
+        "sources",
+        "failure",
+        "technicians",
+        "维修",
+        "故障",
+        "排队",
+        "设备"
+      ],
+      "methods": [
+        {
+          "card": "sim-finite-source",
+          "role": "candidate",
+          "requires": []
+        },
+        {
+          "card": "sim-events",
+          "requires": []
+        }
+      ],
+      "additional_conditions": [
+        "source_pool"
+      ],
+      "baseline": "设系统内有 k 台停机，只有仍在运转的来源继续产生请求。对指数维修可按忙碌人数列出逐状态离开率。",
+      "check": "检查零、全停和技师达到上限等边界。区分等修与已在维修，稳态核总流入和总修复相等。",
+      "fallback": "非指数分布或维修有阶段依赖时改用事件回放。"
+    },
+    {
+      "id": "one-to-one",
+      "pattern_ids": [
+        "P03"
+      ],
+      "signals": [
+        "one to one matching",
+        "maximum matching",
+        "allowed pairs",
+        "permitted pairings",
+        "二部匹配",
+        "最大匹配",
+        "一对一指派",
+        "两两配对"
+      ],
+      "context_any": [
+        "cost",
+        "once",
+        "cardinality",
+        "eligible",
+        "travel",
+        "costs",
+        "代价",
+        "一人",
+        "最多",
+        "配对数",
+        "尽可能多",
+        "资格",
+        "指派"
+      ],
+      "baseline": "只保留许可边，先最大化配对数，固定该数再最小化代价。",
+      "methods": [
+        {
+          "card": "disc-matching",
+          "requires": []
+        }
+      ],
+      "check": "给匹配边表和不能超过的界。用只剩一个选择的顶点构造贪心反例。",
+      "fallback": "多容量改容量流，组间逻辑或多维资源改整数模型。",
+      "additional_conditions": [
+        "bipartite_pairs"
+      ]
+    },
+    {
+      "id": "widest-relation",
+      "pattern_ids": [
+        "P04",
+        "P08"
+      ],
+      "signals": [
+        "strongest chain",
+        "widest path",
+        "max min closure",
+        "bottleneck strength",
+        "模糊闭包",
+        "最宽路径",
+        "最强路径",
+        "瓶颈强度",
+        "最强链"
+      ],
+      "context_any": [
+        "step",
+        "link",
+        "links",
+        "chain",
+        "path",
+        "directed",
+        "minimum",
+        "weakest",
+        "有向",
+        "路径",
+        "关系",
+        "最弱",
+        "最小",
+        "传递"
+      ],
+      "baseline": "链内取最弱边，链间取最大，逐个允许中间点。保留方向和自反性约定。",
+      "methods": [
+        {
+          "card": "eval-fuzzy-relation-closure",
+          "requires": [
+            "relation_scale"
+          ]
+        }
+      ],
+      "check": "另在每个阈值上对邻接矩阵做布尔可达，核阈值是否含相等。",
+      "fallback": "关系是独立成功概率时不能把乘法换成最小值。"
+    },
+    {
+      "id": "fixed-layout",
+      "pattern_ids": [
+        "P02",
+        "P03"
+      ],
+      "signals": [
+        "minimum clearance",
+        "signed clearance",
+        "edge clearance",
+        "wall clearance",
+        "最小净距",
+        "最小间隙",
+        "边界净距",
+        "间距验算"
+      ],
+      "context_any": [
+        "centers",
+        "centres",
+        "coordinates",
+        "rectangles",
+        "outline",
+        "rounded",
+        "rotations",
+        "坐标",
+        "中心",
+        "圆角",
+        "半径",
+        "盘边",
+        "外框"
+      ],
+      "baseline": "固定给定中心，按真实外形算逐对净距与边界净距并找最紧处。",
+      "methods": [
+        {
+          "card": "opt-packing-witness",
+          "requires": [
+            "orthogonal_outline"
+          ]
+        }
+      ],
+      "check": "检查相切是否允许、零间隙下矩形穿透和圆角的斜向分离。",
+      "fallback": "自由摆放时先给可行见证，另求数量或面积的上界。"
+    },
+    {
+      "id": "smooth-interpolant",
+      "pattern_ids": [
+        "P10"
+      ],
+      "signals": [
+        "natural spline",
+        "clamped spline",
+        "piecewise cubic",
+        "cubic spline",
+        "三次样条",
+        "分段三次",
+        "自然边界插值"
+      ],
+      "context_any": [
+        "slope",
+        "join",
+        "curvature",
+        "derivative",
+        "knots",
+        "interpolate",
+        "through",
+        "pins",
+        "导数",
+        "斜率",
+        "曲率",
+        "插值",
+        "经过",
+        "节点"
+      ],
+      "baseline": "先核节点间距，以节点二阶导数为未知量建立三对角方程。端点条件由题意给出。",
+      "methods": [
+        {
+          "card": "num-spline",
+          "requires": []
+        }
+      ],
+      "check": "逐点回代原值，核内节点两侧一、二阶导数与端点条件。留意过冲。",
+      "fallback": "只有观测误差而无严格过点要求时，比较平滑拟合和分段线性。",
+      "additional_conditions": [
+        "observation_grid",
+        "spline_boundary"
+      ]
+    },
+    {
+      "id": "varying-coefficients",
+      "pattern_ids": [
+        "P06"
+      ],
+      "signals": [
+        "random slopes",
+        "random intercepts",
+        "varying slopes",
+        "intercept and slope",
+        "随机斜率",
+        "随机截距",
+        "组间斜率",
+        "层次回归"
+      ],
+      "context_any": [
+        "cluster",
+        "groups",
+        "subjects",
+        "intercept",
+        "covariance",
+        "variance",
+        "分组",
+        "协方差",
+        "正态",
+        "各组",
+        "重复"
+      ],
+      "baseline": "分开总体效应与组内截距、斜率偏离，先给固定斜率对照。",
+      "methods": [
+        {
+          "card": "stat-mixed-effects",
+          "requires": [
+            "grouping",
+            "panel"
+          ]
+        }
+      ],
+      "check": "历史组按条件估计，新组积分或模拟组间变异，按部署对象整组留出。",
+      "fallback": "组内协变量无变化时不能分别确定截距和斜率，简化后说明代价。",
+      "additional_conditions": [
+        "group_structure"
+      ]
+    },
+    {
+      "id": "scheduled-flow",
+      "pattern_ids": [
+        "P03",
+        "P04"
+      ],
+      "signals": [
+        "departure capacity",
+        "arrival deadline",
+        "time expanded",
+        "time-expanded network",
+        "日发运上限",
+        "限期到货",
+        "逐期转运",
+        "最迟出发",
+        "分期发货"
+      ],
+      "context_any": [
+        "shipments",
+        "delivery",
+        "cargo",
+        "waiting",
+        "transfer",
+        "days",
+        "transit",
+        "route",
+        "线路",
+        "每天",
+        "中转",
+        "转发",
+        "到达",
+        "路上",
+        "等候",
+        "运输"
+      ],
+      "baseline": "把地点按时刻复制，运输弧从出发时刻走到实际到达时刻。允许等待时连接相邻时刻。",
+      "methods": [
+        {
+          "card": "disc-time-expanded-flow",
+          "requires": [
+            "transfer_calendar",
+            "divisible_flow"
+          ]
+        }
+      ],
+      "check": "逐期核库存、容量、到达与末班。一个可行计划和一个时间割共同确定最大交付。",
+      "fallback": "固定启运费、不可拆车队或耦合整数选择另列整数约束。"
+    },
+    {
+      "id": "signed-source",
+      "pattern_ids": [
+        "P04"
+      ],
+      "signals": [
+        "negative cycle",
+        "negative weight",
+        "negative arc",
+        "负环",
+        "负边",
+        "负权路径",
+        "负权边"
+      ],
+      "context_any": [
+        "source",
+        "destination",
+        "reachable",
+        "arcs",
+        "direction",
+        "distance",
+        "有向",
+        "不可达",
+        "起点",
+        "最短",
+        "终点",
+        "路径"
+      ],
+      "baseline": "从给定源点做松弛。只标源点可达负环及其后继为无下界，分开真正不可达的顶点。",
+      "methods": [
+        {
+          "card": "disc-bellman-ford",
+          "requires": []
+        }
+      ],
+      "check": "核每个有限解的前驱路径，加入断开的负环确认不会污染当前源。",
+      "fallback": "禁止重复经过顶点时不能沿用可无限绕行的结论。",
+      "unless": [
+        "非负权边",
+        "无负权边",
+        "没有负权边",
+        "no negative edges",
+        "nonnegative weights",
+        "non-negative weights",
+        "无负边",
+        "没有负边",
+        "非负边权",
+        "均非负",
+        "no negative weights",
+        "no negative edge",
+        "no negative cycle and nonnegative edges",
+        "without negative edges",
+        "without negative weights",
+        "non negative weights",
+        "nonnegative edge weights",
+        "only nonnegative",
+        "非负权",
+        "无负权",
+        "没有负权"
+      ],
+      "additional_conditions": [
+        "signed_reach"
+      ]
+    },
+    {
+      "id": "normal-modes",
+      "pattern_ids": [
+        "P01",
+        "P10"
+      ],
+      "signals": [
+        "natural frequencies",
+        "angular frequencies",
+        "normal modes",
+        "mode shapes",
+        "固有角频率",
+        "固有频率",
+        "固有振型",
+        "固有模态"
+      ],
+      "context_any": [
+        "resonance",
+        "stiffness",
+        "mass",
+        "undamped",
+        "normalised",
+        "normalized",
+        "vibration",
+        "oscillation",
+        "振动",
+        "质量",
+        "无阻尼",
+        "加速度",
+        "弹簧",
+        "力矩"
+      ],
+      "baseline": "先立质量与刚度矩阵，固定相位和比例的振型满足 Kφ=ω²Mφ。质量归一时 M 为单位阵。",
+      "methods": [
+        {
+          "card": "num-eigen",
+          "requires": [],
+          "role": "baseline"
+        }
+      ],
+      "check": "区分角频率、频率和周期。检查各振型残差、刚体零模态与重复根，振型相差非零倍数仍等价。",
+      "fallback": "阻尼明显、约束未消除或质量矩阵奇异时不能直接套对称正定问题。",
+      "additional_conditions": [
+        "mode_operator"
+      ]
+    },
+    {
+      "id": "brokerage",
+      "pattern_ids": [
+        "P04"
+      ],
+      "signals": [
+        "betweenness",
+        "shortest path brokerage",
+        "fraction of shortest paths",
+        "介数",
+        "中介中心性",
+        "最短路占比",
+        "最短路径比例"
+      ],
+      "context_any": [
+        "pairs",
+        "ties",
+        "vertex",
+        "node",
+        "graph",
+        "geodesics",
+        "network",
+        "路径",
+        "点对",
+        "节点",
+        "无向",
+        "最短",
+        "顶点"
+      ],
+      "baseline": "对每对合格端点统计所有并列最短路，经过该中间点的条数除以总条数后加总。",
+      "methods": [
+        {
+          "card": "disc-network-metrics",
+          "requires": [
+            "observed_network"
+          ],
+          "role": "baseline"
+        }
+      ],
+      "check": "明确有向与无向、是否计端点和断开点对。原始值与归一化值均报分母。",
+      "fallback": "边代表容量或强度而非距离时，必须另证路径代价定义。"
+    },
+    {
+      "id": "nearest-responses",
+      "pattern_ids": [
+        "P06"
+      ],
+      "signals": [
+        "nearest neighbors",
+        "nearest neighbours",
+        "k nearest",
+        "knn regression",
+        "近邻均值",
+        "邻居投票",
+        "最近邻预测",
+        "近邻回归"
+      ],
+      "context_any": [
+        "prediction",
+        "response",
+        "vote",
+        "feature",
+        "training",
+        "estimate",
+        "label",
+        "predict",
+        "特征",
+        "响应",
+        "预测",
+        "分类",
+        "训练",
+        "样本"
+      ],
+      "baseline": "只按训练特征计算距离，列出纳入对象和权重。回归取加权响应，分类另核投票与并列。",
+      "methods": [
+        {
+          "card": "ml-knn",
+          "requires": [
+            "labels",
+            "neighbor_metric"
+          ]
+        }
+      ],
+      "check": "同距离时按登记规则处理。标准化与选邻居数只能在训练内，报告近邻覆盖、整组留出和外推风险。",
+      "fallback": "新对象远离训练支持域时给距离范围和宽基准，不能承诺局部规律继续成立。"
+    },
+    {
+      "id": "recursive-mean",
+      "pattern_ids": [
+        "P07"
+      ],
+      "signals": [
+        "recursive moving average",
+        "iterate the moving average",
+        "recursive mean",
+        "rolling mean forecast",
+        "递推均值",
+        "递归平均",
+        "滚动均值预测",
+        "多步移动平均"
+      ],
+      "context_any": [
+        "window",
+        "history",
+        "next",
+        "forecast",
+        "predict",
+        "series",
+        "past",
+        "窗口",
+        "序列",
+        "最近",
+        "预测",
+        "下期"
+      ],
+      "baseline": "在固定发布时间用最近窗口计算第一步，每步只把自己的预测值加入队尾，移去最早项。",
+      "methods": [
+        {
+          "card": "ts-moving-average",
+          "requires": [
+            "ordered_history"
+          ]
+        }
+      ],
+      "check": "显示每步实际输入与预测输入并标龄。比较滚动一步和一次发出多步，不能拿下一条真值替换上一条预测。",
+      "fallback": "缺少等间隔记录或需跨过发布滞后时先核可得窗口，再另做带空档基准。",
+      "additional_conditions": [
+        "regular_clock",
+        "forecast_clock"
+      ]
+    },
+    {
+      "id": "probability-bins",
+      "pattern_ids": [
+        "P06",
+        "P08"
+      ],
+      "signals": [
+        "calibration by bin",
+        "reliability diagram",
+        "calibration error",
+        "binwise calibration",
+        "probability bins",
+        "校准误差",
+        "分箱校准",
+        "按档校准",
+        "概率分档",
+        "可靠性图"
+      ],
+      "context_any": [
+        "outcomes",
+        "observed",
+        "confidence",
+        "probability",
+        "probabilities",
+        "predictions",
+        "scores",
+        "实际",
+        "实测",
+        "概率",
+        "样本",
+        "校准集",
+        "人数"
+      ],
+      "baseline": "按档计算成功数除以档内总数。原分数与经验率的绝对差用每档数量加权。",
+      "methods": [
+        {
+          "card": "ml-probability-calibration",
+          "requires": [
+            "calibration_pairs"
+          ]
+        }
+      ],
+      "check": "空档不赋零。验证新对象需独立留出。若只见分箱合计，分组构成与结果的联表缺失，给两种同边际分配。",
+      "fallback": "看过这批标签后的近零箱内误差不能当作未见人群准确度。",
+      "additional_conditions": [
+        "calibration_groups"
+      ]
+    },
+    {
+      "id": "switching-state",
+      "pattern_ids": [
+        "P01"
+      ],
+      "signals": [
+        "piecewise forcing",
+        "switched input",
+        "switching time",
+        "turn off the input",
+        "分段驱动",
+        "分段微分方程",
+        "分段常系数",
+        "时刻切换"
+      ],
+      "context_any": [
+        "continuous",
+        "rate",
+        "initial",
+        "differential",
+        "solution",
+        "decay",
+        "连续",
+        "初值",
+        "速度",
+        "变化率",
+        "边界",
+        "衰减"
+      ],
+      "baseline": "按每段规律解初值问题，切换点沿用前一段末态，若有重置则使用明确的跳变方程。",
+      "methods": [
+        {
+          "card": "mech-ode-ivp",
+          "requires": []
+        }
+      ],
+      "check": "核每段内的根、端点和值域，再合并满足条件的完整区间并累计长度。首达不能代替持续时间。",
+      "fallback": "未知切换时刻需用事件定位，未知驱动时给条件范围。",
+      "additional_conditions": [
+        "initial_law"
+      ]
     }
   ],
   "gaps": [
@@ -7705,6 +13900,324 @@
     ],
     "local_action_menu": [
       "local-action"
+    ],
+    "parameter_threshold": [
+      "parameter-crossing"
+    ],
+    "route_power": [
+      "route-work"
+    ],
+    "work_difference": [
+      "route-work"
+    ],
+    "spillback_queue": [
+      "receiving-capacity"
+    ],
+    "service_deadline": [
+      "receiving-capacity"
+    ],
+    "aggregate_share": [
+      "share-accounting"
+    ],
+    "share_change": [
+      "share-accounting"
+    ],
+    "delivery_feasibility": [
+      "delivery-network"
+    ],
+    "policy_targets": [
+      "goal-setting"
+    ],
+    "hourly_load": [
+      "hourly-paths"
+    ],
+    "motion_event": [
+      "forced-motion"
+    ],
+    "stock_event": [
+      "draining"
+    ],
+    "fleet_itineraries": [
+      "equipment-routing"
+    ],
+    "operation_starts": [
+      "resource-scheduling"
+    ],
+    "coverage_decision": [
+      "coverage-sites"
+    ],
+    "quota_assignment": [
+      "assignment-menu"
+    ],
+    "throughput_bound": [
+      "bottleneck-flow"
+    ],
+    "indivisible_menu": [
+      "item-selection"
+    ],
+    "sample_quantiles": [
+      "observed-quantile"
+    ],
+    "spatial_estimate": [
+      "spatial-interpolation"
+    ],
+    "survival_fraction": [
+      "censored-duration"
+    ],
+    "contrast_effect": [
+      "two-groups"
+    ],
+    "stock_decision": [
+      "inventory-choice"
+    ],
+    "design_fraction": [
+      "finite-survey"
+    ],
+    "cumulative_incidence": [
+      "competing-outcomes"
+    ],
+    "co_presence": [
+      "co-occurrence"
+    ],
+    "cohort_effect": [
+      "staggered-adoption"
+    ],
+    "continuous_profile": [
+      "profile-shape"
+    ],
+    "surface_error": [
+      "through-thickness"
+    ],
+    "source_fractions": [
+      "source-separation"
+    ],
+    "phase_lock": [
+      "rotating-phase"
+    ],
+    "stock_turnover": [
+      "loan-turnover"
+    ],
+    "joint_shortage": [
+      "multi-period-peak"
+    ],
+    "path_quantiles": [
+      "period-volume"
+    ],
+    "exposure_probability": [
+      "conditional-trials"
+    ],
+    "deployment_probability": [
+      "deployment-outcome"
+    ],
+    "standardized_bounds": [
+      "controlled-mix"
+    ],
+    "matched_lags": [
+      "paired-lag"
+    ],
+    "adaptive_payoff": [
+      "recourse-actions"
+    ],
+    "equilibrium_shape": [
+      "equilibrium-geometry"
+    ],
+    "post_event_stock": [
+      "growth-pulses"
+    ],
+    "boundary_time": [
+      "boundary-travel"
+    ],
+    "deployment_error": [
+      "paired-deployment"
+    ],
+    "steady_temperature": [
+      "steady-source"
+    ],
+    "queue_duration": [
+      "continuous-queue"
+    ],
+    "frozen_cutoff": [
+      "review-cutoff"
+    ],
+    "state_probability": [
+      "finite-transition"
+    ],
+    "unknown_outcomes": [
+      "finite-bounds"
+    ],
+    "lexicographic_menu": [
+      "priority-allocation"
+    ],
+    "branch_threshold": [
+      "weather-weights"
+    ],
+    "rolling_comparison": [
+      "paired-trend"
+    ],
+    "tree_cost": [
+      "network-tree"
+    ],
+    "network_communities": [
+      "affiliation-network"
+    ],
+    "relative_ability": [
+      "pair-skill"
+    ],
+    "latent_sequence": [
+      "latent-process"
+    ],
+    "independent_signals": [
+      "mixed-sources"
+    ],
+    "reduced_features": [
+      "predictor-reduction"
+    ],
+    "density_groups": [
+      "density-groups"
+    ],
+    "group_means": [
+      "group-mean"
+    ],
+    "tracking_control": [
+      "ordered-feedback"
+    ],
+    "strategic_equilibrium": [
+      "strategic-response"
+    ],
+    "leader_action": [
+      "sequential-player"
+    ],
+    "game_value": [
+      "mixture-game"
+    ],
+    "pivotal_power": [
+      "voting-power"
+    ],
+    "bargaining_outcome": [
+      "bilateral-surplus"
+    ],
+    "image_geometry": [
+      "sensor-map"
+    ],
+    "nearest_cells": [
+      "spatial-service"
+    ],
+    "convex_enclosure": [
+      "outline-hull"
+    ],
+    "association_rules": [
+      "basket-support"
+    ],
+    "personalized_score": [
+      "ratings"
+    ],
+    "sampling_uncertainty": [
+      "sample-replay"
+    ],
+    "cdf_gap": [
+      "empirical-cdf"
+    ],
+    "identifiable_combination": [
+      "unknown-combination"
+    ],
+    "joint_forecast": [
+      "coupled-history"
+    ],
+    "conditional_variance": [
+      "scale-dynamics"
+    ],
+    "long_run_relation": [
+      "long-equilibrium"
+    ],
+    "repeated_response": [
+      "repeated-subject"
+    ],
+    "precision_fit": [
+      "noisy-scale"
+    ],
+    "stable_regression": [
+      "collinear-inputs"
+    ],
+    "prediction_attribution": [
+      "feature-attribution"
+    ],
+    "quadratic_cost": [
+      "quadratic-penalty"
+    ],
+    "linear_system_id": [
+      "system-identification"
+    ],
+    "regularized_profile": [
+      "regularized-inverse"
+    ],
+    "integral_of_samples": [
+      "observed-integral"
+    ],
+    "sample_derivative": [
+      "observed-derivative"
+    ],
+    "adaptive_policy": [
+      "sequential-policy"
+    ],
+    "density_growth": [
+      "continuous-growth"
+    ],
+    "classification_rules": [
+      "readable-tree"
+    ],
+    "integrated_forecast": [
+      "differenced-history"
+    ],
+    "joint_band": [
+      "joint-calibration"
+    ],
+    "diffusion_paths": [
+      "random-increments"
+    ],
+    "finite_source_queue": [
+      "finite-repairs"
+    ],
+    "one_to_one_matching": [
+      "one-to-one"
+    ],
+    "relation_closure": [
+      "widest-relation"
+    ],
+    "clearance_check": [
+      "fixed-layout"
+    ],
+    "smooth_interpolation": [
+      "smooth-interpolant"
+    ],
+    "group_prediction": [
+      "varying-coefficients"
+    ],
+    "timed_shipments": [
+      "scheduled-flow"
+    ],
+    "signed_distance": [
+      "signed-source"
+    ],
+    "equation_library": [
+      "discovery"
+    ],
+    "mode_shapes": [
+      "normal-modes"
+    ],
+    "path_centrality": [
+      "brokerage"
+    ],
+    "neighbor_outcome": [
+      "nearest-responses"
+    ],
+    "iterated_average": [
+      "recursive-mean"
+    ],
+    "binned_calibration": [
+      "probability-bins"
+    ],
+    "switched_path": [
+      "switching-state"
     ]
   }
 }

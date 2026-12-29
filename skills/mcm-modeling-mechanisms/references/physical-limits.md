@@ -34,9 +34,13 @@ disp(max(abs(r.energy(:,3))))
 
 ## 四个物理基准的接口
 
+**先指定接触约束。** 一颗球法向速度 v，冲量 J。若靶体初始静止且只能绕理想固定轴转动，对支点取矩得 Iₚω=Jr。接触点法向速度为 rω，恢复关系为 v−J/m−rω=−ev。因此 J=(1+e)v/(1/m+r²/Iₚ)。调用 Python 的 pivot_impact(m,Iₚ,r,v,e)，或 MATLAB 的 physical_limits('pivot',m,Iₚ,r,v,e)。支承能传递冲量，不能把球与靶体当作平动动量守恒的封闭系统。r=0 时靶体不转。若 m=1、Iₚ=4、r=2、v=6、e=1，球停下，角速度 3，转动动能 18。下方 impact 用于自由靶体。
+
+**等高连通过水。** 默认严格低于。题面允许等于时，Python 的 coast 传入 include_equal=True，MATLAB 用 physical_limits('coast',z,seeds,h,area,valid,4,true)。例中高程为 [0,2,1,1]，第一格为水源，水位 2、单格面积 5。严格时新增连通面积为 0，含等号时为 15、体积为 10。等高的格子深度为零且能连向后方。若只统计正深度范围，另用连通、非种子及深度大于零的交集。
+
 Python 导入同名函数，MATLAB 调用 `physical_limits('模式',参数...)`。保持同一套量纲。例子中的数值只用于检查公式。
 
 - `impact(m,M,I,r,v,e)` 设靶体质心及初始角速度为零，正法向来球速度为 v。冲量 J = (1+e)v/(1/m+1/M+r²/I)。靶体转动和平动动能之和为 J²(1/M+r²/I)/2。比较守恒、耗散和相对速度。若靶体本来在动，需在统一惯性系加入初始平动、角速度及相应交叉项。只有给出接触时长才能报告平均功率。Python 用关键字 duration，MATLAB 用末项。见 [Cross 的球棒冲击研究](https://baseball.physics.illinois.edu/CrossSweetSpotBat.pdf)和 [Nathan 的柔性模型讨论](https://baseball.physics.illinois.edu/TorpedoArticle.pdf)。
 - `reflection(n1,n2,theta,lambda_in,sigma,'TE')` 或 TM。theta 是相对法线的弧度，lambda_in 是入射介质中的波长。正入射和平滑界面功率比应为 ((n1−n2)/(n1+n2))²。高斯高度引入相位标准差 g = 4πσ cos(theta)/lambda_in，取复振幅期望再平方得相干功率乘子 exp(−g²)。该子模型未计算漫反射接收或真实导电海面。见 [Cochran 与 Heinrich 的斜入射推导](https://phys.libretexts.org/Bookshelves/Electricity_and_Magnetism/Book:_Applications_of_Maxwells_Equations_(Cochran_and_Heinrich)/10:_Plane_Waves_II/10.05:_Oblique_Incidence) 和 [ITU-R 数字无线电中继手册](https://www.itu.int/dms_pub/itu-r/opb/hdb/R-HDB-24-1996-PDF-E.pdf#page=119)。
-- `coast(z,sea_seeds,water_level,cell_area)` 要求等面积投影。已有海水标成逻辑种子，淹没判据为 z 严格低于水面且能连通种子。默认四邻域。用 valid 逻辑掩膜隔离缺测，另按八邻域复算敏感性。若只给少量种子，结果会包含未标识的既有海面。比较多期时用统一地形参照和完整的基期海域掩膜。见 [NOAA 连通淹没制图说明](https://coast.noaa.gov/data/digitalcoast/pdf/slr-inundation-methods.pdf)。
+- `coast(z,sea_seeds,water_level,cell_area)` 要求等面积投影。已有海水标成逻辑种子，默认淹没判据为 z 严格低于水面且能连通种子。默认四邻域。用 valid 逻辑掩膜隔离缺测，另按八邻域复算敏感性。若只给少量种子，结果会包含未标识的既有海面。比较多期时用统一地形参照和完整的基期海域掩膜。见 [NOAA 连通淹没制图说明](https://coast.noaa.gov/data/digitalcoast/pdf/slr-inundation-methods.pdf)。
 - `erosion(shear,duration,critical,erodibility,thickness)` 逐段计算表面后退速率 Kd max(τ−τc,0)，区间内按剩余厚度算首次失效时点。未达到则仅有观察终点和已损失长度，failed 为假。Kd 单位为 m/(Pa·s)。与按临界应力归一化的参数不可直接互换，参考 [USACE 对 Kd 与 M 的比较](https://www.hec.usace.army.mil/confluence/rasdocs/rassed1d/1d-sediment-transport-technical-reference-manual/cohesive-transport/krone-and-partheniades-methods/kd-vs-m)。这个经验律用于明确校准过的物质和荷载。[湿沙柱稳定性试验](https://pubmed.ncbi.nlm.nih.gov/22870378/)研究静态承载，不能把其最适含水率当作海浪下的最佳配比。

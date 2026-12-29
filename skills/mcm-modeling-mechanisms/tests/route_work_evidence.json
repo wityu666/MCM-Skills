@@ -1,0 +1,26 @@
+{
+  "status": "PASS",
+  "scope": "Prescribed traces only. Independent quadrature, kinetic cancellation, signed area, domain errors and a separate axial bracket in Python.",
+  "tests": 17,
+  "entrypoint": "python3 -B -m pytest -q -p no:cacheprovider --import-mode=importlib skills/mcm-modeling-mechanisms/tests/test_route_work.py",
+  "test_date": "2026-12-27",
+  "runtime": {
+    "python": "3.13.5",
+    "numpy": "2.1.3",
+    "scipy": "1.15.3"
+  },
+  "source_files": [
+    {
+      "path": "scripts/route_work.py",
+      "sha256": "56a534af281ea10a7e43efa81319e8fbf81ea4e36daa2c82608b9ca224151384"
+    }
+  ],
+  "test_files": [
+    {
+      "path": "tests/test_route_work.py",
+      "sha256": "1cfb58166e2bbab1e01d2595b1ee83e1c78c4ff1bf45fe6fd612b862cfc70ea0"
+    }
+  ],
+  "matlab_status": "NOT_EXECUTED",
+  "real_case_reproduced": false
+}

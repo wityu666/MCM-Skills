@@ -125,5 +125,351 @@
       }
     },
     "reference_implementation": "scripts/forecast_check.py"
+  },
+  {
+    "family": "time-series",
+    "id": "ts-path-forecast",
+    "name": "完整路径阻尼组合与偏差上限",
+    "aliases": [
+      "阻尼路径",
+      "完整路径误差",
+      "带界外推",
+      "bounded path forecast",
+      "damped path forecast",
+      "forecast displacement"
+    ],
+    "kind": "method",
+    "purpose": "对齐预测窗口和发布滞后，比较周期、末值、近期阻尼变化和受限混合，保留证据不足时的备选。",
+    "minimum_data": [
+      "规则时间网格、截至发报时已公布的无缺口历史、周期 m、跨度 H 与固定迟报步数。"
+    ],
+    "assumptions": [
+      "至少两个完整周期，周期和计量口径在预测期不变。只按同一窗口的路径绝对损失比较。",
+      "非平稳、趋势断裂或新政策需另列条件情景。"
+    ],
+    "mathematics": {
+      "notation": [
+        "S 为季节朴素，N 为末值，D 为分段阻尼趋势，L 为事先规定的季节尺度偏离预算。"
+      ],
+      "core": [
+        "D 从最后一个整周期均值、最多三季同相位偏差和同相位中位斜率出发。每步衰减因子为 0.8^(1/m)。",
+        "P=(N+S+2D)/4。在验证路径比较 (1−w)S+wP。按最差留一折增益选 w。",
+        "另一路将结构候选 F 的偏差均值 d=mean|F−S| 限到 L，缩放系数 min(1,L/d)。d=0 则保持不变。"
+      ],
+      "objective_constraints": [
+        "不得使用尚未发布的标签。延迟空档不计入评价损失，预测必须跨过该空档。",
+        "三角不等式只限制相对同窗基准的平均绝对误差增量。没有稳定胜率或区间保证。"
+      ]
+    },
+    "baseline": "末值和完整季节重复，缺少足够验证窗时同时报告可核的条件候选及失败代价。",
+    "algorithm_steps": [
+      "校验信息时钟、周期和目标期。按历史发布空档隔离每个验证窗。",
+      "将路径检验与仅末点的检验分开。列出删一期、最差分组和完全退回的代价。",
+      "需要约束时在评价前定偏差预算，输出每期变化系数和单位。"
+    ],
+    "verification": [
+      {
+        "check": "切窗复算",
+        "method": "对每折截断前缀，独立计算五个固定权重的损失。",
+        "expected": "删一折的最小改善和原表逐行一致。"
+      },
+      {
+        "check": "任意路径限额",
+        "method": "将基准自身、候选和独立数列作为真实值。",
+        "expected": "相对基准的路径 MAE 增量不超过预算。"
+      }
+    ],
+    "failure_modes": [
+      "用训练内拟合优度判定多步准确度。",
+      "因为历史太短就断言候选比基准差。",
+      "将偏差预算宣称为未来误差带。"
+    ],
+    "fallback": [
+      "验证不足时分列基准和条件路径，记录行动翻转点。小时周期另查星期、班次和例外日。"
+    ],
+    "references": [
+      {
+        "title": "Hyndman and Athanasopoulos, Exponential smoothing",
+        "url": "https://otexts.com/fpp3/exponential-smoothing.html",
+        "checked_at": "2026-12-27",
+        "evidence": "verified_primary",
+        "checked_scope": "阻尼趋势背景。此处为自定启发式，无 ETS 参数拟合。"
+      },
+      {
+        "title": "Hyndman and Athanasopoulos, The forecaster’s toolbox",
+        "url": "https://otexts.com/fpp3/toolbox.html",
+        "checked_at": "2026-12-27",
+        "evidence": "verified_primary",
+        "checked_scope": "逐起点检验和尺度误差。"
+      }
+    ],
+    "knowledge_level": "REFERENCE_IMPL_TESTED",
+    "python": {
+      "apis": [
+        "scripts/path_forecast.py → guard_path, bounded_path"
+      ],
+      "dependencies": [
+        "Python 标准库"
+      ],
+      "implementation_notes": [
+        "不得使用尚未发布的标签。延迟空档不计入评价损失，预测必须跨过该空档。",
+        "对每折截断前缀，独立计算五个固定权重的损失。"
+      ]
+    },
+    "matlab": {
+      "apis": [
+        "scripts/guard_path.m → guard_path 和 scripts/bounded_path.m"
+      ],
+      "dependencies": [
+        "MATLAB 基础运算"
+      ],
+      "implementation_notes": [
+        "不得使用尚未发布的标签。延迟空档不计入评价损失，预测必须跨过该空档。",
+        "将基准自身、候选和独立数列作为真实值。"
+      ]
+    },
+    "reference_implementation": "scripts/path_forecast.py",
+    "implementation_evidence": {
+      "python": {
+        "status": "PASS",
+        "scope": "Rolling disjoint complete paths, fixed publication gaps, seasonal alignment, adverse MAE bound, flat-tail and invalid input tests.",
+        "report": "tests/path_forecast_evidence.json",
+        "source_sha256": "43e02df98b4b1b504496ae739d24d79ad148a6e8ef24d494bf4b934ef1281f9d",
+        "tests": 25,
+        "tested_at": "2026-12-27"
+      },
+      "matlab": {
+        "status": "STATIC_NOT_EXECUTED",
+        "path": "scripts/guard_path.m",
+        "source_sha256": "70ed875b922a74a0ae8107f4558d39326747fe92088f2f9ae00c7fe3df08bb35",
+        "limitation": "MATLAB 本体未执行。兼容性核对见模型库 Octave 记录。"
+      }
+    }
+  },
+  {
+    "family": "time-series",
+    "id": "ts-calendar-paths",
+    "name": "小时序列的日周期与星期时刻对照",
+    "aliases": [
+      "同星期同小时",
+      "小时周期",
+      "小时负荷",
+      "日周双周期",
+      "hour of week",
+      "same weekday and hour",
+      "daily and weekly seasonality"
+    ],
+    "kind": "method",
+    "purpose": "在小时网格上比较昨天、上周和同一星期时刻中位数。用当时可见的历史完整窗口判断是否替换日周期。",
+    "minimum_data": [
+      "以当地时钟或统一时区对齐的小时序列，至少声明窗口数的完整周。缺失时刻显式保留。"
+    ],
+    "assumptions": [
+      "小时与星期相位能稳定对齐。每步值在时格结束时可见。未计划的缺测只能使用同相位已知供体。"
+    ],
+    "mathematics": {
+      "notation": [
+        "qₜ 为已发布观测，h 为从发出时点到未来目标的小时步数。"
+      ],
+      "core": [
+        "对目标相位取前面最近一个完整日或周的值，或取训练窗中同星期同小时的观测中位数。",
+        "在不重叠的整条路径上计算验证损失。相对于日重复的优势去掉最有利一折后仍为正才切换。",
+        "另将最后观测相对于本时段中位数的偏差指数衰减，叠加目标时段中位数。最大值另在同起始时段且不重叠的完整历史块上估计。"
+      ],
+      "objective_constraints": [
+        "Python 用 None 标缺，MATLAB 用 NaN。目标缺项整窗退出。缺少任何所需相位的供体时拒绝输出。",
+        "跨时区、夏令时、节假日和特殊开停事件先按任务处理。默认使用四周，步长固定一小时。"
+      ]
+    },
+    "baseline": "同时保留原日、周和同相位中位数的结果，另看自动选择是否输给固定方法。若近期状态有延续性，可另验末值向逐相位历史中位数指数回归的路径。",
+    "algorithm_steps": [
+      "冻结当时可用的原始前缀和预测长度。核重复时间对应的是重复观测还是不同季节时钟。",
+      "单独计算训练供体和独立验证折，核对无未来数据。",
+      "逐星期几和完整窗口报误差，另报最后时点、最差起点与缺测分母。"
+    ],
+    "verification": [
+      {
+        "check": "整周重复",
+        "method": "使用严格的周序列。核每天与每周重复的误差，再扰动未使用日期。",
+        "expected": "能够识别准确的每周重复。"
+      },
+      {
+        "check": "供体缺失",
+        "method": "删除一个小时相位的历史数据或一个验证目标。",
+        "expected": "缺供体拒绝，缺验证标签剔除对应折。"
+      }
+    ],
+    "failure_modes": [
+      "去掉空行后仍按每24行重复。",
+      "以补值为验证目标。",
+      "只在周一比较昨天和上周便推广到全部日期。",
+      "逐步典型值的最大值可能低估真实峰值。按部署损失检查峰值、低估与缺报，不能把块分位数解释成未来保证。"
+    ],
+    "fallback": [
+      "仅保留有完整供体的基准，按缺失机制重建网格。对例外日使用另行验证的情景。"
+    ],
+    "references": [
+      {
+        "title": "Hyndman and Athanasopoulos, Multiple seasonal patterns",
+        "url": "https://otexts.com/fpp3/complexseasonality.html",
+        "checked_at": "2026-12-27",
+        "evidence": "verified_primary",
+        "checked_scope": "日周多重周期的背景。供体和留期规则为本工具设计。"
+      }
+    ],
+    "knowledge_level": "REFERENCE_IMPL_TESTED",
+    "python": {
+      "apis": [
+        "scripts/calendar_paths.py → weekly_guard, phase_reversion",
+        "scripts/phase_bridge.py → phase_bridge"
+      ],
+      "dependencies": [
+        "Python 标准库"
+      ],
+      "implementation_notes": [
+        "Python 用 None 标缺，MATLAB 用 NaN。目标缺项整窗退出。缺少任何所需相位的供体时拒绝输出。",
+        "使用严格的周序列。核每天与每周重复的误差，再扰动未使用日期。"
+      ]
+    },
+    "matlab": {
+      "apis": [
+        "scripts/weekly_guard.m → weekly_guard 和 scripts/phase_reversion.m",
+        "scripts/phase_bridge.m → phase_bridge"
+      ],
+      "dependencies": [
+        "MATLAB 基础运算"
+      ],
+      "implementation_notes": [
+        "Python 用 None 标缺，MATLAB 用 NaN。目标缺项整窗退出。缺少任何所需相位的供体时拒绝输出。",
+        "删除一个小时相位的历史数据或一个验证目标。"
+      ]
+    },
+    "reference_implementation": "scripts/calendar_paths.py",
+    "implementation_evidence": {
+      "python": {
+        "status": "PASS",
+        "scope": "Phase alignment and gaps, calendar and anomaly paths, non-overlapping historical maxima, held-origin checks and bounds. No guarantee of actual coverage.",
+        "report": "tests/calendar_paths_evidence.json",
+        "source_sha256": "a03d01707a9244c40f6accd3622d004ac6590e233fd40f287f673ecaff10a903",
+        "tests": 36,
+        "tested_at": "2026-12-29"
+      },
+      "matlab": {
+        "status": "STATIC_NOT_EXECUTED",
+        "path": "scripts/weekly_guard.m",
+        "source_sha256": "3d3caf634f3f807e090904888c43e26195089e17c4645269298dea46d96d85ce",
+        "limitation": "MATLAB 本体未执行。兼容性核对见模型库 Octave 记录。"
+      }
+    }
+  },
+  {
+    "family": "time-series",
+    "id": "ts-paired-lags",
+    "name": "缺测和发布延迟下的一步滞后规则比较",
+    "aliases": [
+      "滞后基准",
+      "一步预测对照",
+      "可比日期",
+      "共同计分日",
+      "lagged baseline",
+      "lag comparison",
+      "matched lag forecasts"
+    ],
+    "kind": "method",
+    "purpose": "按发布时点复算多个指定的一步滞后预测，只用实际和每条规则都存在的共同日期计分，保留真实零值。",
+    "minimum_data": [
+      "完整时格上对齐的观测值或显式缺项。每个时格的发布序号、候选滞后、目标序号和结算时点。"
+    ],
+    "assumptions": [
+      "规则只复制指定滞后的观察值。原始记录无后续修订。到时格末发布可用于下一时格。"
+    ],
+    "mathematics": {
+      "notation": [
+        "t 为目标，k 为正整数滞后，aᵢ 为时格 i 对应值实际可见的时点，P 为共同可计分集。"
+      ],
+      "core": [
+        "若 t−k≥0 且 aₜ₋ₖ<t 且原值非缺失，预测为 yₜ₋ₖ。",
+        "MAE=Σₚ |y−ŷ| / |P|。WAPE=Σₚ |y−ŷ| / Σₚ |y|。"
+      ],
+      "objective_constraints": [
+        "时格从零计。共同样本空时指标缺失，实际绝对值合计为零时 WAPE 缺失。实测零不删除。"
+      ]
+    },
+    "baseline": "保留同一分母上的前一期规则和已知周期规则，不按结果重新定义可比样本。",
+    "algorithm_steps": [
+      "固定目标、滞后与发布时点，检查逐期供体。",
+      "列出每个缺测、尚未发布或历史不足的原因。",
+      "比较配对误差和可用率。选择后的表现另留新时段验证。"
+    ],
+    "verification": [
+      {
+        "check": "独立移位",
+        "method": "直接由索引重建日期及各条预测。",
+        "expected": "有效日期与平均损失完全一致。"
+      },
+      {
+        "check": "零分母",
+        "method": "用全零观察和非零预测。",
+        "expected": "WAPE 标缺，保留绝对损失。"
+      }
+    ],
+    "failure_modes": [
+      "删掉零值再算相对误差。",
+      "为补全一条规则而允许使用当时不可见的日期。"
+    ],
+    "fallback": [
+      "目标覆盖有差异时，单列未配对量与业务成本，另用预先声明的回退规则检验。"
+    ],
+    "references": [
+      {
+        "title": "Hyndman and Athanasopoulos, The forecaster’s toolbox",
+        "url": "https://otexts.com/fpp3/toolbox.html",
+        "checked_at": "2026-12-27",
+        "evidence": "verified_primary",
+        "checked_scope": "朴素基准及逐时验证。共同计分与发布约束由本工具实现。"
+      }
+    ],
+    "knowledge_level": "REFERENCE_IMPL_TESTED",
+    "python": {
+      "apis": [
+        "scripts/lag_comparison.py → compare_lags, issue_lags"
+      ],
+      "dependencies": [
+        "Python 标准库"
+      ],
+      "implementation_notes": [
+        "时格从零计。共同样本空时指标缺失，实际绝对值合计为零时 WAPE 缺失。实测零不删除。",
+        "直接由索引重建日期及各条预测。"
+      ]
+    },
+    "matlab": {
+      "apis": [
+        "scripts/lag_comparison.m → lag_comparison"
+      ],
+      "dependencies": [
+        "MATLAB 基础运算"
+      ],
+      "implementation_notes": [
+        "时格从零计。共同样本空时指标缺失，实际绝对值合计为零时 WAPE 缺失。实测零不删除。",
+        "用全零观察和非零预测。"
+      ]
+    },
+    "reference_implementation": "scripts/lag_comparison.py",
+    "implementation_evidence": {
+      "python": {
+        "status": "PASS",
+        "scope": "Ordered common dates, absent reports, delayed releases, zeros and omitted errors. No learned lag selection.",
+        "report": "tests/lag_comparison_evidence.json",
+        "source_sha256": "dd8e964a1c3acbbb874d6cb66b869c9db1c60e4f35979b90525255bf24699215",
+        "tests": 21,
+        "tested_at": "2026-12-27"
+      },
+      "matlab": {
+        "status": "STATIC_NOT_EXECUTED",
+        "path": "scripts/lag_comparison.m",
+        "source_sha256": "c79150de421257d1120f243ca69a2aecc4c9ddeed0e7bae52e5183b9930bcdda",
+        "limitation": "MATLAB 本体未执行。兼容性核对见模型库 Octave 记录。"
+      }
+    }
   }
 ]

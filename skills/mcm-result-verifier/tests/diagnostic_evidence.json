@@ -1,11 +1,11 @@
 {
   "status": "PASS",
-  "scope": "Result bindings, bilingual value checks, time validation, grouped loss, matched changes and limited review with unresolved labels.",
-  "release": "mcm-portable-1.3.0",
-  "tests": 146,
-  "entrypoint": "python3 -B -m pytest -q -p no:cacheprovider --import-mode=importlib skills/mcm-result-verifier/tests",
-  "execution_context": "This repository. Captured results checked from JUnit XML.",
-  "test_date": "2026-12-26",
+  "scope": "Forecast matching and stability, comparison clocks, event denominators, rolling labels, result bindings and bilingual reporting checks. Diagnostic only.",
+  "release": "1.4.0",
+  "tests": 227,
+  "entrypoint": "python3 -B -m pytest -q --import-mode=importlib -p no:cacheprovider skills/mcm-result-verifier/tests",
+  "execution_context": "This repository. Outcome counted from generated JUnit XML.",
+  "test_date": "2026-12-29",
   "runtime": {
     "python": "3.13.5",
     "numpy": "2.1.3",
@@ -25,8 +25,20 @@
       "sha256": "206d7f973bbd98cd20e6ea601c02bc8e490d68712c700ff6bd082bf2ffc6fefa"
     },
     {
+      "path": "scripts/forecast_stability.py",
+      "sha256": "b2c6b12ab9452307ff651c57c2bbe59b0e65e5ac7d49403142a4bda08af0aa08"
+    },
+    {
       "path": "scripts/paired_evidence.py",
       "sha256": "fd7b1ac149baf2c0a59f6a8e617237f8421e93a18507098c12f86027f7cced35"
+    },
+    {
+      "path": "scripts/path_audit.py",
+      "sha256": "b6cc7c2c68c43769f706154b17f80e23ea6eec9125000f8e3fe75e71bffc5a66"
+    },
+    {
+      "path": "scripts/verify_answer_map.py",
+      "sha256": "91e9ed9f4c5b2b7ebebb3d825a2fe4f05e2861ae7a728c61fb28e7655c30d8a3"
     },
     {
       "path": "scripts/verify_numeric_bindings.py",
@@ -38,6 +50,10 @@
     }
   ],
   "test_files": [
+    {
+      "path": "tests/test_answer_map.py",
+      "sha256": "e869aa65f9d52d72e833e2ad72777e8bd92521b1036dc22fb2dc6379ddb9121f"
+    },
     {
       "path": "tests/test_decision_checks.py",
       "sha256": "e7159201e83ef34f10d21c0d97949253565cd5c3395cd7d0a30a4872ac861b80"
@@ -51,6 +67,10 @@
       "sha256": "0ee08972ba17543828deec545abed6205d2ebd4a85bb0c06f88c70e58dcc04e9"
     },
     {
+      "path": "tests/test_forecast_stability.py",
+      "sha256": "5893dc0c9933af6cb749dd3286db89ccec44d9eb8bca114667ee49e12948de19"
+    },
+    {
       "path": "tests/test_numeric_bindings.py",
       "sha256": "0525b76de31456837d185f781c30dbba59857b341badcb97c313bc84d0e5a275"
     },
@@ -59,10 +79,15 @@
       "sha256": "de15bb0af646004f760874526f1196d42672d60e2298cf715902285f09dea159"
     },
     {
+      "path": "tests/test_path_audit.py",
+      "sha256": "b014f530327629002822db1d7f880151e0cf0e853e8b31494a4e9a44077a7f3e"
+    },
+    {
       "path": "tests/test_reported_values.py",
       "sha256": "2fb395c680489acb54a98c3c9f8d68837ad9a90bcda5ec8315f2456f78f3972a"
     }
   ],
+  "previous_report_sha256": "24dc709cee5aef03e539c7d332bfe2e2c0319d37e7577173a8466c8bea50922f",
   "matlab_status": "NOT_EXECUTED",
   "real_case_reproduced": false
 }

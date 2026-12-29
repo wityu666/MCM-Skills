@@ -182,6 +182,10 @@ def check_routes(skills, cards):
                 raise ValueError('Invalid signal filter for ' + key)
         if set(row['signals']).intersection(row.get('context_any', [])):
             raise ValueError('A context cue cannot repeat a trigger for ' + key)
+        if 'additional_conditions' in row:
+            extra = row['additional_conditions']
+            if not text_list(extra) or len(extra) != len(set(extra)) or not set(extra) <= facts.keys():
+                raise ValueError('Unknown or repeated route-level condition for ' + key)
         registered.add(key)
         if not isinstance(row.get('pattern_ids'), list) or not set(row['pattern_ids']) <= valid_patterns:
             raise ValueError('Unknown method pattern for ' + key)
@@ -225,7 +229,8 @@ def check_routes(skills, cards):
             raise ValueError('Missing or inconsistent physical baseline for ' + gap['id'])
     if not {'review_budget','comparable_scores','comparable_windows','cost_calendar',
             'ordered_motion','shift_invariant','switching_account','nonanticipative_law',
-            'stage_separable','control_history','action_grid',
+            'stage_separable','control_history','action_grid','continuous_bracket',
+            'difference_defined','forecast_clock','additive_series',
             'orthogonal_outline','episode_list','planar_mesh','thermal_inputs_2d',
             'attendance_model','recourse_terms','full_choice_sets','single_choice',
             'rank_rule','focal_exit','joint_shares',
@@ -474,6 +479,24 @@ def validate(root):
         except (OSError, ValueError, TypeError, AttributeError, KeyError, RecursionError) as error:
             record(skills/'mcm-modeling-library/assets'/filename, error)
 
+    example_path = skills/'mcm-modeling-library/assets/question-examples.json'
+    try:
+        data = read_json(example_path, skills)
+        if not isinstance(data,dict) or data.get('schema') != 1 or not isinstance(data.get('examples'),list):
+            raise ValueError('Invalid bilingual examples')
+        examples=data['examples']
+        seen=set()
+        for r in examples:
+            if (not isinstance(r,dict) or set(r)!={'id','en','zh'} or not all(map(has_text,r.values())) or
+                    not re.search('[一-龥]',r['zh']) or not re.search('[a-zA-Z]',r['en']) or
+                    r['id'] not in family_cards or r['id']in seen):
+                raise ValueError('Invalid or repeated example ID or language')
+            seen.add(r['id'])
+        if set(family_cards)!=seen:
+            raise ValueError('Unpaired method examples')
+        counts['example_pairs']=len(seen)
+    except (OSError, ValueError, TypeError, AttributeError, RecursionError) as error:
+        record(example_path,error)
     compatibility = skills/'mcm-modeling-library/tests/octave_compatibility.json'
     try:
         report = read_json(compatibility, skills)

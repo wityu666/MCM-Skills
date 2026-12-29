@@ -5,6 +5,14 @@ description: "为 MCM A、B、C 题依据响应域、抽样结构与估计目标
 
 # MCM 统计模型与推断
 
+固定分数转成有限名额行动时，按[阈值与超额审查](references/cutoff-rule.md)核误报和漏报。新批核验不能重选阈值或事后截掉超限对象。
+
+先检查[分母、分层、未决结果与风险集](references/denominators.md)。从样本描述推到目标总体必须有抽样与跟踪依据。对已知构成下缺失的二元标签，先给无假设上下界。
+
+区域画像和组成变化先查[分母与组内贡献](references/share-account.md)。把原始量、比率、结构变化与排名分列。遇到统计修订，分别在每个版本内回算基期与后段。
+
+同一届或同一时间窗中的大量样本不能扩大独立预测期的数量。参考[按期复核](../mcm-result-verifier/references/forecast-stability.md)，区分删一期诊断、实体权重与重叠起点，未见人群另外给组外验证。
+
 如果每组名单不同且仅一名对象被选，用[条件选择与整组评分](../mcm-modeling-inverse/references/rules-and-choices.md)处理组内归一。未发生、退赛或多选组须单列。解释因素时分开结果、估计隐变量和未来预报。
 
 有完整事件清单时，按[整段事件核对](../mcm-modeling-library/references/decision-kernels.md)分别列全事件与可预警事件的召回率。只有窗口标签时保留分母限制。不要把每个重叠窗口当作一次独立试验。
