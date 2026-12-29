@@ -24,6 +24,19 @@ function test_forecast_stability()
     data(3,9)=10;
     r=forecast_stability(data,3,[0 1],3,0,[],true);
     assert(r.by_horizon{1}.weight==0 && strcmp(r.status,'DESCRIPTIVE_ONLY'));
+    wide=[1 0 0 1 1 0 0 9 0;2 0 0 1 1 0 0 0 2;3 0 0 1 1 0 0 0 4];
+    mask=[0 1 1 1 1 0 0 0 0];
+    mat=[wide;wide+mask;wide+2*mask;1 3 3 4 4 1 0 11 0];
+    old=forecast_stability(mat,3,[0 1]);
+    assert(old.by_horizon{1}.weight==1);
+    restricted=forecast_stability(mat,3,[0 1],3,0,[],true,mat(:,[1 2 4]),true);
+    v=restricted.by_horizon{1};
+    assert(v.weight==0 && v.selected_minus_candidate_mae==11);
+    assert(v.validation{2}.critical_unit==1 && v.validation{2}.min_without_unit==-3);
+    assert(v.validation{2}.unit_omission_sensitive && isnan(v.test_selected.min_without_unit));
+    mat(1:9,8:9)=repmat([3 0],9,1);
+    ok=forecast_stability(mat,3,[0 1],3,0,[],true,mat(:,[1 2 4]),true);
+    assert(ok.by_horizon{1}.weight==1 && ok.by_horizon{1}.validation{2}.min_without_unit==3);
     no=forecast_stability(zeros(0,9),1);
     assert(strcmp(no.status,'NO_TEST_ROWS') && isempty(no.by_horizon));
     tests={ [data;data(1,:)], [1 0 1 1 1 0 4 8 4], [1 0 0 1 4 0 1 1 1], ...

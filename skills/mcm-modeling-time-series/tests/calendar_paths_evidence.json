@@ -1,8 +1,8 @@
 {
   "status": "PASS",
-  "scope": "Complete and gapped clocks, calendar and anomaly paths, historical block peaks, 48 hourly slots, rolling prefix fits, deterministic tie ordering, validation loss and displacement limits.",
-  "tests": 140,
-  "entrypoint": "python3 -B -m pytest -q -p no:cacheprovider --import-mode=importlib skills/mcm-modeling-time-series/tests/test_calendar_paths.py skills/mcm-modeling-time-series/tests/test_phase_bridge.py skills/mcm-modeling-time-series/tests/test_stable_paths.py skills/mcm-modeling-time-series/tests/test_gapped_hours.py",
+  "scope": "Complete and gapped clocks, rolling prefix fits, phase and block-peak checks, weekday-type pooling, four-week support, missing observations, 48-slot displacement and ties.",
+  "tests": 202,
+  "entrypoint": "python3 -B -m pytest -q -p no:cacheprovider --import-mode=importlib skills/mcm-modeling-time-series/tests/test_calendar_paths.py skills/mcm-modeling-time-series/tests/test_phase_bridge.py skills/mcm-modeling-time-series/tests/test_stable_paths.py skills/mcm-modeling-time-series/tests/test_gapped_hours.py skills/mcm-modeling-time-series/tests/test_commuter.py",
   "test_date": "2026-12-29",
   "runtime": {
     "python": "3.13.5",
@@ -25,6 +25,10 @@
     {
       "path": "scripts/gapped_hours.py",
       "sha256": "8119bdadcab30e3d7de9cff9dada958742f8ade059bdb59ecef577afdc409822"
+    },
+    {
+      "path": "scripts/commuter.py",
+      "sha256": "e7b675895a39a440adf042d8c34af7897aa738a94d809e72487897fbd967c33e"
     }
   ],
   "test_files": [
@@ -43,6 +47,10 @@
     {
       "path": "tests/test_gapped_hours.py",
       "sha256": "76ebab768c88eff8bb43f5b57cd72676a3121faee4f0c8163529cd5bbe51f517"
+    },
+    {
+      "path": "tests/test_commuter.py",
+      "sha256": "5336e10d7306b282f463035162500d37b643b65b91da95a6cc3d639b3ebdca81"
     }
   ],
   "matlab_status": "NOT_EXECUTED",

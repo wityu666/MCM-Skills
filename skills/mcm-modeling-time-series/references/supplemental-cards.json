@@ -284,11 +284,13 @@
         "在不重叠的整条路径上计算验证损失。相对于日重复的优势去掉最有利一折后仍为正才切换。",
         "另将最后观测相对于本时段中位数的偏差指数衰减，叠加目标时段中位数。最大值另在同起始时段且不重叠的完整历史块上估计。",
         "完整连续小时路径按每折相对损失的负四次幂组合。恰好零损失时仅在零损失候选间均分。以相对昨日的平均位移限制全窗增损。",
-        "少量缺格时保留原钟表。以同刻三份中位数与一份均值混合为中心，组合水平与偏差的回归，并限制相对原路径的平均偏移。"
+        "少量缺格时保留原钟表。以同刻三份中位数与一份均值混合为中心，组合水平与偏差的回归，并限制相对原路径的平均偏移。",
+        "在工作日与周末有稳定差异时，可将周中位数、周均值与同类日中位数按 2:1:1 组合。用对齐后的前一日水平做有限调整，再限制平均位移。"
       ],
       "objective_constraints": [
         "Python 用 None 标缺，MATLAB 用 NaN。目标缺项整窗退出。缺少任何所需相位的供体时拒绝输出。",
-        "跨时区、夏令时、节假日和特殊开停事件先按任务处理。默认使用四周，步长固定一小时。"
+        "跨时区、夏令时、节假日和特殊开停事件先按任务处理。默认使用四周，步长固定一小时。",
+        "时钟和工作周需先核，未来时段无可用的历史周供体时不发。窗口最大值的低估需要单独考察。"
       ]
     },
     "baseline": "同时保留原日、周和同相位中位数的结果，另看自动选择是否输给固定方法。若近期状态有延续性，可另验末值向逐相位历史中位数指数回归的路径。",
@@ -307,6 +309,11 @@
         "check": "供体缺失",
         "method": "删除一个小时相位的历史数据或一个验证目标。",
         "expected": "缺供体拒绝，缺验证标签剔除对应折。"
+      },
+      {
+        "check": "切换日期",
+        "method": "跨周末手算同类日供体数，再遮蔽目标相位的全部周供体。",
+        "expected": "无缺失的工作日与周末同刻供体分别为 20 与 8。无对应周记录时拒发。"
       }
     ],
     "failure_modes": [
@@ -314,7 +321,8 @@
       "以补值为验证目标。",
       "只在周一比较昨天和上周便推广到全部日期。",
       "逐步典型值的最大值可能低估真实峰值。按部署损失检查峰值、低估与缺报，不能把块分位数解释成未来保证。",
-      "峰值发生时刻有偏移时，逐时最优值的最大值会系统性低估整窗峰值。独立检查低估率与峰值误差。"
+      "峰值发生时刻有偏移时，逐时最优值的最大值会系统性低估整窗峰值。独立检查低估率与峰值误差。",
+      "突发关闭或调休使原来的周相位不再可比。逐时平均改善不能证明低估峰值减少。"
     ],
     "fallback": [
       "仅保留有完整供体的基准，按缺失机制重建网格。对例外日使用另行验证的情景。"
@@ -334,7 +342,8 @@
         "scripts/calendar_paths.py → weekly_guard, phase_reversion",
         "scripts/phase_bridge.py → phase_bridge",
         "scripts/stable_paths.py → hourly_path, hourly_batch",
-        "scripts/gapped_hours.py → gapped_hours"
+        "scripts/gapped_hours.py → gapped_hours",
+        "scripts/commuter.py → commuter_path"
       ],
       "dependencies": [
         "Python 标准库",
@@ -343,7 +352,8 @@
       "implementation_notes": [
         "Python 用 None 标缺，MATLAB 用 NaN。目标缺项整窗退出。缺少任何所需相位的供体时拒绝输出。",
         "使用严格的周序列。核每天与每周重复的误差，再扰动未使用日期。",
-        "48 格接口只适合已发布、等间距、无未来空档的前缀。少于四个完整回测窗口退回昨日，单独峰值留缺。"
+        "48 格接口只适合已发布、等间距、无未来空档的前缀。少于四个完整回测窗口退回昨日，单独峰值留缺。",
+        "非负通勤计数从当地零时起预测 48 格。前置 28 个报告日，周一为 0。按日历比较昨日、上周和过去四周同星期同小时的中位数。"
       ]
     },
     "matlab": {
@@ -351,7 +361,8 @@
         "scripts/weekly_guard.m → weekly_guard 和 scripts/phase_reversion.m",
         "scripts/phase_bridge.m → phase_bridge",
         "scripts/hourly_path.m → hourly_path",
-        "scripts/gapped_hours.m → gapped_hours"
+        "scripts/gapped_hours.m → gapped_hours",
+        "scripts/commuter_path.m → commuter_path"
       ],
       "dependencies": [
         "MATLAB 基础运算"
@@ -359,15 +370,16 @@
       "implementation_notes": [
         "Python 用 None 标缺，MATLAB 用 NaN。目标缺项整窗退出。缺少任何所需相位的供体时拒绝输出。",
         "删除一个小时相位的历史数据或一个验证目标。",
-        "48 格接口只适合已发布、等间距、无未来空档的前缀。少于四个完整回测窗口退回昨日，单独峰值留缺。"
+        "48 格接口只适合已发布、等间距、无未来空档的前缀。少于四个完整回测窗口退回昨日，单独峰值留缺。",
+        "非负通勤计数从当地零时起预测 48 格。前置 28 个报告日，周一为 0。按日历比较昨日、上周和过去四周同星期同小时的中位数。"
       ]
     },
     "reference_implementation": "scripts/calendar_paths.py",
     "implementation_evidence": {
       "python": {
         "status": "PASS",
-        "scope": "Complete and gapped clocks, calendar and anomaly paths, historical block peaks, 48 hourly slots, rolling prefix fits, deterministic tie ordering, validation loss and displacement limits.",
-        "tests": 140,
+        "scope": "Complete and gapped clocks, rolling prefix fits, phase and block-peak checks, weekday-type pooling, four-week support, missing observations, 48-slot displacement and ties.",
+        "tests": 202,
         "report": "tests/calendar_paths_evidence.json",
         "tested_at": "2026-12-29",
         "source_sha256": "a03d01707a9244c40f6accd3622d004ac6590e233fd40f287f673ecaff10a903"

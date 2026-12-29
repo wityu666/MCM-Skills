@@ -5,6 +5,8 @@ description: "拆解 MCM A、B、C 题，核验题面与附件、当年规则、
 
 # MCM 问题分析
 
+同一背景改变一个条件或所求量时，保留各自原句，写出改变项与不变项。按[两问对读](../mcm-modeling-library/references/independent-routing.md)检验所求单位和约束，尤其检查是否从核对既定方案变成重新求解。
+
 先独立处理原问。按[目标、数学关系、反例与二次筛选](../mcm-modeling-library/references/independent-routing.md)记录第一遍。问题为复核时按原数据计算，混合文稿与新量时先分开。无候选仍应推导可答部分。
 
 遇到首段给量词、后文只问“这个说法是否成立”，用[相邻句核对](../mcm-modeling-library/references/study-failures.md)恢复对象。把基准方案、适用条件、固定时间或数额与每件文稿分别登记。不要自动继承前问假设。

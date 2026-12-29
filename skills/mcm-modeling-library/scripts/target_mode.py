@@ -34,8 +34,24 @@ def target_mode(request, decision, status, topics, *, relations=frozenset()):
         return tag('unsupported', 'evidence_gap')
     if status == 'BRANCHES':
         return tag('conditional', 'branches')
-    if 'sim-markov' in relations and find(r'以后|之后|几晚|晚后|步后|天后|未来|\b(?:after|steps? later|tomorrow|next (?:day|period))\b'):
+    if 'sim-markov' in relations and find(r'以后|之后|几晚|晚后|步后|天后|未来|往后|次日|下一步|第.{0,5}(?:期|天|步)|\b(?:after|steps? later|tomorrow|next (?:day|period))\b'):
         return tag('conditional', 'specified_transition')
+    if 'ts-paired-lags' in relations and find(
+        r'回算|历史|哪[些个].{0,12}(?:时点|日|小时)|打分|平均绝对误差|共同样本|已发生|'
+        r'\b(?:scoring|scored|which dates|which days|compare errors|common targets|observed errors|historical)\b'):
+        return tag('retrospective','paired_recorded_issues')
+    if relations & {'mech-heat-diffusion-cn','mech-linear-compartments','sim-cellular'} and find(
+        r'第.{0,6}步|之后|分钟后|小时后|末态|末时刻|几步|轮后|下一个时刻|推进|向前|'
+        r'\b(?:after|advance|next step|following state|using the rule|time steps?|at the end)\b'):
+        return tag('mechanism','specified_dynamics')
+    if 'opt-reservation-menu' in relations and find(
+        r'到场|缺席|预约|预订|订位|出席|超员|\b(?:arrivals?|bookings?|tickets?|no.shows?|attendance)\b'):
+        return tag('conditional','attendance_scenarios')
+    if relations & {'stat-risk-set','stat-competing-incidence'} and find(
+        r'随访|观察日|终止日|在险|停止跟踪|跟踪到|截止日|未失效|末次|'
+        r'\b(?:follow.up|tracking|censor\w*|last seen|still under observation)\b') and not find(
+        r'未来|明年|新一批|未见|\b(?:next month|new cohort|untested|future)\b'):
+        return tag('retrospective','observed_event_times')
     if 'sim-fluid-wait' in relations and find(r'\b(?:recorded|observed|measured)\b|已测|实测|记录'):
         return tag('retrospective', 'observed_rate_path')
     if 'ml-shap' in relations and not find(r'next year|tomorrow|未来|明天|下一年'):

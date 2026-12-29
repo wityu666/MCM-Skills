@@ -142,6 +142,7 @@ def check_fresh_install():
             cwd=temp,check=True,capture_output=True,text=True)
         record=json.loads(compared.stdout)
         if (record.get('by_status')!={'SAME_FIRST':1}
+                or not record['tasks'][0]['checks_for_decision']
                 or record['tasks'][0]['screen_order'][0]!='stat-all-distinct'
                 or record['tasks'][0]['reader_order'][0]['state']!='CONDITIONS_OPEN'):
             raise ValueError('Installed independent reading changed the initial screen or lost a condition')
@@ -152,6 +153,8 @@ def check_fresh_install():
             "from station_chain import station_chain; from benefit_account import benefit_account;"
             "from protected_slots import protected_slots; from stable_paths import hourly_path;"
             "from gapped_hours import gapped_hours; from share_guard import share_guard;"
+            "from commuter import commuter_path;"
+            "assert commuter_path([1.]*672,5)['kind_support']==[8]*48;"
             "assert distinct_bounds(3,[.5,.5])['distinct']==[0,0];"
             "assert report_odds(0,0,0,0,1)['wrong_given_positive'] is None;"
             "assert station_chain(2,[2],[1])['status']=='UNSTABLE';"
@@ -193,6 +196,12 @@ def check_fresh_install():
         choice=tested['by_horizon'][0]
         if choice['weight']!=1 or choice['test_selected']['origin_gain']!=-2:
             raise ValueError('The installed forecaster rewrote a held-out loss')
+        guarded=json.loads(subprocess.run(command+['--require-unit-robustness'],cwd=temp,
+                                check=True,capture_output=True,text=True).stdout)
+        annual=guarded['by_horizon'][0]
+        if (annual['weight']!=0 or not guarded['require_unit_robustness'] or
+                'NO_UNIT_REPLICATION' not in annual['validation'][-1]['reasons']):
+            raise ValueError('A single series passed a multi-unit check')
         # Standard-library examples also work without the caller's PYTHONPATH.
         exercises=subprocess.run([
             sys.executable,'-I','-B','-c',
@@ -324,7 +333,8 @@ def check_fresh_install():
             raise ValueError('Empty bilingual workspace did not report controlled missing evidence')
     return {'status': 'PASS', 'scope': 'TEMPORARY_FRESH_INSTALL_AND_READBACK',
             'modules': len(EXPECTED_SKILLS), 'precheck': initial['status'],
-            'identical_reinstall': 'REUSED', 'installed_cli_checks': 23,
+            'identical_reinstall': 'REUSED', 'installed_cli_checks': 24,
+            'omitted_unit_guard':'PASS','commuter_calendar':'PASS',
             'independent_reading':'PASS',
             'linked_obligations':'PASS', 'local_kernels':'PASS',
             'independent_method_review':'PASS',

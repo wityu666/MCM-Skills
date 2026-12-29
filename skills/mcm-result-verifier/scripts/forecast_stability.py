@@ -95,6 +95,12 @@ def _summary(rows,w,tol):
     ids=sorted(members)
     member_means={k:_mean(members[k])for k in ids}
     weak=min(ids,key=lambda u:member_means[u])
+    # Each series receives one vote. Removing the largest gain minimizes
+    # the mean over the remaining units, also on an unbalanced panel.
+    # Sum the remaining contributions directly to avoid cancellation.
+    strongest=max(ids,key=lambda k:member_means[k])
+    without_unit=(_mean(member_means[k] for k in ids if k!=strongest) if len(ids)>1 else None)
+    unit_sensitive=None if without_unit is None else without_unit<=tol
     worst=min(bins,key=lambda a:a['gain'])
     horizon=rows[0]['target']-rows[0]['origin']
     if any(t['target']-t['origin']!=horizon for t in rows):raise ValueError('Mixed forecast horizons')
@@ -103,6 +109,8 @@ def _summary(rows,w,tol):
                 baseline_mae=_mean(r['baseline']for r in bins),candidate_mae=_mean(r['candidate']for r in bins),
                 origin_gain=g,row_gain=row,unit_gain=_mean(member_means.values()),
                 worst_unit=weak,worst_unit_gain=member_means[weak],
+                critical_unit=strongest if len(ids)>1 else None,min_without_unit=without_unit,
+                unit_omission_sensitive=unit_sensitive,
                 worst_origin=worst['origin'],worst_target=worst['origin']+horizon,worst_origin_gain=min(changes),
                 members_improved=sum(v>tol for v in member_means.values()),
                 members_worse=sum(v< -tol for v in member_means.values()),
@@ -141,7 +149,8 @@ def _evidence(diag, minimum, tol):
 
 
 def evaluate(records, *, locked_at, weights=(0,.25,.5,.75,1), minimum=3,
-             tolerance=0., worst_allowed=None, reused=False, expected_keys=None):
+             tolerance=0., worst_allowed=None, reused=False, expected_keys=None,
+             require_unit_robustness=False):
     """Audit a panel of matched point forecasts, separated by horizon.
 
     Select per-horizon convex blends on validation, never on test. The default
@@ -149,11 +158,16 @@ def evaluate(records, *, locked_at, weights=(0,.25,.5,.75,1), minimum=3,
     validation origin and neither row nor entity weighting may reverse it.
     The optional worst_allowed bounds loss increase for any one origin.
     The gate also requires at least minimum temporally spaced origins.
+    If require_unit_robustness is True, every single-unit deletion must also
+    retain positive unit-weighted validation gain above tolerance. One unit
+    has no such denominator. This check does not create new time origins.
     For a joint decision freeze a shared weight or test the joint constraint
     separately. No independent-sample claim follows from spacing.
     """
     at=_tick(locked_at);need=_tick(minimum);tol=_number(tolerance)
     if type(reused)is not bool or need<2 or tol<0:raise ValueError('Invalid reuse flag, support or tolerance')
+    if type(require_unit_robustness)is not bool:
+        raise ValueError('Declare whether replicated units are required')
     if worst_allowed is not None and _number(worst_allowed)<0:raise ValueError('Worst loss allowance must be nonnegative')
     ws=_weights(weights)
     raw=list(_rows(records,at))
@@ -181,6 +195,9 @@ def evaluate(records, *, locked_at, weights=(0,.25,.5,.75,1), minimum=3,
                 if diag['origin_gain']<=tol:reasons.append('NO_MEAN_GAIN')
                 if diag['min_without'] is None or diag['min_without']<=tol:reasons.append('OMISSION_UNSTABLE')
                 if min(diag['unit_gain'],diag['row_gain'])<=tol:reasons.append('WEIGHTING_SENSITIVE')
+                if require_unit_robustness:
+                    if diag['min_without_unit'] is None:reasons.append('NO_UNIT_REPLICATION')
+                    elif diag['min_without_unit']<=tol:reasons.append('UNIT_OMISSION_UNSTABLE')
                 if worst_allowed is not None and diag['worst_origin_gain']< -worst_allowed:
                     reasons.append('WORST_ORIGIN_LIMIT')
             candidates.append(dict(weight=w,diagnostic=diag,reasons=reasons if w else []))
@@ -205,7 +222,8 @@ def evaluate(records, *, locked_at, weights=(0,.25,.5,.75,1), minimum=3,
     return dict(status='NO_TEST_ROWS'if not has_test else 'DESCRIPTIVE_ONLY'if reused else 'LOCKED_COMPARISON',
                 scope='Matched point forecasts. Positive means a reduction in MAE. No claim of future dominance.',
                 locked_at=at,minimum=need,tolerance=tol,worst_allowed=worst_allowed,reused=reused,
-                expected_grid_checked=expected_keys is not None,by_horizon=output)
+                expected_grid_checked=expected_keys is not None,
+                require_unit_robustness=require_unit_robustness,by_horizon=output)
 
 
 def read_pairs(path):
@@ -229,6 +247,8 @@ def main():
     a.add_argument('--worst-allowed',type=float)
     a.add_argument('--expected',type=Path,help='Predeclared CSV of unit,origin,target. Compare the exact set.')
     a.add_argument('--reused',action='store_true')
+    a.add_argument('--require-unit-robustness',action='store_true',
+                   help='Require positive unit-weighted validation gain after each unit deletion')
     try:
         r=a.parse_args()
         keys=None
@@ -239,7 +259,8 @@ def main():
                     raise ValueError('Expected key file columns: unit,origin,target')
                 keys=[(u,int(t),int(q))for u,t,q in reader]
         data=evaluate(read_pairs(r.input),locked_at=r.locked_at,minimum=r.minimum,weights=r.weights,
-                      tolerance=r.tolerance,worst_allowed=r.worst_allowed,reused=r.reused,expected_keys=keys)
+                      tolerance=r.tolerance,worst_allowed=r.worst_allowed,reused=r.reused,expected_keys=keys,
+                      require_unit_robustness=r.require_unit_robustness)
         print(json.dumps(data,indent=2,ensure_ascii=False,allow_nan=False))
     except (OSError,ArithmeticError,ValueError,TypeError,csv.Error)as exc:
         print(json.dumps(dict(status='ERROR',error=str(exc)),ensure_ascii=False));return 2

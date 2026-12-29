@@ -42,3 +42,39 @@ python3 scripts/forecast_stability.py panel.csv --locked-at 3 --weights 0 0.5 1 
 validation_support、selected_test_support 和 full_candidate_test_support 分别记录未混合候选在验证期、入选方案在测试期和候选在测试期的支持情况。NO_SCORE 无可判别样本，LIMITED_SUPPORT 表示足够间隔的时间组不足。它们都不能用来断言候选比原方案差。NO_MEAN_GAIN、WEIGHTING_SENSITIVE、OMISSION_UNSTABLE 分别表示平均优势不足、权重改变结论、删一期无法保留优势。SOME_UNITS_WORSE 指总体改善但至少一个实体的平均误差扩大。DESCRIPTIVE_GAIN 仅就这组数据描述改善。
 
 逐个跨度列出 by_unit、最差实体及 worst_target。selected_minus_candidate_mae 为已选方案减未混合候选，正值表示保守选择付出了额外误差。数值来自同一次测试，不能据此反过来宣布本次选中了更好的方法。若改用有预算的结构路径，请先读[完整路径与双周期](../../mcm-modeling-time-series/references/path-forecast.md)并另留数据。预警概率与是否行动用两个独立的度量，参阅[事件代价](event-alerts.md)。
+
+## 多地区预测的逐个删除检查
+
+各地区全面板平均受益，有时只因为一地大幅改善。程序会给出在地区等权口径下，拿掉任一地区后最小的改善、影响该值的地区与是否仍超过容差。先对每个地区求配对改善的平均值 g，再对地区等权。删除一个对象后最小的平均值，等于剔除 g 最大者后对剩余对象重算均值。用剩余项直接求和，避免大数相减。并列删除任一最大者都得到同一数值。这里删的是已发预测对应的评价对象。模型参数或区域共用基准有变化时还要删掉该对象，重新拟合并发报。
+
+输出 min_without_unit 是最小地区等权改善，critical_unit 是对应去掉的地区。unit_omission_sensitive 表示删后最低值不超过容差。在原来已经落后时也可能为真。只有未删除时优于容差、删除后不再优于容差才算翻转。仅一地时这三项都留空，不能当作零。
+
+当结论要求跨地区推广时，预先选择 require_unit_robustness=True 或命令行 --require-unit-robustness。任何一个验证地区删除后如果优势消失，本项权重不会被采用。没有两个以上地区时同样不采用。已有流程默认仍按年份、实体、行权重与删起点检查，单站时间序列不受影响。启用此选项不减少所需的成熟且不重叠的预测起点。解释最终结论时必须另看实际采用的权重、验证原因和测试损失。原有 validation_support 标签只描述原有的时间与总体证据，并不表示通过该附加条件。
+
+在本技能 scripts 目录运行下列反例。每个验证时点甲改善 9，乙丙分别损失 2 和 4，人均改善 1。删去甲后剩余均值为 −3，故退回末值。若验证仍只有一个时点，增加到几十个地区不能补出第二个时间窗。
+
+~~~python
+from forecast_stability import evaluate
+
+rows = [dict(unit=k, origin=t, available=t, target=t+1, released=t+1,
+             role="validation", actual=0, baseline=b, candidate=c)
+        for t in range(3) for k,b,c in [("A",9,0),("B",0,2),("C",0,4)]]
+rows.append(dict(unit="A", origin=3, available=3, target=4, released=4,
+                 role="test", actual=0, baseline=11, candidate=0))
+plan = [(r["unit"],r["origin"],r["target"]) for r in rows]
+z = evaluate(rows, locked_at=3, weights=[0,1], expected_keys=plan,
+             require_unit_robustness=True)["by_horizon"][0]
+print(z["weight"], z["validation"][-1]["diagnostic"]["min_without_unit"])
+print(z["selected_minus_candidate_mae"])
+~~~
+
+~~~matlab
+a=[1 0 0 1 1 0 0 9 0;2 0 0 1 1 0 0 0 2;3 0 0 1 1 0 0 0 4];
+d=[0 1 1 1 1 0 0 0 0];
+v=[a;a+d;a+2*d;1 3 3 4 4 1 0 11 0];
+q=forecast_stability(v,3,[0 1],3,0,[],false,v(:,[1 2 4]),true);
+s=q.by_horizon{1};
+disp([s.weight s.validation{2}.min_without_unit s.selected_minus_candidate_mae])
+~~~
+
+两条路线应给出 0、−3、11。最后一项表示在这次测试中退回基准多付的 MAE，只作诊断。禁止用测试值决定是否关闭该保护。多年占比的终点误差、后段误差及全程误差分开核对。若拿同期其他地区的水平作参照，只能用当时可见且定义一致的对象组成固定群组，另列删除自身与删除单地区后重算的结果。分项独立收缩可能破坏加总关系，发布组合前须复核联合约束。

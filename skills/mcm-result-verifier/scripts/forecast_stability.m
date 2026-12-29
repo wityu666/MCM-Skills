@@ -1,10 +1,14 @@
-function out = forecast_stability(data,lockedAt,weights,minimum,tolerance,worstAllowed,reused,expectedKeys)
+function out = forecast_stability(data,lockedAt,weights,minimum,tolerance,worstAllowed,reused,expectedKeys,requireUnitRobustness)
 %FORECAST_STABILITY Matched MAE, deletion diagnostics and guarded selection.
 % Numeric columns: series ID, origin, known by, target, truth released,
 % role (0 validation, 1 test), observation, reference, alternative.
 % Each horizon is treated separately. Supply fixed weights before testing.
 % NaN metrics denote absence of a denominator, not a zero score.
-    narginchk(2,8);
+% Optionally require positive validation gain after deletion of any one
+% unit, using unit-equal means. Include the expected keys with this option.
+    narginchk(2,9);
+    if nargin<9,requireUnitRobustness=false;end
+    assert(islogical(requireUnitRobustness) && isscalar(requireUnitRobustness));
     if nargin<3, weights=[0 .25 .5 .75 1]; end
     if nargin<4, minimum=3; end
     if nargin<5, tolerance=0; end
@@ -49,7 +53,8 @@ function out = forecast_stability(data,lockedAt,weights,minimum,tolerance,worstA
         status='LOCKED_COMPARISON';
     end
     hs=unique(h);
-    out=struct('status',status,'horizons',hs,'by_horizon',{{}},'expected_grid_checked',nargin>=8);
+    out=struct('status',status,'horizons',hs,'by_horizon',{{}},'expected_grid_checked',nargin>=8,...
+        'require_unit_robustness',requireUnitRobustness);
     for j=1:numel(hs)
         train=data(h==hs(j)&~target,:);
         hold=data(h==hs(j)&target,:);
@@ -62,6 +67,7 @@ function out = forecast_stability(data,lockedAt,weights,minimum,tolerance,worstA
             if summary.nonoverlap_chain>=minimum && summary.origin_gain>tolerance && ...
                     summary.row_gain>tolerance && summary.unit_gain>tolerance && ...
                     (isempty(worstAllowed) || summary.worst_origin_gain>=-worstAllowed) && ...
+                    (~requireUnitRobustness || summary.min_without_unit>tolerance) && ...
                     summary.min_without>max(tolerance,value)
                 value=summary.min_without; selected=w(i);
             end
@@ -101,6 +107,16 @@ function r=score(a,w,tol)
     avg=accumarray(k,gap,[],@mean);
     m=accumarray(u,gap,[],@mean);
     [loss,i]=min(m);
+    leaveUnit=NaN;
+    critical=NaN;
+    unitSensitive=NaN;
+    if numel(ids)>1
+        [~,best]=max(m);
+        critical=ids(best);
+        leaveUnit=mean(m((1:numel(m))~=best));
+        assert(isfinite(leaveUnit),'Rescale the gains.');
+        unitSensitive=leaveUnit<=tol;
+    end
     n=numel(times);
     totals=accumarray(k,1);
     if n>1
@@ -122,6 +138,7 @@ function r=score(a,w,tol)
     r=struct('n',size(a,1),'origins',n,'units',numel(ids),'origin_gain',mean(avg), ...
         'row_gain',mean(gap),'unit_gain',mean(m),'min_without',worst,'worst_unit',ids(i), ...
         'worst_unit_gain',loss,'worst_origin_gain',min(avg),'positive',sum(avg>tol), ...
+        'critical_unit',critical,'min_without_unit',leaveUnit,'unit_omission_sensitive',unitSensitive, ...
         'worst_origin',times(ix),'worst_target',times(ix)+step,'by_unit',[ids accumarray(u,1) m],...
         'members_improved',sum(m>tol),'members_worse',sum(m< -tol),'members_tied',sum(abs(m)<=tol),...
         'negative',sum(avg< -tol),'tied',sum(abs(avg)<=tol),'baseline_mae',mean(b), ...

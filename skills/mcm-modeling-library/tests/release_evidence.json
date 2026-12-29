@@ -1,8 +1,8 @@
 {
   "status": "PASS",
-  "scope": "Bilingual mathematical relations, statement offsets, task routing, hard exclusions, conditions and restricted local physics. No claim of semantic completeness.",
-  "release": "1.5.0",
-  "tests": 698,
+  "scope": "Paired reading contrasts, bilingual mathematical relations, statement offsets, task routing, hard exclusions, conditions and restricted local physics. No claim of semantic completeness.",
+  "release": "1.5.1",
+  "tests": 786,
   "entrypoint": "python3 -B -m pytest -q --import-mode=importlib -p no:cacheprovider skills/mcm-modeling-library/tests",
   "execution_context": "This repository. Outcome counted from generated JUnit XML.",
   "test_date": "2026-12-29",
@@ -38,7 +38,11 @@
     },
     {
       "path": "scripts/math_evidence.py",
-      "sha256": "8cfe6c1626323ed69b6c9a6b88954823b4219482400375096ac829ebcb665061"
+      "sha256": "5b545f700aedf032742320e3c290d3946d8f8f232c4d67ca4f7213920461cd1c"
+    },
+    {
+      "path": "scripts/method_contrasts.py",
+      "sha256": "75deaa6aa75af1d1df39ca3eafcc8fa56a5b4cfdcb4f88f9193e8b195a7e9bb6"
     },
     {
       "path": "scripts/obligations.py",
@@ -46,11 +50,11 @@
     },
     {
       "path": "scripts/query_models.py",
-      "sha256": "e3de26b265e496eddf5a4c8045c33f632bb1322e5d3a6e2f1e518b7ec012d6ef"
+      "sha256": "b6f9191b2f5e75e477a72fca66e9984ccb5c16488029bfbd7235059908e2447b"
     },
     {
       "path": "scripts/reconcile.py",
-      "sha256": "7d0326f2a654babbaeb2e06fd1a9da41de73fcd648e8ff0b48b34ac1979902ff"
+      "sha256": "db5dcd9a9ad803d91ee62ea446b72666887dfb0cd51837f0715767433a22b14b"
     },
     {
       "path": "scripts/related_questions.py",
@@ -58,11 +62,11 @@
     },
     {
       "path": "scripts/relations.py",
-      "sha256": "73ac336ca830f4fc4c1e8670ce0a3ce9e5d6a4c00546033c55dde0669055ed39"
+      "sha256": "4aa309e2e9ecd7760d470e06fbac002e265e2809b54aaa25fc5caff05cbf2930"
     },
     {
       "path": "scripts/target_mode.py",
-      "sha256": "8e2c0506579270dce0582c12831ce6f229ed7f1a5e4feeb0fb5a0c19d9b1a96b"
+      "sha256": "bece025c43825be59ec68d267d983f5f953ed70e3d5f246ebef614819f590da0"
     },
     {
       "path": "scripts/task_scope.py",
@@ -78,7 +82,7 @@
     },
     {
       "path": "assets/catalog.json",
-      "sha256": "bb237281b9de3078edb5c0b129488b35a084adc64bbc47c5d0b009f00f2c8785"
+      "sha256": "e44c19dfc6496886b87fbb72a4d2fc42f0c9c54d61ec099113f2ab05aaff6b4f"
     },
     {
       "path": "assets/task-routes.json",
@@ -102,7 +106,7 @@
     },
     {
       "path": "assets/method-relations.txt",
-      "sha256": "d2b6e057ab6b18b23913c13be3554ef591fb97404d4a3ab2a5c3eb1bb24dda64"
+      "sha256": "839f2599eb48844f18bee0070c252be9a16039715a6b7f4f47d68ae20a064929"
     },
     {
       "path": "assets/reader-question.txt",
@@ -155,8 +159,16 @@
       "sha256": "a79ec2129459917df19733776945b702708211b39817c9f48c5cedc0d32ebbcc"
     },
     {
+      "path": "tests/test_method_contrasts.py",
+      "sha256": "6fac525fb4470e11c979580fb93894033166fc997a39754334ef9318b07e33a0"
+    },
+    {
       "path": "tests/test_multi_part.py",
       "sha256": "c944d28e767e1274d0405c0f8e55e22e535f4dd5db849b21ff16f472b83708e9"
+    },
+    {
+      "path": "tests/test_other_wording.py",
+      "sha256": "e9b8acd80b6164b09e53c49987e1c3f73319d19def38d4250df18d791b4b89ca"
     },
     {
       "path": "tests/test_practice_tasks.py",
@@ -207,7 +219,7 @@
       "sha256": "f67621d591425ec6aa42d3e458544c81fefe6a13591148e54e35df370b281e74"
     }
   ],
-  "previous_report_sha256": "70f48f6276f69bfcd4654d9d4d3d205c682557b8db4bb5042673f5c1a5f68ade",
+  "previous_report_sha256": "298b9b1211dd1ba4ee3338dea7c97b4ed6d921b87ce8209476423f12d8a62729",
   "matlab_status": "NOT_EXECUTED",
   "real_case_reproduced": false
 }

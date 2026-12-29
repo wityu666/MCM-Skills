@@ -1,8 +1,8 @@
 {
   "status": "PASS",
-  "scope": "Forecast matching and stability, comparison clocks, event denominators, rolling labels, result bindings and bilingual reporting checks. Diagnostic only.",
-  "release": "1.5.0",
-  "tests": 227,
+  "scope": "Unit deletion, matched forecasts and stability, comparison clocks, event denominators, rolling labels, result bindings and bilingual reporting checks. Diagnostic only.",
+  "release": "1.5.1",
+  "tests": 235,
   "entrypoint": "python3 -B -m pytest -q --import-mode=importlib -p no:cacheprovider skills/mcm-result-verifier/tests",
   "execution_context": "This repository. Outcome counted from generated JUnit XML.",
   "test_date": "2026-12-29",
@@ -26,7 +26,7 @@
     },
     {
       "path": "scripts/forecast_stability.py",
-      "sha256": "b2c6b12ab9452307ff651c57c2bbe59b0e65e5ac7d49403142a4bda08af0aa08"
+      "sha256": "0f0063739a5df495436add97dcd344decafdb35ad83f919629de1ceb264ff1f0"
     },
     {
       "path": "scripts/paired_evidence.py",
@@ -68,7 +68,7 @@
     },
     {
       "path": "tests/test_forecast_stability.py",
-      "sha256": "5893dc0c9933af6cb749dd3286db89ccec44d9eb8bca114667ee49e12948de19"
+      "sha256": "e9a9257d4ab5af55f6050681ce08f83a57c83c658b0b9cfce67085d61c52b260"
     },
     {
       "path": "tests/test_numeric_bindings.py",
@@ -87,7 +87,7 @@
       "sha256": "2fb395c680489acb54a98c3c9f8d68837ad9a90bcda5ec8315f2456f78f3972a"
     }
   ],
-  "previous_report_sha256": "86ec6ffe6bb1eab2c8f0cec4f19564b489afc9d5d76cf1dbc3ffc13bc470524c",
+  "previous_report_sha256": "3c3b9c15689f045d67ddf611020aafbc54c4f98440df5c473fb948e4fc983534",
   "matlab_status": "NOT_EXECUTED",
   "real_case_reproduced": false
 }

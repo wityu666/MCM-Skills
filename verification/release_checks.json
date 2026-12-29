@@ -1,11 +1,11 @@
 {
   "status": "PASS",
-  "release": "mcm-portable-1.5.0",
+  "release": "mcm-portable-1.5.1",
   "date": "2026-12-29",
   "scope": "Portable MCM A-C utilities. Regression and reference behavior only. No assertion of contest standing.",
   "models": 245,
   "skill_modules": 26,
-  "python_tests": 2215,
+  "python_tests": 2373,
   "python_version": "3.13.5",
   "entrypoints": [
     "scripts/validate.py",
@@ -16,12 +16,12 @@
   "matlab_runtime_status": "NOT_EXECUTED",
   "matlab_static_analysis": {
     "analyzer": "MathWorks mlint R2026a",
-    "files": 114,
+    "files": 116,
     "diagnostics": 0
   },
   "octave_compatibility": {
     "runtime": "GNU OCTAVE 11.3.0",
-    "test_groups": 53,
+    "test_groups": 54,
     "backend": "GLPK for LP and MIP",
     "report": "skills/mcm-modeling-library/tests/octave_compatibility.json"
   },
@@ -35,31 +35,31 @@
     "mcm-modeling-discrete": 66,
     "mcm-modeling-evaluation": 14,
     "mcm-modeling-inverse": 47,
-    "mcm-modeling-library": 698,
+    "mcm-modeling-library": 786,
     "mcm-modeling-mechanisms": 152,
     "mcm-modeling-numerical": 40,
     "mcm-modeling-optimization": 171,
     "mcm-modeling-paper-writing": 12,
     "mcm-modeling-simulation": 85,
     "mcm-modeling-statistics": 210,
-    "mcm-modeling-time-series": 271,
-    "mcm-result-verifier": 227,
+    "mcm-modeling-time-series": 333,
+    "mcm-result-verifier": 235,
     "mcm-suite": 70,
     "repository": 86
   },
   "checks": {
     "skills": 26,
     "cards": 245,
-    "relative_links": 620,
+    "relative_links": 632,
     "skill_calls": 77,
     "implementation_bindings": 56,
-    "evidence_bindings": 124,
+    "evidence_bindings": 126,
     "task_routes": 214,
     "source_records": 326,
     "example_pairs": 245,
-    "relation_rows": 416,
+    "relation_rows": 626,
     "relation_cards": 237,
-    "octave_files": 114
+    "octave_files": 116
   },
   "screening": {
     "routes": 214,
@@ -69,10 +69,10 @@
   },
   "expanded_cross_check": {
     "runtime": "GNU Octave",
-    "runs": 1138,
-    "values": 136215,
+    "runs": 1643,
+    "values": 306372,
     "scope": "Separate development verification. Selected numeric outputs and equivalent inputs. No native MATLAB claim."
   },
-  "installed_cli_checks": 23,
-  "previous_report_sha256": "79c18a86d922b27073910c010065b26df08ee0e61368765657ab5e102c56c211"
+  "installed_cli_checks": 24,
+  "previous_report_sha256": "7a6d98e127d55b26d1372ae47fc4e187b5e33e41b58a4bdb3f37036693eae923"
 }

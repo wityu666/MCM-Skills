@@ -295,11 +295,17 @@ def intent_signals(text):
     fresh=fresh or hit(r'(?:^|[.!?]\s+)(?:calculate|forecast|estimate|compute|build|fit|predict|allocate|select)\s+'
                        r'(?!results?\b|errors?\b|intervals?\b)|(?:^|[。！？])(?:请)?(?:算出|计算|建模|求解|预测|估计|拟合|优化)')
     positive_request=hit(r'\b(?:also|separately|then|independently|and)\s+(?:build|predict|calculate|fit|estimate|forecast|optimi[sz]e)\b'
-                         r'|(?:还需|另请|并且|并|再|还要|另行|同时|随后|另外|另)(?:据此)?(?:预测|拟合|算出|建立|求解|设计|计算|优化)')
+                         r'|(?:还需|另请|并且|并|再|还要|另行|同时|随后|另外|另)(?:据此)?(?:预测|估计|估算|拟合|算出|建立|求解|设计|计算|优化|分配|安排)')
+    # A teacher may first ask to check the old work and then require a
+    # new forecast. Keep both, including when the second task is a sentence.
+    if (audit_only or audit) and hit(
+            r'(?:^|[.?!][ ]+)(?:please )?(?:predict|forecast|estimate|optimi[sz]e|fit|design|build a model)\b|'
+            r'(?:^|[。！？；])(?:请)?(?:预测|估计|估算|拟合|求解|优化|另建|设计)'):
+        positive_request=fresh=True
     # "不再计算" and "不要再估计" do not request a second computation.
-    if positive_request and re.search(r'(?:不|无须|无需|不要)再(?:计算|预测|求解|估计|拟合)',q):
-        remaining=re.sub(r'(?:不|无须|无需|不要)再(?:计算|预测|求解|估计|拟合)','',q)
-        positive_request=bool(re.search(r'(?:另|再|还需|并且|还要|同时|另外)(?:拟合|估计|预测|算出|计算|设计|优化|求解)|'
+    if positive_request and re.search(r'(?:不|无须|无需|不要|不用|不得)再(?:计算|预测|求解|估计|估算|拟合|分配|安排)',q):
+        remaining=re.sub(r'(?:不|无须|无需|不要|不用|不得)再(?:计算|预测|求解|估计|估算|拟合|分配|安排)','',q)
+        positive_request=bool(re.search(r'(?:另|再|还需|并且|还要|同时|另外)(?:拟合|估计|估算|预测|算出|计算|设计|优化|求解|分配|安排)|'
                                     r'(?:^|[。！？])(?:请)?(?:估计|预测|算出|计算|设计|求解)',remaining))
     if audit_only and hit(r'\bwithout fitting (?:an? |the )?(?:parametric )?(?:distribution|lifetime|survival)|无需拟合.{0,10}分布') and not check_record:
         audit_only=False
@@ -323,6 +329,83 @@ def intent_signals(text):
     ):
         audit_only=True
         writing_limit=deliver=False
+    # Inspect the requested operation on an existing artefact. Words from a
+    # printed calculation can describe a model even when no fit is requested.
+    verification=hit(
+        r'\b(?:audit|recheck|check|cross.check|verify|inspect|recompute|recalculate|test whether|'
+        r'confirm whether|decide whether|is this|is that|identify|point out|find any|flag|spot)\b'
+        r'|核实|复核|核对|核算|复算|校验|验算|校对|纠错|检查|核验|核查|审查|审核|查明|查找|对照|找出.{0,8}(?:错误|违规|不符|遗漏)')
+    artifact=hit(
+        r'\b(?:proposed|printed|published|reported|draft|provisional|signed|approved|'
+        r'version|recorded|stated|claim|they wrote|summary|in the report|worksheet|spreadsheet|'
+        r'tally|someone|assertion|proof|already|calculation|invoice|receipt|completed|ledger|'
+        r'schedule|says|claims?|says that|conclusion|poster|diagram|caption|label|copy|tabulation)\b'
+        r'|原表|附表|原有|原来|现有|原稿|原方案|原结论|已知结果|填好|给定方案|给定的方案|既有|原计划|已排|排定|'
+        r'原始记录|汇总|记录单|计算单|报表|报告中|报告里|文中|声称|写成|写道|写着|草案|草稿|原文|原图|图注|初稿|方案表|账单|发票|收据')
+    discrepancy_scope=hit(
+        r'\b(?:correct|valid|matches?|agree|consistent|consistent with|arithmetic|as printed|only|'
+        r'missing entries|violations?|violates?|contradiction|mistakes?|inaccurac\w*|accurate|counted twice|'
+        r'totals?|feasibility|mismatch\w*|unchanged|as given|as supplied|do not change|without changing|'
+        r'no new|without altering|don.t alter|leave .{0,16} as is)\b|'
+        r'有无|对不对|对错|是否有误|是否正确|是否符合|复算|成立吗|一致|吻合|错误|误差出在|算对|违背|违反|违规|'
+        r'不符|勘误|仅列|只列|哪些地方|原样|不改|保持不变|不要重|无需重|不需要另|不另|仅查|不要提出')
+    new_goal=positive_request or hit(
+        r'(?:^|[.?!]\s+)(?:please )?(?:design|compute|fit|find the (?:maximum|best|optimal)|'
+        r'predict|forecast|model|solve|minimi[sz]e|maximi[sz]e|estimat[e]|choos[e]|simulat[e])\b|'
+        r'(?:^|[。！？；])(?:请)?(?:估计|推导|求出|求解|设计|算出|提出|建立|预测|建模|模拟|优化)|'
+        r'(?<!不)(?<!勿)(?<!不要)(?<!无需)(?:重新拟合|重新分配|重新设计|另给|另建|重新估计)|'
+        r'选.{0,10}(?:最大|最小|最低|最高|最省)|\b(?:pick|solve for|choose the best|derive the|identify the best|fit the)\b')
+    if verification and artifact and discrepancy_scope and not new_goal and not writing_limit and not blocked:
+        audit_only=discrepancy=True
+        deliver=False
+    if not new_goal and not discrepancy and not audit_only and not blocked and hit(
+            r'\b(?:turn|summari[sz]e|rewrite|draft|shorten|paraphrase|write|reword|prepare|translate|'
+            r'compress|recast|edit|condense)\b|'
+            r'转告|转述|写成|拟一|草拟|改写|告知|撰写|起草|提炼|改成|整理为|整理成|转为|压缩|转换成|翻译') and hit(
+            r'\b(?:public|residents|readers|clients|passengers|visitors|schoolchildren|families|audience|'
+            r'layperson|laypeople|plain language|non.technical|display|brochure|sentences?|noticeboard|'
+            r'board members|email|speech|handout|instructions|poster|bulletin|release|short text|notice)\b|'
+            r'公众|居民|读者|参观者|游客|家长|乘客|听众|非专业|新闻|普通人|同学|句话|一句|一行|一条|一段|'
+            r'短句|简讯|简明|指南|通知|提示|标牌|图注|不超过.{0,8}字') and hit(
+            r'\b(?:approved|adopted|agreed|confirmed|as supplied|verbatim|already approved|preserve|retain|unchanged|'
+            r'without adding|do not add|no new|do not change|keep (?:the |every |all )?(?:figures|values|numbers|facts|wording)|only the|provided text|settled)\b|'
+            r'已确认|已批准|已核准|已定|已决定|不改变|保留|不要增加|保持原|数字不变|不添加|不新增|不加入|照原|不作改动'):
+        deliver=writing_limit=True
+    # A printed phrase "was written as ..." need not be an instruction
+    # to write. Conversely, "do not verify" is not a request to verify.
+    record_question=hit(
+        r'(?:核一下|核实一下|对一下|核对|复核|核算|查验|查一下|只需确认|帮忙确认|请判断|只判断|只需判断|只要判断|判定这|'
+        r'核查|检查|是否符合|验一下|查一查).{0,44}(?:正确|有误|合规|一致|是否|符合|违反|满足|对得上|吻合|算错)|'
+        r'\b(?:does|do|is|are|can|could)\b.{0,52}\b(?:match|agree|correct|hold|valid|satisfy|'
+        r'add up|consistent|compliant|feasible as)\b')
+    fixed_value=hit(
+        r'备注|原表|原稿|清单|已经|已填|已签|写着|给出的结论|原约定|原始记录|这句话|这项结论|原计划|已勾|签好的|原方案|报表|'
+        r'\b(?:existing|already|printed|entered|claim|reported|provided|signed|invoice|draft|'
+        r'quote|sheet|statement|ledger|memo|approved|as written|as given|submission)\b')
+    restate=hit(r'(?:请|替|帮|把|将|只需|仅需|仅要|只要|只写|为)[^。！？；]{0,22}(?:转述|写成|拟成|改写|代拟|表述为|压缩成|写一|起草|说成|'
+        r'给.{1,10}看|提醒|告示|通知|便签|一句话)|'
+        r'\b(?:draft|write|reword|explain to|translate|turn|compress|condense|restate|rephrase|prepare)\b'
+        r'.{0,72}\b(?:an? |the |plain |short |simple |one.)?(?:notice|caption|reminder|sentence|'
+        r'line|message|memo|sign|email|paragraph|note|bulletin|reply|handout|report|alert)\w*\b')
+    omit_review=hit(
+        r'(?:不用|无需|不要|不许|不必|毋须|无须|不再).{0,14}(?:校验|核算|检查|核对|重算|验证|复核|验算|计算)|'
+        r'\b(?:without|do not|no need to|don.t|no)\b.{0,22}\b(?:recomput\w*|calculat\w*|check\w*|verif\w*|analysis|'
+        r'new figures|further work)\b')
+    if not new_goal and not blocked:
+        if hit(r'(?:把|将|替|帮|给|请)[^。！？]{0,40}(?:改成|变成|整理成|转成|浓缩为|转为|概括成|转述成|改写为|改作|写成)'
+               r'[^。！？]{0,36}(?:提醒|公告|通知|说明|简介|简报|告示|留言|标题|文字|短句|图注|一句|两句|三句|小段)') and hit(
+               r'已确认|已经核准|已核准|已定稿|数字不变|保持不变|原样|已通过|不做新|不要增加|不要改动'):
+            writing_limit=deliver=True
+        if hit(r'\b(?:which|flag|identify|check for|list|mark)\b.{0,74}\b(?:violat\w*|mistake\w*|discrepanc\w*|breach\w*|inconsistenc\w*)\b') and fixed_value and hit(
+                r'\b(?:without changing|without altering|without reassigning|without rescheduling|do not change|as written|unchanged|without reordering|leave .{0,18} in place)\b'):
+            audit_only=discrepancy=True
+            writing_limit=deliver=False
+        if restate and omit_review and not record_question:
+            writing_limit=deliver=True
+            audit_only=discrepancy=False
+        elif fixed_value and record_question and (not restate or hit(r'只判断|只需判断|仅判断|只核对|仅核对|仅验算')):
+            audit_only=discrepancy=True
+            writing_limit=deliver=False
     work=('writing' if writing_limit and ((no_model and not positive_request) or not (positive_request or
           re.search(r'^\s*(?:compute|calculate|predict|forecast|estimate|fit|solve|optimi[sz]e|design|simulate)\b|'
                     r'^\s*(?:请)?(?:计算|预测|拟合|估计|求解|证明|先算|先建立|优化)',q,re.I))) else
@@ -675,6 +758,11 @@ def match_routes(query):
         if any(contains_phrase(query, term) for term in rule.get('unless', [])):
             continue
         found = [term for term in rule['signals'] if contains_phrase(query, term)]
+        if rule['id']=='sample-replay' and '重复抽样' in found:
+            # "不重复抽样" describes the sample design. A *separate*,
+            # explicit resampling request (including a later clause) stays.
+            if not re.search(r'重复抽样',re.sub(r'(?:不|不许|不得|禁止|无须|不能|避免|不可)重复抽样','',query.compact)):
+                found.remove('重复抽样')
         if rule['id']=='occupancy' and found==['出发'] and not re.search(
                 r'车程|时间表|出发时|搭乘|路段|各站|交通|行驶|出发点|车次|出发地|车辆|路程|行走',query):
             continue

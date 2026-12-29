@@ -13,6 +13,7 @@ import json
 import sys
 
 from compare_choices import compare
+from method_contrasts import contrast, next_checks
 from intake import read_file, standalone
 from match_tasks import review_project
 from query_models import reject_constant, unique_object
@@ -112,6 +113,8 @@ def reconcile(screen, readings, cards):
                 review=entries,
             )
         )
+    for row in out:
+        row["checks_for_decision"] = next_checks(row)
     return dict(
         status="NEEDS_REVIEW",
         scope="Independent proposal check. No automatic adoption or rescoring.",
@@ -149,17 +152,20 @@ def brief(result):
                 "可证伪的检验　" + e["disproof"],
             ]
         )
+        lines.extend(row["checks_for_decision"])
         for j, note in enumerate(row["review"], 1):
             lines.append(
                 f"- 第 {j} 项　"
                 + note["status"]
                 + "　"
                 + "。".join(
-                    dict.fromkeys(
-                        s.rstrip("。") for s in note["failed"] + note["missing"] + note["checks"]
-                    )
+                    dict.fromkeys(s.rstrip("。") for s in note["failed"] + note["missing"] + note["checks"])
                 )
             )
+    for item in result.get("changes", []):
+        lines.extend(["## 条件对照　" + " / ".join(item["ids"]), "核对状态　" + item["status"]])
+        if item.get("bridge"):
+            lines.append(item["bridge"])
     return "\n\n".join(line for line in lines if line)
 
 
@@ -219,10 +225,17 @@ def main():
     )
     p.add_argument("--brief", action="store_true", help="Show the reasons for each disagreement")
     p.add_argument("--reader", type=Path, help="Independent JSON notes, top-level tasks")
+    p.add_argument(
+        "--contrast",
+        nargs=2,
+        action="append",
+        metavar=("LEFT", "RIGHT"),
+        help="Compare two task IDs after independent reading. Repeat for further pairs.",
+    )
     args = p.parse_args()
     try:
         if args.catalog:
-            if args.reader or args.brief:
+            if args.reader or args.brief or args.contrast:
                 p.error("--catalog does not read notes or produce a brief")
             data = json.loads(
                 (LIB / "assets/catalog.json").read_text(encoding="utf-8"),
@@ -234,9 +247,14 @@ def main():
             if not args.reader:
                 p.error("Supply --reader for a comparison")
             out = audit_files(args.root or args.file, args.reader, project=args.root is not None)
-        print(
-            brief(out) if args.brief else json.dumps(out, ensure_ascii=False, allow_nan=False, indent=2)
-        )
+            if args.contrast:
+                by_id = _mapping(out["tasks"])
+                if any(q not in by_id for pair in args.contrast for q in pair):
+                    raise ValueError("Use existing task IDs in each comparison")
+                if len({frozenset(pair) for pair in args.contrast}) != len(args.contrast):
+                    raise ValueError("Do not repeat a pair in either order")
+                out["changes"] = [contrast([by_id[a], by_id[b]]) for a, b in args.contrast]
+        print(brief(out) if args.brief else json.dumps(out, ensure_ascii=False, allow_nan=False, indent=2))
     except (OSError, TypeError, ValueError, KeyError, ArithmeticError, RecursionError) as err:
         print(json.dumps(dict(status="ERROR", error=str(err)), ensure_ascii=False), file=sys.stderr)
         return 2

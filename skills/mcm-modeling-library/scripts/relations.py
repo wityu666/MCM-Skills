@@ -9,6 +9,10 @@ import re
 # Each row describes a task's mathematical signature. Different rows may
 # lead to the same topic. Keep negative and competing interpretations in tests.
 SIGNATURES = (
+    ('surface-recession',r'剪应力|切应力|切向应力|剪切应力|shear stress|excess shear',
+        r'厚|表面|衬层|侵蚀|磨损|磨掉|磨蚀|erosion|wear|thickness|lining',
+        r'不高于|临界|阈值|超过|高于|超过|threshold|above|exceeds?|critical stress',
+        r'每分钟|每小时|速率|成正比|正比|rate|per minute|per hour|proportional'),
     ('normal-impact',r'惯量|inertia',r'铰轴|铰链|固定轴|自由平移|axis|pivot|hinged',
         r'法向|frictionless|normal',r'相对.{0,5}速|恢复系数|restitution|separation speed'),
     ('surface-recession',r'侵蚀|衬层|衬片|涂层|冲刷|磨损|erosion|lining',

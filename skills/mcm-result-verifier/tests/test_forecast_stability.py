@@ -150,3 +150,54 @@ def test_annual_win_can_hide_a_consistently_hurt_member():
     assert h['members_worse']==h['members_improved']==1 and h['members_tied']==0
     assert (h['worst_unit'],h['worst_origin'],h['worst_target'])==('b',0,1)
     assert h['by_unit'][1]==dict(unit='b',n=4,gain=-2.)
+
+
+def test_a_single_area_can_determine_an_apparent_gain():
+    rows=[]
+    for k in range(4):
+        rows.extend([observation(k,0,9,0,unit='driver'),observation(k,0,0,2,unit='b'),
+                     observation(k,0,0,4,unit='c')])
+    rows.append(observation(4,0,11,0,unit='driver',role='test'))
+    raw=evaluate(rows,locked_at=4,weights=[0,1])['by_horizon'][0]
+    assert raw['weight']==1
+    diag=raw['validation'][1]['diagnostic']
+    assert diag['min_without']>0 and diag['unit_gain']==1
+    assert diag['unit_omission_sensitive'] and diag['min_without_unit']==-3
+    assert diag['critical_unit']=='driver'
+    result=evaluate(rows,locked_at=4,require_unit_robustness=True)['by_horizon'][0]
+    assert all('UNIT_OMISSION_UNSTABLE' in k['reasons']for k in result['validation'][1:])
+    assert result['weight']==0 and result['selected_minus_candidate_mae']==11
+    changed=copy.deepcopy(rows)
+    changed[-1]['actual']=900
+    after=evaluate(changed,locked_at=4,require_unit_robustness=True)['by_horizon'][0]
+    assert after['predictions']==result['predictions']and after['validation']==result['validation']
+
+def test_one_unit_never_replicates_just_because_it_has_many_dates():
+    result=evaluate(trial(),locked_at=4,require_unit_robustness=True)['by_horizon'][0]
+    assert result['weight']==0
+    assert result['test_selected']['min_without_unit'] is None
+    assert result['test_selected']['unit_omission_sensitive'] is None
+    assert 'NO_UNIT_REPLICATION' in result['validation'][-1]['reasons']
+    assert evaluate(trial(),locked_at=4)['by_horizon'][0]['weight']==1
+    with pytest.raises(ValueError):
+        evaluate(trial(),locked_at=4,require_unit_robustness=1)
+
+@pytest.mark.parametrize("values",[(1.,.8,2.),(1.e18,2.,-1.),(0.,3.,0.),(-5.,-6.,-10.),(10.,4.,4.,2.)])
+def test_equal_series_deletion_matches_unbalanced_oracle(values):
+    rows=[]
+    for j,gain in enumerate(values):
+        for k in range(3+j):
+            rows.append(observation(k,0,max(0,gain),max(0,-gain),unit=str(j)))
+    r=evaluate(rows,locked_at=12,weights=[0,1],require_unit_robustness=True)['by_horizon'][0]
+    q=r['validation'][1]['diagnostic']
+    exact=min(math.fsum(values[:i]+values[i+1:])/(len(values)-1)for i in range(len(values)))
+    assert q['min_without_unit']==pytest.approx(exact)
+    assert q['unit_omission_sensitive']==(exact<=0)
+    assert values[int(q['critical_unit'])]==max(values)
+    if min(values)>0:assert r['weight']==1
+
+def test_optional_deletion_threshold_is_strict():
+    x=trial()+[dict(r,unit='b',baseline=r['actual']+1,candidate=r['actual'])for r in trial()]
+    r=evaluate(x,locked_at=4,weights=[0,1],tolerance=1,require_unit_robustness=True)['by_horizon'][0]
+    assert r['weight']==0 and r['validation'][1]['diagnostic']['min_without_unit']==1
+    assert evaluate(x,locked_at=4,weights=[0,1],tolerance=.99,require_unit_robustness=True)['by_horizon'][0]['weight']==1

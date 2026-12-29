@@ -8,6 +8,8 @@
 |---|---|
 | 希望读懂问法并保留自动排序的失误 | [独立读题与逐问复核](skills/mcm-modeling-library/references/independent-routing.md)。遇到漏选要核对实际方程、限制与反例。默认由调用技能的助手处理，不需要手填标签 |
 | 怎样处理“这是否成立”和“在什么条件下更好” | [按原句拆解与核实指代](skills/mcm-modeling-library/references/study-failures.md)，[主候选的依据和反例](skills/mcm-modeling-library/references/relation-evidence.md) |
+| 背景相似，改变一个条件是否要换模型 | [两问逐项对照](skills/mcm-modeling-library/references/independent-routing.md)，用 `--contrast A B` 核对独立推导与自动首选的变化 |
+| 每周通勤节律明显，或者跨地区的优势只靠一地 | [周中位数与工作日修正](skills/mcm-modeling-time-series/references/calendar-transfer.md)，[删除一个地区后的最小改善](skills/mcm-result-verifier/references/forecast-stability.md) |
 | 想做 48 小时或多年占比预测 | [完整前缀、保留缺格的时钟与波动收缩](skills/mcm-modeling-time-series/references/stable-paths.md)，可分别限制全程平均和每一年的额外损失 |
 | 一对与全体，等待和容量，投入和真实效果 | [条件赔率](skills/mcm-modeling-statistics/references/distinct-and-report.md)，[服务台](skills/mcm-modeling-simulation/references/station-chain.md)，[增量核算](skills/mcm-modeling-statistics/references/programme.md)，[组别失效](skills/mcm-modeling-optimization/references/protected-slots.md) |
 | 词面与实际数学问题不一致 | [独立推导和冲突复核](skills/mcm-modeling-library/references/compare-choices.md)，[中英近例](skills/mcm-modeling-library/references/retrieval.md)，保留没有命中的问题 |

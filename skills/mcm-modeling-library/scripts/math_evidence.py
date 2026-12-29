@@ -24,7 +24,11 @@ _RULES = _RULE_BYTES.decode("utf-8")
 # Disambiguation applies to this recognition layer only. A separate
 # deliverable or a user's required method still needs its own review.
 _VETO = {
-    "stat-all-distinct": r"不重复抽|不放回|无放回|without replacement|all different costs|no two adjacent|distinct (?:treatments?|costs?)",
+    "stat-competing-incidence": r"no other (?:event|outcome).{0,12}(?:prevent|preclud)|there (?:are|is) no competing|without competing events|不存在竞争|无竞争事件|没有其他事件",
+    "disc-mincost-flow": r"开机费|只有开机|启用费|固定启动|固定启用|开通费用|fixed (?:opening|activation|setup) (?:charge|cost|fee)|startup fee|fixed.charge",
+    "stat-risk-set": r"continuous (?:expansion|growth) rate|(?:扩展|增长|新增)速率.{0,22}(?:未占|尚未覆盖|饱和)",
+    "num-piecewise-linear": r"penaliz|penalis|smoothness penalt|squared differences|正则|惩罚|差的平方和|差值平方",
+    "stat-all-distinct": r"不重复抽|抽.{0,12}不重复|不放回|无放回|without replacement|all different costs|no two adjacent|distinct (?:treatments?|costs?)",
     "sim-station-chain": r"turned away|turns away|leaves? immediately|(?:finite|limited) (?:capacity|waiting room|queue)|满员离开|拒绝进入|无处等待|有限排队空间",
     "ts-calendar-paths": r"误差控制|每小时.{0,6}(?:以内|容差)|within (?:one|a) unit per hour",
     "disc-time-expanded-flow": r"cannot save (?:unused|idle) capacity|fluid queue|连续排队|不能储存剩余产能",
@@ -58,9 +62,9 @@ def _compile(p):
     return re.compile(r"(?:(?<![a-zA-Z])(?=[a-zA-Z])|(?=[^a-zA-Z]))(?:" + "|".join(parts) + r")", re.I)
 
 
-def _load():
+def _load(source):
     result = []
-    for line in _RULES.splitlines():
+    for line in source.splitlines():
         if not line or line.startswith("#"):
             continue
         header, *groups = line.split(" / ")
@@ -71,7 +75,12 @@ def _load():
     return tuple(result)
 
 
-RULES = _load()
+_EXACT, _SEP_LINE, _ADDITIONAL = _RULES.partition("# [alternative-wording]")
+if not _SEP_LINE:
+    raise ValueError("Missing boundary between specific and broader cues")
+SPECIFIC = _load(_EXACT)
+BROAD = _load(_ADDITIONAL)
+RULES = SPECIFIC + BROAD
 VETO = {k: re.compile(v, re.I) for k, v in _VETO.items()}
 # A helper and a hosted model must not become a new primary just because
 # their mathematical properties are mentioned in a question.
@@ -163,14 +172,14 @@ def _witness(text, patterns, start):
     return [dict(text=text[i:j], start=start + i, end=start + j) for i, j in best[1]]
 
 
-def observe(request):
+def observe(request, *, rules=RULES):
     """Evidence by card. Excerpts refer to the exact unnormalized input."""
     found = {}
     prev = 0
     for stop, origin in [*(m.span() for m in _SEP.finditer(request)), (len(request), len(request))]:
         text = request[prev:stop]
         if text.strip():
-            for cid, facts, patterns in RULES:
+            for cid, facts, patterns in rules:
                 if cid in VETO and VETO[cid].search(text):
                     continue
                 proof = _witness(text, patterns, prev)
@@ -190,7 +199,12 @@ class _EvidenceIndex:
         docs = [json.loads(q) for q in (catalog, examples)]
         cards = {v["id"]: v for v in docs[0]["cards"]}
         ex = {v["id"]: v for v in docs[1]["examples"]}
-        if len(cards) != len(docs[0]["cards"]) or set(cards) != set(ex) or len(ex) != len(docs[1]["examples"]) or not cards:
+        if (
+            len(cards) != len(docs[0]["cards"])
+            or set(cards) != set(ex)
+            or len(ex) != len(docs[1]["examples"])
+            or not cards
+        ):
             raise ValueError("Incomplete or duplicate bilingual relationship entry")
         inv = defaultdict(list)
         sizes = Counter()
@@ -220,9 +234,7 @@ class _EvidenceIndex:
             for k, weight in self.inv.get(a, ()):
                 s[k] += weight
                 words[k].add(a)
-        return {
-            k: (j, s[k], len(words[k])) for j, k in enumerate(sorted(s, key=lambda x: (-s[x], x)), 1)
-        }
+        return {k: (j, s[k], len(words[k])) for j, k in enumerate(sorted(s, key=lambda x: (-s[x], x)), 1)}
 
 
 @lru_cache(maxsize=1)
@@ -271,7 +283,7 @@ def _partial(row, request, complete, cards):
     lexical = idx.match(request)
     spans_by_term = defaultdict(set)
     provisional = []
-    for cid, extra, pats in RULES:
+    for cid, extra, pats in SPECIFIC:
         if (
             cid not in lexical
             or cid not in cards
@@ -369,7 +381,7 @@ def _physical_scope(row, request, cards):
         re.I,
     ):
         return row
-    entry = observe(request).get(cid)
+    entry = observe(request, rules=SPECIFIC).get(cid) or observe(request, rules=BROAD).get(cid)
     if not entry:
         return row
     _, proof = entry
@@ -396,6 +408,30 @@ def _physical_scope(row, request, cards):
 
 
 def match_basis(row, request, cards, facts, table, make_card, history_only):
+    """Retain specific answers first. A broader reading is a separate conditional check."""
+    _match(row, request, cards, facts, table, make_card, history_only)
+    if (
+        row.get("work_review") not in {"CANDIDATES", "MANUAL_REVIEW"}
+        or row.get("knowledge_gaps")
+        or row.get("output_types")
+        or row.get("excluded_methods")
+        or row.get("split_review")
+        or row.get("kind") == "mixed"
+        or any(e.get("support", {}).get("scope") == "conjunction" for e in row.get("math_evidence", []))
+        or not isinstance(request, str)
+        or len(request) < 30
+        or len(request) > 1200
+        or _SEP.search(request.strip("\n"))
+        or row["forecast_review"] == "INSUFFICIENT"
+        or row["communication_output"]
+        or row["physical_baselines"]
+    ):
+        return row
+    _match(row, request, cards, facts, table, make_card, history_only, wide=True)
+    return row
+
+
+def _match(row, request, cards, facts, table, make_card, history_only, *, wide=False):
     """Add only supported direct alternatives, inside existing task vetoes.
 
     Existing candidate roles and decisions are preserved. Output schemas
@@ -449,23 +485,27 @@ def match_basis(row, request, cards, facts, table, make_card, history_only):
         return row
     existing = {r["card_id"]: r for r in row["comparison_order"]}
     seen = {
-        c["card_id"]
-        for r in routes
-        if r["topic"] not in ("lexical", "mentioned")
-        for c in r["candidates"]
+        c["card_id"] for r in routes if r["topic"] not in ("lexical", "mentioned") for c in r["candidates"]
     }
     rejected = {c["card_id"] for r in routes for c in r["candidates"] if c["disposition"] == "REJECTED"}
     if rejected and not existing:
         return row
-    anchors = observe(request)
+    anchors = observe(request, rules=BROAD if wide else SPECIFIC)
+    support = {}
+    if wide:
+        if rejected or topics & {"episode-audit", "paired-lag", "ecological-coupling", "finite-survey"}:
+            return row
+        anchors, support = _independent_cues(request, anchors, existing, topics)
     # Partial matches are a fallback when no full relation was found.
-    partial = _partial(row, request, anchors, cards)
+    partial = {} if wide else _partial(row, request, anchors, cards)
     for name, (_, conditions, proof, _) in partial.items():
         anchors[name] = (conditions, proof)
     if not anchors:
         return row
-    if "ts-ets" in anchors and "ts-ets" not in partial and re.search(
-        r"seasonal.{0,32}(?:adjust|component|index)|季节项|季节.{0,8}更新",request,re.I
+    if (
+        "ts-ets" in anchors
+        and "ts-ets" not in partial
+        and re.search(r"seasonal.{0,32}(?:adjust|component|index)|季节项|季节.{0,8}更新", request, re.I)
     ):
         anchors.pop("ts-path-forecast", None)
     if "coupled-history" in topics:
@@ -478,20 +518,68 @@ def match_basis(row, request, cards, facts, table, make_card, history_only):
         anchors.pop("ts-path-forecast", None)
     if "first-occurrence" in topics:
         allowed = {"mech-logistic-growth", "stat-risk-set", "stat-competing-incidence"}
-        anchors = {k: v for k, v in anchors.items() if k in allowed and k not in partial}
+        anchors = {
+            k: v for k, v in anchors.items() if k in allowed and k not in partial and k not in support
+        }
     if "deployment-outcome" in topics:
         # Choice among alternatives is distinct from a future purchase label.
         specific = {"mech-logistic-growth", "stat-choice-logit"}
-        anchors = {k: v for k, v in anchors.items() if k in specific and k not in partial}
+        anchors = {
+            k: v for k, v in anchors.items() if k in specific and k not in partial and k not in support
+        }
         if not anchors:
             return row
     if "space-time-spread" in topics:
-        if "sim-brownian" not in anchors or facts.get("reporting_scope") is False:
+        if (
+            "sim-brownian" not in anchors
+            or "sim-brownian" in support
+            or facts.get("reporting_scope") is False
+        ):
             return row
         anchors = {"sim-brownian": anchors["sim-brownian"]}
+    # Comparisons depend on the requested endpoint and on observations
+    # that the question actually makes available.
+    if "opt-reservation-menu" in anchors and re.search(
+        r"缺席|超员|爽约|超售|no.shows?|overbook|attendance probability|overcapacity", request, re.I
+    ):
+        anchors.pop("disc-matching", None)
+    if (
+        "stat-competing-incidence" in anchors
+        and "stat-competing-incidence" not in partial
+        and re.search(
+            r"cannot later|can never|preclude|prevent|exclusiv|absorbing|互斥|永久|不能再|一旦|无法再",
+            request,
+            re.I,
+        )
+    ):
+        anchors.pop("stat-risk-set", None)
+    if (
+        "stat-risk-set" in anchors
+        and "stat-risk-set" not in partial
+        and re.search(
+            r"censor|lost to follow|end of observation|last seen|退出观察|失访|停止跟踪|末次|删失|结束跟踪",
+            request,
+            re.I,
+        )
+    ):
+        anchors.pop("sim-markov", None)
+    if "stat-choice-logit" in anchors and "stat-choice-logit" not in partial:
+        anchors.pop("stat-bradley-terry", None)
+    if (
+        "mech-heat-diffusion-cn" in anchors
+        and "mech-heat-diffusion-cn" not in partial
+        and not re.search(r"frequenc|spectrum|harmonics|频域|频率|谐波|频谱", request, re.I)
+    ):
+        anchors.pop("sig-dft-fft", None)
+    if "mech-discharge-cutoff" in anchors and re.search(
+        r"fixed temperature|isothermal|恒温|等温|温度.{0,4}不变", request, re.I
+    ):
+        anchors.pop("mech-battery-soc-rc-thermal", None)
     if "stat-negative-binomial" in anchors and re.search(
         r"overdispers|exceeds? (?:the )?mean|larger than (?:the )?mean|greater than (?:the )?mean|"
-        r"quadratic|过离散|方差.{0,20}(?:大于|高于|平方|²)|均值平方", request, re.I
+        r"quadratic|过离散|方差.{0,20}(?:大于|高于|平方|²)|均值平方",
+        request,
+        re.I,
     ):
         # A Poisson baseline may still appear on the count route.
         anchors.pop("stat-poisson", None)
@@ -536,7 +624,9 @@ def match_basis(row, request, cards, facts, table, make_card, history_only):
         anchors.pop("sim-markov", None)
         anchors.pop("ctrl-kalman-linear", None)
     if "ctrl-kalman-linear" in anchors and re.search(
-        r"conditional mean|conditional variance|filter|state estimate|given the readings|条件均值|条件方差|滤波|逐次更新",request,re.I
+        r"conditional mean|conditional variance|filter|state estimate|given the readings|条件均值|条件方差|滤波|逐次更新",
+        request,
+        re.I,
     ):
         anchors.pop("sim-brownian", None)
     if "sim-cellular" in anchors:
@@ -574,7 +664,7 @@ def match_basis(row, request, cards, facts, table, make_card, history_only):
             continue
         c = cards[cid]
         if c["family"] == "time-series" and (
-            (cid in partial and row["forecast_review"] == "NOT_REQUESTED")
+            ((cid in partial or cid in support) and row["forecast_review"] == "NOT_REQUESTED")
             or history_only(request)
             or facts.get("forecast_clock") is False
             or facts.get("ordered_history") is False
@@ -608,7 +698,12 @@ def match_basis(row, request, cards, facts, table, make_card, history_only):
             if cid not in existing:
                 pending.append((partial[cid][0], cid, proof, sorted(required)))
             continue
-        score = len(proof), sum(min(10, len(e["text"])) for e in proof), cid in existing
+        score = (
+            cid not in support,
+            len(proof),
+            sum(min(10, len(e["text"])) for e in proof),
+            cid in existing,
+        )
         candidates.append((score, cid, proof, sorted(required)))
     if not candidates and not pending:
         return row
@@ -618,6 +713,10 @@ def match_basis(row, request, cards, facts, table, make_card, history_only):
     room = 2 if not candidates and not existing else 1
     pending.sort(key=lambda z: (-z[0], z[1]))
     candidates.extend(pending[:room])
+    if wide:
+        # A shadow hypothesis uses the very same eligibility checks above.
+        # A longer excerpt cannot displace a specific or named first choice.
+        return _append_conditional(row, candidates, cards, facts, table, make_card, support)
     amended = []
     for _, cid, proof, required in candidates:
         if len(amended) == 3:
@@ -711,7 +810,215 @@ def match_basis(row, request, cards, facts, table, make_card, history_only):
             )
         )
     row["work_review"] = "CANDIDATES"
-    row["gaps"] = [
-        s for s in row["gaps"] if "未匹配到结构化路线" not in s and "未匹配到模型路线" not in s
-    ]
+    row["gaps"] = [s for s in row["gaps"] if "未匹配到结构化路线" not in s and "未匹配到模型路线" not in s]
+    return row
+
+
+def _independent_cues(request, anchors, existing, topics):
+    """Avoid a new primary based on generally applicable words alone."""
+    # Broad patterns are useful only for an actual request. A description of
+    # an example or a request for corrections is insufficient.
+    if not re.search(
+        r"[?？]|\b(?:what|how|which|when|predict|estimate|infer|determine|explain|give|compute|"
+        r"fit|calculate|derive|identify|provide|choose|classify|design|formulate|select|assign|"
+        r"find|report|draw|show|plan|rank|evaluate|construct|minimi[sz]e|maximi[sz]e|compare)\b|"
+        r"求|如何|怎样|估计|推断|判断|给出|列出|指出|推导|计算|评估|设计|拟合|建立|估算|"
+        r"预测|比较|找出|确定|选出|选择|决定|构造|说明|算出|分析|安排|划分|能否",
+        request,
+        re.I,
+    ):
+        return {}, {}
+    lex = _bundle().match(request)
+    support = {}
+    anchors = {cid: d for cid, d in anchors.items() if cid not in existing}
+    # Use a partial paraphrase only if the card fields provide a second
+    # signal. A single decisive missing group stays explicit in the record.
+    if not anchors:
+        for d, (cid, extra, patterns) in enumerate(BROAD, 1):
+            if cid not in lex or cid in existing or cid in AUXILIARY or len(patterns) < 4:
+                continue
+            rank, _, shared = lex[cid]
+            if rank > (2 if existing else 4) or shared < 2:
+                continue
+            if cid in VETO and VETO[cid].search(request):
+                continue
+            absent = [j for j, p in enumerate(patterns) if not p.search(request)]
+            if len(absent) != 1:
+                continue
+            proof = _witness(request, [p for j, p in enumerate(patterns) if j != absent[0]], 0)
+            if not proof or cid in anchors and len(anchors[cid][1]) >= len(proof):
+                continue
+            anchors[cid] = (extra, proof)
+            support[cid] = dict(
+                scope="incomplete alternative wording",
+                field_rank=rank,
+                shared_terms=shared,
+                confirmed_groups=len(proof),
+                required_groups=len(patterns),
+                missing_group=absent[0] + 1,
+                alternate_row=d,
+                source_sha256=_bundle().hash,
+            )
+    if re.search(
+        r"no other (?:event|outcome)|no competing|without competing|不存在竞争|无竞争|没有其他事件",
+        request,
+        re.I,
+    ):
+        anchors.pop("stat-competing-incidence", None)
+    if re.search(r"no (?:other )?uncertainty|given exactly|均为确定|没有不确定", request, re.I):
+        anchors.pop("opt-robust", None)
+    _essential = {
+        "stat-risk-set": r"censor|follow.up|observation end|last seen|survival|lost to|study end|working at|right.censor|跟踪|随访|删失|失访|观察截止|寿命|停止观察|仍在观察|最后一次",
+        "num-piecewise-linear": r"linear|straight|constant rate|constant slope|线性|直线|斜率不变|匀速",
+        "disc-time-expanded-flow": r"\b(?:transport\w*|move\w*|ship\w*|wait\w*|transit|link\w*|arcs?|network|throughput|routes?|node\w*|travel)\b|中转|运输|线路|流量|调拨|路段|转运|路网|节点|通过量",
+        "ctrl-kalman-linear": r"gaussian|noise|varianc|uncertaint|disturbance|normal error|高斯|噪|方差|不确定|扰动",
+        "sim-mdp": r"probabili|chance|transition|转移|概率|可能性",
+        "disc-bellman-ford": r"negati|credit|rebate|subsid|refund|折扣|负|补贴|返现|返还",
+        "disc-flow": r"capac|upper bound|limit|at most|up to|throughput|最多|容量|运力|上限|限额|至多",
+        "opt-robust": r"unknown|uncertain|range of (?:possible|values)|admissible|any value|vary|varies|不确定|未知|波动|任意|浮动|扰动",
+        "opt-minimax-regret": r"worst|largest|maximum|biggest|greatest|最坏|最大|最不利|最差",
+        "game-stackelberg": r"observ|after|respond|sees?|follower|second (?:player|firm)|react|responds?|看到|跟随|后者|得知|观察|回应|反应|再决定|后选",
+        "stat-all-distinct": r"independen|replacement|all different|any two|duplicates?|coincid|collision|同号|相撞|重合|两两|两人|独立|重复出现|任意两",
+        "sig-delaunay-voronoi": r"nearest|closest|equidistant|bisector|最近|等距|垂直平分",
+        "mech-discharge-cutoff": r"cutoff|cut.off|threshold|shut|fall below|first.{0,24}reach|何时|低于|关机|切断|截止|阈值|首次",
+        "stat-competing-incidence": r"compet|mutually|preclud|prevent|exclud|terminal|either|互斥|竞争|阻止|一旦|不能再|其他原因|多种结局|两种结局",
+        "sim-finite-capacity": r"block\w*|full|refus|leaves?|turn\w* away|reject|immediate|满|不能进入|流失|拒绝|拒收",
+        "mech-normal-impact": r"impact|strike|collis|blow|brief contact|碰撞|撞击|冲击|撞上|接触时间",
+    }
+    anchors = {
+        cid: z
+        for cid, z in anchors.items()
+        if cid not in _essential or re.search(_essential[cid], request, re.I)
+    }
+    if "coupled-history" in topics:
+        for cid in ("ts-garch", "ctrl-kalman-linear", "stat-panel-fixed-effects", "ts-moving-average"):
+            anchors.pop(cid, None)
+    if "finite-repairs" in topics or "reservation-limit" in topics:
+        anchors.pop("stat-poisson", None)
+    if re.search(r"抽样不重|样本不重|分层抽|(?:层|类|组|区)内不重复", request):
+        anchors.pop("stat-all-distinct", None)
+    if "battery" in topics:
+        anchors.pop("mech-linear-compartments", None)
+        anchors.pop("sim-markov", None)
+    if "counts" in topics:
+        anchors.pop("stat-wls", None)
+    if re.search(r"不放回|无放回|without replacement", request, re.I):
+        anchors.pop("stat-bootstrap", None)
+    if "ctrl-kalman-linear" in existing and not re.search(
+        r"increments?|barrier|first passage|crossing|增量|首达|越界", request, re.I
+    ):
+        anchors.pop("sim-brownian", None)
+    if "receiving-capacity" in topics:
+        anchors.pop("sim-fluid-wait", None)
+    if ("stat-risk-set" in existing or "censored-duration" in topics) and not re.search(
+        r"competi|either|mutually|two (?:causes|types|events)|互斥|竞争|两种原因|二者|两类事件",
+        request,
+        re.I,
+    ):
+        anchors.pop("stat-competing-incidence", None)
+    if (
+        re.search(r"neither|no (?:player|one)|unilateral|单方|任何一方|单独改变", request, re.I)
+        and "game-nash" in anchors
+    ):
+        anchors.pop("game-stackelberg", None)
+    if re.search(r"not (?:a |an )?random|no random|non.random|非随机|不是随机|不随机", request, re.I):
+        anchors.pop("stat-stratified-share", None)
+    viable = {}
+    for cid, (extra, proof) in anchors.items():
+        if cid in existing or len(proof) < 3:
+            continue
+        notable = {
+            p["text"].casefold()
+            for p in proof
+            if len(p["text"]) >= (3 if p["text"].isascii() else 2) and not _WEAK.fullmatch(p["text"])
+        }
+        rank, _, shared = lex.get(cid, (len(lex) + 500, 0, 0))
+        specific = (
+            cid == "disc-mst"
+            and cid not in support
+            and re.search(
+                r"paid (?:only )?once|one.time|connected network|be reached|reachable|连通|一次付|只付一次|连成一片",
+                request,
+                re.I,
+            )
+        )
+        if existing and (rank > 10 or shared < 2) and not specific:
+            continue
+        if len(notable) >= 2 and (specific or rank <= 16 or len(proof) >= 4 and len(notable) >= 3):
+            viable[cid] = (extra, proof)
+    return viable, support
+
+
+def _append_conditional(row, candidates, cards, facts, table, make_card, support):
+    """Keep a small set of additional checks. Respect stronger evidence."""
+    before = row["comparison_order"]
+    prior = list(row.get("math_evidence", []))
+    allowance = min(3 - len(prior), 1 if before else 2)
+    if allowance <= 0:
+        return row
+    added = []
+    for _, cid, proof, required in candidates:
+        if len(added) >= allowance:
+            break
+        c = cards[cid]
+        x = make_card(c, required, facts, "candidate", table["facts"])
+        if x["failed"] or x["disposition"] == "REJECTED" or x["role"] != "candidate":
+            continue
+        x["disposition"] = "CONDITIONAL"
+        x["limited_to"] = "alternative_relation"
+        if cid in support:
+            x["limited_to"] = "partial_relation"
+            x["missing"].append("还有一组条件没有原文支持，先核对相应模型关系、题设和反例。")
+        x["missing"].append("仅从题意的不同说法得到假设。核对所求量、输入与约束后再比较。")
+        x["missing"].extend(s for s in c["minimum_data"][:1] if s not in x["missing"])
+        alt = dict(topic="relation-" + cid, **x)
+        added.append(alt)
+        v = c["verification"][0]["method"]
+        row["routes"].append(
+            dict(
+                topic=alt["topic"],
+                patterns=[],
+                matched=[p["text"] for p in proof],
+                output_types=[],
+                upstream_task=None,
+                baseline=c["baseline"],
+                candidates=[x],
+                first_check=v,
+                fallback=_as_text(c["fallback"]),
+            )
+        )
+        core = c["mathematics"]["core"]
+        row.setdefault("math_evidence", []).append(
+            dict(
+                card_id=cid,
+                fragments=proof,
+                conditions=required,
+                support=support.get(cid, {"scope": "alternative wording", "confirmed_groups": len(proof)}),
+                relation=core[0] if isinstance(core, list) else core,
+                countercheck=v,
+            )
+        )
+    if added:
+        # A documented mechanism can outrank a background-only match.
+        # This is restricted to two incompatible pairs. Do not promote
+        # truncated matches, existing refusals or an explicit named method.
+        pos = 3
+        if before and not prior and not row.get("mentions") and len(added) == 1:
+            cid = added[0]["card_id"]
+            if cid not in support and (cid, before[0]["topic"]) in {
+                ("disc-mst", "coverage-sites"),
+                ("stat-risk-set", "renewal"),
+            }:
+                pos = 0
+                question = (
+                    "是否要求所有点连通、连接成本只付一次"
+                    if cid == "disc-mst"
+                    else "是否观察到确切的失效时刻，以及提前停止观察能否视为独立删失"
+                )
+                row["gaps"].append("先核对" + question + "。原有候选仍在下方。")
+        row["comparison_order"] = before[:pos] + added + before[pos:]
+        row["work_review"] = "CANDIDATES"
+        row["gaps"] = [
+            s for s in row["gaps"] if "未匹配到结构化路线" not in s and "未匹配到模型路线" not in s
+        ]
     return row

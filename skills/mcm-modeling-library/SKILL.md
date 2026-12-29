@@ -5,11 +5,11 @@ description: "为 MCM A、B、C 题学习、检索和选择模型，按问题结
 
 # MCM 建模技能库
 
-先按[独立读题与排序核对](references/independent-routing.md)确定任务类型、直接关系、基准和反例。题意不明确时，优先列举能区分的最小例子。有完整判断记录可用 [reconcile.py](scripts/reconcile.py) 与本地筛选逐问核对。
+先按[独立读题与排序核对](references/independent-routing.md)确定任务类型、直接关系、基准和反例。题意不明确时，优先列举能区分的最小例子。有完整判断记录可用 [reconcile.py](scripts/reconcile.py) 与本地筛选逐问核对。同一背景的两个要求可用 --contrast 比较前提变化，保留首轮排名并做一次有区分力的检验。
 
 长题可读[拆句、保留指代与检验首选](references/study-failures.md)。先核完整模型、对照和反例，再把写作与核对任务分开。关系未通过前提检查时，不用例句替代。
 
-用[原文片段与关系证据](references/relation-evidence.md)核对自动推荐。先用自己的方程和一个小例选定主关系，再以[独立提名核对](references/compare-choices.md)查缺项。一个自动候选都没有时继续解题。切勿用读物、命中次序或自动状态替换独立结论。
+用[原文片段与关系证据](references/relation-evidence.md)核对自动推荐。看到 alternative_relation 或 partial_relation 时，先核目标是否相同、哪项假设还缺证明，以及换掉这项假设是否会改变首选。先用自己的方程和一个小例选定主关系，再以[独立提名核对](references/compare-choices.md)查缺项。一个自动候选都没有时继续解题。切勿用读物、命中次序或自动状态替换独立结论。
 
 需要跨语言查找或没有直接命中时，按[双语例题与目标范围](references/retrieval.md)复核候选。优先对照核心关系和失败条件。方法卡与首轮建议相同也要手算核对。把自动遗漏、证据不足和方法不适用分别记录。
 

@@ -17,7 +17,7 @@ description: 对 MCM A、B、C 题的冻结 Python 或 MATLAB 结果做风险定
 
 验证时同时保留未采用候选、最差目标时点与受损对象。按[完整路径检验](../mcm-modeling-time-series/references/path-forecast.md)核退回基准的机会成本和发布空档。最终结果未覆盖题设时点时，单列旁证与不可直接评分项。
 
-需要判断模型是否稳定胜过基准时，按[分跨度、删期与回退](references/forecast-stability.md)核原始配对表、真值成熟时间和验证期锁定的权重。先对照预期键集合，再比较最差年份、实体加权与全体行加权。没有足够跨度时标成条件外推。
+需要判断模型是否稳定胜过基准时，按[分跨度、删期与回退](references/forecast-stability.md)核原始配对表、真值成熟时间和验证期锁定的权重。先对照预期键集合，再比较最差年份、实体加权与全体行加权。没有足够跨度时标成条件外推。推广至多个地区前也要核删去一个地区后的最小改善。需要据此选择时，在验证前启用 require_unit_robustness。
 
 遇到隐变量与可变候选集时，先分清[条件一致性与独立预测](../mcm-modeling-inverse/references/rules-and-choices.md)。稀少路线的零抽样命中要再查精确支持数。评估规则稳定性时，在同一组可行输入上同时寻找能改变结果和维持结果的两个例子。
 
