@@ -22,6 +22,8 @@
 
 ## 可复用工具
 
+- 参考结果相反或口径不同，见[可比性与改选阈值](check-disagreements.md)。外部试验能提示机制缺失，另一条预测路径可用于锁定决策后的压力测试。诊断结果另存，不能回填独立首解。
+
 - [专用物理近似](../../mcm-modeling-mechanisms/references/physical-limits.md)给出边界、量纲、解析小例和可能仍需测量的量。
 - [权重切换与后悔值](../../mcm-modeling-optimization/references/switching.md)区分权重下最优、非支配、共同可行和完全信息参照。
 - [配对损失检查](../../mcm-result-verifier/references/paired-evidence.md)核输入可见性、验证与测试分离、逐行与逐组均值。重复运行只检查可复现性。
