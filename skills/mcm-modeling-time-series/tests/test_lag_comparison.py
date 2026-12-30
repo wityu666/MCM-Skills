@@ -47,3 +47,10 @@ def test_compare_vs_independent_shift(seed):
     dict(values=[1,2,float('nan')]),dict(released=[1,2]),dict(released=[0,0,3]),dict(released=[0,None,2])])
 def test_reject_bad_data(arg):
     with pytest.raises(ValueError):compare_lags(**{**dict(values=[1,2,3],lags=[1],targets=[1,2]),**arg})
+
+@pytest.mark.parametrize("column", ["values", "released", "lags", "targets"])
+def test_unordered_clock(column):
+    p = dict(values=[1,2,3,4], lags=[1], released=[0,1,2,3], targets=[2,3])
+    p[column] = set(p[column])
+    with pytest.raises(ValueError):
+        compare_lags(**p)

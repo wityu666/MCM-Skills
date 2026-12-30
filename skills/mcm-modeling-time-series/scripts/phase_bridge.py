@@ -25,7 +25,7 @@ def phase_bridge(history, *, horizon=48, period=24, cycles=28, tau=12., coverage
         raise ValueError('Require a probability in (0,1) and a positive block count')
     if floor is not None and (isinstance(floor,bool) or not isinstance(floor,Real) or not isfinite(floor)):
         raise ValueError('Require a finite physical lower bound')
-    if isinstance(history,(str,bytes)):
+    if isinstance(history,(str,bytes,dict,set,frozenset)):
         raise ValueError('Use observed values or explicit None gaps')
     data=list(history)
     cfg=phase_reversion(data,horizon=horizon,period=period,cycles=cycles,tau=tau,coverage=coverage)

@@ -58,6 +58,8 @@ def _checks(text):
 def review(plan, inventory, task, primary, cards, index, route):
     """Attach draft subtask checks without changing any existing shortlist."""
     clauses = {c["id"]: c for c in inventory["clauses"]}
+    from workplan import recover_existing
+    recover_existing(plan, inventory, primary)
     items = plan["tasks"]
     counts = Counter(t["clause"] for t in items)
     request = task["request"]
@@ -170,4 +172,6 @@ def review(plan, inventory, task, primary, cards, index, route):
             result["status"] = "MANUAL_REVIEW"
         if not options and result["status"] == "MANUAL_REVIEW":
             result["checks"].append("还需明确数学关系或输入。可独立推导，不从无关的例题填补候选。")
+    from document_scope import attach
+    attach(plan, inventory, task, primary, index, rejected, inherited)
     return plan

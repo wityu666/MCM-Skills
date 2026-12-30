@@ -6,6 +6,13 @@ from seasonal_naive import seasonal_naive, check_temporal_split
 
 
 class NaiveTests(unittest.TestCase):
+    def test_ordered_measurements(self):
+        for x in ({1,2,3}, {'one':2}, [1,True], [1,'2']):
+            with self.assertRaises(ValueError):
+                seasonal_naive(x,1,2)
+        with self.assertRaises(ValueError):
+            check_temporal_split([1,2],[0],[1],groups={'one','two'},require_group_disjoint=True)
+
     def test_multicycle(self):
         self.assertEqual(seasonal_naive([1,2,3,4,5,6],3,7),[4,5,6,4,5,6,4])
     def test_nonseasonal(self):

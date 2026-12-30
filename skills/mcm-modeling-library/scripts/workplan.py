@@ -123,6 +123,182 @@ def _noun_phrase(t):
     )
 
 
+
+_DELIVERY = [
+    (label, re.compile(pattern, re.I)) for label, pattern in (
+        ("communication",
+         r"\b(?:shorten|draft|write|turn|translate|produce|prepare|summari[sz]e|compose|rephrase|rewrite|condense|"
+         r"present|polish|edit|create|adapt|convert|give|needs?|wants?)\b(?=[^.!?]{0,94}\b(?:signs?|notice|newsletter|memo|headings?|"
+         r"notes?|conclusion|speaking notes|briefing|paragraph|display text|speech|labels?|caption|sentences?|slogans?|announcement|title|opening|headline|words?|"
+         r"handout|letter|message|takeaway|wording|instructions? for|poster|bullet points?|blurb|plain language)\b)|"
+         r"(?:换一种说法|帮我写|请写|翻成|写成|写两|只要一段|变成|改写|转述|草拟|压到|缩成|译成|压缩|写一|制作|改成|起草|编写|拟一|润色|整理成)"
+         r"(?=[^。！？]{0,48}(?:开场白|图注|标题|图例|纪要|简报|海报|摘要|公告|脚注|模型假设|标牌|告示|句|字|文案|信|便条|答复|展签|交接单|交接卡|文字|导语|标语|符号说明|说明段|介绍))"),
+        ("review",
+         r"\b(?:point out|identify|circle|mark|highlight)\b(?=[^.!?]{0,60}\b(?:claims?|unsupported|issues?|weaknesses?|errors?|unit errors?|contradictions?|assumptions?)\b)|"
+         r"(?:只|请|仅|作为|查|审|知道).{0,18}(?:量纲|是否相符|错误|欠缺的证据)|"
+         r"^(?:请|只需|仅需|请帮我|帮我|麻烦|请只|请仅|只|仅)?(?:审查|审这|审核一下|审一下|校对|复核|核对|核实|核查|检查一下|审读|查一下|验算|查错)|"
+         r"(?:^|(?<=[”’] ))(?:please )?(?:verify|recheck|inspect|audit|cross.check|reconcile|proofread|recalculate|annotate|examine|mark (?:any|the|all))\b|"
+         r"(?:请|只|按|帮我|麻烦).{0,26}(?:打勾|标错|查一下|核一下|审一遍|验一下|标出错误)"),
+        ("decision",
+         r"^(?:请|需要|要|想|希望|请帮忙|帮我)?(?:找|给|挑|选|列|定|制定)(?=.{0,16}(?:最[高低大少短优小省]|方案|排班|分配|选址|组合))|"
+         r"^(?:please )?(?:locate|optimise|optimize|decide|choose|allocate|route|place|select|design|schedule)\b(?!\s+(?:is|of|and|data|for))"),
+        ("analysis",
+         r"(?:^|(?<=, )|(?<=，))(?:please\s+)?(?:update|produce|list|formulate|report|build|specify|construct|"
+         r"devise|use (?:a |an |the )?(?:single )?(?:threshold|cutoff|interval)|recover|determine|divide|quantify|compute|estimate|indicate|calculate|locate|split|plan|replay|derive|obtain|"
+         r"show|solve|set up|describe|identify|rank|find|give|provide|work (?:out|backward)|"
+         r"write (?:down |out )?(?:the |an? )?(?:rule|update|formula|expression|equation|recursion|model))\b"
+         r"(?!\s+(?:is|was|from|states|says|suggests|shows|of|reports|records)\b)|"
+         r"\b(?:we (?:also )?|staff |they |i )?(?:need|want|would like|seek)\s+(?:an? |the |to )?(?:estimate|number|probability|comparison|interval|percentage|bound|share|ratio|ranking|formula|cost|amount|decision|rule|set)\b|"
+         r"(?:^|(?<=，))(?:请|需要|要求|希望|麻烦|想要|请帮忙|帮我|请你|试|请先|先|我们想|只需|我要|想知道)"
+         r"(?:(?:把|用|从|按|基于|对|以|给|让|将|根据|逐|结合|在|利用|写出|用上)[^。！？，]{0,33})?"
+         r"(?:给(?!了|定|的)|找|列|画|求|算|估|更新|展示|遍历|寻找|比较|推演|预测|预报|可否|能否|拆成|分解|反推|判断|归类|归入|合并|拆分|排序|解释|变化|最|确定|重建|明确|说明|分析|汇总|报告|导出|建立|检验)|"
+         r"(?:^|(?<=，))(?:我要|我们要|请给(?!定)|(?:请)?(?:交付|恢复|设计一种|算新增|寻找|报出|标出|算该|算每|报告(?=首|次|本|每|各|结果|误差|入选|总|最终|第一|第二|全部|该|上述)|请报(?!警|表|告|文|名|社|销|价|道|纸|单|修)))"
+         r"|(?:^|(?<=，))(?:请给(?!定)|我想知道|想知道|估一下|想画出|再算(?!法)|圈出|数出|算出|报告(?=各|每|[两三四一二\\d]|相对|总|最终)|"
+         r"逐[年月日时分秒期季次个组段类行点列](?:给出|估计|标记|记录|统计|核对|列出|汇报|更新|报告|计算|比较))|"
+         r"(?:请分别按|分别算|算一遍|逐项指出|逐条指出|想给(?:每|各)|(?:也要|务必)(?:标出来|标记|标明)|只在.{0,34}比较|让.{0,16}保留尽可能|要一张.{0,8}(?:表|图|清单)|再估计)|"
+         r"(?:用|按|根据|逐|请|试用|以|想|需要|希望)[^，。！？；]{0,42}(?:估出|推演|圈出|估算|汇报|标出来|压低|求解|概括|保留尽可能|算出|估计响应|怎样变化|比较平均|填出|交出|报告入选)|"
+         r"\b(?:for (?:each|every)|given|using|based on|from|for all)\b[^.?!]{1,68}\b(?:list|give|report|"
+         r"find|estimate|specify|calculate|compute|update|derive|work out|determine|obtain)\b(?!\s+(?:is|was|of|from)\b)"),
+    )
+]
+
+
+
+_SECOND_READ = [
+    (label, re.compile(pat, re.I)) for label, pat in (
+        ("review",
+         r"\b(?:mark up|list only|proof|flag any|list the|list all|annotate|spot)\b"
+         r"(?=[^!?;]{0,60}(?:errors?|discrepanc\w*|conflict|note|label|excerpts?|figures?|statements?|units?))|"
+         r"(?:只|仅)(?:帮我)?(?:验收|找问题|核实|检阅|审)?[^，。！？]{0,19}(?:不一致|标出哪里|错误|退修意见|勘误)|"
+         r"审阅一下|复查(?:导出|原|这些|既有)|核一下表|查一下.{0,12}有没有|按原.{0,5}查|复查这个|我只想确认|只验收|打勾或打叉|指出漏项|审核一份|(?:替我|帮我|麻烦|请)(?:核一下|查一下|核一核|逐格指出|逐行指出|标出哪里)"),
+        ("communication",
+         r"\b(?:draft|turn|make|write|caption|compose|edit|prepare|shorten|condense|adapt|rewrite|use (?:one|two|three) sentences?|needs? a plain.language)\b"
+         r"(?=[^.?!]{0,74}(?:note|memo|label|caption|words?|cue card|short |brief|poster|paragraph|handbook|notice|text|rewrite|for visitors))|"
+         r"(?:写句|写个|写成|压成|改成|换个句式|换种说法|照此写|用[一两二三四\d]句|需要.{0,6}(?:条|句))"
+         r"(?=[^。！？]{0,48}(?:中文|说明|脚注|表注|话|文字|展板|简报|解说|通知|句|字|报告|旁白|依据|提示|标题))|"
+         r"\b(?:replace|format|put|write|tighten|use|need)\b(?=[^.!?]{0,78}(?:alt text|plain english|"
+         r"sentence|short labels?|newsletter|wording|accessible description|operations section|report section|briefing))|"
+         r"(?:照.{0,9}写一段|改成.{0,10}口播|配一段|统一.{0,12}表头|帮我改一下|重写.{0,6}句|"
+         r"补一小段|按.{0,10}次序写|写个.{0,7}结语|并成.{0,12}图注|排成.{0,14}提示)|"
+         r"写一则|变成图下注释|换个句式|照此写|改成口语|说得通俗|写给读者|只写通知|写一小段|转述给.{0,10}(?:读者|公众|同学|居民)"),
+        ("decision",r"(?:帮(?:我们|我|忙)?挑出|帮排|排一份|排一个)|(?:请|帮我|麻烦|替我|想)(?:替我|给我)?(?:选一|排个|排一|布置|挑一|选两|定个|安排好|找一组.{0,12}(?:最优|反馈|增益))"),
+        ("forecast",r"\b(?:use|apply)\b[^.?!]{0,80}\b(?:forecast|predict)\b|"
+                    r"(?:要|请给|请做|请交|需要).{0,22}(?:对照预报|基准预测|天的预测|天预报|小时预报)"),
+        ("forecast",r"^(?:请|需要|打算|麻烦|想要)(?:联立|联合|逐日|逐时|逐年|依次|按序|直接|分开)(?:预报|预测|外推)"),
+        ("analysis",r"^(?:给我们|给我|请|帮我们)(?:把|将).{0,16}(?:分片|划片|分组|合并|分区)|^(?:then |please )?(?:halve|double|vary|perturb|integrate|solve for|evaluate at)\b|"
+                    r"(?:按|把).{0,15}(?:列好|累加|相乘|反推|重建|推回|代入验证)|"
+                    r"(?:请一次生成|算发报|算覆盖率|帮算|学一个|想要.{0,18}曲线|给每个.{0,5}分组)|"
+                    r"\b(?:please get|need a model|turn these into a map|mark ties|can you get|give a rule)\b")
+    )
+]
+# When a PDF loses its list markers, a repeated interrogative verb
+# can still delimit multiple outputs. Do not split "model to determine".
+_REPEATED = re.compile(
+    r"\b(?:determine|estimate|calculate|identify|specify|explain|evaluate|compare|state)\s+"
+    r"(?=how\b|which\b|whether\b|if\b|what\b|why\b|where\b|when\b)|"
+    r"\bgenerali[sz]e\s+(?=to\b|for\b|across\b)", re.I,
+)
+_DIRECTIVE = [
+    (name,re.compile(pat,re.I)) for name,pat in (
+        ("analysis", r"\b(?:tasks?|goals?|objectives?|job|responsibilit(?:y|ies)) (?:are|is) to\s*:?\s*"
+         r"(?:formulate|determine|construct|evaluate|build|model|derive|compare|develop|establish|investigate)\b|"
+         r"\b(?:must|should|shall) (?:then )?(?:include|contain|incorporate|provide) (?:an? |the )?"
+         r"(?:mathematical |statistical |physical |dynamic |discrete |predictive )?model\b|"
+         r"\b(?:your|the resulting) model (?:must|should|shall) (?:then )?(?:account for|explain|address|"
+         r"allow for|capture|describe|incorporate|be (?:applied|used|tested|validated))\b|"
+         r"^(?:in particular[, ]+)?(?:how (?:do|can|would|does|should)|do(?:es)? (?:any )?(?:such |stable )?"
+         r"(?:equilibria|solutions?|steady states?)|is there (?:an? )?(?:critical|threshold|tipping|distinct|unique))\b|"
+         r"^(?:我们|团队|我)?(?:还)?(?:需要|想|希望)(?:写进.{1,20}的|联立|一并)?(?:估计|知道|求|识别|分析|确定|推导|比较|.{1,14}随时间.{0,5}公式)|"
+         r"(?:^|(?<=，))(?:对|给|为).{0,12}(?:算一算|算出|估一估|推导|算清)|"
+         r"^(?:请|麻烦|希望|需要)(?:用|以|把|按|从|设|给|将).{0,40}(?:拟合|验证|推断|联立预测|估计|反推)"),
+        ("decision", r"\b(?:does|can|could|would) .{0,38}\b(?:suggest|support|justify) (?:any )?(?:other |new )?"
+         r"(?:polic\w*|recommendations?|changes?|actions?)\b|^(?:please )?pick (?:a|an|one|the|out|which)\b|"
+         r"^cover (?:the |a )?.{0,54}as much as possible|^(?:use|require) as (?:few|little) .{1,35}as possible\b|^(?:maximi[sz]e|minimi[sz]e)\s+(?:total|the number of|overall)\b|"
+         r"(?:帮忙?|请|麻烦|希望|需要|我们想|想)(?:从.{0,28}|按.{0,26})?选(?:一|两|最|个|出|取|好|定|哪)"),
+        ("review", r"(?:逐句过|圈出错误|查查.{0,12}原始|逐.{1,3}指出|请.{0,12}审稿|复核.{0,9}结论|"
+         r"看看.{0,28}(?:自洽|站不站得住|原始|支撑|成立)|请.{0,18}(?:判断|核对|查对|审查))|"
+         r"\b(?:can you|please|would you|could you) (?:comment on|mark|annotate|read|flag|check)\b"),
+        ("communication", r"\b(?:draft|turn|shorten|tighten|edit|organize|prepare|reword|put|state|format).{0,56}"
+         r"(?:question|legend|explanation|heading|readable|accessible description|script|slides?|bullet points?|talk)\b|"
+         r"(?:整理成.{0,15}提醒|讲稿|发言稿|写成问答|改成.{0,12}表述|这句.{0,9}顺一|句子顺|请消掉.{0,12}歧义|"
+         r"写.{0,12}正式些|排成.{0,8}短句|替我组织|写进图|把图注.{0,14}写好|改作.{0,14}说明)")
+    )
+]
+_DEFINITION = re.compile(
+    r"^(?:[A-Za-z][A-Za-z0-9_ -]{0,28}|[\u3400-\u9fff]{1,12})\s*[:：]\s*"
+    r"(?:the (?:number|name|total|amount|average|length|identifier|distance|ratio|sum|value) of\b|"
+    r"an? (?:number|identifier|measure|unit|value|road|highway|vehicle)\b|指|表示|是指|观测单位)",
+    re.I,
+)
+
+
+def _complete_clause(text, cues, negatives, cid):
+    if _DEFINITION.match(text) and not re.search(r"[?？]|(?:please|must|should)\b|请|应当|要求", text,re.I):
+        cues.clear()
+        return
+    if any(a["clause"] == cid for a in negatives):
+        return
+    for m in re.finditer(
+        r"\b(?:issue|make|give|provide|publish|deliver|produce)\s+(?:a |an |the )?(?:\w+[ -]){0,2}forecast\b(?! error| result)|"
+        r"\b(?:we|i) need (?:an? )?(?:hourly|daily|monthly|yearly) .{1,48}(?:next|ahead)\b|"
+        r"(?:逐时|逐日|逐月|逐年)(?:给出|制作|生成).{0,10}(?:预测|预报)",text,re.I):
+        if not _NEG.search(text[:m.start()]) and not any(
+                kind=="forecast" and m.start()<=pos<m.end() for pos,(kind,_) in cues.items()):
+            cues[m.start()]=("forecast",m[0])
+    for m in re.finditer(
+        r"\b(?:add|enclose|attach) (?:an? |the )?(?:short |separate )?(?:letter|memo|summary|report)\b|"
+        r"\b(?:turn|convert) (?:it|them|this|that|these|those) into (?:an? )?(?:short |brief |public |technical ){0,2}(?:summary|caption|note|notice)|"
+        r"(?:仅|只)(?:需|要)?(?:重写|改写|润色|翻译)(?:这[份段个篇])?(?:摘要|正文|简报|备忘录|信件|措辞)",text,re.I):
+        if not _NEG.search(text[:m.start()]) and not any(
+                k=="communication" and abs(m.start()-a)<=12 for a,(k,_) in cues.items()):
+            cues[m.start()]=("communication",m[0])
+    if not cues and re.search(r"^(?:is|does|are)\s+(?:the|that|this|our)\b.{0,54}"
+                              r"(?:justified|warranted|supported|hold|follow|consistent|correct)\b",text,re.I):
+        cues[0]=("review",text.split()[0])
+    for pos,(kind,verb) in list(cues.items()):
+        if (kind=="analysis" and re.fullmatch(r"summari[sz]e",verb,re.I)
+                and re.search(r"(?:then|finally|and)\s+$",text[:pos],re.I)
+                and re.match(r"\s+(?:the |our )?(?:difference|conclusion|results?|findings?)\b",text[pos+len(verb):],re.I)):
+            cues[pos]=("communication",verb)
+    repeated = list(_REPEATED.finditer(text))
+    if len(repeated)>=2 and (len({m[0].strip().lower() for m in repeated})<len(repeated)
+                             or re.search(r"\b(?:job|task|role|goal)s? (?:is|are)\b",text,re.I)):
+        for m in repeated:
+            if not _NEG.search(text[:m.start()]):
+                cues.setdefault(m.start(),("analysis",m[0].strip()))
+    if re.search(r"\b(?:tasks?|objectives?|goals?) (?:is|are) to\b",text,re.I):
+        m=re.search(r"\b(?:formulate|build|derive|construct|determine|estimate|develop)\b",text,re.I)
+        if m and not _NEG.search(text[:m.start()]):
+            cues.setdefault(m.start(),("analysis",m[0]))
+    # A summary and a second reader-specific artifact may be in the same
+    # sentence. A page limit that just qualifies a document is not another job.
+    if any(role=="communication" for role,_ in cues.values()):
+        for m in re.finditer(r"\b(?:an? |the )?(?:\d+(?:\s*[-–]\s*\d+)?[ -]pages? )?"
+                             r"(?:letter (?:to|for)|memo(?:randum)? (?:to|for)|brief (?:to|for))\b",text,re.I):
+            previous=[t for t,(role,_) in cues.items() if t<m.start() and role=="communication"]
+            if previous and re.search(r"\b(?:summary|abstract|handout|notice|poster)\b",text[max(previous):m.start()],re.I):
+                cues.setdefault(m.start(),("communication",m[0]))
+    if cues:
+        return
+    # Common indirect requests. A mathematical object on its own is
+    # insufficient and quoted fragments keep their original offsets.
+    prompt = re.sub(r'"[^"\n]{1,800}"|[“‘「『][^”’」』\n]{1,800}[”’」』]', lambda m: " " * len(m[0]), text)
+    extra = re.search(
+        r"(?:帮(?:我|我们)|想|请|麻烦)(?:按|根据|用|把|将|只看|再|来|从|先|具体|直接)?"
+        r"[^。；！？]{0,42}?(?:反推|生成|算算|分清|写进模型|相差多少|再估)|"
+        r"(?:写|建立|列出|给出|用).{0,20}递推式|(?:估|算)(?:第|出).{0,25}(?:概率|比例|占比|最省|最低|最高)|"
+        r"再估.{0,20}(?:多少|变化|平均)", prompt)
+    if (extra and not _NEG.search(text[:extra.start()]) and
+            not re.search(r"(?:禁止|不要|不必|不需|不再|无须|避免|只改|勿)",extra[0])):
+        cues[extra.start()] = ("analysis", extra[0])
+        return
+    for role,pat in _DIRECTIVE:
+        m=pat.search(text)
+        if m and not _NEG.search(text[:m.start()]):
+            cues[m.start()] = (role,m[0])
+            return
+
+
 def draft(inventory):
     """Attach draft obligations and account for every source clause."""
     tasks, retained, negatives = [], [], []
@@ -159,6 +335,12 @@ def draft(inventory):
                     not clean
                     or _JOIN.search(lead)
                     or _MARKER.fullmatch(clean)
+                    or (
+                        kind == "analysis" and re.search(
+                            r"^(?:for|based on|using|given|from)\b[^.!?;]{1,65}\s+$|"
+                            r"(?:联立|根据|利用|依据)[^，。！？]{1,21}$", lead, re.I
+                        ) and re.fullmatch(r"derive|estimate|compute|calculate|求出|推导|计算|拟合", m[0], re.I)
+                    )
                     or (
                         kind == "forecast"
                         and re.search(
@@ -264,6 +446,30 @@ def draft(inventory):
             )
             if probe and not _MARKER.fullmatch(text):
                 cues[probe.start()] = ("analysis", probe[0])
+        # A short explicit deliverable may have no main verb from the
+        # analysis lexicon. Locate it in the same sentence. A proposed
+        # deliverable is a draft and does not authorize a second model.
+        if not cues:
+            for action, pat in _DELIVERY:
+                m = pat.search(document_text if action == "communication" else text)
+                if not m or _NEG.search(text[:m.start()]) or _noun_phrase(text[m.start():]):
+                    continue
+                lead = text[:m.start()]
+                if re.search(r"(?i)(?:do not|no need to|without|don't|never|needn't)\s+(?:\w+\s+){0,2}$|"
+                             r"(?:无需|不要|不用|不再|不得|不需|禁止|忽略|不必|不许|请勿|切勿|不能)[^”’。！？；，]{0,5}$", lead):
+                    continue
+                cues[m.start()] = (action, m[0])
+                break
+        # Preserve short, hand-off style instructions too. Only affirmative
+        # clauses with their own action can become a draft task.
+        if not cues:
+            stop = min((n["at"] for n in negatives if n["clause"] == cid), default=len(text))
+            for role, trigger in _SECOND_READ:
+                hit = trigger.search((document_text if role == "communication" else text)[:stop])
+                if hit and not _NEG.search(text[:hit.start()]):
+                    cues[hit.start()] = (role, hit[0])
+                    break
+        _complete_clause(text,cues,negatives,cid)
         positions = sorted(cues)
         if not positions and ("?" in text or "？" in text):
             positions = [0]
@@ -282,6 +488,11 @@ def draft(inventory):
         for j, pos in enumerate(positions):
             kind, verb = cues[pos]
             end = positions[j + 1] if j + 1 < len(positions) else len(text)
+            # An appended example or note retains its locator but is not
+            # part of the last requested operation.
+            note = re.search(r"\s+(?:Note that,|For background only,|补充背景[：:])",text[pos:end],re.I)
+            if note and len(positions)>1:
+                end=pos+note.start()
             # The pointer may precede the verb ("using these results,
             # draft ..."). Do not copy a later callback to the first item.
             ref = _CALLBACK.search(text[positions[j - 1] if j else 0 : end])
@@ -328,16 +539,54 @@ def draft(inventory):
     )
 
 
+def recover_existing(plan,inventory,primary):
+    """Retain an audit or editorial request whose exact clause needs a reader.
+
+    Never manufacture a task for calculation, a model, or a denied action.
+    The hint is only a candidate locator, and includes the complete clause.
+    """
+    if plan["tasks"] or primary["work_review"] not in {"REUSE","COMMUNICATION"}:
+        return
+    role="review" if primary["work_review"]=="REUSE" else "communication"
+    denied={z["clause"] for z in plan["negative_actions"] if z["role"]==role}
+    clauses=[x for x in inventory["clauses"] if x["id"] not in denied and not _DEFINITION.match(x["text"])]
+    hints={
+        "review":r"审|核|声称|有人|报告|只看|评判|判断|检查|裁定|看这|批注|标记|能否|对一遍|看以下|账|请看|指出|圈出|"
+                 r"\b(?:review|audit|verify|comment|claim|is (?:it|the|this)|would|should|check|recorded)\b",
+        "communication":r"一句|写|译|说明|图注|图下|图例|文字|短语|口吻|讲解|语气|图题|标签|保留|原文|给我|"
+                        r"改(?:得|成|一下)|拟(?:稿|一)|并成|并为|润成|提醒|措辞|演讲|排成|变成|标题|压成|解说|通知|简短|整理|用语|听众|"
+                        r"\b(?:handout|speaker notes|write|phrase|give|draft|legend|caption|wording|say|edit|polish|condense|shorten|reset|reorder|combine|footnotes?|everyday language|"
+                        r"words?|announcement|translat\w*|notes?|keep|slides?|titles?|only|render|statement)\b",
+    }
+    for c in reversed(clauses):
+        text=c["text"]
+        match=re.search(hints[role],text,re.I)
+        if not match or _NEG.search(text[:match.start()]):
+            continue
+        plan["tasks"].append(dict(id="D001",clause=c["id"],offset=0,stop=len(text),role=role,verb=match[0],
+                                  source_excerpt=text,qualifiers=list(dict.fromkeys(q[0]for q in _BOUND.finditer(text))),
+                                  verify=CHECKS[role],context_clauses=[],possible_upstream=[],reference_cue=None,
+                                  locator_status="CONFIRM_CLAUSE"))
+        plan["other_clauses"]=[s for s in plan["other_clauses"]if s["clause"]!=c["id"]]
+        return
+
+
 def brief_lines(plan):
     lines = ["**分开验收的草稿**　原句与指代关系须逐项复核。"]
     for a in plan["tasks"]:
         lines.append(f"- {a['id']} / {a['clause']}　{a['verb'] or '待核问句'}　{a['verify']}")
+        if a.get("locator_status")=="CONFIRM_CLAUSE":
+            lines.append("  - 交付类型明确，具体原句待核。对照全文确认这段话是否真是指令。")
         if a.get("context_clauses"):
             lines.append("  - 核清指代　" + "、".join(a["context_clauses"]))
         if a.get("method_review"):
             r = a["method_review"]
             lines.append("  - 分项核对　" + r["status"] + "　" + "、".join(r["candidates"][:5]))
             lines.extend("    - " + s for s in r["checks"])
+            common=r.get("shared_context")
+            if common:
+                lines.append("  - 共同机制待核　"+common["card_id"]+"　来源 "+"、".join(common["source_clauses"]))
+                lines.extend("    - "+s for s in common["checks"])
     for x in plan["negative_actions"]:
         lines.append("- " + x["clause"] + "　否定范围待核　" + x["verb"])
     if plan["other_clauses"]:

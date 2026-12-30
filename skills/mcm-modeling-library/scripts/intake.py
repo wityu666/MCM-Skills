@@ -11,7 +11,7 @@ from pathlib import Path
 import sys
 
 from query_models import validate_cards, unique_object, reject_constant, nonfinite
-from match_tasks import task_routes, dependency_plan, task_id, brief
+from match_tasks import task_routes, dependency_plan, task_id, brief, routing_resources
 from task_scope import inventory
 from workplan import draft
 from obligations import review
@@ -126,6 +126,7 @@ def standalone(obj, *, related=False, local_model=None, breakdown=False, compare
         catalog_sha256=hashlib.sha256(source).hexdigest(),
         task_routes_sha256=hashlib.sha256((folder / 'task-routes.json').read_bytes()).hexdigest(),
         method_relations_sha256=RULE_DIGEST,
+        **routing_resources(),
         coupled_tasks=loops,
         tasks=product,
     )

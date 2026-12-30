@@ -16,7 +16,7 @@ def gapped_hours(history, *, lower=None, budget=0.5):
     budget limits full-path MAE deterioration relative to the comparator,
     in units of the mean absolute deviation from each phase's median.
     """
-    if isinstance(history, (str, bytes)):
+    if isinstance(history, (str, bytes, dict, set, frozenset)):
         raise ValueError("Provide the ordered hourly prefix")
     try:
         raw = list(history)

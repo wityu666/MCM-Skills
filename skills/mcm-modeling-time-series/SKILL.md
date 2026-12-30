@@ -5,25 +5,12 @@ description: "为 MCM A、B、C 题按频率、预测起点和动态结构选择
 
 # MCM 时序模型与未来验证
 
-复验同一方法时，先查[历次目标时段的重叠](../mcm-result-verifier/references/previous-windows.md)。真值曾参与调参或评估时，另行标示同源和重复覆盖。
+先确认所求量、发出年或小时、观测年、最早公布时点、统计口径、版本、单位和分母。用[递推关系](references/recurrence-and-change.md)区分水平、增量、波动、联合预测与预设情景。复验时先查[以往使用过的目标时段](../mcm-result-verifier/references/previous-windows.md)。
 
-先按[递推式、发布时间与水平变化](references/recurrence-and-change.md)判断均值、波动、季节差分和长期差额。通勤型非负计数可在既有周基准旁比较连续多日的改变量，须保留未修正路径与退步时点。
-
-零时起报、周内节律明显的非负计数，先读[通勤人流与周基准](references/calendar-transfer.md)。保留近四周同星期同小时中位数。周末和工作日分别验证，另列低估次数、末点和发生变化的时期。序列只有起始日期与压缩后的数值时，不能据行号指定星期。
-
-选择[小时与年度入口](references/stable-paths.md)时先核时钟。完整小时与缺格小时分开验证，前者可按过去窗口组合，后者保持原时刻的空格。多年占比须把末值、漂移、阻尼、波动收缩和逐年偏离限额分开。优先保留同口径简单对照。
-
-在每小时的中位数、全窗最大值和按容量作决策之间先选目标。见[峰值错位反例与分块估计](references/phase-bridge.md)。按同一评分交集保留原基准、短期失败、未出数时点和未覆盖群体。
-
-当题目固定滞后规则或存在多重日历节律，参阅[配对日期与相位回归](references/path-forecast.md)。分别给真实零、未发报与不成熟标签的数量，比较最新值、固定周期和备选。前段、全程、末点与峰值要分别检查。
-
-需要完整未来轨迹或小时负荷时使用[双周期、完整窗口和偏差上限](references/path-forecast.md)。首轮同时输出简单基准，备选表现和实际采用的路径分别保留。多步路径的损失限额不能解释为每个末点误差的上限。
-
-比较预测路线时按[锁定权重与删期检验](../mcm-result-verifier/references/forecast-stability.md)分别核实逐跨度表现和可用验证期。先试简单尺度与历史基准，候选在成熟验证片上成立才固定。再对留出片如实报告同口径的胜负。若预测需逐级加总，先核分项与合计是否同单位、同覆盖。
-
-将预测转成行动时，按[配对验证口径](../mcm-result-verifier/references/paired-evidence.md)拆开报价、可见时点、下单、成交、持有与最终变现。扰动未来真值，检查历史决策不变。分别核不交易、简单规则、交易费与延迟，终评期不继续选参。
-
-按[提前期与区间检查](../mcm-result-verifier/references/forecast-evaluation.md)区分目标日误差和全程平均误差。滚动校准只纳入真值已发布的同跨度残差，另报区间宽度和区间分数。短期事件与连续数值分别建模，状态切换预警按[事件发生时点](../mcm-result-verifier/references/event-alerts.md)去重。
+- **多年外推。** 按[年度发出与额外误差限制](references/annual-issue.md)准备 annual_issue 输入。保留原始末值、近期均值与有依据的周期基准。若迟报 d 年，先推 d+h 步，交付最后 h 步。路径长度改变时共同年份须逐值核对。事先给定多个误差限额可用 path_limits。若互相冲突，报告冲突提前期和最小放宽量。
+- **逐小时预测。** 按[时钟与缺格](references/stable-paths.md)、[多重周期与完整窗口](references/path-forecast.md)决定是否可发。通勤型非负计数比较[同星期基准](references/calendar-transfer.md)，单列工作日、周末和水平变化。全窗峰值与逐时点估计查[峰值错位](references/phase-bridge.md)。真实零、缺报、尚未成熟的真值必须分列。
+- **选择与验收。** 多年完整路径用[同跨度到期窗](../mcm-result-verifier/references/long-validation.md)，逐点权重用[冻结与删期](../mcm-result-verifier/references/forecast-stability.md)。保留固定候选和每次实际选择。全程、最后五期、末点、最差地区分别报告。政策、统计口径或模型变更不得回写原始得分。检验不过时给基准和情景，避免把短窗优势外推。
+- [区间、提前期](../mcm-result-verifier/references/forecast-evaluation.md)和[预警时点](../mcm-result-verifier/references/event-alerts.md)分别评分。转化为行动时按[时点与配对](../mcm-result-verifier/references/paired-evidence.md)核报价、下单、成交、费用和延迟，扰动未来真值确保历史决定不变。
 
 本技能用于 MCM A、B、C 题的赛时建模、历年题训练与指定材料复现。默认中文协作，完整中英两版论文交付沿用 `mcm-suite` 约定，英文版用于正式提交；Python 与 MATLAB 按当前主路线选择；年度规则、数据许可、冻结与交付由 `mcm-suite` 及当前题目合同负责。
 

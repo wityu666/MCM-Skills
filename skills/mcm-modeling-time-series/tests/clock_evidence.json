@@ -1,8 +1,8 @@
 {
   "status": "PASS",
-  "scope": "Calendar and information sets, common observed hours, shifted levels and loss budgets. No external inference.",
-  "release": "1.5.3",
-  "tests": 364,
+  "scope": "Annual issue, prefix extension, chronological gaps, weighted candidates, calendar and clock checks. No external inference.",
+  "release": "1.6.0",
+  "tests": 685,
   "entrypoint": "python3 -B -m pytest -q --import-mode=importlib -p no:cacheprovider skills/mcm-modeling-time-series/tests",
   "execution_context": "This repository. Outcome counted from generated JUnit XML.",
   "test_date": "2026-12-30",
@@ -13,12 +13,28 @@
   },
   "source_files": [
     {
+      "path": "scripts/anchored_share.py",
+      "sha256": "7ace25e6f3b0b43e3284a2133805fefa27ee2b576d626f6e8d587135d7702426"
+    },
+    {
+      "path": "scripts/annual_blend.py",
+      "sha256": "0848e9ff6550a7acb0e14cf2738a8f132149d8041115d05a350b17ceed0e0031"
+    },
+    {
+      "path": "scripts/annual_issue.py",
+      "sha256": "1ecc1f8cdf5a3365802b6897b5eb38bf6708f288560d8c6859eca9e11f4cd63c"
+    },
+    {
+      "path": "scripts/balanced_share.py",
+      "sha256": "7f9f3ddbabd4493f0276aee064746ddb4638e8ba1babf43811bf27378fd05674"
+    },
+    {
       "path": "scripts/calendar_paths.py",
-      "sha256": "a03d01707a9244c40f6accd3622d004ac6590e233fd40f287f673ecaff10a903"
+      "sha256": "2bcfa9a08d273710854381f19ff71712329aa514a040e3ef28fe77aee9c03673"
     },
     {
       "path": "scripts/commuter.py",
-      "sha256": "e7b675895a39a440adf042d8c34af7897aa738a94d809e72487897fbd967c33e"
+      "sha256": "10e16fb77ea320e18d83d4431ac1b45b368b90b89a0f5113936307f4f4124cfc"
     },
     {
       "path": "scripts/fetch_chronos_tiny.py",
@@ -30,27 +46,35 @@
     },
     {
       "path": "scripts/gapped_hours.py",
-      "sha256": "8119bdadcab30e3d7de9cff9dada958742f8ade059bdb59ecef577afdc409822"
+      "sha256": "8569de96583b46739522b3d74adf8ef23013e765e380cbec1f19d0f52a8d8983"
     },
     {
       "path": "scripts/lag_comparison.py",
-      "sha256": "dd8e964a1c3acbbb874d6cb66b869c9db1c60e4f35979b90525255bf24699215"
+      "sha256": "565ca738ca76fd23391687f75e3fb2c08825808cd26d640a0ef089268913134c"
     },
     {
       "path": "scripts/levels.py",
-      "sha256": "e8ac63c39ffddad97a20936e672a9f0799585b11e4de8f53a6b74827781be8ea"
+      "sha256": "5df9259a8846e1eda572094c58f27d9d370386e0baf8ad4684bb387ccf857c3f"
     },
     {
       "path": "scripts/path_forecast.py",
-      "sha256": "43e02df98b4b1b504496ae739d24d79ad148a6e8ef24d494bf4b934ef1281f9d"
+      "sha256": "13092b086b28c18037411bb7de1119dddd518cf878ff0a30038b3093d6d66904"
+    },
+    {
+      "path": "scripts/path_limits.py",
+      "sha256": "cfdde5f9570739b333703ac36aeb148732b9129bd284e610e6e4ea70b56f9360"
     },
     {
       "path": "scripts/phase_bridge.py",
-      "sha256": "49c3db1fead01471ef6005face42ca92864ff26f30463e2dcfe309e5c903be5b"
+      "sha256": "0a2d32b494cae3df8ce60c293166effd963b2fcf5e75cf5c178f214789747770"
+    },
+    {
+      "path": "scripts/prefix_guard.py",
+      "sha256": "9c06d3352e3131f90f62c911a39d93582fcbce6ed069c4cba7eace55314208a5"
     },
     {
       "path": "scripts/seasonal_naive.py",
-      "sha256": "27ffb3bd87a959113628e6134f973ae6d8c6fb4a2470539c40e9731eea208498"
+      "sha256": "d9ac6f9822497e1ca517a1a86e69f8ab6382b7da494ec6e4ed8480644a08e80a"
     },
     {
       "path": "scripts/share_guard.py",
@@ -58,14 +82,30 @@
     },
     {
       "path": "scripts/stable_paths.py",
-      "sha256": "6c37353d4672ab5d5f4cae926df6e0096a7f083cc76fa49101b82d0f5129c643"
+      "sha256": "487ae8882e0bed7cd5be0a6b13cadb885799dede45b9ffdaf11ee5667379eca4"
     },
     {
       "path": "scripts/test_seasonal_naive.py",
-      "sha256": "d119f6314b3d2f97e19dee59613f49485b8da509cfeb0c645466c4b67d409684"
+      "sha256": "d1762868f6b484648a5ac45e8f31291448607a33d6473671837ac584ad16df6f"
     }
   ],
   "test_files": [
+    {
+      "path": "tests/test_anchored_share.py",
+      "sha256": "370e9553680b2b94c3e47eb8a6ed3ede4b88da5fa7fe986fbcbfad5b4bb1bd09"
+    },
+    {
+      "path": "tests/test_annual_blend.py",
+      "sha256": "5eeb4cf1a13a8ff7c69f28127425c9d4dde53e2590f74d6e5f07fb5816114ccc"
+    },
+    {
+      "path": "tests/test_annual_issue.py",
+      "sha256": "86ae6dff97f7e65dbda95ed3fd76f489240271d6c1c192fc749fdb0b4def2e9a"
+    },
+    {
+      "path": "tests/test_balanced_share.py",
+      "sha256": "1420c650fa7bf53dfa0fa49a33066f21c279986941635a2dc18ff6172e63cb43"
+    },
     {
       "path": "tests/test_calendar_paths.py",
       "sha256": "3655b35e2f4ac4c83bda85d4fda18adf5b3d1eb5e08eeb1b41eeed35ce435e62"
@@ -84,7 +124,7 @@
     },
     {
       "path": "tests/test_lag_comparison.py",
-      "sha256": "67094fce6e73bf9ff32de9a3bf94c7d05dd702f9446c73b578ca19029d2117ca"
+      "sha256": "029b5a04b5abbeb36e2f4c3692b2eaf06f4657fc1a63ad858447fc1db4165d83"
     },
     {
       "path": "tests/test_levels.py",
@@ -99,6 +139,10 @@
       "sha256": "4b064eb8d0fae465c3965ed8d9046bb9dedc2f3c51e9e90a4bcde5cedaa3009a"
     },
     {
+      "path": "tests/test_path_limits.py",
+      "sha256": "99ed7b3720a2cd4c40132d62d023762967763e3e196919ba624e4b8c93a78fa3"
+    },
+    {
       "path": "tests/test_phase_bridge.py",
       "sha256": "ad708e66aa517cff5fa609f4bca671b395fae98c1c080d1296ce86f1d8e5085c"
     },
@@ -111,7 +155,7 @@
       "sha256": "84853b5c4e762b2236826521d477ffe24f99fd30900ea25bb3ddbf9d5309faaf"
     }
   ],
-  "previous_report_sha256": null,
+  "previous_report_sha256": "5ea023024eb3fa9ee9a2b4fa3366a8d17cc6a0a16b14db83adf720b3d4bde25a",
   "matlab_status": "NOT_EXECUTED",
   "real_case_reproduced": false
 }

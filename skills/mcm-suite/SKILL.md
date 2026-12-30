@@ -5,17 +5,10 @@ description: 协调 MCM 美赛 A、B、C 题的选题、建模、数据检索、
 
 # MCM 美赛技能集入口
 
-历年题与预测盲测先对照[原题接触史、来源及共同目标时段](../mcm-result-verifier/references/previous-windows.md)。区分仅看过题面、做过筛选、完整答过和已读同题解答。已有目标真值不能换个起点或话题名称后重新算作未见。
-
-默认用[独立读题与候选复核](../mcm-modeling-library/references/independent-routing.md)。在看到任何自动排序前，先用原问定分流、目标、数学关系、简单基准和反例。若两遍冲突或没有候选，回到原文和可计算例子。保留未核实的条件，给用户直接可用的判断。
-
-用[逐句证据](../mcm-modeling-library/references/relation-evidence.md)区分待核关系、局部推导与已否决的方法。长题用 --breakdown 查同句多项交付。由解题者完成建模、计算与复核，用户无需替工具填表或选择卡号。
-
-先按[原文到方案](../mcm-problem-analyst/references/reasoned-intake.md)独立分析。把每个要求对应到可算的量、主关系、有效范围与能推翻结论的检验。按[原文定位](../mcm-modeling-library/references/source-to-task.md)核查定义、固定条件和专项文稿。先作答可计算部分，预测按无需、可估、按分支估或信息不足分别说明。用[数学关系和反例](../mcm-modeling-library/references/relationship-checks.md)审查脚本提示，漏检或误配时以具体关系为准。
-
-完整训练选一项会改变决定的[对照试验](../mcm-model-designer/references/decision-experiments.md)。锁定输入、主损失、基准和验证口径，再看结果。小时或多年任务可对照[不同时间尺度的路径基准](../mcm-modeling-time-series/references/stable-paths.md)，做[分跨度、删期和退回基准的代价检查](../mcm-result-verifier/references/forecast-stability.md)。输出、行动和受众各自验收，有双语成稿可用[逐项回查](../mcm-result-verifier/references/answer-map.md)寻找漏答。
-
-历年盲测隔离题面和参考答案，封存首解模型、代码、输出与中英文稿后再[对读同题获奖文章](../mcm-modeling-paper-writing/references/outstanding-transfer.md)。修订另存，用未参与选择的输入或扰动复核。复用原评估数据只算事后诊断，不推算获奖概率。参考[练习计页](references/practice-pages.md)和[历史经验](../mcm-method-retriever/references/practice-lessons.md)，正式比赛仍按本届规则。
+1. **从原题出发。** 按[拆题](../mcm-problem-analyst/references/reasoned-intake.md)保留原文、定义、限制、附件、读者和时点。逐问明确要新算、复核还是成文。先[独立推导](../mcm-modeling-library/references/independent-routing.md)所求量、第一条数学关系、简单基准和反例，再看[首选模型与分流](../mcm-modeling-library/references/first-choice.md)。长题用 --breakdown 检查共同机制、指代与任务边界。空候选仍应解出有证据的部分。
+2. **用同一输入验证选择。** 选一项会改变决定的[对照试验](../mcm-model-designer/references/decision-experiments.md)。核[计算关系](../mcm-modeling-library/references/relation-evidence.md)和[任务原句](../mcm-modeling-library/references/source-to-task.md)，先锁损失和判据。明确算不出的部分、缺失依据和改变建议所需的新观测。
+3. **按实际时钟做预测。** [逐时目标](../mcm-modeling-time-series/references/stable-paths.md)保留缺口、峰值和起报相位。[长期目标](../mcm-modeling-time-series/references/annual-issue.md)区分已发布历史、跨口径条件、候选与实际选用路径。用[未重叠的到期窗口](../mcm-result-verifier/references/long-validation.md)检验全程、尾段、末点和受损群体。无依据时保留基准与情景。
+4. **先封存，再对读。** 历年题先查[已接触过的任务和窗口](../mcm-result-verifier/references/previous-windows.md)。保留首解、代码、结果与中英首稿，随后[对读同题论文](../mcm-modeling-paper-writing/references/fifteen-comparisons.md)。修订另存并独立复核。已有真值或题目再用只算回放。使用[双语答案定位](../mcm-result-verifier/references/answer-map.md)和[历史分段计页](references/practice-pages.md)查漏项。获奖稿不用于推断获奖概率。
 
 中文协作，给用户完整中文与英文两版论文；英文版用于正式提交，中文版供阅读和复核，两版同结构、同模型、同结果。遵循[双语交付约定](../mcm-paper-writer/references/bilingual-delivery.md)及用户当前数据、路线与已有授权。A 连续、B 离散、C 数据洞察是初始标签，真实题设决定模型。本套件仅处理 MCM A–C；正式提交要求依据当年 COMAP 规则与当前题设。
 

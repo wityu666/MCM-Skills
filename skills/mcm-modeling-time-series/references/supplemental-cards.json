@@ -141,10 +141,10 @@
     "kind": "method",
     "purpose": "对齐预测窗口和发布滞后，比较周期、末值、近期阻尼变化和受限混合，保留证据不足时的备选。",
     "minimum_data": [
-      "规则时间网格、截至发报时已公布的无缺口历史、周期 m、跨度 H 与固定迟报步数。"
+      "周期方法需要规则网格、周期和时点。年度方法需要连续可见历史、边界、预测时点与跨度。跨口径或跨发布缺口单独登记。"
     ],
     "assumptions": [
-      "至少两个完整周期，周期和计量口径在预测期不变。只按同一窗口的路径绝对损失比较。",
+      "周期分支要求至少两个完整周期且周期可辩护。年度分支可不指定周期。不同候选须在同一目标窗使用一致损失。",
       "非平稳、趋势断裂或新政策需另列条件情景。"
     ],
     "mathematics": {
@@ -155,7 +155,10 @@
         "D 从最后一个整周期均值、最多三季同相位偏差和同相位中位斜率出发。每步衰减因子为 0.8^(1/m)。",
         "P=(N+S+2D)/4。在验证路径比较 (1−w)S+wP。按最差留一折增益选 w。",
         "另一路将结构候选 F 的偏差均值 d=mean|F−S| 限到 L，缩放系数 min(1,L/d)。d=0 则保持不变。",
-        "年序列按近远窗口的方向一致性组合阻尼斜率。有界占比的保守候选另乘 g=1/(1+(s/L)²)。以末值为参照，平均位移最多为预算系数乘 L/2。"
+        "年序列按近远窗口的方向一致性组合阻尼斜率。有界占比的保守候选另乘 g=1/(1+(s/L)²)。以末值为参照，平均位移最多为预算系数乘 L/2。",
+        "逐年额度法每期只用先前保留量和本期新增额度，约束任意前缀相对末值的额外绝对误差。长期情景用末值、近年均值、可解释周期和局部阻尼趋势对照。",
+        "annual_blend 在已经到期的内部窗口计算误差。距离最近一年的间隔 a、已知长度 m 给权重 √m exp(−a/15)，用于组合候选，不充作独立验证。",
+        "path_limits 逐年取各参照路径 r 与额度 b 的区间 [r−b,r+b] 的交集。冲突时不给路径，报告需要的最小共同增量。"
       ],
       "objective_constraints": [
         "不得使用尚未发布的标签。延迟空档不计入评价损失，预测必须跨过该空档。",
@@ -166,7 +169,9 @@
     "algorithm_steps": [
       "校验信息时钟、周期和目标期。按历史发布空档隔离每个验证窗。",
       "将路径检验与仅末点的检验分开。列出删一期、最差分组和完全退回的代价。",
-      "需要约束时在评价前定偏差预算，输出每期变化系数和单位。"
+      "需要约束时在评价前定偏差预算，输出每期变化系数和单位。",
+      "按发出时点和共同目标比较全程、尾段与末年，单列可用的非重叠验证起点。报告当时选择的方案，固定方案成绩另列。",
+      "annual_issue 逐年截取可见历史。迟报 d 年时先推 h+d 步，再取末 h 步。缺测、发布空档、统计定义变化和不可解状态各留原位。"
     ],
     "verification": [
       {
@@ -184,7 +189,9 @@
       "用训练内拟合优度判定多步准确度。",
       "因为历史太短就断言候选比基准差。",
       "将偏差预算宣称为未来误差带。",
-      "政策突变无法由过去平滑外推。不同时间分母、供给上限和总量假设都要重算。全程预算不能限制末点增损。"
+      "政策突变无法由过去平滑外推。不同时间分母、供给上限和总量假设都要重算。全程预算不能限制末点增损。",
+      "同时约束整段均值并按不同跨度重复缩放会改写早期结果。若要共享前缀，使用 prefix_guard 或 anchored_share，按同一历史验证。",
+      "最后五期或末点可能比末值差，已知周期基准也可能胜过组合。逐年上限只针对最后观测参照的额外误差。"
     ],
     "fallback": [
       "验证不足时分列基准和条件路径，记录行动翻转点。小时周期另查星期、班次和例外日。"
@@ -210,7 +217,13 @@
       "apis": [
         "scripts/path_forecast.py → guard_path, bounded_path",
         "scripts/stable_paths.py → annual_path",
-        "scripts/share_guard.py → share_guard"
+        "scripts/share_guard.py → share_guard",
+        "scripts/anchored_share.py → anchored_share",
+        "scripts/balanced_share.py → balanced_share",
+        "scripts/prefix_guard.py → prefix_guard",
+        "scripts/annual_blend.py → annual_blend",
+        "scripts/annual_issue.py → annual_issue",
+        "scripts/path_limits.py → path_limits"
       ],
       "dependencies": [
         "Python 标准库"
@@ -225,7 +238,13 @@
       "apis": [
         "scripts/guard_path.m → guard_path 和 scripts/bounded_path.m",
         "scripts/annual_path.m → annual_path",
-        "scripts/share_guard.m → share_guard"
+        "scripts/share_guard.m → share_guard",
+        "scripts/anchored_share.m → anchored_share",
+        "scripts/balanced_share.m → balanced_share",
+        "scripts/prefix_guard.m → prefix_guard",
+        "scripts/annual_blend.m → annual_blend",
+        "scripts/annual_issue.m → annual_issue",
+        "scripts/path_limits.m → path_limits"
       ],
       "dependencies": [
         "MATLAB 基础运算"
@@ -240,11 +259,11 @@
     "implementation_evidence": {
       "python": {
         "status": "PASS",
-        "scope": "Rolling paths with publication gaps, robust annual slopes, limits under arbitrary targets, share shrinkage, invalid inputs and unit conversions.",
-        "tests": 144,
+        "scope": "Yearly prefixes, dated publications, scope changes, recency loss blend, overlap horizons, scale and point penalties, extension stability and invalid inputs.",
+        "tests": 461,
         "report": "tests/path_forecast_evidence.json",
-        "tested_at": "2026-12-29",
-        "source_sha256": "43e02df98b4b1b504496ae739d24d79ad148a6e8ef24d494bf4b934ef1281f9d"
+        "tested_at": "2026-12-30",
+        "source_sha256": "13092b086b28c18037411bb7de1119dddd518cf878ff0a30038b3093d6d66904"
       },
       "matlab": {
         "status": "STATIC_NOT_EXECUTED",
@@ -378,11 +397,11 @@
     "implementation_evidence": {
       "python": {
         "status": "PASS",
-        "scope": "Complete and gapped clocks, rolling prefix fits, phase and block-peak checks, weekday-type pooling, four-week support, missing observations, 48-slot displacement and ties.",
-        "tests": 202,
+        "scope": "Ordered and gapped hourly clocks, rolling origin, weekday phase, drift, coverage, 48-slot errors and ties.",
+        "tests": 254,
         "report": "tests/calendar_paths_evidence.json",
-        "tested_at": "2026-12-29",
-        "source_sha256": "a03d01707a9244c40f6accd3622d004ac6590e233fd40f287f673ecaff10a903"
+        "tested_at": "2026-12-30",
+        "source_sha256": "2bcfa9a08d273710854381f19ff71712329aa514a040e3ef28fe77aee9c03673"
       },
       "matlab": {
         "status": "STATIC_NOT_EXECUTED",
@@ -488,11 +507,11 @@
     "implementation_evidence": {
       "python": {
         "status": "PASS",
-        "scope": "Ordered common dates, absent reports, delayed releases, zeros and omitted errors. No learned lag selection.",
+        "scope": "Publication and target clocks, missing observations, ordered lags and paired errors. No learned rule.",
+        "tests": 25,
         "report": "tests/lag_comparison_evidence.json",
-        "source_sha256": "dd8e964a1c3acbbb874d6cb66b869c9db1c60e4f35979b90525255bf24699215",
-        "tests": 21,
-        "tested_at": "2026-12-27"
+        "tested_at": "2026-12-30",
+        "source_sha256": "565ca738ca76fd23391687f75e3fb2c08825808cd26d640a0ef089268913134c"
       },
       "matlab": {
         "status": "STATIC_NOT_EXECUTED",

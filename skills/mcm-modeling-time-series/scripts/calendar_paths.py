@@ -25,7 +25,7 @@ def phase_reversion(history, *, horizon=48, period=24, cycles=28, tau=12., cover
     if (any(isinstance(x,bool) or not isinstance(x,Real) or not isfinite(x)
             for x in (tau,coverage)) or tau <= 0 or not 0 < coverage <= 1):
         raise ValueError('Use a positive time constant and valid coverage')
-    if isinstance(history,(str,bytes)):
+    if isinstance(history,(str,bytes,dict,set,frozenset)):
         raise ValueError('Use a regular series with explicit None gaps')
     raw = list(history)
     if any(z is not None and (isinstance(z,bool) or not isinstance(z,Real)
@@ -90,7 +90,7 @@ def weekly_guard(history, *, horizon=48, minimum=3, weeks=4, coverage=.95, buffe
     if any(isinstance(x,bool) or not isinstance(x,Real) or not isfinite(x)
            for x in (coverage,buffer)) or not 0<coverage<=1 or buffer<0:
         raise ValueError('Invalid coverage or improvement tolerance')
-    if isinstance(history,(str,bytes)):
+    if isinstance(history,(str,bytes,dict,set,frozenset)):
         raise ValueError('Use a vector of observed hours and explicit None gaps')
     a = list(history)
     if any(x is not None and (isinstance(x,bool) or not isinstance(x,Real) or not isfinite(x))

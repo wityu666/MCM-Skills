@@ -24,7 +24,7 @@ def _number(x):
 
 
 def _vector(values):
-    if isinstance(values, (str, bytes)):
+    if isinstance(values, (str, bytes, dict, set, frozenset)):
         raise ValueError('Expected a sequence of observations')
     try:
         return [_number(x) for x in values]

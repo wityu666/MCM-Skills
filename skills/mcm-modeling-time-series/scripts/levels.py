@@ -22,7 +22,7 @@ def change_path(history, start_weekday, *, relative_budget=0.50):
     if (isinstance(relative_budget, bool) or not isinstance(relative_budget, Real)
             or not isfinite(relative_budget) or relative_budget < 0):
         raise ValueError("Supply a finite nonnegative displacement budget")
-    if isinstance(history, (str, bytes)):
+    if isinstance(history, (str, bytes, dict, set, frozenset)):
         raise ValueError("Pass ordered counts with missing time slots preserved")
     try:
         history = list(history)

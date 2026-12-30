@@ -27,7 +27,7 @@ def commuter_path(history, start_weekday, *, relative_budget=0.15):
     ):
         raise ValueError("Declare the weekday of the first target midnight, Monday=0")
     budget = _value(relative_budget)
-    if isinstance(history, (str, bytes)):
+    if isinstance(history, (str, bytes, dict, set, frozenset)):
         raise ValueError("Supply an ordered series with None gaps")
     try:
         values = [None if a is None else _value(a) for a in history]

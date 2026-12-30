@@ -34,7 +34,7 @@
         "Python标准库"
       ],
       "implementation_notes": [
-        "接口为实现方向，本卡未运行；需锁定实际版本、随机源和数据布局。"
+        "本地参考函数已通过所列测试。时点可知性、标签和当前实例仍需单独验证。"
       ]
     },
     "matlab": {
@@ -77,12 +77,12 @@
     "implementation_evidence": {
       "python": {
         "status": "PASS",
-        "scope": "Seasonal-naive hand predictions and observation-time/selected-group split helper boundaries, including iterable/NumPy index cases; feature availability not validated.",
+        "scope": "Seasonal-naive numeric prefixes, ordered measurements, time and group isolation checks. No inference of publication dates.",
         "report": "tests/release_evidence.json",
         "evidence": "tests/release_evidence.json",
-        "source_sha256": "27ffb3bd87a959113628e6134f973ae6d8c6fb4a2470539c40e9731eea208498",
-        "tests": 21,
-        "tested_at": "2026-10-04"
+        "source_sha256": "d9ac6f9822497e1ca517a1a86e69f8ab6382b7da494ec6e4ed8480644a08e80a",
+        "tests": 22,
+        "tested_at": "2026-12-30"
       },
       "matlab": {
         "status": "NOT_RUN"
@@ -161,7 +161,7 @@
         "Python标准库"
       ],
       "implementation_notes": [
-        "接口为实现方向，本卡未运行；需锁定实际版本、随机源和数据布局。"
+        "本地参考函数已通过所列测试。时点可知性、标签和当前实例仍需单独验证。"
       ]
     },
     "matlab": {
@@ -204,12 +204,12 @@
     "implementation_evidence": {
       "python": {
         "status": "PASS",
-        "scope": "Seasonal-naive hand predictions and observation-time/selected-group split helper boundaries, including iterable/NumPy index cases; feature availability not validated.",
+        "scope": "Seasonal-naive numeric prefixes, ordered measurements, time and group isolation checks. No inference of publication dates.",
         "report": "tests/release_evidence.json",
         "evidence": "tests/release_evidence.json",
-        "source_sha256": "27ffb3bd87a959113628e6134f973ae6d8c6fb4a2470539c40e9731eea208498",
-        "tests": 21,
-        "tested_at": "2026-10-04"
+        "source_sha256": "d9ac6f9822497e1ca517a1a86e69f8ab6382b7da494ec6e4ed8480644a08e80a",
+        "tests": 22,
+        "tested_at": "2026-12-30"
       },
       "matlab": {
         "status": "NOT_RUN"

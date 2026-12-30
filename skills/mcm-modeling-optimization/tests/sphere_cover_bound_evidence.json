@@ -1,0 +1,26 @@
+{
+  "status": "PASS",
+  "scope": "Integer verification of conditional two-size geometric bounds, empty prices, tangencies and explicit admissible witnesses.",
+  "tests": 14,
+  "entrypoint": "python3 -B -m pytest -q -p no:cacheprovider --import-mode=importlib skills/mcm-modeling-optimization/tests/test_sphere_cover_bound.py",
+  "test_date": "2026-12-30",
+  "runtime": {
+    "python": "3.13.5",
+    "numpy": "2.1.3",
+    "scipy": "1.15.3"
+  },
+  "source_files": [
+    {
+      "path": "scripts/sphere_cover_bound.py",
+      "sha256": "14443dff3f48e3adffd2219addd1ae91b85dc62dbc355ece8ff2fc8e061ac23d"
+    }
+  ],
+  "test_files": [
+    {
+      "path": "tests/test_sphere_cover_bound.py",
+      "sha256": "42370663ad1d819393f597eac81b307390d2d6040c005d1008e35b2364af4056"
+    }
+  ],
+  "matlab_status": "NOT_EXECUTED",
+  "real_case_reproduced": false
+}

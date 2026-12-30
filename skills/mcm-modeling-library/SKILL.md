@@ -5,35 +5,18 @@ description: "为 MCM A、B、C 题学习、检索和选择模型，按问题结
 
 # MCM 建模技能库
 
-小时或跨年数据先认左端所求量，逐项还原滞后、创新或长期差额。根据[递推关系与信息时点](../mcm-modeling-time-series/references/recurrence-and-change.md)区分固定发报、滚动更新、均值与波动，别用频率替代公式。
+**首选必须能产生题目要验收的量。** 先从[原句](../mcm-problem-analyst/references/reasoned-intake.md)写下任务类型、变量、单位、目标、约束、可见时点和一个可推翻的关系。按[独立判断](references/independent-routing.md)选一个主方法与简单基准，给可手算的反例，再读自动初筛。
 
-先按[独立读题与排序核对](references/independent-routing.md)确定任务类型、直接关系、基准和反例。题意不明确时，优先列举能区分的最小例子。有完整判断记录可用 [reconcile.py](scripts/reconcile.py) 与本地筛选逐问核对。同一背景的两个要求可用 --contrast 比较前提变化，保留首轮排名并做一次有区分力的检验。
+1. 读[陌生题首选与分流](references/first-choice.md)。裸题用 [intake.py](scripts/intake.py) 的 --breakdown，示例见[输入](assets/intake-example.json)。长题核[多项交付与共同条件](references/source-to-task.md)。原始数据回放可能要求新量，审旧表和写摘要各有独立的验收条件。混合要求拆问。
+2. 查 comparison_order 首项的可行域、证据和缺项。核[原文关系](references/relation-evidence.md)、[运算与量纲](references/operation-checks.md)、[实际决策](references/decision-handoff.md)。delivery_check 只补充分流，transfer_review 只给待核方向，shared_context 需核适用范围。不能跳过禁止项、已否决前提和物理缺口。
+3. 把容易混淆的方法放进同一个小例。看[数学关系](references/relationship-checks.md)和[近邻错配](references/study-failures.md)。若独立判断与脚本冲突，用 [reconcile.py](scripts/reconcile.py) 或[独立提名比对](references/compare-choices.md)保留两路判断。--contrast 用于同背景不同目标。需查缺项才看[双语例题](references/retrieval.md)，不得按事后追加候选改写首轮成绩。
+4. 没有适用卡时给出自行推导、能解的部分及首个必要补测。基准更可信时直接保留基准。用户无需选卡、填标签或承担脚本的复核工作。
 
-遇到原始数据相同而所求量变化，按[运算、单位与约束](references/operation-checks.md)做手算。用 comparison_checks 对照现有首选和其他候选，核 operation_conflicts 中被否决的条件，以及 target_conflicts 中与所求量不符的方法。缺少候选时回到直接推导。
-
-长题可读[拆句、保留指代与检验首选](references/study-failures.md)。先核完整模型、对照和反例，再把写作与核对任务分开。关系未通过前提检查时，不用例句替代。
-
-用[原文片段与关系证据](references/relation-evidence.md)核对自动推荐。看到 alternative_relation 或 partial_relation 时，先核目标是否相同、哪项假设还缺证明，以及换掉这项假设是否会改变首选。先用自己的方程和一个小例选定主关系，再以[独立提名核对](references/compare-choices.md)查缺项。一个自动候选都没有时继续解题。切勿用读物、命中次序或自动状态替换独立结论。
-
-需要跨语言查找或没有直接命中时，按[双语例题与目标范围](references/retrieval.md)复核候选。优先对照核心关系和失败条件。方法卡与首轮建议相同也要手算核对。把自动遗漏、证据不足和方法不适用分别记录。
-
-方法名或普通动词可能产生误匹配。按[数学关系](references/relationship-checks.md)复核题面和对象。按需查[估计的分母](../mcm-modeling-statistics/references/denominators.md)、[阶段决策](../mcm-modeling-optimization/references/stock-and-recourse.md)或[多跨度预报](../mcm-modeling-time-series/references/path-forecast.md)。
-
-无需建立项目的短题，可用[裸题筛选](scripts/intake.py)及[输入示例](assets/intake-example.json)。先核[可估性和分支](references/forecast-evidence.md)。需要行动时给出实际关系与定量判断，不把程序的待核标签当成最后答案。
-
-直接处理原题时，先按[原文到方案](../mcm-problem-analyst/references/reasoned-intake.md)独立推导。逐问明确要不要新建模、可算部分、主关系、验证和反例。区分无需预测、证据够用、分支待定与证据不足，写出理由。能从给定数字解出的量直接算出。脚本提供线索，漏检或误配时以题意和数学复核为准。
-
-按[决策、量纲和失效条件](references/decision-handoff.md)核对逐问匹配。外推、汇总、处置和纯沟通即使在同一句中也要分别验收。上游查表只带来候选关系，不能据此继承测量值、时间条件或可行性。
-
-长题和混合输出用[原文定位与任务映射](references/source-to-task.md)核遗漏、类型冲突和文稿范围。逐个查看 output_review。数值预测同时查[跨度、时钟与基准选择](../mcm-result-verifier/references/forecast-stability.md)。
-
-按读数反复调节时先核[动作能否逐期独立选择](../mcm-modeling-control/references/local-actions.md)。说明哪条约束让当前选择影响下一期，信息何时可见。缺少转移依据时不能直接给出动态规划为已适用。
-
-实际决策先查[保序排程、几何见证、预订超额、交易回放与预警分母](references/decision-kernels.md)。先核状态与约束是否足够，再照示例用 Python 或 MATLAB 作反例测试。
-
-对不熟悉的物理问题，查看简报中的 physical_baselines。套件内置[二维有限元、接触传能、界面反射、连通淹没及退蚀](../mcm-modeling-mechanisms/references/physical-limits.md)的受限基准。校验失败时不把求解器当作机理。多目标问题可直接查[权重切换与情景后悔](../mcm-modeling-optimization/references/switching.md)。
-
-英文长题干容易丢掉真正的交付对象。先按原题给出简短数学重述，按需用 `scripts/match_tasks.py --outputs` 检查可选输出类型。任务依赖、预测时点、行动条件和前提字段分开登记。输出类型只决定查找的起点，不能替代前提判断。
+| 遇到的关系 | 优先检查 |
+|---|---|
+| 时间、发布延迟与预测期限 | [预测证据](references/forecast-evidence.md)、[时序递推](../mcm-modeling-time-series/references/recurrence-and-change.md)、[完整小时路径](../mcm-modeling-time-series/references/path-forecast.md)、[长期路径与误差上限](../mcm-modeling-time-series/references/annual-issue.md)、[已到期的留出](../mcm-result-verifier/references/long-validation.md) |
+| 决策、干预和不确定性 | [逐期可分](../mcm-modeling-control/references/local-actions.md)、[库存与补救](../mcm-modeling-optimization/references/stock-and-recourse.md)、[决策检验](references/decision-kernels.md)、[临界权重](../mcm-modeling-optimization/references/switching.md) |
+| 物理、几何与分组统计 | [局部物理基准](../mcm-modeling-mechanisms/references/physical-limits.md)、[接触区与净功](../mcm-modeling-mechanisms/references/contact-envelope.md)、[球心外包和覆盖率上界](../mcm-modeling-optimization/references/sphere-cover.md)、[混合车流和回堵](../mcm-modeling-simulation/references/corridor-flow.md)、[分母与独立单位](../mcm-modeling-statistics/references/denominators.md) |
 
 本技能用于 MCM A、B、C 题的赛时建模、历年题训练与指定材料复现。默认中文协作，完整中英两版论文交付沿用 `mcm-suite` 约定，英文版用于正式提交；Python 与 MATLAB 按当前主路线选择；年度规则、数据许可、冻结与交付由 `mcm-suite` 及当前题目合同负责。
 

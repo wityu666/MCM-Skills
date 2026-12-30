@@ -34,6 +34,32 @@ def target_mode(request, decision, status, topics, *, relations=frozenset()):
         return tag('unsupported', 'evidence_gap')
     if status == 'BRANCHES':
         return tag('conditional', 'branches')
+    if "mech-contact-envelope" in relations or "sim-corridor-flow" in relations:
+        return tag("mechanism", "bounded_physical_response")
+    if "ts-cointegration" in relations and find(
+        r"before.{0,34}forecast|test|reference values|critical values|long.run (?:link|relation)|statistical evidence|检验|长期关系|单位根|临界值"
+    ) and not find(r"next (?:month|period)|forecast both|下一期|预测未来"):
+        return tag("retrospective", "estimated_equilibrium_test")
+    if "ts-garch" in relations and find(
+        r"variance forecasts?|forecast.{0,15}variance|predict.{0,15}volatility|波动率预测|方差预测|预测方差|未来.{0,6}方差"
+    ) and not history_only(text):
+        return tag("time_series", "variance_instead_of_level")
+    if "ts-vecm" in relations and find(r"forecast|predict|预报|预测") and not history_only(text):
+        return tag("time_series", "error_correction_forecast")
+    if relations & {"inverse-rank-support", "inverse-share-bounds", "inverse-vote-replay"} and find(
+        r"eliminat|jury|audience|rank sum|名次|观众|评委|淘汰"
+    ):
+        return tag("retrospective", "observable_ballot_constraints")
+    if relations & {"opt-robust", "opt-stochastic", "opt-minimax-regret", "opt-scenario-cvar", "opt-recourse-menu"}:
+        return tag("conditional", "uncertainty_and_recourse")
+    if "ml-hmm" in relations and find(
+        r"most (?:likely|probable).{0,22}(?:path|sequence)|using all|最可能.{0,8}(?:路径|序列)|全部观测"
+    ) and not find(r"forecast|tomorrow|next unobserved|预测未来|预报"):
+        return tag("retrospective", "decoded_history")
+    if "stat-mixed-effects" in relations and find(
+        r"predict for|new (?:participant|unit|group|site|subject|entity|individual)|only (?:one|two|a few) (?:records?|measurements?)|新(?:个体|群体|对象|地区|样本|人)|新来者"
+    ) and not find(r"tomorrow|next (?:month|week|day|hour)|未来|预测下"):
+        return tag("new_case", "partial_pooling_new_unit")
     if 'sim-markov' in relations and find(r'以后|之后|几晚|晚后|步后|天后|未来|往后|次日|下一步|第.{0,5}(?:期|天|步)|\b(?:after|steps? later|tomorrow|next (?:day|period))\b'):
         return tag('conditional', 'specified_transition')
     if 'sim-mdp' in relations and find(
@@ -120,6 +146,10 @@ def target_mode(request, decision, status, topics, *, relations=frozenset()):
         r'更换后|替换后|改变其中|单独干预|(?:predict|after).{0,40}(?:replac\w*|intervention|changing only)'
     ):
         return tag('unsupported', 'separate_components_needed')
+    if "mech-ode-ivp" in relations and "normal-impact" in topics and find(
+        r"after (?:impact|separation|contact)|post.impact|after the (?:impact|collision)|分离后|碰撞后|撞后|碰后"
+    ):
+        return tag("mechanism", "specified_state_after_contact")
     if 'normal-impact' in topics and not find(
         r'碰撞后.{0,8}(?:轨迹|飞行|位移)|trajectory after|post.impact flight'
     ):

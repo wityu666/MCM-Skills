@@ -36,6 +36,11 @@ SENSITIVITY = ('敏感性', '灵敏度', '敏感度', '参数扰动', '改变参
                'what if', 'change in', 'increasing share', 'alternative assumptions')
 MECHANISM_ONLY_EXCLUDES = {'time-series', 'machine-learning', 'statistics'}
 SCOPE = 'MCM A-C task and candidate screening only. No model adopted or validated.'
+SHARED_KERNELS = {
+    'contact-envelope':'mech-contact-envelope',
+    'sphere-coverage':'opt-sphere-cover',
+    'corridor-stream':'sim-corridor-flow',
+}
 
 
 def read_data(path):
@@ -64,6 +69,55 @@ def human_text(value):
     if isinstance(value, dict):
         return human_text(list(value.values()))
     return ''
+
+
+def _requested_order(order, request, outputs, topics, gaps):
+    """Disambiguate distinct observed or simulated objects, without adding a model."""
+    def prefer(ids, explanation):
+        live = {item['card_id'] for item in order}
+        if live.intersection(ids):
+            original = order[0]['card_id']
+            order.sort(key=lambda x: x['card_id'] not in ids)
+            if order[0]['card_id'] != original:
+                gaps.append(explanation)
+    def ask(pat):
+        return re.search(pat,request,re.I)
+    if ('ordered-departures' in topics and 'occupancy' in topics
+            and not set(outputs)-{'time_slots','operating_performance','maximum_units'}
+            and ask(r"varying (?:duration|length)|different speeds?|different durations?|variable duration|"
+                    r"不同(?:工期|时长|速度|停留)|时长不同|速度不同") and
+            ask(r"same (?:site|resource|place|location|unit|slot) at the same time|cannot share|"
+                r"simultaneous occupancy|互斥|不能同时|同一.{0,8}同一|不得共用|同地同时")):
+        prefer({'opt-milp'}, '先建全程资源和时段的互斥约束。若速度或持续时间不同，须先证明顺序保持，才可只验相邻间隔。')
+    if ('traffic' in topics and 'corridor-stream' not in topics
+            and not set(outputs)-{'operating_performance','strategy_comparison','service_counterfactual'}
+            and ask(r"pass(?:ing)? (?:another|a |other)|overtak|lane.change|change lanes|超车|换道")
+            and ask(r"(?:return|move|lane|follow|manoeuvre|maneuver)|返回|驶回|跟驰|车道")
+            and not ask(r"arrival log|event times|replay|逐事件|事件日志|回放")):
+        prefer({'sim-agent','sim-cellular'},'逐车规则需要表示车辆所在位置及相邻关系。输入到达日志的事件重放另作对照。')
+    if ('space-time-spread' in topics and 'population' in topics and
+            not set(outputs)-{'spatial_evolution','location_trajectory'} and
+            ask(r"locations?|where|spatial distribution|何处|位置|分布区域|最可能地点") and
+            ask(r"move|migrat|relocat|shift|迁移|移动|转移|位移") and
+            not ask(r"track(?:ed|ing)|noisy|sensor|posterior|已观测轨迹|跟踪|滤波")):
+        prefer({'sim-cellular','sim-agent'},'需要报告空间位置。先选择有显式空间状态的过程，再检查迁移核与无迁移基线。')
+    if ('space-time-spread' in topics and 'panel-change' in topics
+            and not set(outputs)-{'count_rate','spatial_evolution','within_unit_trend'}
+            and ask(r"reports?|reported|recorded|registered|报告|记录|登记")
+            and ask(r"over time|yearly|per year|each year|逐年|跨年|各年|随时间")
+            and not ask(r"simulate|transition rule|migration rate|反事实|相邻扩散律|模拟")):
+        prefer({'stat-poisson','stat-panel-fixed-effects','stat-negative-binomial'},
+               '观测记录的地区变化先核报告范围、暴露量和过度离散。模拟扩散需要另有状态转移依据。')
+    if ('search-update' in topics and not outputs and
+            ask(r"missing|lost|unknown (?:location|position)|unlocated|失联|失踪|下落不明|位置未知") and
+            ask(r"detect|signals?|sensors?|measurements?|检测|信号|传感器|漏检") and
+            not ask(r"single deterministic|known path|certain detection|确定性路径|一定检出")):
+        prefer({'ml-bayesian-network','sim-mdp'},'对象位置未知。先构造位置先验及漏检似然，再用更新后的分布评价搜索动作。')
+    if ('response-patterns' in topics and 'association' in topics and
+            not set(outputs)-{'descriptive_evidence','dependence_test'} and
+            ask(r"relationships?|association|co.variation|links between|关系|关联|相关性") and
+            not ask(r"null hypothesis|random counterpart|permutation test|mechanism identif|零假设|原假设|置换检验|因果识别")):
+        prefer({'stat-correlation','stat-logit'},'先报告同一分母下的关系大小和方向。随机性检验及识别假设另列。')
 
 
 def task_id(item):
@@ -267,7 +321,9 @@ def applied_context(matches, request, text, outputs, facts, parents):
     def cue(*terms):
         return any(contains_phrase(text,s) for s in terms)
     def approved(topic):
-        return [p for p in parents if any(a['topic']==topic for a in p['comparison_order'])]
+        return [p for p in parents if any(
+            a['topic']==topic or a['card_id']==SHARED_KERNELS.get(topic)
+            for a in p['comparison_order'])]
     # A short downstream example consumes a quantity, not a mention of a
     # method name. Only carry the parent's non-rejected kernel into the
     # same physical decision; do not inherit a positive factual assertion.
@@ -300,9 +356,59 @@ def applied_context(matches, request, text, outputs, facts, parents):
         if not cue('rank','ranking','best','most effective','排名','优先级','最佳','最优'):
             emphasis('share-accounting')
         notes.append('单期画像先出分子、总量、单位和分母。只有两期同口径时才分解变化。跨版本重述历史基期，不能把修订差额算成增长。')
+    # A profile can use shares but need not seek their decomposition.
+    # Respect an explicit action contract and an explicit denominator task.
+    if (not outputs and 'profiles' in topics and 'share-accounting' in topics and
+            cue('profile','profiles','画像','特征剖面') and not cue(
+                'decompose','decomposition','contribution','weight changes','within groups',
+                '分解','分摊','贡献','权重变化','组内','份额变化')):
+        if 'panel-change' in topics and cue('evolved','over time','longitudinal','历年','演变','随时间'):
+            emphasis('panel-change')
+            notes.append('先跟踪同一对象的共同时间窗，核分母与单位，再比较多元画像和分组贡献。')
+        else:
+            emphasis('profiles')
+            notes.append('先列同口径多指标并核样本量。对象少或指标重合时保留原表，不强行降维。')
+    if (not set(outputs)-{'minimum_units','between_group_effects'} and 'ecological-coupling' in topics
+            and re.search(r"how many|minimum (?:number|size)|多少|最少", request,re.I)
+            and re.search(r"(?:number of|different|variety of|mix of)\s+(?:species|types|resources)|"
+                          r"物种数|种类数|多少种|几种|几个类型",request,re.I)
+            and re.search(r"benefit|improvement|advantage|response|受益|收益|改善|提高",request,re.I)):
+        if 'group-effects' not in topics:
+            matches.append((rules['group-effects'],[]))
+            topics.add('group-effects')
+        emphasis('group-effects')
+        notes.append('数量不是组成。对每个数量取多种组成和相同环境重复，先核是否有可比较观测，再作分组估计。'
+                     '没有可识别数据时只给机理情景的首次满足条件，不能声称存在普适阈值。')
+    # A kernel taken from the *immediate* parent is just a proposal.
+    # Check the new child's conditions, not the parent's accepted facts.
+    context_link = {
+        'contact-envelope': r"layers?|boxes|contact area|array|crush|peak force|mass|height|resistance law|"
+                            r"接触|层数|堆放|排列|阵列|净功|峰力|压缩|落差|单元|边长",
+        'sphere-coverage': r"placement|radius|radii|coverage|efficien|search algorithm|solve it|"
+                           r"算法|复杂度|装填|覆盖率|半径|坐标|球心",
+        'corridor-stream': r"lanes?|traffic|equilibri|bottleneck|tipping|"
+                           r"dedicat|other policy|capacity|车道|交通流|排队|协作|拥堵|通行能力|分组延误",
+    }
+    possible = [(k,approved(k)) for k,pattern in context_link.items()
+                if k not in topics and approved(k) and re.search(pattern,text,re.I)]
+    if not outputs and len(possible)==1 and not topics.intersection(
+            {'review-selection','staggered-adoption','intervention','tracking-change'}):
+        topic,suppliers=possible[0]
+        rule=rules[topic]
+        if not any(facts.get(v) is False for c in rule['methods'] for v in c['requires']):
+            matches.insert(0,({**rule,'context_parent':suppliers[0]['task_id']},[]))
+            topics.add(topic)
+            notes.append('上游只提供候选关系。按本问重新核对适用范围、量纲、约束和证据，另做一次会改变答案的检查。')
     if 'delivery-network'in topics:
         emphasis('delivery-network')
         notes.append('总余量足够仍需核通道与目的地缺口。列出最紧接收集合和一项限运反例，区分发出与交付。')
+    if not outputs and 'contact-envelope' not in topics and re.search(
+            r"absorb|compress|cushion|crush|net work|吸能|缓冲|压缩|净功",text,re.I) and re.search(
+            r"peak force|load|force (?:limit|profile|envelope)|力包络|峰力|载荷|载重",text,re.I) and re.search(
+            r"boxes|layers?|packaging|cells|stroke|箱|包装|层数|行程",text,re.I):
+        matches.insert(0,(rules['contact-envelope'],[]))
+        topics.add('contact-envelope')
+        notes.append('冲击吸能与布局相互制约。先画高度基准，核对功下界、峰力上界与落区。')
     if 'normal-impact'in topics:
         if pinned(text) or facts.get('pivot_impact'):
             notes.append('靶体绕固定轴转动，支承可以提供冲量。以支点取矩，使用轴惯量及接触点速度，不加自由平动项。若另有支承力矩须换模型。')
@@ -355,6 +461,27 @@ def task_routes(task, index, cards, upstream=()):
         raise ValueError(f'{task_id(task)} structure must be a nonempty string')
     text = ' '.join((request, deliverable, structure or '')).strip()
     intent=intent_signals(request)
+    check_role = None
+    has_mixed_scope = False
+    if kind is None and not any(task.get(k) for k in (
+            'output_types','dependencies','structure','method_facts','forecast_evidence','excluded_methods',
+            'deliverables','source_anchor','acceptance')) and not upstream:
+        import delivery_type
+        has_mixed_scope = delivery_type.mixed_scope(request)
+        check_role = delivery_type.route(request, intent)
+        if has_mixed_scope and not intent["explicit_gap"]:
+            intent.update(work="review", writing=True, additional_work=True,
+                          audit_only=False, discrepancy_check=False)
+        if check_role:
+            write = check_role['role'] == 'writing'
+            audit = check_role['role'] == 'reuse'
+            intent.update(work=check_role['role'], writing=write, additional_work=not write and not audit,
+                          audit_only=audit, discrepancy_check=audit)
+    if (not kind and not has_mixed_scope and not intent['explicit_gap'] and not check_role
+            and re.search(r"(?:拟合|估计|计算|分析|预测)(?:已|已经|均已)(?:结束|做完|完成|确认|锁定|定稿)",request)
+            and re.search(r"(?:只|仅)(?:需|要)?(?:重写|改写|润色|整理|翻译|写出|撰写)",request)
+            and not re.search(r"(?:然后|之后|另请|还要|再)(?:拟合|预测|计算|求解|估计|设计)",request)):
+        intent.update(work="writing", writing=True, additional_work=False, audit_only=False, discrepancy_check=False)
     if history_only(request):
         intent.update(explicit_gap=False,requested_forecast=False,separate_static_output=False)
         if intent['work']=='insufficient':
@@ -491,6 +618,10 @@ def task_routes(task, index, cards, upstream=()):
         # No model should be assigned to a communication artifact by accident.
         matches = []
     if not original_kind and communication and not split and re.search(
+            r'\b(?:must|should|shall) (?:then )?(?:include|contain|provide|incorporate) (?:an? |the )?'
+            r'(?:mathematical |statistical |physical |dynamic |predictive )?model (?:of|for|to|that)\b|'
+            r'\byour model (?:must|should|shall) (?:then )?(?:be applied|address|capture|describe|estimate|allow for)\b|'
+            r'(?:答案|分析|解答|方案).{0,6}(?:应|必须|需要)(?:当)?(?:包括|包含|给出|提供).{0,15}模型|'
             r'\b(?:develop|construct|build|make) (?:an? |the )?(?:\w+ )?model (?:to|that|for)\b|'
             r'(?:建立|构建).{0,12}模型(?:来|以|并|，|用于)',request,re.I):
         note='题面同时要求建模和文稿。按原句拆开数学交付与面向读者的材料并分别核对。'
@@ -756,9 +887,12 @@ def task_routes(task, index, cards, upstream=()):
                     and not (facts.get('markov_queue') and facts.get('single_server'))):
                 # A finite M/M/c/K queue can have several parallel servers.
                 finite_service = (card['id']=='sim-finite-capacity'
-                    and re.search(r'poisson|泊松',request,re.I)
-                    and re.search(r'exponential|指数分布',request,re.I)
-                    and re.search(r'\b(?:full|block|turn\w* away|lost|reject\w*)\b|满员|拒绝|阻塞',request,re.I)
+                    and (re.search(r'poisson|泊松',request,re.I)
+                         or re.search(r'(?:memoryless|exponential) (?:gaps?|inter.?arrival)|gaps?.{0,65}(?:exponential|memoryless)|'
+                                      r'(?:到达间隔|到达间距).{0,12}(?:无记忆|指数)',request,re.I))
+                    and (re.search(r'exponential|指数分布',request,re.I) or len(re.findall(r'\bmemoryless\b|无记忆',request,re.I))>=2)
+                    and re.search(r'\b(?:full|block|turn\w* away|lost|reject\w*|walk away|leaves? immediately|'
+                                  r'places? occupied|walks? away|all spots? taken)\b|满员|拒绝|阻塞|满.{0,4}离开',request,re.I)
                     and not re.search(r'batch service|批量服务|priority|优先级',request,re.I))
                 single_wait = (
                     card['id']=='sim-mm1' and re.search(
@@ -970,6 +1104,8 @@ def task_routes(task, index, cards, upstream=()):
         keep_topics = {k for label in outputs for k in available[label]}
         if 'growth-pulses'in topics:
             keep_topics.add('growth-pulses')
+        if 'corridor-stream' in topics and upstream:
+            keep_topics.add('corridor-stream')
         if 'ecological-coupling' in topics and re.search(
                 r'找出|求出|构造|建立|构建|find (?:all|the)|build|develop|formulate',request,re.I):
             keep_topics.add('ecological-coupling')
@@ -1090,6 +1226,30 @@ def task_routes(task, index, cards, upstream=()):
             not topics & {'coupled-history','event-warning','tracking','classification','conditional-choice'}
             and facts.get('continuous_mechanism')is not True):
         compare.sort(key=lambda v:v['topic'] not in ('forecast','hourly-paths','seasonal'))
+    # These comparisons involve only surviving alternatives; in particular
+    # an unknown information law cannot promote hindsight planning.
+    if not missing_mechanisms and not split and not no_model and not communication:
+        if not outputs and upstream and 'corridor-stream' in topics:
+            compare.sort(key=lambda v:v['topic']!='corridor-stream')
+        if not upstream:
+            _requested_order(compare, request, outputs, topics, gaps)
+        if ('group-effects' in topics and 'ecological-coupling' in topics
+                and set(outputs) <= {'between_group_effects','minimum_units'}
+                and re.search(r"how many|minimum (?:number|size)|多少种|最少|几种",request,re.I)
+                and re.search(r"benefit|improvement|advantage|response|受益|收益|改善|提高",request,re.I)):
+            compare.sort(key=lambda v:v['card_id']!='stat-mixed-effects')
+        if upstream and 'first-passage' in topics and 'threshold_time' in outputs and re.search(
+                r"elapsed time|how long|time until|多久|多长时间|达到.*时间",request,re.I):
+            compare.sort(key=lambda v:v['topic']!='first-passage')
+            gaps.append('先用上游连续轨迹求首次跨界时刻。若只有离散到访记录，另报删失与观察间隔。')
+        if (upstream and 'multicriteria' in topics and 'regional_differences' in outputs
+                and re.search(r"adapted?|transfer|different (?:places|locations)|迁移|改用于|换地点",request,re.I)
+                and re.search(r"priorit|balance|most important|取舍|平衡|优先",request,re.I)):
+            compare.sort(key=lambda v:v['card_id']!='opt-multiobjective')
+            gaps.append('地点改变后只在共同指标和可行域内比较取舍。不同目标权重下的次序不证明实际干预效果。')
+        if (upstream and 'ecological-coupling' in topics and outputs==['continuous_response']
+                and re.search(r"dynamics|time evolution|long.term|动力学|随时间|长期",request,re.I)):
+            compare.sort(key=lambda v:v['card_id']!='mech-ode-ivp')
     output_review=[]
     for label in outputs:
         used=list(available[label])
@@ -1135,6 +1295,9 @@ def task_routes(task, index, cards, upstream=()):
             'acceptance': task.get('acceptance'), 'source_anchor': task.get('source_anchor'),
             'dependencies': task.get('dependencies', []), 'declared_facts': task.get('method_facts', {}),
             'communication_output': communication, 'mentions': mentions, 'routes': routes, 'gaps': gaps}
+    if check_role:
+        row["delivery_check"] = check_role
+        row["gaps"].append("文字初筛补判了交付类型。复核原句是否还要求新计算、独立复查或专项行文。")
     if endpoint_veto:
         row['target_conflicts'] = endpoint_veto
         row['gaps'].extend(key + '　' + reason for key, reason in endpoint_veto.items())
@@ -1153,6 +1316,17 @@ def task_routes(task, index, cards, upstream=()):
     if row["work_review"] == "CANDIDATES":
         row["comparison_checks"] = shortlist_checks(row["comparison_order"])
     return row
+
+
+def routing_resources():
+    """Identify the parameter tables actually loaded in this process."""
+    import delivery_type
+    import transfer_rank
+
+    return dict(delivery_type_sha256=delivery_type.parameters()[-1],
+                transfer_weights_sha256=transfer_rank.parameters()[-1],
+                delivery_type_enabled=delivery_type.ENABLED,
+                transfer_rank_enabled=transfer_rank.ENABLED)
 
 
 def review_project(root):
@@ -1241,12 +1415,18 @@ def review_project(root):
     validate_cards(cards)
     index = {c['id']: c for c in cards}
     direct = {key: task_routes(t, index, cards) for key, t in tasks.items()}
+    def transfers(parent):
+        return any(m['card_id'] in SHARED_KERNELS.values()
+                   for m in parent['comparison_order'])
+
     output = []
     for key, task in tasks.items():
         parents = [direct[n] for n in graph[key] if n not in coupled and
-                   direct[n]['kind'] in ('model', 'mixed') and not direct[n]['communication_output']]
-        apply_trace = (task.get('kind')=='model' and any(
+                   (direct[n]['kind'] in ('model', 'mixed') or transfers(direct[n]))
+                   and not direct[n]['communication_output']]
+        apply_trace = ((task.get('kind')=='model' and any(
             m['topic']=='route-work' for parent in parents for m in parent['comparison_order']))
+            or (task.get('kind') in (None,'model') and any(map(transfers,parents))))
         output.append(task_routes(task, index, cards, parents) if parents and key not in coupled
                       and (task.get('kind') == 'analysis' or apply_trace) else direct[key])
     for row in output:
@@ -1285,7 +1465,7 @@ def review_project(root):
             or any(row['gaps'] for row in output) else 'CANDIDATES_ONLY',
             'scope':SCOPE, 'contest':'MCM', 'year':context['year'], 'problem':context.get('problem'),
             'context_sha256':context_hash, 'problem_sha256':fingerprint, 'catalog_sha256':catalog_hash,
-            'method_relations_sha256':RULE_DIGEST,
+            'method_relations_sha256':RULE_DIGEST, **routing_resources(),
             'task_routes_sha256':hashlib.sha256((LIBRARY/'assets/task-routes.json').read_bytes()).hexdigest(),
             'model':model_info, 'coupled_tasks':groups, 'unresolved':problem.get('unresolved',[]),
             'coverage':alignment,
@@ -1333,6 +1513,12 @@ def brief(report):
         if row.get('work_review') in ('REUSE','COMMUNICATION','INSUFFICIENT','MIXED_REVIEW'):
             lines.append('先核任务边界　'+{'REUSE':'按原口径复核或沿用','COMMUNICATION':'只交受众材料',
                          'INSUFFICIENT':'资料不足，先说明限制','MIXED_REVIEW':'分开计算与文稿'}[row['work_review']])
+        if row.get('transfer_review'):
+            z=row['transfer_review']
+            lines.append('词项共现提出的条件候选　'+z['proposal']+'。此前首选　'+(z['previous_first'] or '无')+'。')
+            lines.append('原文线索　'+'、'.join(q['text']for q in z['fragments'])+'。须从原文独立还原关系，不能当作验证结果。')
+        if row.get('delivery_check'):
+            lines.append('交付类型经补判。先核是否仅依照原件复查或成文，以及是否另有求解。')
         if row.get('forecast_mode') not in (None,'none'):
             lines.append('目标范围待核　'+row['mode_basis']['check'])
         if row.get('forecast_review')not in (None,'NOT_REQUESTED'):
@@ -1380,6 +1566,11 @@ def brief(report):
             options = [m['name'] + ('（待核）' if m['disposition']=='CONDITIONAL' else '')
                        for m in row['comparison_order'][:3]]
             lines.append('可先比较 ' + '、'.join(options) + '。前提和对照见下文。')
+        if row.get("span_review"):
+            note = row["span_review"]
+            lines.append("跨关系待核　" + note["card_id"] + "　" + "、".join(
+                "“" + v["text"] + "”" for v in note["fragments"]))
+            lines.append("这些片段来自不同关系，可作为查证方向。先核缺失前提和完整运算。")
         for c in row.get('comparison_checks', []):
             lines.append('首选与第 %d 项可怎样区分　%s / %s' % (c['position'],c['first'],c['alternative']))
             lines.append(c['check'])

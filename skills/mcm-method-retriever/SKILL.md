@@ -5,19 +5,11 @@ description: "根据 MCM A、B、C 题的结构与数据匹配 baseline 和候�
 
 # MCM 方法匹配
 
-默认运行[独立判断与原序核对](../mcm-modeling-library/references/independent-routing.md)的两遍流程。需要批量核查时，先用数学目录保存读题判断，再用 reconcile.py 检查缺项、顺序差异与禁用条件。不要把两路结论混成一个得分。
+**按数学对象和验收量给一个优先尝试的方法。** 按[原文拆解](../mcm-problem-analyst/references/reasoned-intake.md)保存任务类型、所求量、可见信息、主关系、简单基准和反例，再按[独立提名与原序核对](../mcm-modeling-library/references/independent-routing.md)看自动列表。不要将原始首选、独立推导和最终采用的方案混为一项。
 
-遇到每个人与所有人对、排队系统的共用与独占、条件增量与历史表现混淆时，参阅[三类错配反例](../mcm-modeling-library/references/study-failures.md)。以当前问题所求量为先，不能仅因背景相似而采用。
-
-若独立选定的方法未出现在主候选中，使用[提名与复核](../mcm-modeling-library/references/compare-choices.md)对照原题、主要关系、必需条件与首个反例。只在有用时运行工具。写清保留与淘汰理由，原始排名不回填。
-
-先从原文写下**交付对象、范围和首个可验关系**，再看卡片。对照[实际触发的原文、受限分支与待核条件](../mcm-modeling-library/references/relation-evidence.md)，不要让主题相近的词替代目标量。候选须直接产出题目要的量，能够给同一量的简单方法单列为基准。仅能求解中间式、做诊断或补全输入的卡不排进主方法。独立推导后可用[双语查找](../mcm-modeling-library/references/retrieval.md)补漏，逐项核被排除的前提。没有合适主卡时写出缺失关系，保留自行推导的路线。拒绝无证据的外推时仍解其余目标。
-
-直接处理原题时，先按[原文到方案](../mcm-problem-analyst/references/reasoned-intake.md)独立推导。逐问明确要不要新建模、可算部分、主关系、验证和反例。区分无需预测、证据够用、分支待定与证据不足，写出理由。能从给定数字解出的量直接算出。脚本提供线索，漏检或误配时以题意和数学复核为准。
-
-用[被要求的量](../mcm-modeling-library/references/decision-handoff.md)判定主方法。出现预测字样不一定要再预测，提到画像也不意味着必须降维。若上游模型仅作输入，先看本问实际多交什么。
-
-先查[原题要求与每个输出的对应关系](../mcm-modeling-library/references/source-to-task.md)。看完禁用方法、只作对照和仍需核实的前提，再按每个输出决定下一步。对临界参数在所有有效区段验算，避免把一个交点当作全部答案。
+- 先用[陌生题的相邻方法对照](../mcm-modeling-library/references/first-choice.md)区分交付、约束和中间步骤。保留[片段与前提](../mcm-modeling-library/references/relation-evidence.md)以及被排除的方案。语言共现不能证明方法适用。查看 transfer_review、span_review、delivery_check 和 comparison_checks。
+- 改变一项条件能否推翻首选？用[同背景错配反例](../mcm-modeling-library/references/study-failures.md)和[时点及量纲](../mcm-modeling-library/references/decision-handoff.md)检验。只用于诊断、上界、补数据的方法另列。长任务先查[每个输出对应的原句](../mcm-modeling-library/references/source-to-task.md)，不要用首个命中的方法覆盖全部问题。
+- 首项缺失或分歧时按[提名复核](../mcm-modeling-library/references/compare-choices.md)先手算反例，必要时用[双语近例](../mcm-modeling-library/references/retrieval.md)查缺口。无合适卡时继续自行推导，并说明可识别范围。基准比复杂方案可靠时直接保留基准。
 
 逐时决策先检查[两步反例和逐期可分条件](../mcm-modeling-control/references/local-actions.md)。重复收到新信号不代表需要递推价值函数。每次改变当前动作，核实未来资源、约束、收益和可观察信息是否随之变化。
 

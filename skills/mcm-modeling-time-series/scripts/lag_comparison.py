@@ -10,6 +10,8 @@ def _integer(x,minimum=0):
 
 
 def _values(y):
+    if isinstance(y,(str,bytes,set,frozenset,dict)):
+        raise ValueError('Use an ordered time series')
     out=[]
     for v in y:
         if v is not None and (isinstance(v,bool) or not isinstance(v,Real) or not isfinite(v)):
@@ -20,6 +22,8 @@ def _values(y):
 
 def issue_lags(history, lags, *, released=None):
     """Forecast slot len(history). Slots start at 0. Release at t is usable at the end of t."""
+    if isinstance(released,(str,bytes,set,frozenset,dict)) or isinstance(lags,(str,bytes,set,frozenset,dict)):
+        raise ValueError('Release dates and lag rules must be ordered')
     hist = _values(history)
     at = list(range(len(hist))) if released is None else list(released)
     if len(at)!=len(hist) or any((x is None and v is not None) or
@@ -48,6 +52,8 @@ def compare_lags(values, lags, *, targets, released=None, as_of=None):
     slot. A later evaluation clock may include late labels. This function never
     selects a lag from the requested scoring segment.
     """
+    if any(isinstance(z,(str,bytes,set,frozenset,dict)) for z in (released,targets,lags)):
+        raise ValueError('Supply ordered times and rules')
     raw=_values(values)
     at=list(range(len(raw))) if released is None else list(released)
     steps=list(lags)

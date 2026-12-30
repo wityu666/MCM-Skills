@@ -107,10 +107,23 @@ def route_index():
                       parse_constant=reject_constant)
 
 
+def _unrelated_rim(query):
+    """A measured rim thickness does not imply a two-dimensional heat field."""
+    return bool(
+        re.search(r"random (?:slope|intercept)|deviations?|regress|jointly normal|per.subject|"
+                  r"随机截距|个体斜率|组内偏差|回归",query,re.I)
+        and re.search(r"rim (?:diameter|thickness|colour|color|width)|边缘(?:厚度|颜色|宽度)",query,re.I)
+        and not re.search(r"temperature (?:field|distribution|profile|at)|heat (?:equation|flux)|"
+                          r"insulated|conductivity|finite elements?|heat transfer|how long to heat|"
+                          r"温度场|温度分布|温差|热流|热导率|热传导|有限元|热扩散",query,re.I)
+    )
+
+
 def knowledge_gaps(query):
     query=_Text(query)
     return [rule['note'] for rule in route_index().get('gaps', [])
-            if any(contains_phrase(query, t) for t in rule['signals'])
+            if not (rule["route"] == "plane-heat" and _unrelated_rim(query))
+            and any(contains_phrase(query, t) for t in rule['signals'])
             and any(contains_phrase(query, t) for t in rule['context_any'])]
 
 
@@ -180,7 +193,7 @@ def intent_signals(text):
                 r'(?: observations| data| values| record[s]?)?|past (?:data|records|observations)|measurements?)\b'
                 r'|\b(?:only|just)\b.{0,42}\b(?:a single day|a single observation|one measurement|'
                 r'one total|one day|a snapshot|names only|one (?:record|yearly total|time point)|a list of \w+ names)\b'
-                r'|(?:仅有|只有|仅给|只给|仅凭|单凭|只有一|只剩|仅知|仅提供|现仅有).{0,24}'
+                r'|(?:仅有|只有|仅给|只给|仅凭|单凭|只有一|只剩|仅知|仅提供|现仅有)(?!去掉|剔除|删除|拿掉|在|超过|低于|当)[^。；，！？]{0,24}'
                 r'(?:当日|当天|今天|同一时刻|一个数|一张表|一天(?!出现|发生|停用|闭店|异常)|一条记录|一份快照|名单|名称|总数|一次观测|一个时点|一个时期|一条观测|单日记录)'
                 r'|(?:无|没有|缺少|缺乏|未给|无法获得).{0,6}(?:历史记录|时间戳|时间序列|日期|历史数据|逐期观测|历年数据)')
     # A single additional day supplied alongside a history is not by itself
@@ -190,7 +203,7 @@ def intent_signals(text):
     dated=hit(r'\b(?:years|months|weeks|days|historical observations|timestamped|time series|'
               r'past data|past records|history of|training period|earlier years|final month)\b'
               r'|(?:\d+|[两二三四五六七八九十])(?:个)?(?:年|周|个月|天)(?:的|连续|每|逐|来)|'
-              r'过去|逐日记录|历史数据|历史记录|连续观测|多个月|历年观测|多年|数年|全年|全季度|近一[年月周]')
+              r'过去|逐日记录|历史数据|历史记录|连续\s*\d+\s*(?:个)?(?:周|日|天|月|年|小时)|连续观测|多个月|历年观测|多年|数年|全年|全季度|近一[年月周]')
     explicit=hit(r'\b(?:assess feasibility|only assess|is it possible|can we (?:give|forecast|predict)|'
                  r'can (?:we|this|the file) .{0,20}validate|identify the missing|what else is needed)\b'
                  r'|能否|可否|是否可行|是否支持|还缺什么|能不能|能否验证|能否支持|只判断|只回答')
@@ -224,7 +237,15 @@ def intent_signals(text):
         other=other or hit(r'积分|分位|比例|缺失|分层|上下限|最窄|现有|损失|已知分布|'
                            r'\b(?:integrate|quadrature|percentile|empirical|median|instead|separately|'
                            r'order|unsold|surplus|shortfall|missed sale|cost of)\b')
-    blocked=future and (no_support or (missing and (explicit or not (regular and dated))))
+    # "Next five years" and "monthly forecasts" describe the requested
+    # output clock. They do not supply observations before the origin.
+    unobserved=hit(
+        r'\b(?:no|without any|we lack)\s+(?:historical (?:data|measurements|values|observations|records)|'
+        r'past (?:data|measurements|values|observations|records)|ordered history|time series)\b'
+        r'(?!\s+(?:for|on|in|from|before|after|until|during|since)\b)|'
+        r'(?:(?:无|缺少|未提供|没有|不具备)(?:任何|可用的?)?(?:历史数据|历史观测|时间序列|历史记录|历年记录|过去的观测))'
+    )
+    blocked=future and (no_support or unobserved or (missing and (explicit or not (regular and dated))))
     # Questions about evidence, mechanisms and choices can have dates but
     # no demand prediction, or a forecast only for their second part.
     refusal=hit(r'\b(?:no confirmed|no trial isolated|never recorded|no observations? of|'
@@ -560,6 +581,9 @@ def intent_signals(text):
             discrepancy=audit_only=True
             deliver=writing_limit=False
 
+    work, deliver, fresh, audit_only, discrepancy = _rules.resolve_delivery(
+        q, hit, work, deliver, fresh, audit_only, discrepancy, blocked, continuing,
+        new_goal, omit_review, positive_request, requested_copy, requested_decision)
     return dict(work=work,requested_forecast=future,explicit_gap=blocked,
                 time_series_cue=future and regular and dated and not blocked,
                 separate_static_output=blocked and other,current_task=static_request,writing=deliver,
@@ -905,11 +929,30 @@ def match_routes(query):
         if any(contains_phrase(query, term) for term in rule.get('unless', [])):
             continue
         found = [term for term in rule['signals'] if contains_phrase(query, term)]
+        # Net contribution per unit in an optimization is a payoff,
+        # not a request to infer causal impact.
+        if rule["id"] == "intervention" and set(found) == {"净贡献"} and re.search(
+            r"每.{0,4}净贡献|生产|启用|单价|开版|供应量|费用|库存",query
+        ) and not re.search(r"因果|对照组|干预|政策效应|识别效应|引起|归因",query):
+            continue
+        if (rule['id']=='validation-transfer'
+                and re.search(r"generali[sz]e (?:to|for|across)|推广到|推广至",query,re.I)
+                and re.search(r"weight|mass|dimension|length|height|diameter|curvature|重量|质量|长度|尺寸|高度|直径|曲率",query,re.I)
+                and not re.search(r"data|validation|test set|cross.validation|sample|训练|检验集|验证|数据|样本",query,re.I)):
+            continue
         if rule['id']=='sample-replay' and '重复抽样' in found:
             # "不重复抽样" describes the sample design. A *separate*,
             # explicit resampling request (including a later clause) stays.
             if not re.search(r'重复抽样',re.sub(r'(?:不|不许|不得|禁止|无须|不能|避免|不可)重复抽样','',query.compact)):
                 found.remove('重复抽样')
+        if rule["id"] in {"ecological-coupling","space-time-spread"} and found:
+            # Suppress a whole mechanism only when every matched trigger
+            # is explicitly absent. Preserve a separate positive mention.
+            visible = re.sub(
+                r"\b(?:no|without|ignoring|excluding|neglecting|absence of)\s+(?:any\s+)?"
+                r"(?:predators?|predation|migration|immigration|emigration|dispersal|competition)\b|"
+                r"(?:不考虑|不含|不存在|排除|忽略|没有|无)(?:捕食者|捕食|迁入|迁出|迁徙|迁移|扩散)", "", query, flags=re.I)
+            found = [w for w in found if contains_phrase(visible,w)]
         if rule['id']=='space-time-spread' and found and set(found)<={'扩散','spread','空间分布'} and re.search(
                 r'热扩散|热导|温度场|导热|thermal diffusivity|heat conduction|heat equation',query,re.I
         ) and not re.search(r'栖息|野外|物种|spatial spread|spread across|habitat|species',query,re.I):
@@ -920,6 +963,11 @@ def match_routes(query):
             and re.search(r'\b(?:transition\w*|probabilities)\b',query,re.I)
             and re.search(r'\b(?:action|actions|fixed rule|policy|discount|strategy|choose)\b',query,re.I)
             and not re.search(r'caus|observational|effect of|treatment|impact|inference|estimate the effect',query,re.I)):
+            continue
+        if (rule['id']=='geometric-packing' and found
+                and re.search(r'限重|重量上限|载重|weight (?:limit|constraint)|payload',query,re.I)
+                and re.search(r'体积(?:足够|够|不受限|不限|不构成)|空间足够|space is sufficient|space (?:does not|doesn.t) bind|no volume limit',query,re.I)
+                and not re.search(r'重叠|排布|摆放|形状|宽度|互斥|旋转|尺寸|overlap|orientation|dimensions?|rotat|placement',query,re.I)):
             continue
         if rule['id']=='geometric-packing' and found and set(found)<={'packing','装箱'}:
             # Physical packing requires some notion of placement or shape.
@@ -1143,6 +1191,17 @@ def match_routes(query):
     if 'latent-process'in topics and not re.search(
             r'直接观测状态|状态已观测|\b(?:observed states|directly observed states)\b',query,re.I):
         hits=[(r,h) for r,h in hits if r['id']!='finite-transition']
+    # A regression on a measured dimension is not a request to compute
+    # a thermal field just because a position is called a rim or edge.
+    if _unrelated_rim(query):
+        hits=[(r,h) for r,h in hits if r["id"]!="plane-heat"
+              or not all(w.casefold() in {"temperature","temperatures","rim","edge","corner","热","温度","边缘"} for w in h)]
+    if re.search(r"\b(?:spread of|conditional|squared (?:residual|shock))\b|条件方差|残差平方", query, re.I) and re.search(
+        r"variance|volatility|波动率|方差", query, re.I
+    ) and not re.search(r"spatial|adjacent|across (?:cities|sites|countries)|地理|空间|地区间", query, re.I):
+        hits=[(r,h) for r,h in hits if r["id"]!="space-time-spread" or "spread" not in h]
+    if re.search(r"\b(?:no (?:other )?intervention|without (?:an? )?intervention)\b|没有干预|无其他干预", query, re.I):
+        hits=[(r,h) for r,h in hits if r["id"]!="intervention" or set(h)-{"intervention","interventions","干预"}]
     return hits
 
 

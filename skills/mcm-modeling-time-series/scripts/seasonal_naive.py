@@ -14,10 +14,14 @@ def _nonnegative_integer(value, name, positive=False):
 
 
 def _numeric_sequence(values, name):
-    if isinstance(values, (str, bytes)):
+    if isinstance(values, (str, bytes, set, frozenset, dict)):
         raise ValueError(f'{name} must be a numeric sequence')
     try:
-        result = [float(x) for x in values]
+        result = []
+        for x in values:
+            if isinstance(x, bool) or not isinstance(x, Real):
+                raise ValueError('Observations must be numeric')
+            result.append(float(x))
     except (TypeError, ValueError, OverflowError) as exc:
         raise ValueError(f'{name} must contain finite numeric values') from exc
     if not all(isfinite(x) for x in result):
@@ -59,6 +63,8 @@ def check_temporal_split(times, train_indices, test_indices, gap_steps=0,
     if min(test) - max(train) - 1 < gap_steps:
         raise ValueError('insufficient observation-row gap')
     if groups is not None:
+        if isinstance(groups, (str, bytes, set, frozenset, dict)):
+            raise ValueError('Align group IDs with the observation rows')
         groups = list(groups)
         if len(groups) != len(numeric_times):
             raise ValueError('groups length must equal times length')

@@ -5,6 +5,8 @@ description: "为 MCM A、B、C 题建立动力系统、守恒、分室、热扩
 
 # MCM 机理与动力系统建模
 
+轨迹进入缓冲阵列时，按[交点、偏移、净功和峰力](references/contact-envelope.md)分别筛查。层数变化会改变首次接触高度。只有假设响应曲线时保持无量纲情景，不能推断实体安全。
+
 分段有源稳态边值问题见[沿杆求极值和流出量](references/steady-bar.md)。碰撞先区分支点与自由体，高程连通先确认等高格可否通行，见[局部关系](references/physical-limits.md)。
 
 遇到分段速度、车辆或运动器械的配置比较，先读[净功差与全程判据](references/route-work.md)。在同一轨迹比较净能耗，另按同一功率重新求用时。来流反向或超过偏航范围则标为未支持。

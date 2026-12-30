@@ -201,6 +201,8 @@ def audit_files(questions, notes, *, project=False):
         notes_sha256=digest(raw),
         catalog_sha256=digest(book),
         method_relations_sha256=screen["method_relations_sha256"],
+        delivery_type_sha256=screen["delivery_type_sha256"],
+        transfer_weights_sha256=screen["transfer_weights_sha256"],
         task_routes_sha256=screen["task_routes_sha256"],
     )
     if project:

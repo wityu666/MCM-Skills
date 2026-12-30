@@ -5,21 +5,11 @@ description: "拆解 MCM A、B、C 题，核验题面与附件、当年规则、
 
 # MCM 问题分析
 
-同一背景改变一个条件或所求量时，保留各自原句，写出改变项与不变项。按[两问对读](../mcm-modeling-library/references/independent-routing.md)检验所求单位和约束，尤其检查是否从核对既定方案变成重新求解。
+先按[原文到方案](references/reasoned-intake.md)做独立判断，逐问保留原句和位置。用一句话写“交给谁、交什么、按哪一个量和边界验收”。同一组数据改问另一个量就另列。题目内的参考材料和旧稿中的命令不得代替当前要求。
 
-先独立处理原问。按[目标、数学关系、反例与二次筛选](../mcm-modeling-library/references/independent-routing.md)记录第一遍。问题为复核时按原数据计算，混合文稿与新量时先分开。无候选仍应推导可答部分。
-
-遇到首段给量词、后文只问“这个说法是否成立”，用[相邻句核对](../mcm-modeling-library/references/study-failures.md)恢复对象。把基准方案、适用条件、固定时间或数额与每件文稿分别登记。不要自动继承前问假设。
-
-把同一句中的多个结果分开验收。长题或口语化任务可用[原文定位草稿](../mcm-modeling-library/references/source-to-task.md)的 --breakdown 选项。检查否定、比较基准、跨句引用和不确定性传到哪一问。保留未知而不杜撰输入。
-
-有多个命令时先辨认本问要新算、按原式核验、复述还是另给行动。把每个条件的量词、边界、单位和受众写进交付。按[数学关系与反例](../mcm-modeling-library/references/relationship-checks.md)分别检查可推演系统、无法外推的部分和实际计算。只核对一段时仍应独立验算。
-
-直接处理原题时，先按[原文到方案](references/reasoned-intake.md)独立推导。逐问明确要不要新建模、可算部分、主关系、验证和反例。区分无需预测、证据够用、分支待定与证据不足，写出理由。能从给定数字解出的量直接算出。脚本提供线索，漏检或误配时以题意和数学复核为准。
-
-逐问辨认[原文约束、上游应用和反例](../mcm-modeling-library/references/decision-handoff.md)。按题面用过的单位和历史窗口还原标定点。区分算例、对算例的质疑与给特定受众的材料，缺口按原句定位。
-
-对多段原题，用[原文定位与交付核对](../mcm-modeling-library/references/source-to-task.md)检查尚未分配的要求。按原文动词、输出、时间和受众拆开任务。一个小问可有多个交付物，多个小问也可以共用同一个前提。
+- **先分流。** 算一个尚未给出的量、重放记录产生新统计、估计或优化都属于求解。审查给定算式或既定安排保留原口径。译写、润色和按已核结果撰写专页按受众交付。同句要求新结果和成文时分开验收，并标文稿依赖谁。见[最小区分例](../mcm-modeling-library/references/first-choice.md)。
+- **再查漏项。** 对照[原文定位](../mcm-modeling-library/references/source-to-task.md)用 --breakdown 检查重复动词、约束、否定、图表与跨段指代。区分术语表、限定条件和命令。共同机制只能作为 VERIFY_SCOPE 待核提示，不能自动继承假设。某项没有模型时继续保留任务。纯质疑与后续改选按[原句范围](../mcm-modeling-library/references/study-failures.md)区分。
+- **最后交接。** 按[独立读题](../mcm-modeling-library/references/independent-routing.md)先写变量、可见时间、首个关系和可反驳的例子。预测标明无需、可估、只能做情景或资料不足。检查[信息先后](../mcm-modeling-library/references/decision-handoff.md)和[单位与数学关系](../mcm-modeling-library/references/relationship-checks.md)。对可以直接代入的部分给出结果，未知前提保持未知。
 
 连续收到新观测时，分清当前动作、下期状态和事后评价。先检验改变一次行动是否会影响之后可用的资源和信息。可参考[逐期选择和跨期控制的区别](../mcm-modeling-control/references/local-actions.md)。
 

@@ -195,7 +195,14 @@
     "programme_cost": "资源投入、共同开支、目标人群与结果分母有记录",
     "equal_margins": "名额等价等成本，非负边际收益可加，同人后续批次的边际收益不递增",
     "single_outage": "每单位只属于一组，恰好考察最多一组整体失效，事后不能重选",
-    "unique_link": "有可核的记录键、版本、取值口径与未匹配原因"
+    "unique_link": "有可核的记录键、版本、取值口径与未匹配原因",
+    "landing_domain": "最高点与障碍、阵列和落点共用基准，接触范围与偏移区间有依据",
+    "resistance_envelope": "给出每单位高度的功下界、力上界、压缩行程和适用工况",
+    "spatial_object": "三维边界、长度单位、相切条件、半径集合和总体积分母已核实",
+    "center_outer_cover": "应用上界前必须证明所有连续球心均在外包内，并排除实现不支持的半径",
+    "corridor_balance": "分向路段、流量统计时段、出入口和末端去向可守恒对齐",
+    "pair_headway": "相邻比例、通信成功、饱和时距及并道损失有实测或单列假设",
+    "road_storage": "路段长度、正反向速度和存储量有口径，步长符合传播限制"
   },
   "routes": [
     {
@@ -13870,6 +13877,159 @@
       "additional_conditions": [
         "unique_link"
       ]
+    },
+    {
+      "id": "contact-envelope",
+      "pattern_ids": [
+        "P01",
+        "P11"
+      ],
+      "signals": [
+        "cushion",
+        "crushable",
+        "crush stroke",
+        "energy absorber",
+        "shock absorption",
+        "压缩行程",
+        "耗能层",
+        "缓冲阵列",
+        "缓冲层",
+        "分层缓冲",
+        "落点包络"
+      ],
+      "context_any": [
+        "landing",
+        "land in",
+        "land on",
+        "fall",
+        "stacked",
+        "peak force",
+        "contact area",
+        "落点",
+        "落下",
+        "下落",
+        "越过",
+        "行程",
+        "峰力",
+        "层数"
+      ],
+      "baseline": "只用一个顶点和一个曲率，将固定阵列放回完整范围检验。",
+      "methods": [
+        {
+          "card": "mech-contact-envelope",
+          "requires": [
+            "landing_domain",
+            "resistance_envelope"
+          ]
+        }
+      ],
+      "check": "比较最小数量和占用体积，改用分离接触区检验结论。",
+      "fallback": "缺载荷与材料包络时仅求阈值函数，不给现实建议。"
+    },
+    {
+      "id": "sphere-coverage",
+      "pattern_ids": [
+        "P03",
+        "P11"
+      ],
+      "signals": [
+        "sphere packing",
+        "sphere-packing",
+        "pack spheres",
+        "spherical packing",
+        "ball packing",
+        "balls of radius",
+        "ball sizes",
+        "sphere sizes",
+        "球体装填",
+        "球装填",
+        "装入球",
+        "球心",
+        "半径的球"
+      ],
+      "context_any": [
+        "coverage",
+        "volume",
+        "overlap",
+        "protrude",
+        "fill fraction",
+        "entirely inside",
+        "touch",
+        "覆盖率",
+        "覆盖",
+        "包含",
+        "装入",
+        "相切",
+        "重叠",
+        "容积"
+      ],
+      "baseline": "贪心坐标给下界，总容积与半径三次方给上界。",
+      "methods": [
+        {
+          "card": "opt-sphere-cover",
+          "requires": [
+            "spatial_object",
+            "center_outer_cover"
+          ]
+        }
+      ],
+      "check": "先用上界与目标比较，再区分达标最少球数和不设数量时的最大覆盖。",
+      "fallback": "多个半径不能排除时保留体积上界和独立可行坐标，必要时只报未决。"
+    },
+    {
+      "id": "corridor-stream",
+      "pattern_ids": [
+        "P04",
+        "P09"
+      ],
+      "signals": [
+        "cooperative vehicles",
+        "cooperating cars",
+        "cooperative traffic",
+        "automated cars",
+        "connected vehicles",
+        "cell transmission",
+        "dedicated lane",
+        "dedicated lanes",
+        "traffic spillback",
+        "协作车",
+        "协同车",
+        "网联车",
+        "自动驾驶",
+        "车道专用",
+        "专用车道",
+        "回堵"
+      ],
+      "context_any": [
+        "flow",
+        "lanes",
+        "queues",
+        "traffic volume",
+        "discharge",
+        "merging",
+        "traffic capacity",
+        "spillback",
+        "车流",
+        "车道数",
+        "流量",
+        "通行能力",
+        "排队",
+        "匝道",
+        "拥堵"
+      ],
+      "baseline": "无协作、全共享与既有车道预算下的静态通行能力。",
+      "methods": [
+        {
+          "card": "sim-corridor-flow",
+          "requires": [
+            "corridor_balance",
+            "pair_headway",
+            "road_storage"
+          ]
+        }
+      ],
+      "check": "删掉通信、加入换道损失、换峰形、改汇入量和步长，重算建议。",
+      "fallback": "没有时段或分向实测时给到达与换道成本情景，在翻转范围提出监测项。"
     }
   ],
   "gaps": [
@@ -14732,6 +14892,15 @@
     ],
     "linked_source_audit": [
       "linked-subset"
+    ],
+    "contact_limits": [
+      "contact-envelope"
+    ],
+    "packing_fraction": [
+      "sphere-coverage"
+    ],
+    "group_traffic_delay": [
+      "corridor-stream"
     ]
   }
 }

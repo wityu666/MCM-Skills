@@ -5,21 +5,11 @@ description: "把 MCM A、B、C 题的任务、数据与候选方法转为可实
 
 # MCM 模型设计
 
-在[概率、排队与资源分派](../mcm-modeling-library/references/study-failures.md)中先确认分母、比较对象与可行信息。对参数来源有争议时，把首次结论、变更条件、原案损失与重选收益同表给出。
+先[从题目推导](../mcm-problem-analyst/references/reasoned-intake.md)，按[首选与相邻反例](../mcm-modeling-library/references/first-choice.md)回答为什么这条关系能产生所求量。按[时点和可行域](../mcm-modeling-library/references/decision-handoff.md)固定对象、单位、变量域、分母和约束。解法若只产生上界、诊断或中间量，应补齐主关系。
 
-本题结论与外部试验或已获准对读的历史资料不同，先按[外部结果与本题不一致时](references/check-disagreements.md)核同一量、基期与分母。方向冲突时求改选阈值，不能直接把外部数值当成本题参数。两个未来情景只比较差额，并在冻结方案下重算义务。
-
-见[从关系选方法](../mcm-modeling-library/references/relationship-checks.md)。一个反例可推翻“所有方案都行”，不能证明没有任何可行方案。涉及“唯一、至少、必须、全程”时给出穷举范围或证明，另核边界等号。
-
-直接处理原题时，先按[原文到方案](../mcm-problem-analyst/references/reasoned-intake.md)独立推导。逐问明确要不要新建模、可算部分、主关系、验证和反例。区分无需预测、证据够用、分支待定与证据不足，写出理由。能从给定数字解出的量直接算出。脚本提供线索，漏检或误配时以题意和数学复核为准。
-
-检查[六类决定的误用边界](../mcm-modeling-library/references/decision-handoff.md)。候选须写出量纲、最小校准、能与基准区分的算例、可能反向的条件及弃用规则。短训练窗只能说明支持有限，不足以断言候选更差。
-
-预测先明确交付跨度、主损失和限制哪一群体的退步。用[按期比较](../mcm-result-verifier/references/forecast-stability.md)预先写明失败时保留的基准。临界值问题补齐端点、无根、多根、相切及不可行段，证明何时可把区间缩成一个阈值。
-
-先明确“什么输入会让两个方案的建议分开”。参考[对照与失效试验](references/decision-experiments.md)选简单基准及一项可证伪的改动。假设进入哪条方程、数值精度与决策差距、失效后改选什么，写入原有合同。首次选择与事后优化分开记录。
-
-在首次锁定方案前，写明什么结果会让当前建议失效。为模拟保留一个不利条件联合变化的检验。预测按真实提前期和独立单位留出，给基准与候选相同信息。预警、分类和区间分别定义评分和失败后的处理。涉及团队计数、首次事件或只有时间聚合数据的影响分析，先核[分母、可见时点和识别条件](../mcm-result-verifier/references/forecast-evaluation.md)。
+- 首先写一个同输入的简单对照。按[方案对照](references/decision-experiments.md)选能推翻主结论的试验，写出量级、首次失效的条件、固定原案与允许重选的代价。与外部观察不一致时按[差异核查](references/check-disagreements.md)追踪版本、量纲、时段及分母。
+- 涉及全称、最少、唯一或不可行时，明确证书覆盖域。例见[连续球心上界](../mcm-modeling-optimization/references/sphere-cover.md)。涉及多阶段问题，要把前段末态传入后段，例见[轨迹与接触](../mcm-modeling-mechanisms/references/contact-envelope.md)。涉及群体时，核[各组等待及总量守恒](../mcm-modeling-simulation/references/corridor-flow.md)。临界值检验端点、相切、多根、跳变与不可行段。
+- 预测与决策分开设计。按[完整路径和已成熟窗口](../mcm-result-verifier/references/long-validation.md)锁定主损失、同条件对照和回退规则。不同时间尺度逐一验收，区间、计数与预警另核[分母和指标](../mcm-result-verifier/references/forecast-evaluation.md)。没有足够证据时明确剩余情景和最重要补测。
 
 先读 [共享合同](../mcm-suite/references/contracts.md)。用问题合同、真实数据与来源证据设计模型，输出可供 Python／MATLAB 实现的合同；不靠设计文本把未运行结果标为成功。
 

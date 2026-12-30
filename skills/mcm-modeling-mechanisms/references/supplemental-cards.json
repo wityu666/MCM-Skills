@@ -1038,5 +1038,117 @@
         "limitation": "MATLAB 本体未执行。兼容性核对见模型库 Octave 记录。"
       }
     }
+  },
+  {
+    "family": "mechanisms",
+    "id": "mech-contact-envelope",
+    "name": "连续落点范围与分层缓冲功校验",
+    "aliases": [
+      "有限行程缓冲",
+      "分层耗能",
+      "落点包络",
+      "冲击吸能",
+      "contact envelope",
+      "layered absorber",
+      "crush response"
+    ],
+    "kind": "method",
+    "purpose": "已知惰性载荷和运动、压缩曲线的取值范围，对一个层数同时检验净功、行程、峰值及平面覆盖，逐层比较数量。",
+    "minimum_data": [
+      "无量纲顶点高度和曲率区间、跨越范围、接触形状、各方向偏移范围。",
+      "单元边长、假定层数、全偏移下吸收功下界、力上界、有效压缩行程、峰力和高度限制。"
+    ],
+    "assumptions": [
+      "重力下的抛物线包络，顶点在障碍中心线上方。入射后按一维弱侧功和强侧峰力作必要筛查。",
+      "阵列为相同单元，轴线对齐，强度包络由外部提供。横向能量份额是压力情景。"
+    ],
+    "mathematics": {
+      "notation": [
+        "A 为最高点，k 为曲率系数，H 为未压缩高度，s 为行程比例，P 为相对重量，W 为每单位高度吸收功下界。"
+      ],
+      "core": [
+        "z=A−kx²，下降侧与高度 H 的交点为 √((A−H)/k)。区间极值分别取最低顶点和最大曲率、最高顶点和最小曲率。",
+        "需求上界 P(A_max−H+α/(4k_min))，净供给 H(W−Ps)。峰力与覆盖另核。"
+      ],
+      "objective_constraints": [
+        "按最小顶点检验障碍净空及是否在下降侧。向上取整网格宽度，检验排列余量。外部标定缺失仅报告无量纲情景。"
+      ]
+    },
+    "baseline": "只用一个顶点和一个曲率，将固定阵列放回完整范围检验。",
+    "algorithm_steps": [
+      "选取高度基准，分离位置与材料误差。",
+      "枚举边长、层数和吸能曲线，剔除不满足各自上界、下界的组合。",
+      "比较最小数量和占用体积，改用分离接触区检验结论。"
+    ],
+    "verification": [
+      {
+        "check": "极值复算",
+        "method": "对四个角点分别用数值求根，积分实测或假设曲线。",
+        "expected": "比较根、净功、峰力和整数列数。"
+      },
+      {
+        "check": "边界反例",
+        "method": "提高顶部直至没有下降侧接触。",
+        "expected": "返回无下降侧接触标记，不能把负落差当额外收益。"
+      }
+    ],
+    "failure_modes": [
+      "固定高度变动后仍沿用原接触能量。",
+      "把功通过当作人体或结构安全证明。"
+    ],
+    "fallback": [
+      "缺载荷与材料包络时仅求阈值函数，不给现实建议。"
+    ],
+    "references": [
+      {
+        "title": "MIT OpenCourseWare, Classical Mechanics, Week 7 Summary",
+        "url": "https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/e8d27b96f7bfe48e11411d8f10a8bc62_ZBlHexE8m6A.pdf#page=1",
+        "evidence": "verified_primary",
+        "checked_at": "2026-12-30",
+        "checked_scope": "功的路径积分及动能变化。双输入包络和取整筛查为本套件推导。"
+      }
+    ],
+    "knowledge_level": "REFERENCE_IMPL_TESTED",
+    "python": {
+      "apis": [
+        "scripts/contact_envelope.py → contact_envelope"
+      ],
+      "dependencies": [
+        "Python 标准库"
+      ],
+      "implementation_notes": [
+        "按最小顶点检验障碍净空及是否在下降侧。向上取整网格宽度，检验排列余量。外部标定缺失仅报告无量纲情景。",
+        "缺载荷与材料包络时仅求阈值函数，不给现实建议。"
+      ]
+    },
+    "matlab": {
+      "apis": [
+        "scripts/contact_envelope.m → contact_envelope"
+      ],
+      "dependencies": [
+        "MATLAB 基础运算"
+      ],
+      "implementation_notes": [
+        "按最小顶点检验障碍净空及是否在下降侧。向上取整网格宽度，检验排列余量。外部标定缺失仅报告无量纲情景。",
+        "缺载荷与材料包络时仅求阈值函数，不给现实建议。"
+      ]
+    },
+    "reference_implementation": "scripts/contact_envelope.py",
+    "implementation_evidence": {
+      "python": {
+        "status": "PASS",
+        "scope": "Dimensionless geometry, response margins, lost contact, invalid inputs and corner checks. No physical safety claim.",
+        "tests": 18,
+        "report": "tests/contact_envelope_evidence.json",
+        "tested_at": "2026-12-30",
+        "source_sha256": "796cf16dbf725fdb2f8cf72b5ef2ce4cd6ca2164dcb06b496666773e11467cb6"
+      },
+      "matlab": {
+        "status": "STATIC_NOT_EXECUTED",
+        "path": "scripts/contact_envelope.m",
+        "source_sha256": "178572fe49052471632a1431efddac32827a53bd050079961ff73d373f3b1ae0",
+        "limitation": "原生 MATLAB 验证未完成。GNU Octave 兼容检查单列。"
+      }
+    }
   }
 ]

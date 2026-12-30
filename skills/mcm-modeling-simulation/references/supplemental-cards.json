@@ -442,5 +442,119 @@
         "limitation": "原生 MATLAB 执行未确认。GNU Octave 的兼容性检验单列。"
       }
     }
+  },
+  {
+    "family": "simulation",
+    "id": "sim-corridor-flow",
+    "name": "混合交通的有限储车路段与回堵",
+    "aliases": [
+      "车流回堵",
+      "有限储车",
+      "专用车道",
+      "交通流元胞传输",
+      "元胞传输模型",
+      "cell transmission model",
+      "cooperative traffic",
+      "dedicated lanes",
+      "traffic spillback"
+    ],
+    "kind": "method",
+    "purpose": "在固定道路和方向上将相邻车型、车道分组与出入口时序联系起来，评估汇入损失、堵塞传播和组间延误差异。",
+    "minimum_data": [
+      "顺序路段长度、车道数、向下游的比例和容量损失，单步外部到达数。",
+      "车型份额、相邻对比例或随机混合假设、通信成功率、时距、速度、反向波速与拥挤密度。"
+    ],
+    "assumptions": [
+      "同一方向同组内为连续流体，外部排队有无限空间，路段有有限存储，汇入口按请求比例分配。",
+      "每个模型流列对应同一车道组，跨组交互先显式给损失情景。没有识别真实驾驶行为。"
+    ],
+    "mathematics": {
+      "notation": [
+        "p 为协作车比例，f 为协作对概率，r 为成功率，H、A 为两种时距，N 为在段车辆数，L 为段长。"
+      ],
+      "core": [
+        "h=H−r(H−A)f，max(0,2p−1)≤f≤p。每小时容量 C=3600n(1−ℓ)/h。",
+        "发送=min(C,vN/L)，接收=min(C,w(nK−N/L))。每格按步长更新外部队列和路段存量，出口按比例分走。"
+      ],
+      "objective_constraints": [
+        "一个时步内正反向波均不得跨过最短段。未排空时不报完整行程平均延误。各组用同一需求比较，保留受损组。"
+      ]
+    },
+    "baseline": "无协作、全共享与既有车道预算下的静态通行能力。",
+    "algorithm_steps": [
+      "核实方向和逐路段通行量。以入口和出口量构造不重复计数的可守恒情景。",
+      "先评无专用道，再分配协作车。逐时保存跨段流与外部队列。",
+      "删掉通信、加入换道损失、换峰形、改汇入量和步长，重算建议。"
+    ],
+    "verification": [
+      {
+        "check": "单脉冲",
+        "method": "输入小于容量的车流并设置已知分流比例。",
+        "expected": "累计进入量等于全部离开量与当前存量之和。"
+      },
+      {
+        "check": "回堵",
+        "method": "下游减容并提高上游需求。",
+        "expected": "接收限制向上传递，计入外部排队，末态非空时平均延误留缺。"
+      }
+    ],
+    "failure_modes": [
+      "把同一批车辆沿途的日交通量相加。",
+      "总体均值下降却忽略普通车道的等待上升。"
+    ],
+    "fallback": [
+      "没有时段或分向实测时给到达与换道成本情景，在翻转范围提出监测项。"
+    ],
+    "references": [
+      {
+        "title": "C. F. Daganzo, The Cell Transmission Model: Network Traffic",
+        "url": "https://its.berkeley.edu/publications/cell-transmission-model-network-traffic",
+        "evidence": "verified_primary",
+        "checked_at": "2026-12-30",
+        "checked_scope": "网络流元胞法与运动波。相邻对时距、分流损失与试验选择为独立假设。"
+      }
+    ],
+    "knowledge_level": "REFERENCE_IMPL_TESTED",
+    "python": {
+      "apis": [
+        "scripts/corridor_flow.py → corridor_flow"
+      ],
+      "dependencies": [
+        "NumPy"
+      ],
+      "implementation_notes": [
+        "一个时步内正反向波均不得跨过最短段。未排空时不报完整行程平均延误。各组用同一需求比较，保留受损组。",
+        "没有时段或分向实测时给到达与换道成本情景，在翻转范围提出监测项。"
+      ]
+    },
+    "matlab": {
+      "apis": [
+        "scripts/corridor_flow.m → corridor_flow"
+      ],
+      "dependencies": [
+        "MATLAB 基础运算"
+      ],
+      "implementation_notes": [
+        "一个时步内正反向波均不得跨过最短段。未排空时不报完整行程平均延误。各组用同一需求比较，保留受损组。",
+        "没有时段或分向实测时给到达与换道成本情景，在翻转范围提出监测项。"
+      ]
+    },
+    "reference_implementation": "scripts/corridor_flow.py",
+    "implementation_evidence": {
+      "python": {
+        "status": "PASS",
+        "scope": "Queue and on-road mass balance, finite storage, flow conservation, CFL condition, lane group headway, spillback and incomplete pulses.",
+        "tests": 21,
+        "report": "tests/corridor_flow_evidence.json",
+        "tested_at": "2026-12-30",
+        "source_sha256": "21fcddf4beeaa0233874a6f7895968a3d6d405afc86ebf13b350b80de2e374a6"
+      },
+      "matlab": {
+        "status": "STATIC_NOT_EXECUTED",
+        "path": "scripts/corridor_flow.m",
+        "source_sha256": "8fb8a7c7b67bc490a45cdc60902b5b5b70fa7cdb9b6172808471840bad62a121",
+        "limitation": "原生 MATLAB 验证未完成。GNU Octave 兼容检查单列。"
+      }
+    }
   }
 ]

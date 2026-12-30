@@ -1,9 +1,9 @@
 {
   "status": "PASS",
-  "scope": "Rolling paths with publication gaps, robust annual slopes, limits under arbitrary targets, share shrinkage, invalid inputs and unit conversions.",
-  "tests": 144,
-  "entrypoint": "python3 -B -m pytest -q -p no:cacheprovider --import-mode=importlib skills/mcm-modeling-time-series/tests/test_path_forecast.py skills/mcm-modeling-time-series/tests/test_stable_paths.py skills/mcm-modeling-time-series/tests/test_share_guard.py",
-  "test_date": "2026-12-29",
+  "scope": "Yearly prefixes, dated publications, scope changes, recency loss blend, overlap horizons, scale and point penalties, extension stability and invalid inputs.",
+  "tests": 461,
+  "entrypoint": "python3 -B -m pytest -q -p no:cacheprovider --import-mode=importlib skills/mcm-modeling-time-series/tests/test_path_forecast.py skills/mcm-modeling-time-series/tests/test_stable_paths.py skills/mcm-modeling-time-series/tests/test_share_guard.py skills/mcm-modeling-time-series/tests/test_anchored_share.py skills/mcm-modeling-time-series/tests/test_balanced_share.py skills/mcm-modeling-time-series/tests/test_annual_blend.py skills/mcm-modeling-time-series/tests/test_annual_issue.py skills/mcm-modeling-time-series/tests/test_path_limits.py",
+  "test_date": "2026-12-30",
   "runtime": {
     "python": "3.13.5",
     "numpy": "2.1.3",
@@ -12,15 +12,39 @@
   "source_files": [
     {
       "path": "scripts/path_forecast.py",
-      "sha256": "43e02df98b4b1b504496ae739d24d79ad148a6e8ef24d494bf4b934ef1281f9d"
+      "sha256": "13092b086b28c18037411bb7de1119dddd518cf878ff0a30038b3093d6d66904"
     },
     {
       "path": "scripts/stable_paths.py",
-      "sha256": "6c37353d4672ab5d5f4cae926df6e0096a7f083cc76fa49101b82d0f5129c643"
+      "sha256": "487ae8882e0bed7cd5be0a6b13cadb885799dede45b9ffdaf11ee5667379eca4"
     },
     {
       "path": "scripts/share_guard.py",
       "sha256": "57d8f7ee74c61cdda47ac8204d7a0e8bbfae246294b24e8b9b4f64900b93275d"
+    },
+    {
+      "path": "scripts/anchored_share.py",
+      "sha256": "7ace25e6f3b0b43e3284a2133805fefa27ee2b576d626f6e8d587135d7702426"
+    },
+    {
+      "path": "scripts/balanced_share.py",
+      "sha256": "7f9f3ddbabd4493f0276aee064746ddb4638e8ba1babf43811bf27378fd05674"
+    },
+    {
+      "path": "scripts/prefix_guard.py",
+      "sha256": "9c06d3352e3131f90f62c911a39d93582fcbce6ed069c4cba7eace55314208a5"
+    },
+    {
+      "path": "scripts/annual_blend.py",
+      "sha256": "0848e9ff6550a7acb0e14cf2738a8f132149d8041115d05a350b17ceed0e0031"
+    },
+    {
+      "path": "scripts/annual_issue.py",
+      "sha256": "1ecc1f8cdf5a3365802b6897b5eb38bf6708f288560d8c6859eca9e11f4cd63c"
+    },
+    {
+      "path": "scripts/path_limits.py",
+      "sha256": "cfdde5f9570739b333703ac36aeb148732b9129bd284e610e6e4ea70b56f9360"
     }
   ],
   "test_files": [
@@ -35,6 +59,26 @@
     {
       "path": "tests/test_share_guard.py",
       "sha256": "8906e311042d66c4533ca28fe75fc50e5c2fbbcbfb0496208700c07e2563e8a6"
+    },
+    {
+      "path": "tests/test_anchored_share.py",
+      "sha256": "370e9553680b2b94c3e47eb8a6ed3ede4b88da5fa7fe986fbcbfad5b4bb1bd09"
+    },
+    {
+      "path": "tests/test_balanced_share.py",
+      "sha256": "1420c650fa7bf53dfa0fa49a33066f21c279986941635a2dc18ff6172e63cb43"
+    },
+    {
+      "path": "tests/test_annual_blend.py",
+      "sha256": "5eeb4cf1a13a8ff7c69f28127425c9d4dde53e2590f74d6e5f07fb5816114ccc"
+    },
+    {
+      "path": "tests/test_annual_issue.py",
+      "sha256": "86ae6dff97f7e65dbda95ed3fd76f489240271d6c1c192fc749fdb0b4def2e9a"
+    },
+    {
+      "path": "tests/test_path_limits.py",
+      "sha256": "99ed7b3720a2cd4c40132d62d023762967763e3e196919ba624e4b8c93a78fa3"
     }
   ],
   "matlab_status": "NOT_EXECUTED",

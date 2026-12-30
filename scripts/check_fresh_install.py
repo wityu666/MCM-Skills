@@ -355,6 +355,53 @@ def check_fresh_install():
             cwd=temp,check=True,capture_output=True,text=True)
         if horizons.stdout.strip()!='7 True 0.6 KEEP_BASELINE -1.0':
             raise ValueError('Clock or overlap check changed after installation')
+        # Require the installed JSON coefficients, not the source checkout or a service.
+        text_probe = Path(temp)/'short-tasks.json'
+        text_probe.write_text(json.dumps([
+            dict(text='We have several teams with different numbers of votes, and a proposal needs a fixed threshold. Give each team the fraction of orders in which their arrival first passes the threshold.'),
+            dict(text='请将已决定的馆藏存放方案整理成会议纪要，保留日期，不加新的结论。'),
+            dict(text='The gridded cap has two radii. Pack spheres with disjoint interiors inside a solid. Determine the maximum volume fraction. Determine how many balls are required to reach a coverage threshold.'),
+            dict(text='Please verify the following quote for consistency. “Find the lowest cost path through all stations.”'),
+        ]),encoding='utf-8')
+        command=[sys.executable,'-B',str(library/'scripts/intake.py'),'--file',str(text_probe),'--breakdown']
+        installed=json.loads(subprocess.run(command,cwd=temp,check=True,capture_output=True,text=True).stdout)
+        for key,file in [('delivery_type_sha256','delivery-type.json'),('transfer_weights_sha256','transfer-weights.json')]:
+            expected=hashlib.sha256((library/'assets'/file).read_bytes()).hexdigest()
+            if plan[key]!=expected or installed[key]!=expected:
+                raise ValueError('Installed classifier table changed')
+        vote,note,packing,proof=installed['tasks']
+        if (vote.get('transfer_review',{}).get('proposal')!='game-weighted-voting'
+                or vote['comparison_order'][0]['disposition']!='CONDITIONAL'
+                or note['work_review']!='COMMUNICATION' or proof['work_review']!='REUSE'
+                or note['comparison_order'] or proof['comparison_order']
+                or not packing['draft_work']['shared_mechanisms']
+                or packing['draft_work']['shared_mechanisms'][0]['card_id']!='opt-sphere-cover'):
+            raise ValueError('Moved package lost its routing, quoted scope or geometry check')
+        annual = subprocess.run([
+            sys.executable, '-I', '-B', '-c',
+            "import sys;sys.path[:0]=sys.argv[1:];from annual_issue import annual_issue;"
+            "from path_ladder import path_ladder;from path_limits import path_limits;"
+            "a=annual_issue(range(1980,2026),range(46),range(1982,2028),"
+            "origin=2022,horizon=41,length=20,period=7,point_limit=1.5,comparable_since=1980);"
+            "b=path_ladder([],order=['last','blend'],expected_keys=[],horizon=41,locked_at=2022,panel=False);"
+            "c=path_limits([1,4],[[2,5],[2,9]],[1,1]);"
+            "print(a['delay'],a['forecasts']['cycle'][0],len(a['forecasts']['blend']),"
+            "b['choice'],c['status'],c['conflict_leads'][0],c['minimum_common_increase'])",
+            str(ts/'scripts'),str(verifier/'scripts')],cwd=temp,check=True,capture_output=True,text=True)
+        if annual.stdout.strip()!='2 36.0 41 last INCOMPATIBLE 2 1.0':
+            raise ValueError('Installed annual forecast lost its issue clock, limits or baseline fallback')
+        studies = subprocess.run([
+            sys.executable, '-I', '-B', '-c',
+            "import sys;sys.path[:0]=sys.argv[1:];from contact_envelope import contact_envelope;"
+            "from sphere_cover_bound import sphere_cover_bound;from corridor_flow import corridor_flow;"
+            "a=contact_envelope((7,8),(.1,.2),(.5,6),(1,1),(.5,.5),(1,8,4),(.5,10,1.6,3,.6));"
+            "b=sphere_cover_bound(2,[[0]*6],[],[[0,0,0,1]]);"
+            "c=corridor_flow([[1,1,0,0]],[[1],[0],[0]],60,share=.5);"
+            "print(a['feasible'],round(a['work_margin'],5),b['cap'],c['status'],round(c['mean_headway'],5))",
+            *(str(destination/('mcm-modeling-'+x)/'scripts')for x in ('mechanisms','optimization','simulation'))],
+            cwd=temp,check=True,capture_output=True,text=True)
+        if studies.stdout.strip()!='True 2.0 1 DRAINED 1.6':
+            raise ValueError('One of the three installed model kernels failed a hand check')
         alerts = subprocess.run([
             sys.executable, '-B', str(verifier/'scripts/event_alerts.py'),
             str(verifier/'assets/alerts-demo.json')], cwd=temp, check=True,
@@ -377,7 +424,8 @@ def check_fresh_install():
             raise ValueError('Empty bilingual workspace did not report controlled missing evidence')
     return {'status': 'PASS', 'scope': 'TEMPORARY_FRESH_INSTALL_AND_READBACK',
             'modules': len(EXPECTED_SKILLS), 'precheck': initial['status'],
-            'identical_reinstall': 'REUSED', 'installed_cli_checks': 27,
+            'identical_reinstall': 'REUSED', 'installed_cli_checks': 30,
+            'offline_ranking':'PASS','full_path_selection':'PASS','three_model_examples':'PASS',
             'previous_targets':'PASS',
             'window_and_change':'PASS',
             'operation_review':'PASS',

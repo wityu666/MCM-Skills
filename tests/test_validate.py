@@ -40,18 +40,21 @@ def test_real_bundle_is_valid():
     result = validate(REPOSITORY)
     assert result['status'] == 'PASS', result['errors']
     assert result['counts']['skills'] == 26
-    assert result['counts']['cards'] == 245
-    assert result['counts']['implementation_bindings'] == 56
+    assert result['counts']['cards'] == 248
+    assert result['counts']['implementation_bindings'] == 59
     assert result['counts']['source_records'] == 326
-    assert result['counts']['task_routes'] == 214
-    assert result['counts']['example_pairs'] == 245
-    assert result['counts']['octave_files'] == 120
-    assert result['counts']['relation_rows'] == 821
-    assert result['counts']['relation_cards'] == 237
+    assert result['counts']['task_routes'] == 217
+    assert result['counts']['example_pairs'] == 248
+    assert result['counts']['octave_files'] == 141
+    assert result['counts']['relation_rows'] == 1310
+    assert result['counts']['relation_cards'] == 242
+    assert result['counts']['delivery_terms'] == 2727
+    assert result['counts']['transfer_terms'] == 7262
+    assert result['counts']['transfer_methods'] == 134
     assert (REPOSITORY/'skills/mcm-modeling-time-series/scripts/commuter_path.m').is_file()
     assert (REPOSITORY/'skills/mcm-modeling-time-series/tests/test_commuter_path.m').is_file()
     resources = json.loads((REPOSITORY/'skills/mcm-modeling-library/assets/task-routes.json').read_text())
-    assert len(resources['outputs']) == 195 and len(resources['facts']) == 195
+    assert len(resources['outputs']) == 198 and len(resources['facts']) == 202
     assert resources['outputs']['local_action_menu'] != resources['outputs']['successive_actions']
     assert resources['outputs']['review_priority'] != resources['outputs']['class_label']
     assert resources['outputs']['within_unit_trend'] != resources['outputs']['monitoring_measures']
@@ -348,3 +351,29 @@ def test_external_symlink_is_rejected_without_reading_target(private_package, tm
     assert result['status'] == 'FAIL'
     assert any('Symlink resource' in error['error'] for error in result['errors'])
     assert any('escapes bundled skills' in error['error'] for error in result['errors'])
+
+@pytest.mark.parametrize('file', ['transfer-weights.json','delivery-type.json'])
+@pytest.mark.parametrize('change', ['unbound','stale','structure'])
+def test_routing_parameter_data_is_bound_and_checked(private_package,file,change):
+    lib=private_package/'skills/mcm-modeling-library'
+    report=lib/'tests/release_evidence.json'
+    p=lib/'assets'/file
+    d=json.loads(report.read_text())
+    row=next(r for r in d['source_files'] if r['path']=='assets/'+file)
+    if change=='unbound':
+        d['source_files'].remove(row)
+    elif change=='stale':
+        p.write_bytes(p.read_bytes()+b' ')
+    else:
+        obj=json.loads(p.read_text())
+        if file.startswith('transfer'):
+            obj['methods'][0]='unknown-method-unauthorized'
+        else:
+            obj['offset']=[0,0,True]
+        p.write_text(json.dumps(obj))
+        row['sha256']=hashlib.sha256(p.read_bytes()).hexdigest()
+    report.write_text(json.dumps(d))
+    z=validate(private_package)
+    assert z['status']=='FAIL'
+    match=file if change=='structure' else 'release_evidence.json'
+    assert any(t['file'].endswith(match) for t in z['errors'])

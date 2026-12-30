@@ -24,15 +24,16 @@ _RULES = _RULE_BYTES.decode("utf-8")
 # Disambiguation applies to this recognition layer only. A separate
 # deliverable or a user's required method still needs its own review.
 _VETO = {
+    "eval-indicator-transforms": r"do not (?:re.?scale|normalize|normalise|transform)|no (?:re.?scaling|normalization)|不可归一|禁止缩放|不(?:要|得|许)重新归一",
     "stat-competing-incidence": r"no other (?:event|outcome).{0,12}(?:prevent|preclud)|there (?:are|is) no competing|without competing events|不存在竞争|无竞争事件|没有其他事件",
     "disc-mincost-flow": r"开机费|只有开机|启用费|固定启动|固定启用|开通费用|fixed (?:opening|activation|setup) (?:charge|cost|fee)|startup fee|fixed.charge",
-    "stat-risk-set": r"continuous (?:expansion|growth) rate|(?:扩展|增长|新增)速率.{0,22}(?:未占|尚未覆盖|饱和)",
+    "stat-risk-set": r"(?:互斥|竞争).{0,15}(?:原因|故障|结局)|competing (?:events?|causes?|outcomes?)|continuous (?:expansion|growth) rate|(?:扩展|增长|新增)速率.{0,22}(?:未占|尚未覆盖|饱和)",
     "num-piecewise-linear": r"penaliz|penalis|smoothness penalt|squared differences|正则|惩罚|差的平方和|差值平方",
     "stat-all-distinct": r"不重复抽|抽.{0,12}不重复|不放回|无放回|without replacement|all different costs|no two adjacent|distinct (?:treatments?|costs?)",
     "sim-station-chain": r"turned away|turns away|leaves? immediately|(?:finite|limited) (?:capacity|waiting room|queue)|满员离开|拒绝进入|无处等待|有限排队空间",
     "ts-calendar-paths": r"误差控制|每小时.{0,6}(?:以内|容差)|within (?:one|a) unit per hour",
     "disc-time-expanded-flow": r"cannot save (?:unused|idle) capacity|fluid queue|连续排队|不能储存剩余产能",
-    "ctrl-kalman-linear": r"sequence of (?:hidden |operating )?(?:states|modes)|状态序列|完整工况|整条最可能",
+    "ctrl-kalman-linear": r"(?:noiseless|noise.free|exact) (?:measurements?|position readings?|readings?|observations?)|(?:观测|读数|测量)(?:完全)?无误差|无噪声(?:读数|测量|观测)|sequence of (?:hidden |operating )?(?:states|modes)|状态序列|完整工况|整条最可能",
     "ml-gaussian-mixture": r"random (?:intercept|slope)|partial pooling|random effects|mixed.effects|随机截距|随机斜率",
     "inverse-nonlinear-calibration": r"even without noise|even if .{0,10}noiseless|cannot distinguish|没有噪声|能否.{0,12}唯一确定|灵敏度列",
     "sim-monte-carlo": r"不放回|不重复|无放回|without replacement|分层|类内等概率|不(?:会|许)?重复抽",
@@ -40,7 +41,7 @@ _VETO = {
     "disc-bellman-ford": r"非负权|无负边|没有负边|non[- ]?negative|no negative (?:edge|weight)",
     "disc-dijkstra": r"(?<!non)(?<!non-)(?<!non )negative (?:edge|weight)|(?<!非)(?<!无)负权边",
     "disc-knapsack": r"(?<!不)可拆分|允许拆开|可取部分|fractional (?:item|knapsack)|splittable|allow.{0,16}fractions? of",
-    "mech-logistic-growth": r"捕食|每代更新|predat|discrete generations?|holding tank|service capacity|tank large enough|排队积压",
+    "mech-logistic-growth": r"(?<!无)(?<!没有)(?<!忽略)(?<!不含)(?<!不考虑)捕食|每代更新|(?<!no )(?<!without )(?<!ignoring )(?<!neglecting )(?<!absence of )predat|discrete generations?|holding tank|service capacity|tank large enough|排队积压",
     "mech-steady-bar": r"transient|time step|瞬态|非稳态|时间步",
     "opt-scenario-cvar": r"without probabilities|no (?:joint |scenario )?probabilities|不设概率|未知概率|概率未知|无概率|不给概率|不.{0,9}报概率|不愿.{0,8}概率|不使用概率",
     "ts-seasonal-naive": r"没有周期|无周期|无季节性|no (?:cycle|seasonality|repeating pattern)",
@@ -56,6 +57,8 @@ _VETO = {
     "stat-bradley-terry": r"allow(?:s)? ties|including draws|允许平局",
     "stat-wls": r"(?<!un)equal (?:precision|variance|influence|weights?)|same precision|same variance|common variance|homoscedastic|等权|(?<!异)同方差|方差相同|精度相同",
     "stat-bootstrap": r"不放回|无放回|without replacement",
+    "game-stackelberg": r"cannot (?:see|observe) (?:the )?(?:other|actual|opponent)|"
+                        r"(?:choose|move|act) simultaneously|同时(?:出手|选择|行动)|无法观察对方",
     "sig-box-counting": r"flow rate|mass per second|流率|流速|质量流量",
     "ctrl-arx-identification": r"non.linear|nonlinear|非线性|neural|神经网络",
 }
@@ -93,10 +96,15 @@ _PLAIN, _OPS_LINE, _OPS = _EXACT.partition("# [explicit-operations]")
 if not _OPS_LINE:
     raise ValueError("Missing operation section")
 STANDARD = _load(_PLAIN)
-OPERATIONS = _load(_OPS)
+_GENERAL, _CUT, _OBJECTIVES = _OPS.partition("# [target-first]")
+TARGETS = _load(_OBJECTIVES)
+if not _CUT or not TARGETS:
+    raise ValueError("Missing target-led relations")
+OPERATIONS = _load(_GENERAL) + TARGETS
 if not OPERATIONS or any(len(g) < 3 for _, _, g in OPERATIONS):
     raise ValueError("Operation evidence must have at least three independent groups")
 SPECIFIC = STANDARD + OPERATIONS
+_TARGET_ROWS = {id(entry) for entry in TARGETS}
 _OPERATION_ROWS = {id(row): j for j, row in enumerate(OPERATIONS, 1)}
 BROAD = _load(_ADDITIONAL)
 RULES = SPECIFIC + BROAD
@@ -220,13 +228,16 @@ def observe(request, *, rules=RULES, provenance=None):
                 if cid in VETO and VETO[cid].search(text):
                     continue
                 proof = _witness(text, patterns, prev)
-                if proof and (cid not in found or len(proof) > len(found[cid][1])):
+                if proof and (cid not in found or len(proof) > len(found[cid][1])
+                              or (id(entry) in _TARGET_ROWS and len(proof) == len(found[cid][1])
+                                  and set(facts).issuperset(found[cid][0]))):
                     found[cid] = (facts, proof)
                     if provenance is not None:
                         provenance.pop(cid, None)
                         if id(entry) in operations:
                             provenance[cid] = {
                                 "operation_row": operations[id(entry)],
+                                "output_first": id(entry) in _TARGET_ROWS,
                                 "rule_sha256": RULE_DIGEST,
                                 "confirmed_groups": len(proof),
                                 "required_groups": len(patterns),
@@ -296,6 +307,10 @@ def target_conflicts(request):
     ):
         reason = "明确无季节项。先核均值方程与创新项，不能由数据频率推断季节性。"
         blocked.update({"ts-seasonal-naive": reason, "ts-sarima": reason, "ts-calendar-paths": reason})
+    if (has(r"same (?:bin|container)|cannot (?:share|coexist)|不能同箱|禁止同组|不能同时入选")
+            and has(r"fixed (?:cost|charge)|activation|启用|开箱|固定(?:成本|费|分)")
+            and not has(r"relax|omit the|ignor|松弛|忽略|放宽")):
+        blocked["disc-knapsack"] = "存在互斥和启用条件。单个可加资源的递推只能另作放松对照。"
     return blocked
 
 
@@ -504,9 +519,17 @@ def _physical_scope(row, request, cards):
         or cid in row["excluded_methods"]
     ):
         return row
+    # A stated barrier treatment for no-data cells is part of a flood
+    # model. It cannot excuse an unknown datum, forcing or boundary.
+    scoped = request
+    if cid == "mech-connected-inundation":
+        scoped = re.sub(
+            r"\b(?:unknown|missing|no.data) (?:cells?|pixels?) (?:are |must be )?(?:blocked|barriers?|impassable)\b|"
+            r"(?:缺测|未知|缺失)(?:网格|格子|像元)(?:作为|视为|设为|按)(?:阻隔|障碍|不可通行)",
+            "", request, flags=re.I)
     if re.search(
         r"未知|缺少|未给|无法获得|未测|unspecified|not given|is missing|unknown|unmeasured|not available|real.world|实地预测",
-        request,
+        scoped,
         re.I,
     ):
         return row
@@ -541,7 +564,7 @@ def _physical_scope(row, request, cards):
 # never certifies the assumptions or converts the row to a proven model.
 CORE_REFERENTS = {
     "mech-route-work": r"work\b|total energy|power|joule|traction|work against|mechanical energy|牵引|机械功|做功|焦耳|能耗|耗能|总功|功率|能量",
-    "num-quadrature": r"volume|integrat|displacement|distance traveled|amount|area|energy|net flow|charge|流量|流率|功率|累计|总量|位移|体积|路程|积分|能量|面积|里程",
+    "num-quadrature": r"work against|total work|joules?|做功|总功|volume|integrat|displacement|distance traveled|amount|area|energy|net flow|charge|流量|流率|功率|累计|总量|位移|体积|路程|积分|能量|面积|里程",
     "num-finite-difference": r"deriv|velocity|directional change|instantaneous|slope|gradient|speed|acceleration|导数|每秒|变化率|加速度|瞬时|速度|斜率|梯度",
     "ctrl-state-space": r"update|propagat|input|observability|sampled system|state vector|sensor.{0,16}equation|recursive|驱动|状态|系统矩阵|转移矩阵|采样周期|递推|可观|输出方程|更新",
     "ctrl-arx-identification": r"lag|delay|past inputs?|previous input|former|滞后|延迟|过去.{0,10}输入|历史输入|上期",
@@ -772,8 +795,448 @@ def _fields_only():
     return _EvidenceIndex(raw, None)
 
 
+
+# These are comparisons of mathematical outputs. They are consulted only
+# when the first method has a complete, affirmative relation in this item.
+# A preference is not a veto. Preserve valid baseline and diagnostic roles.
+_SUBTASKS = {
+    "sim-station-chain": ("num-piecewise-linear",),
+    "stat-conformal-box": ("sig-box-counting",),
+    "ctrl-pid": ("num-quadrature",),
+    "ctrl-lqr-discrete": ("opt-qp", "ctrl-state-space", "disc-dp", "num-eigen"),
+    "stat-empirical-summary": ("stat-stratified-share", "num-piecewise-linear"),
+    "inverse-identifiability": ("inverse-nonlinear-calibration", "stat-ols", "stat-wls", "mech-linear-compartments"),
+    "inverse-rank-support": ("opt-minimax-regret",),
+    "disc-time-expanded-flow": ("disc-mincost-flow", "opt-milp"),
+    "disc-delivery-cut": ("opt-lp", "disc-flow", "sim-merge-queue"),
+    "eval-dea": ("ml-shap",),
+    "stat-logit": ("stat-all-distinct",),
+    "opt-reservation-menu": ("opt-stochastic", "opt-milp", "ml-association-apriori", "disc-matching"),
+    "opt-protected-slots": ("opt-milp", "opt-robust", "disc-knapsack"),
+    "opt-recourse-menu": ("opt-stochastic", "game-stackelberg"),
+    "stat-capacity-cutoff": ("stat-logit", "stat-episode-recall", "sim-finite-source"),
+    "ml-shap": ("game-shapley",),
+    "sig-chirplet": ("sig-dft-fft", "sig-hilbert-analytic"),
+    "ts-cointegration": ("ts-arima", "stat-correlation"),
+    "ts-calendar-paths": ("ts-seasonal-naive", "ts-moving-average", "stat-empirical-summary"),
+    "opt-multiobjective": ("eval-indicator-transforms", "eval-topsis"),
+    "ts-var": ("ts-arma", "ts-naive", "stat-anova"),
+    "stat-negative-binomial": ("stat-poisson", "stat-distribution-families", "stat-glm", "stat-em"),
+    "stat-poisson": ("stat-em", "stat-distribution-families", "inverse-nonlinear-calibration", "sig-box-counting"),
+    "stat-discrete-time-survival": ("stat-logit", "stat-risk-set"),
+    "stat-competing-incidence": ("stat-risk-set", "stat-bootstrap", "sim-markov", "sim-finite-source"),
+    "game-zero-sum": ("opt-minimax-regret",),
+    "stat-pls": ("stat-correlation", "eval-pca"),
+    "stat-spatial-lag": ("stat-ols", "stat-ridge"),
+    "opt-kkt": ("opt-qp", "opt-nlp"),
+    "mech-logistic-growth": ("num-bisection",),
+    "sim-events": ("disc-ordered-schedule", "game-weighted-voting", "sim-mm1"),
+    "disc-mincost-flow": ("disc-flow",),
+    "ml-dbscan": ("ml-kmeans", "disc-community"),
+    "disc-dp": ("ctrl-local-menu",),
+    "sim-merge-queue": ("sim-fluid-wait", "num-piecewise-linear", "sim-finite-capacity", "sim-station-chain", "num-quadrature"),
+    "ml-naive-bayes": ("stat-logit",),
+    "opt-qp": ("opt-lp",),
+    "opt-weight-regions": ("opt-lp", "opt-milp", "stat-correlation", "opt-multiobjective", "ml-probability-calibration"),
+    "sig-otsu": ("opt-milp", "stat-empirical-summary"),
+    "stat-bootstrap": ("sim-monte-carlo", "stat-empirical-summary"),
+    "stat-episode-recall": ("stat-capacity-cutoff", "mech-ode-ivp"),
+    "stat-choice-logit": ("stat-logit", "stat-bradley-terry"),
+    "stat-wls": ("stat-ols",),
+    "stat-mixed-effects": ("stat-ols", "stat-wls", "stat-anova", "sim-monte-carlo", "ml-association-apriori", "ts-ets"),
+    "stat-panel-fixed-effects": ("stat-ols", "stat-wls"),
+    "ml-probability-calibration": ("stat-logit", "stat-ols"),
+    "ml-kmeans": ("disc-matching", "ml-knn", "stat-anova"),
+    "ml-hmm": ("sim-markov", "ml-bayesian-network", "stat-em", "ml-gaussian-mixture", "ml-naive-bayes"),
+    "ml-gaussian-mixture": ("stat-distribution-families", "stat-em", "stat-standardized-bounds"),
+    "ml-bayesian-network": ("sim-markov", "ml-naive-bayes"),
+    "ml-random-forest": ("ml-decision-tree", "stat-bootstrap"),
+    "eval-topsis": ("eval-indicator-transforms", "num-piecewise-linear"),
+    "eval-pca": ("num-eigen", "opt-qp", "opt-milp"),
+    "sig-hilbert-analytic": ("sig-dft-fft", "num-finite-difference"),
+    "sig-ica": ("eval-pca", "sig-dft-fft"),
+    "inverse-nonlinear-calibration": ("stat-ols", "stat-wls", "opt-nlp", "ctrl-state-space", "sim-monte-carlo"),
+    "inverse-tsvd": ("inverse-tikhonov", "num-linear-systems", "num-eigen", "stat-ols", "opt-qp"),
+    "ctrl-arx-identification": ("ts-paired-lags", "ts-var", "stat-ols", "mech-ode-ivp"),
+    "ctrl-kalman-linear": ("ctrl-state-space", "sim-brownian"),
+    "ts-paired-lags": ("ts-naive", "ts-seasonal-naive", "ts-moving-average"),
+    "ts-garch": ("ts-moving-average", "ts-naive", "ts-arma", "stat-ols", "ts-calendar-paths"),
+    "ts-vecm": ("ts-var", "ts-cointegration", "ts-arima"),
+    "sim-mdp": ("sim-markov", "disc-dp", "sim-monte-carlo", "ts-naive", "ts-path-forecast"),
+    "sim-finite-capacity": ("mech-logistic-growth", "sim-mm1", "sim-station-chain"),
+    "sim-finite-source": ("sim-finite-capacity", "sim-mm1", "stat-poisson", "sim-events", "mech-linear-compartments"),
+    "sim-fluid-wait": ("num-quadrature", "num-piecewise-linear", "mech-ode-ivp", "sim-station-chain", "sim-finite-capacity"),
+    "mech-weak-sindy": ("mech-ode-ivp", "num-quadrature", "num-finite-difference", "stat-lasso", "ctrl-state-space", "sig-linear-filter", "num-spline"),
+    "mech-discharge-cutoff": ("mech-battery-soc-rc-thermal", "mech-ode-ivp", "mech-logistic-growth"),
+    "mech-steady-bar": ("mech-ode-ivp", "mech-heat-diffusion-cn", "num-quadrature"),
+    "mech-route-work": ("num-quadrature", "num-finite-difference"),
+    "num-laplace": ("sig-linear-filter",),
+    "num-grid-interpolation": ("num-piecewise-linear",),
+    "num-quadrature": ("num-piecewise-linear",),
+    "opt-milp": ("opt-lp", "disc-mincost-flow"),
+    "opt-stochastic": ("disc-mincost-flow", "opt-lp", "ts-naive", "ts-path-forecast"),
+    "opt-robust": ("opt-lp", "opt-milp", "disc-mincost-flow"),
+    "opt-scenario-cvar": ("stat-empirical-summary", "opt-stochastic", "sim-monte-carlo"),
+    "opt-minimax-regret": ("opt-robust", "opt-stochastic"),
+    "disc-network-metrics": ("disc-mst", "disc-floyd", "disc-dijkstra"),
+    "game-stackelberg": ("game-nash",),
+}
+_MULTI_TARGET = re.compile(
+    r"separately|second (?:task|problem)|also (?:compute|solve|find|derive|fit|compare)|"
+    r"two different (?:models|tasks)|independent tasks|另行|另求|另算|同时求|分别建模|单独计算", re.I
+)
+
+
+def _priorities(entries, request, partial, target_keys):
+    """Prefer the requested transformation to a necessary internal step.
+
+    Do not reward a repeated term, suppress a method, or create a choice.
+    If the specific comparison is not supported, keep the old stable order.
+    """
+    if len(entries) < 2 or _SEP.search(request.strip()) or _MULTI_TARGET.search(request):
+        return
+    active = {c for _, c, _, _ in entries} - partial.keys()
+    before = set()
+    for key in active:
+        if key == "mech-discharge-cutoff" and key not in target_keys and not re.search(
+            r"stops? (?:at|when)|shuts? (?:off|down)|first goes|time to|until|how long|first.*(?:below|cross|shutdown)|何时|多久|停机时刻|首达", request, re.I
+        ):
+            continue
+        if key == "ctrl-kalman-linear" and not re.search(
+            r"posterior|uncertaint|varianc|noisy|noise\b|后验|方差|噪声|不确定", request, re.I
+        ):
+            continue
+        before.update(_SUBTASKS.get(key, ()))
+    if "ctrl-local-menu" in target_keys and not re.search(
+        r"next (?:grade|state)|final (?:penalty|cost|bill)|terminal cost|终端代价|末期成本|状态转移", request, re.I
+    ):
+        before.discard("ctrl-local-menu")
+        before.add("disc-dp")
+    if "sim-events" in target_keys and re.search(
+        r"replay|timeline|same time|same instant|same timestamp|event log|还原|逐事件|同时先|同刻|事件日志",request,re.I
+    ):
+        before.add("sim-finite-source")
+    if "num-quadrature" in target_keys and re.search(
+        r"refin|successive|half the (?:mesh|grid|step)|finer|收敛|加密|减半|步长|细化",request,re.I
+    ):
+        before.discard("num-quadrature")
+        before.add("mech-route-work")
+    if "stat-poisson" in target_keys and re.search(
+        r"方差.{0,8}均值.{0,4}(?:接近|相等|相近)|equal mean and variance|variance (?:is )?close to .{0,10}mean",
+        request,re.I
+    ) and not re.search(r"overdisper|exceeds? the mean|额外离散|远大于|过度离散", request,re.I):
+        before.discard("stat-poisson")
+        before.add("stat-negative-binomial")
+    if "disc-knapsack" in active and "disc-dp" in active and re.search(
+        r"remaining (?:time|budget)|successive decisions?|online|逐次|到来|揭晓|每阶段|剩余机会|依次(?!为|是|排列|列出)",request,re.I
+    ):
+        before.add("disc-knapsack")
+    if "sim-mdp" in active and "ctrl-local-menu" in active:
+        before.add("ctrl-local-menu")
+        before.discard("sim-mdp")
+    if "stat-mixed-effects" in active and "stat-panel-fixed-effects" in active:
+        if re.search(
+            r"random (?:effects?|intercepts?|slopes?|deviations?)|partial pooling|shrink|borrow strength|"
+            r"population distribution|randomly sampled|varying slopes|jointly (?:normal|gaussian)|"
+            r"收缩|借力|随机(?:效应|截距|斜率)|个体差异|联合正态|各有偏离|偏离.{0,4}相关", request, re.I
+        ):
+            before.add("stat-panel-fixed-effects")
+        else:
+            before.add("stat-mixed-effects")
+    if "inverse-rank-support" in active and "inverse-share-bounds" in active:
+        if re.search(r"bounds?|interval|minimum share|maximum share|区间|份额.{0,8}(?:范围|上界|上下|下界)", request, re.I):
+            before.add("inverse-rank-support")
+        elif re.search(r"orders?|how many|rank sum|多少种|计数|排名和|名次和", request, re.I):
+            before.add("inverse-share-bounds")
+    if "ts-calendar-paths" in active and re.search(
+        r"whole days?|complete (?:trajectory|window|day)|full (?:day|path)|midnight|整天|整日|完整日|整窗|一整天|午夜|零点", request, re.I
+    ):
+        before.add("ts-paired-lags")
+    if "opt-lp" in target_keys and re.search(
+        r"\b(?:quality|blend|ingredients?|mixture|proportions?|nutrients?)\b|配比|配方|混合|成分|成品|按重量|每千克", request, re.I
+    ) and not re.search(r"\b(?:arcs?|transfers?|routes?|edges?|network|shipments?)\b|弧|中转|有向|网络", request, re.I):
+        before.add("disc-mincost-flow")
+    if "disc-flow" in active and re.search(
+        r"steady|sustained|permanent|稳定|持续", request, re.I
+    ) and not re.search(r"deadline|by (?:noon|closing)|截止|结束前|期限内", request, re.I):
+        before.add("disc-time-expanded-flow")
+    if "opt-single-period" in active and re.search(r"overage|leftover|unused|unsold|剩余|过量|残值", request, re.I) and not re.search(
+        r"no.show|refund|overbook|缺席|超售|退款", request, re.I
+    ):
+        before.add("opt-reservation-menu")
+    if "stat-pls" in target_keys and re.search(
+        r"linear scores?|components?|latent projection|线性得分|潜变量|线性成分", request, re.I
+    ) and not re.search(r"random intercept|random slope|repeated measures|随机截距|随机斜率|重复测量", request, re.I):
+        before.add("stat-mixed-effects")
+    if "opt-robust" in target_keys and re.search(
+        r"upper deviations?|budget of uncertainty|at once|不确定预算|同时偏离|同时上浮", request, re.I
+    ):
+        before.add("disc-knapsack")
+    if "opt-milp" in target_keys and re.search(
+        r"incompatible|mutually exclusive|cannot (?:share|coexist)|互斥|不能同|不兼容|启用费", request, re.I
+    ):
+        before.add("disc-knapsack")
+    if "ml-hmm" in active and "sim-mdp" in active:
+        return
+    entries.sort(key=lambda x: x[1] in before)
+
+
+def _physical_after_state(row, request, cards, facts, table):
+    """Separate an observed post-contact state from a contact submodel."""
+    if (
+        not isinstance(request, str) or row["kind"] != "unspecified" or row["output_types"]
+        or row["split_review"] or row["communication_output"] or row["dependencies"]
+        or row["work_review"] not in {"MANUAL_REVIEW", "CANDIDATES"}
+        or row["forecast_review"] == "INSUFFICIENT"
+        or len(row["physical_baselines"]) != 1
+        or row["physical_baselines"][0]["card_id"] != "mech-normal-impact"
+        or _MULTI_TARGET.search(request) or _SEP.search(request.strip())
+    ):
+        return False
+    cid = "mech-ode-ivp"
+    if (cid in row["excluded_methods"] or cid in row.get("target_conflicts", {})
+        or cid in row.get("operation_conflicts", {}) or facts.get("initial_law") is False
+        or any(a["card_id"] == cid and a["disposition"] == "REJECTED" for t in row["routes"] for a in t["candidates"])):
+        return False
+    mark = re.search(
+        r"(?:measurement|reading|observed|recorded|measured|sensor)[^.?!]{0,62}(?:after (?:the )?(?:separation|collision|impact)|post.impact)|"
+        r"(?:after (?:the )?(?:impact|contact|collision|separation)|post.impact)[^.?!]{0,52}(?:measured|recorded|reading|sensor|observed)|"
+        r"(?:撞后|碰后|碰撞后|分离后).{0,20}(?:测得|实测|记录)|(?:测得|实测|记录).{0,18}(?:撞后|碰后|碰撞后|分离后)",
+        request, re.I,
+    )
+    if not mark or re.search(
+        r"(?:derive|calculate|estimate|find|determine|what is).{0,30}(?:impulse|coefficient of restitution|energy lost)|"
+        r"(?:求|计算|估计).{0,12}(?:冲量|损失的能量|恢复系数)|missing|unmeasured|not given|未给|缺少|未知", request, re.I
+    ):
+        return False
+    source = request[mark.start():]
+    rule = observe(source, rules=TARGETS).get(cid)
+    if not rule:
+        return False
+    _, fragments = rule
+    for f in fragments:
+        f["start"] += mark.start()
+        f["end"] += mark.start()
+    # Keep all original restrictions in the source route. Do not reuse a
+    # provisional kernel as proof of an unmeasured initial condition.
+    route = next((t for t in row["routes"] if t["topic"] == "ode"), None)
+    if not route:
+        return False
+    item = next((a for a in route["candidates"] if a["card_id"] == cid and a["role"] == "candidate"
+                 and a["disposition"] != "REJECTED"), None)
+    if not item:
+        return False
+    if facts.get("initial_law") is not True:
+        item["disposition"] = "CONDITIONAL"
+        item["missing"] = list(dict.fromkeys([*item["missing"], table["facts"]["initial_law"]]))
+    row["comparison_order"] = [dict(topic=route["topic"], **item)]
+    card = cards[cid]
+    core = card["mathematics"]["core"]
+    row["math_evidence"] = [dict(
+        card_id=cid, fragments=fragments, conditions=["initial_law"],
+        support={"scope": "conjunction", "target": "measured_restart"},
+        relation=core[0] if isinstance(core, list) else core,
+        countercheck=card["verification"][0]["method"],
+    )]
+    row["work_review"] = "CANDIDATES"
+    row["gaps"].append("初值取自接触后的独立观测。碰撞关系只核来源，后段事件须按后段动力学和步长复算。")
+    return True
+
+
+# A coherent but incomplete alternative must not sidestep explicit
+# conditions or select a general calculation over its specific use.
+def _source_alternative(row, request, cards, facts, table, make_card, history_only):
+    if (
+        not isinstance(request, str) or not 48 <= len(request) <= 1100
+        or row["kind"] != "unspecified" or row["work_review"] not in {"CANDIDATES", "MANUAL_REVIEW"}
+        or row["split_review"] or row["output_types"] or row["dependencies"]
+        or row["communication_output"] or row["structure"] or row["declared_facts"] or facts
+        or row["knowledge_gaps"] or row["physical_baselines"] or row["excluded_methods"]
+        or row.get("target_conflicts") or row.get("operation_conflicts")
+        or row["forecast_review"] == "INSUFFICIENT" or _SEP.search(request.strip())
+        or _MULTI_TARGET.search(request) or row["mentions"]
+        or any(t.get("upstream_task") for t in row["routes"])
+        or any(c["disposition"] == "REJECTED" for t in row["routes"] for c in t["candidates"])
+        or re.search(
+            r"do not use|without using|must not use|avoid using|exclude the method|not permitted|"
+            r"不采用|不使用|不得用|排除方法|禁止使用|不可使用|不能用|不允许用", request, re.I
+        )
+    ):
+        return
+    scoped = {
+        "intervention", "staggered-adoption", "local-stability", "tracking-change", "calendar-action",
+        "review-selection", "competing-outcomes", "observed-crossing", "observed-onset", "local-action",
+        "geometric-packing", "rank-exit", "conditional-choice", "goal-setting", "fixed-layout",
+        "brokerage", "joint-calibration", "fixed-regret", "regularized-inverse", "same-ballots", "votes",
+        "space-time-spread", "first-occurrence", "deployment-outcome", "paired-lag", "episode-audit",
+        "ecological-coupling", "finite-survey", "scheduled-flow", "battery", "inverse-shares",
+    }
+    if any(t["topic"] in scoped for t in row["routes"]):
+        return
+    from source_support import check
+
+    order = row["comparison_order"]
+    head = order[0]["card_id"] if order else None
+    # Specific relations with all groups present are handled upstream.
+    strong = {v["card_id"] for v in row.get("math_evidence", [])
+              if v.get("support", {}).get("scope") == "conjunction"}
+    if strong or len(order) > 7:
+        return
+    def eligible(cid, text):
+        return cid in cards and cid not in AUXILIARY and _eligible_evidence(cid, text)
+    choice = check(request, RULES, VETO, _NEGATED, eligible, (_WEAK, _CONTEXT_GENERIC),
+                   _fields_only().match(request))
+    if not choice:
+        return
+    cid = choice["card_id"]
+    if cid == head or (head and cid in _SUBTASKS.get(head, ())):
+        return
+    if cards[cid]["family"] == "time-series" and (
+        history_only(request) or row["forecast_review"] in {"INSUFFICIENT", "NOT_REQUESTED"}
+    ):
+        return
+    if head and choice["gap"] < 1.5:
+        return
+    if head in {"disc-time-expanded-flow", "disc-delivery-cut", "sim-merge-queue",
+                "stat-choice-logit", "ml-probability-calibration", "ts-calendar-paths",
+                "ts-paired-lags", "stat-capacity-cutoff", "mech-discharge-cutoff"}:
+        return
+    # Never overwrite a declared role even if a card also has a direct use.
+    matches = [c for t in row["routes"] for c in t["candidates"] if c["card_id"] == cid]
+    current = next((c for c in order if c["card_id"] == cid), None)
+    if matches and not current:
+        return
+    if current and (current["role"] != "candidate" or current.get("limited_to") == "idealized_local_relation"):
+        return
+    if not current and len(row.get("math_evidence", [])) >= 3:
+        return
+    question = cards[cid]
+    requirements = set(choice["requirements"]) | set(EXTRA.get(cid, ()))
+    for route in table["routes"]:
+        for item in route["methods"]:
+            if item["card"] == cid and item.get("role", "candidate") in {"candidate", "baseline"}:
+                requirements.update(item["requires"])
+                requirements.update(route.get("additional_conditions", []))
+    if question["family"] == "time-series":
+        requirements.update(["ordered_history", "forecast_clock"])
+    required = sorted(requirements)
+    proof = choice.pop("fragments")
+    audit = dict(choice, rule_sha256=RULE_DIGEST, scope="independent spans", previous_first=head)
+    if current:
+        if choice["gap"] < 1.75:
+            return
+        row["comparison_order"] = [current] + [v for v in order if v["card_id"] != cid]
+        row["span_review"] = dict(audit, fragments=proof, conditions=required)
+    else:
+        if head and len(order) >= 5:
+            return
+        item = make_card(question, required, facts, "candidate", table["facts"])
+        if item["failed"] or item["role"] != "candidate":
+            return
+        item["disposition"] = "CONDITIONAL"
+        item["limited_to"] = "separate_evidence"
+        item["missing"].append("多个表述支持同一方向，仍须核对目标量、完整运算和未给定的条件。")
+        item["missing"].extend(t for t in question["minimum_data"][:1] if t not in item["missing"])
+        name = "relation-" + cid
+        test = question["verification"][0]["method"]
+        row["routes"].append(dict(
+            topic=name, patterns=[], matched=[f["text"] for f in proof], output_types=[],
+            upstream_task=None, baseline=question["baseline"], candidates=[item], first_check=test,
+            fallback=_as_text(question["fallback"]),
+        ))
+        row["comparison_order"] = [dict(item, topic=name)] + order
+        core = question["mathematics"]["core"]
+        row.setdefault("math_evidence", []).insert(0, dict(
+            card_id=cid, fragments=proof, conditions=required, support=audit,
+            relation=core[0] if isinstance(core, list) else core, countercheck=test,
+        ))
+        row["span_review"] = dict(audit, fragments=proof, conditions=required)
+        row["work_review"] = "CANDIDATES"
+        row["gaps"] = [s for s in row["gaps"] if "未匹配到结构化路线" not in s and "未匹配到模型路线" not in s]
+    row["gaps"].append("按原文中的独立片段提出一个待核方向。先试反例，不把支持强度解释为命中概率。")
+
+def _learned_alternative(row, request, cards, facts, table, make_card, history_only):
+    """Keep weak lexical matches conditional. Never fill N slots to a target depth."""
+    if facts or _SEP.search(request.strip()) or _MULTI_TARGET.search(request):
+        return
+    import transfer_rank
+
+    restricted = {item["route"] for item in table["gaps"]}
+    def prerequisites(cid):
+        needs=set(EXTRA.get(cid, ()))
+        for rule in table["routes"]:
+            for m in rule["methods"]:
+                if m["card"]==cid and m.get("role","candidate") in {"baseline","candidate"}:
+                    needs.update(m["requires"])
+                    needs.update(rule.get("additional_conditions",()))
+        for key, required, patterns in OPERATIONS:
+            if key==cid:
+                needs.update(required)
+        if cards[cid]["family"]=="time-series":
+            needs.update(("ordered_history","forecast_clock"))
+        return needs
+
+    def gated(cid, text):
+        if cards[cid]["family"]=="time-series" and (history_only(text)
+                or row["forecast_review"] in {"NOT_REQUESTED","INSUFFICIENT"}):
+            return True
+        if any(r["id"] in restricted and any(m["card"]==cid for m in r["methods"])
+               for r in table["routes"]):
+            return True
+        if cid in _CORE and not _eligible_evidence(cid,text):
+            return True
+        return bool(row["comparison_order"] and cid in _SUBTASKS.get(row["comparison_order"][0]["card_id"],()))
+
+    note=transfer_rank.proposal(request,row,cards,prerequisites,VETO,
+                                AUXILIARY|{"sim-calendar-replay","opt-independent-check"},gated)
+    if not note:
+        return
+    cid=note["proposal"]
+    before=row["comparison_order"]
+    card=cards[cid]
+    existing=next((m for m in before if m["card_id"]==cid),None)
+    need=note["required"]
+    note["previous_first"]=before[0]["card_id"] if before else None
+    if existing:
+        proposed=dict(existing)
+        proposed["missing"]=list(existing["missing"])
+    else:
+        proposed=make_card(card,need,facts,"candidate",table["facts"])
+        if proposed["failed"] or proposed["role"]!="candidate":
+            return
+        proposed["topic"]="text-proposal-"+cid
+    proposed["disposition"]="CONDITIONAL"
+    proposed["limited_to"]="language_association"
+    missing=[table["facts"][q] for q in need]
+    missing.extend(card["minimum_data"][:1])
+    proposed["missing"].extend(s for s in missing if s not in proposed["missing"])
+    warning="只由用词和任务共现提出，逐项核查是否确有这种数学关系。"
+    if warning not in proposed["missing"]:
+        proposed["missing"].append(warning)
+    if existing:
+        for route in row["routes"]:
+            if route["topic"]==existing["topic"]:
+                for item in route["candidates"]:
+                    if item["card_id"]==cid:
+                        item.update(disposition="CONDITIONAL", missing=list(proposed["missing"]),
+                                    limited_to="language_association")
+    else:
+        option={k:v for k,v in proposed.items() if k!="topic"}
+        row["routes"].append(dict(
+            topic=proposed["topic"],patterns=[],matched=[q["text"]for q in note["fragments"]],
+            upstream_task=None,output_types=[],baseline=card["baseline"],candidates=[option],
+            first_check=card["verification"][0]["method"],fallback=_as_text(card["fallback"])))
+    row["comparison_order"]=[proposed]+[q for q in before if q["card_id"]!=cid]
+    row["transfer_review"]=note
+    row["work_review"]="CANDIDATES"
+    row["gaps"] = [s for s in row["gaps"] if "未匹配到结构化路线" not in s and "未匹配到模型路线" not in s]
+    row["gaps"].append("此前的直接证据不足。保留初筛首选和本次语言线索，先独立推导目标关系再选用。")
+
+
 def match_basis(row, request, cards, facts, table, make_card, history_only):
     """Retain specific answers first. A broader reading is a separate conditional check."""
+    if _physical_after_state(row, request, cards, facts, table):
+        return row
     _match(row, request, cards, facts, table, make_card, history_only)
     # Preserve the original specialized priority on competing
     # interpretations before consulting another mathematical relation.
@@ -809,6 +1272,8 @@ def match_basis(row, request, cards, facts, table, make_card, history_only):
         and not any(v.get("limited_to") == "idealized_local_relation" for v in row["comparison_order"])
     ):
         _match(row, request, cards, facts, table, make_card, history_only, wide=True, discriminate=True)
+    _source_alternative(row, request, cards, facts, table, make_card, history_only)
+    _learned_alternative(row, request, cards, facts, table, make_card, history_only)
     return row
 
 
@@ -871,7 +1336,40 @@ def _match(row, request, cards, facts, table, make_card, history_only, *, wide=F
         and re.search(r"(?<!log )odds|relative strength|head.to.head|胜算|对阵|相对实力", request, re.I)
         and not re.search(r"eliminat|exit rule|knockout|淘汰|出局|退赛", request, re.I)
     )
-    if protected and not binary_choice:
+    # Background causes do not set the estimand. Accept a narrower request
+    # only after a full statement of the operation, never by similarity.
+    narrower_target = None
+    if not wide and len(protected) == 1 and not row["split_review"] and not _SEP.search(request.strip()):
+        exception = {
+            "competing-outcomes": "stat-risk-set",
+            "regularized-inverse": "inverse-tsvd",
+            "geometric-packing": "opt-sphere-cover",
+            "local-stability": "ctrl-lqr-discrete",
+            "fixed-regret": "opt-scenario-cvar",
+        }.get(next(iter(protected)))
+        if exception and not _MULTI_TARGET.search(request) and exception in observe(request, rules=TARGETS):
+            narrower_target = exception
+    if (not wide and protected and not row["split_review"] and not _SEP.search(request.strip())
+            and not _MULTI_TARGET.search(request)):
+        requested = None
+        if protected <= {"votes", "rank-exit", "same-ballots"}:
+            if re.search(r"两套|两种规则|换成|改为|replay|replace|same (?:votes|shares|ballots)",request,re.I):
+                requested = "inverse-vote-replay"
+            elif re.search(r"upper|lower|how (?:small|large|high|low)|bounds?|endpoints?|范围|上下限|上界|下界",request,re.I):
+                requested = "inverse-share-bounds"
+        elif protected == {"tracking-change"} and re.search(
+            r"\b(?:forecasts?|predict|extrapolate)\b|预测|外推|预报",request,re.I
+        ) and not history_only(request):
+            requested = "ts-vecm"
+        elif protected == {"local-stability"} and re.search(
+            r"payoffs?|fitness|replicat|population mean|群体.{0,6}收益|平均收益|适应度",request,re.I
+        ):
+            requested = "game-replicator"
+        elif protected == {"fixed-regret"}:
+            requested = "opt-minimax-regret"
+        if requested and requested in observe(request, rules=SPECIFIC):
+            narrower_target = requested
+    if protected and not binary_choice and not narrower_target:
         return row
     if any(r.get("upstream_task") for r in routes):
         return row
@@ -894,6 +1392,10 @@ def _match(row, request, cards, facts, table, make_card, history_only, *, wide=F
         return row
     origin = {}
     anchors = {} if discriminate else observe(request, rules=BROAD if wide else SPECIFIC, provenance=origin)
+    if narrower_target:
+        anchors = {k: v for k, v in anchors.items() if k == narrower_target}
+        if not anchors:
+            return row
     if binary_choice:
         anchors = {k: v for k, v in anchors.items() if k == "stat-bradley-terry"}
         if not anchors:
@@ -927,7 +1429,7 @@ def _match(row, request, cards, facts, table, make_card, history_only, *, wide=F
     ):
         anchors.pop("ts-path-forecast", None)
     if "first-occurrence" in topics:
-        allowed = {"mech-logistic-growth", "stat-risk-set", "stat-competing-incidence"}
+        allowed = {"mech-logistic-growth", "stat-risk-set", "stat-competing-incidence", "mech-sir", "mech-seir"}
         anchors = {k: v for k, v in anchors.items() if k in allowed and k not in partial and k not in support}
     if "deployment-outcome" in topics:
         # Choice among alternatives is distinct from a future purchase label.
@@ -941,7 +1443,11 @@ def _match(row, request, cards, facts, table, make_card, history_only, *, wide=F
         }
         if not anchors:
             return row
-    if "space-time-spread" in topics:
+    if "space-time-spread" in topics and not (
+        not wide and set(anchors) & {"mech-logistic-growth", "mech-lotka-volterra"}
+        and re.search(r"ignoring migration|without migration|no migration|忽略迁移|不考虑迁移", request, re.I)
+        and not re.search(r"migration (?:path|rate|flow)|migration from|迁移路径|迁移率", request, re.I)
+    ):
         if (
             "sim-brownian" not in anchors
             or "sim-brownian" in support
@@ -975,6 +1481,28 @@ def _match(row, request, cards, facts, table, make_card, history_only, *, wide=F
         )
     ):
         anchors.pop("sim-markov", None)
+    if "ts-calendar-paths" in anchors and "ts-paired-lags" in anchors and re.search(
+        r"whole days?|complete (?:trajectory|window|day)|full (?:day|path)|midnight|整天|整日|整窗|午夜|零点", request, re.I
+    ) and not re.search(r"one.step|paired dates?|common targets?|lag rules?|单步|共同日期|共同目标|配对日期", request, re.I):
+        anchors.pop("ts-paired-lags", None)
+    if "stat-poisson" in anchors and re.search(
+        r"variance (?:matches|equals|is equal to) (?:the )?(?:conditional )?mean|方差.{0,5}(?:等于|相同).{0,4}均值", request,re.I
+    ) and not re.search(r"gamma|overdispers|伽马|过度离散",request,re.I):
+        anchors.pop("stat-negative-binomial", None)
+    if "ts-garch" in anchors and re.search(
+        r"forecast.{0,18}variance|variance forecasts?|conditional variance|squared residual|方差预测|预测方差|波动率|条件方差",
+        request,re.I
+    ):
+        anchors.pop("sim-markov", None)
+    if "stat-mixed-effects" in anchors and re.search(
+        r"random slopes?|vary together|jointly normal|group.specific|random intercept|随机斜率|随机截距|联合正态", request, re.I
+    ):
+        if not re.search(r"\b(?:baskets?|purchases?|joint frequenc|itemsets?|transactions?)\b|购物篮|小票|同时购买", request, re.I):
+            anchors.pop("ml-association-apriori", None)
+    if "inverse-rank-support" in anchors and re.search(
+        r"audience (?:orders?|ranks?)|jury ranks?|full rankings?|观众名次|评委名次|严格排序", request, re.I
+    ) and not re.search(r"regret|hindsight|scenario cost|后悔|遗憾|事后最优", request, re.I):
+        anchors.pop("opt-minimax-regret", None)
     if "stat-choice-logit" in anchors and "stat-choice-logit" not in partial:
         anchors.pop("stat-bradley-terry", None)
     if (
@@ -984,12 +1512,17 @@ def _match(row, request, cards, facts, table, make_card, history_only, *, wide=F
     ):
         anchors.pop("sig-dft-fft", None)
     if "mech-discharge-cutoff" in anchors and re.search(
-        r"fixed temperature|isothermal|恒温|等温|温度.{0,4}不变", request, re.I
+        r"(?:regardless of|ignore|bypass|even if|despite).{0,46}(?:cut.?off|voltage (?:drops?|dips?|falls?))|"
+        r"(?:忽略|不考虑|不启用|绕过).{0,12}(?:停机|截止|关机|电压下限)", request, re.I
+    ) and not _MULTI_TARGET.search(request):
+        anchors.pop("mech-discharge-cutoff", None)
+    if "mech-discharge-cutoff" in anchors and re.search(
+        r"fixed temperature|temperature is fixed|isothermal|恒温|等温|温度.{0,4}不变", request, re.I
     ):
         anchors.pop("mech-battery-soc-rc-thermal", None)
     if "stat-negative-binomial" in anchors and re.search(
         r"overdispers|exceeds? (?:the )?mean|larger than (?:the )?mean|greater than (?:the )?mean|"
-        r"quadratic|过离散|方差.{0,20}(?:大于|高于|平方|²)|均值平方",
+        r"quadratic|gamma|伽马|伽玛|过离散|方差.{0,20}(?:大于|高于|平方|²)|均值平方",
         request,
         re.I,
     ):
@@ -1000,7 +1533,7 @@ def _match(row, request, cards, facts, table, make_card, history_only, *, wide=F
     if "sim-fluid-wait" in anchors and "sim-fluid-wait" not in partial:
         anchors.pop("disc-time-expanded-flow", None)
         anchors.pop("mech-logistic-growth", None)
-    if "opt-single-period" in anchors:
+    if "opt-single-period" in anchors and not origin.get("opt-scenario-cvar", {}).get("output_first"):
         anchors.pop("opt-scenario-cvar", None)
     if "stat-stratified-share" in anchors:
         anchors.pop("sim-monte-carlo", None)
@@ -1175,6 +1708,12 @@ def _match(row, request, cards, facts, table, make_card, history_only, *, wide=F
         ("counts", "stat-share-account"),
     ):
         if specific in topics:
+            if (generic == "ts-cointegration" and generic in anchors and generic not in partial and not wide
+                    and re.search(r"test|reference values|critical values|residual|检验|临界值|残差",request,re.I)
+                    and not re.search(r"predict (?:both|the next)|correction speed|forecast (?:both|the next)|纠偏速度|预测未来|误差修正", request,re.I)):
+                anchors.pop("ts-arima",None)
+                anchors.pop("stat-correlation",None)
+                continue
             anchors.pop(generic, None)
     material = {}
     for r in table["routes"]:
@@ -1259,6 +1798,9 @@ def _match(row, request, cards, facts, table, make_card, history_only, *, wide=F
         )
     ):
         candidates.sort(key=lambda entry: entry[1] in {"stat-ols", "stat-wls", "stat-panel-fixed-effects"})
+    if not wide:
+        direct = {k for k, meta in origin.items() if meta.get("output_first")}
+        _priorities(candidates, request, partial, direct & {v[1] for v in candidates})
     # Insert at most two secondary hypotheses. Preserve an existing high
     # priority candidate, and never pad a shortlist to the evaluation depth.
     room = 2 if not candidates and not existing else 1
@@ -1275,9 +1817,10 @@ def _match(row, request, cards, facts, table, make_card, history_only, *, wide=F
         if cid in existing:
             live = existing[cid]
             # Never silently upgrade REVIEW when a new discriminator is unknown.
-            if live["disposition"] == "REVIEW" and any(facts.get(key) is None for key in required):
+            if any(facts.get(key) is None for key in required):
                 live = {**live, "disposition": "CONDITIONAL", "missing": list(live["missing"])}
-                live["missing"].extend(table["facts"][k] for k in required if facts.get(k) is None)
+                live["missing"].extend(table["facts"][k] for k in required
+                                       if facts.get(k) is None and table["facts"][k] not in live["missing"])
                 for group in routes:
                     if group["topic"] == live["topic"]:
                         for m in group["candidates"]:
@@ -1322,12 +1865,19 @@ def _match(row, request, cards, facts, table, make_card, history_only, *, wide=F
         "mech-heat-diffusion-cn": {"steady-source"},
         "inverse-tsvd": {"system-identification"},
         "stat-pls": {"system-identification"},
+        "opt-recourse-menu": {"forecast"},
+        "disc-network-metrics": {"bottleneck-flow", "capacity-assignment"},
+        "num-quadrature": {"draining"},
+        "disc-dp": {"occupancy"},
         "ml-association-apriori": {"assignment-menu"},
         "stat-choice-logit": {"assignment-menu", "deployment-outcome"},
         "disc-ordered-schedule": {"ode", "traffic"},
         "sim-finite-capacity": {"balance"},
         "sim-fluid-wait": {"resource-network", "population"},
         "ts-garch": {"paired-lag"},
+        "opt-sphere-cover": {"event-location","resource-network"},
+        "mech-contact-envelope": {"validation-transfer"},
+        "sim-corridor-flow": {"share-association"},
         "disc-mst": {"composition-shift"},
         "ts-seasonal-naive": {"occupancy"},
         "game-shapley": {"equipment-routing"},

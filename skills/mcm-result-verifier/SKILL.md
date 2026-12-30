@@ -5,23 +5,11 @@ description: 对 MCM A、B、C 题的冻结 Python 或 MATLAB 结果做风险定
 
 # MCM 结果复核
 
-做盲测、复验或声称新题前，先核[旧题、同源数据和历次目标时段](references/previous-windows.md)。在查看结果前查原件摘要和实际日期交集。摘要变动、来源改名或发报时间改变不能单独证明独立。
+先核[历史接触和窗口重叠](references/previous-windows.md)。同源资料改名、换版本或移动发报时间都不能自动算成全新试验。按题目和地区列出计划数、已发、已成熟、未评分与受损对象。无可评分样本写 N/A。
 
-长跨度与逐日重发的预测可按[重叠窗口删除检验](references/forecast-stability.md)整段移除共享目标期的起点。删空、方向翻转和验证期不足要分开，测试段只作评估。
-
-对每个提前期比较原基准。额外核全窗、峰值、末点、删一地区与单一对象是否受损。无可评分样本写 N/A。条件分组可看[投入和重选](../mcm-modeling-optimization/references/protected-slots.md)。
-
-[小时与年度候选](../mcm-modeling-time-series/references/stable-paths.md)只读取起点前缀。核每折目标已经成熟，检查同相位、单位和首个可用时刻。将峰值、末点、全程与未发布原因分别回算。
-
-对重复发出的预测，按[已计划的完整日历](references/path-audit.md)核对未发、未评分和已评分的数量。删一月、删一站或换时间偏移后样本不足的，报告缺失对象，不能把检验空白当作改善。
-
-若目标是多期峰值，用[峰值反例与历史块](../mcm-modeling-time-series/references/phase-bridge.md)核对。逐点预测的最大值未必代表整窗最大值的典型水平。分别计短期、整窗、末点、低估量与缺标签对象。
-
-登记过原题要求且已有两版稿件时，使用[双语答案定位](references/answer-map.md)核每一问的证据、答案及范围。先审核文字能否真正支撑结论，另核输入源数字和单位。
-
-验证时同时保留未采用候选、最差目标时点与受损对象。按[完整路径检验](../mcm-modeling-time-series/references/path-forecast.md)核退回基准的机会成本和发布空档。最终结果未覆盖题设时点时，单列旁证与不可直接评分项。
-
-需要判断模型是否稳定胜过基准时，按[分跨度、删期与回退](references/forecast-stability.md)核原始配对表、真值成熟时间和验证期锁定的权重。先对照预期键集合，再比较最差年份、实体加权与全体行加权。没有足够跨度时标成条件外推。推广至多个地区前也要核删去一个地区后的最小改善。需要据此选择时，在验证前启用 require_unit_robustness。
+1. 预测按[小时与年度输入](../mcm-modeling-time-series/references/stable-paths.md)和[发布时间](../mcm-modeling-time-series/references/annual-issue.md)截断。扰动未公布值再算。不同期限的同一模型若改写共同年份，须解释变化来源。核固定基准、完整路径、峰值、尾段与末点，保留失败。
+2. 多年方案用[逐级比较与成熟检验](references/long-validation.md)验 path_decision、path_ladder，逐点权重另见[删窗与删组](references/forecast-stability.md)。明确要求多个基准同时成立时逐一核对。未参与选型的后续结果单独报告。日历完整性看[缺发与缺标签](references/path-audit.md)，峰值见[历史块与反例](../mcm-modeling-time-series/references/phase-bridge.md)。
+3. 将[固定投入和允许重选](../mcm-modeling-optimization/references/protected-slots.md)分开。按同一输入核算维持原策略和换策略的代价，区分受损人群与总体。用[双语答案定位](references/answer-map.md)查每问所求量、正文数字、摘要与专项材料。对结构变化、跨期应用和上界结论，少一项依据就缩小可主张的范围。
 
 遇到隐变量与可变候选集时，先分清[条件一致性与独立预测](../mcm-modeling-inverse/references/rules-and-choices.md)。稀少路线的零抽样命中要再查精确支持数。评估规则稳定性时，在同一组可行输入上同时寻找能改变结果和维持结果的两个例子。
 

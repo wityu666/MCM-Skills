@@ -5,6 +5,8 @@ description: "整合 MCM A–C 同一冻结版本的结果、英文论文及逐�
 
 # MCM 终审与交付
 
+若材料含预测或同题复验，核[实际采用路径与留出](../mcm-result-verifier/references/long-validation.md)。逐一地区删除和不重叠年代数分别报告。区分首稿、开卷后修订及可复算证据，双语稿同步保留失败条件。
+
 若有逐问要求台账，复读[双语答案与证据位置](../mcm-result-verifier/references/answer-map.md)及实际页面。名义覆盖、独立复算、文字主张和视觉检查分开处理。上游改变或另行导出即更新受影响的结论。
 
 若登记了[逐项要求映射](../mcm-modeling-library/references/source-to-task.md)，检查缺项、角色冲突和未处理的原文片段，随后逐条追到实际回答。预测改进须回查指令发出时刻、验证期选择和完整测试分母。映射完整不直接判为题目已答完。

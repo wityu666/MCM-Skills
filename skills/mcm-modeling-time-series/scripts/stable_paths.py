@@ -59,7 +59,7 @@ def annual_path(history, horizon, *, bounds=None, budget=None):
     Prefer structural scenarios when future interventions are not specified.
     """
     h = _positive(horizon)
-    if isinstance(history, (str, bytes)):
+    if isinstance(history, (str, bytes, dict, set, frozenset)):
         raise ValueError("Pass the ordered prefix, not a string")
     try:
         x = list(map(_float, history))
@@ -335,6 +335,8 @@ def hourly_batch(histories, *, budget=1.5, lower=None):
 
 def hourly_path(history, *, budget=1.5, lower=None):
     """A JSON-ready one-series result. Positions are zero based, including target starts."""
+    if isinstance(history, (str, bytes, dict, set, frozenset)):
+        raise ValueError("Supply ordered hourly observations")
     try:
         x = list(history)
     except TypeError as err:

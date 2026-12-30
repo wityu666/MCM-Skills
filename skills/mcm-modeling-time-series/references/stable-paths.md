@@ -24,6 +24,8 @@ print(r["path"][:6], r["starts"], r["peak_forecast"])
 
 ## 年度数据
 
+对给定历史年份、迟报或跨期限的题先读[年度发报与多基准限额](annual-issue.md)。本页的 annual_path 和 share_guard 在设平均位移预算时会对整条路径共同缩放，延长跨度可能改变前段结果。需保留原来前段时选择 prefix_guard 等逐年构造的路径。
+
 多地区长期外推先对齐统计版本、量纲和分母。年度受益方向可随目标反转。先报末值，另报阻尼、波动收缩和明确限额。每个提前期独立验证，按[删期与删对象检查](../../mcm-result-verifier/references/forecast-stability.md)计算最差结果。占比总和、跨州相关性与政策变化另核，不能把逐项分数改善写成联合预测有效。
 
 ~~~python

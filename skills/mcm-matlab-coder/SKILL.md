@@ -5,6 +5,8 @@ description: 为 MCM A、B、C 题把冻结模型实现为可批处理、可复�
 
 # MCM MATLAB 编码
 
+参考 [年度发报与限额](../mcm-modeling-time-series/references/annual-issue.md)、[已到期验证](../mcm-result-verifier/references/long-validation.md)、[接触范围](../mcm-modeling-mechanisms/references/contact-envelope.md)、[连续覆盖界](../mcm-modeling-optimization/references/sphere-cover.md)与[车流守恒](../mcm-modeling-simulation/references/corridor-flow.md)中的 .m 例子。矩阵方向和实际年份明确写出。静态分析、GNU Octave 兼容运行和原生 MATLAB 运行分列。
+
 按[时钟和量纲](../mcm-modeling-time-series/references/stable-paths.md)选 hourly_path、gapped_hours、annual_path 或 share_guard。按[问题结构](../mcm-modeling-library/references/study-failures.md)可用五个新增参考函数。MATLAB 与 Octave 的执行证据分别保存。
 
 可复核[分段牵引功](../mcm-modeling-mechanisms/references/route-work.md)、[受限接收](../mcm-modeling-simulation/references/receiving-queues.md)、[供需割](../mcm-modeling-discrete/references/delivery-cut.md)及[整段预测](../mcm-modeling-time-series/references/path-forecast.md)。核零起点与一基下标的映射。Octave 结果单列。

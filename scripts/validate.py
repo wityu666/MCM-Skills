@@ -264,6 +264,49 @@ def check_coverage(skills, cards):
     return len(ids)
 
 
+def check_rank_data(path, skills, cards):
+    """Validate release resources as data without importing package code."""
+    d = read_json(resolve_resource(path.parent, path.name, skills), skills)
+    labels = ['review', 'solve', 'write']
+
+    def number(v):
+        return type(v) in (int, float) and abs(v) <= 100 and math.isfinite(v)
+
+    def vector(a):
+        return isinstance(a, list) and len(a) == 3 and all(number(v) for v in a)
+
+    if not isinstance(d, dict):
+        raise ValueError('Expected a routing parameter object')
+    if path.name == 'delivery-type.json':
+        if (d.keys() != {'schema', 'classes', 'weights', 'offset'} or d['classes'] != labels
+                or type(d['schema']) is not int or d['schema'] != 1 or not vector(d['offset'])
+                or not isinstance(d['weights'], dict) or not d['weights']):
+            raise ValueError('Invalid delivery-type schema')
+        for term, coefficients in d['weights'].items():
+            if (not vector(coefficients)
+                    or not (re.fullmatch(r'[a-z]+(?: [a-z]+)?|[\u3400-\u9fff](?: [\u3400-\u9fff]){0,2}|@[QCESD]\d+', term)
+                            or term.startswith('edge ') and term[5:].isalpha())):
+                raise ValueError('Invalid delivery term or coefficient')
+        return {'delivery_terms': len(d['weights'])}
+    if (d.keys() != {'version', 'methods', 'terms', 'labels', 'bias'} or d['labels'] != labels
+            or type(d['version']) is not int or d['version'] != 1 or not vector(d['bias'])
+            or not isinstance(d['terms'], dict) or not d['terms'] or not text_list(d['methods'])
+            or len(set(d['methods'])) != len(d['methods']) or not set(d['methods']) <= cards.keys()):
+        raise ValueError('Invalid transfer-weight schema or unknown catalog ID')
+    for term, item in d['terms'].items():
+        if (not re.fullmatch(r'[a-z]{2,}(?: [a-z]{2,})?|[\u3400-\u9fff]{1,3}|[#=∑√×≤≥±^%⇒²~→∫]', term)
+                or not isinstance(item, list) or len(item) != 3 or not number(item[0]) or item[0] < 1
+                or not vector(item[1]) or not isinstance(item[2], list)):
+            raise ValueError('Invalid transfer feature')
+        previous = -1
+        for pair in item[2]:
+            if (not isinstance(pair, list) or len(pair) != 2 or type(pair[0]) is not int
+                    or not previous < pair[0] < len(d['methods']) or not number(pair[1])):
+                raise ValueError('Invalid transfer index or coefficient')
+            previous = pair[0]
+    return {'transfer_terms': len(d['terms']), 'transfer_methods': len(d['methods'])}
+
+
 def validate(root):
     root = Path(root).resolve()
     skills = root / 'skills'
@@ -468,6 +511,10 @@ def validate(root):
             evidence_bindings(details, skills/name, skills, name, True)
             for key, glob in [('source_files','scripts/*.py'), ('test_files','tests/test_*.py')]:
                 required = {p.relative_to(skills/name).as_posix() for p in (skills/name).glob(glob)}
+                if name == 'mcm-modeling-library' and key == 'source_files':
+                    required.update('assets/' + f for f in (
+                        'delivery-type.json', 'transfer-weights.json', 'catalog.json',
+                        'task-routes.json', 'question-examples.json', 'method-relations.txt'))
                 if not required <= {entry['path'] for entry in details[key]}:
                     raise ValueError('Tool evidence omits a bundled source or regression test')
         except (OSError, ValueError, TypeError, RecursionError) as error:
@@ -480,6 +527,12 @@ def validate(root):
         except (OSError, ValueError, TypeError, AttributeError, KeyError, RecursionError) as error:
             record(skills/'mcm-modeling-library/assets'/filename, error)
 
+    for filename in ['delivery-type.json', 'transfer-weights.json']:
+        parameter = skills/'mcm-modeling-library/assets'/filename
+        try:
+            counts.update(check_rank_data(parameter, skills, family_cards))
+        except (OSError, ValueError, TypeError, ArithmeticError, RecursionError) as error:
+            record(parameter, error)
     example_path = skills/'mcm-modeling-library/assets/question-examples.json'
     try:
         data = read_json(example_path, skills)

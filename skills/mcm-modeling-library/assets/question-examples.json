@@ -1226,6 +1226,21 @@
       "id": "opt-protected-slots",
       "zh": "等额名额只能选一部分。若任一地区都可能完全失效，怎样让最坏剩余收益最大？",
       "en": "Select fixed-price slots with additive benefits. Maximize the retained benefit if any one region fails completely."
+    },
+    {
+      "id": "mech-contact-envelope",
+      "zh": "移动的惰性试块先越过凸部，再落到可压缩层上。高度和曲率有区间，怎样检查是否会越界或压到底？",
+      "en": "An inert package clears a ridge and lands on a crushable array. What envelope of contact points, force and remaining work must a given depth cover?"
+    },
+    {
+      "id": "opt-sphere-cover",
+      "zh": "孔洞材料内只可放两种半径的球，允许相切。能否证明要求的覆盖率无论放多少都无法达到？",
+      "en": "Two ball sizes can touch but cannot overlap inside a perforated solid. How can we rule out a required fill fraction for all continuous placements?"
+    },
+    {
+      "id": "sim-corridor-flow",
+      "zh": "同一路段上协作车比例变化，能否拿出一条车道专用？核对匝道、回堵和普通车队的等待。",
+      "en": "On a fixed corridor, compare time-dependent queues for shared and dedicated lanes as the fraction of cooperative vehicles changes."
     }
   ]
 }
