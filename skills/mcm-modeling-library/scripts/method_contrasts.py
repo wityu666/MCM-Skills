@@ -164,8 +164,128 @@ PAIRS = (
         "ts-seasonal-naive",
         "是上一周期同一相位，还是最近若干步的均值？用尖峰只落在固定钟点的序列检查。",
     ),
+    (
+        "stat-pls",
+        "eval-pca",
+        "把响应列乱序并保持特征矩阵不变。只追求解释特征方差的方向不应改变，为预测响应而构造的方向通常会变。",
+    ),
+    (
+        "stat-ridge",
+        "stat-lasso",
+        "让一个自变量与剩余误差的内积很小，分别看斜率被连续压小还是恰好变为零。先核标准化和截距项。",
+    ),
+    (
+        "stat-wls",
+        "stat-ols",
+        "重复一处高噪声测量，并把它的已知标准差加倍。逆方差权重变为四分之一，每行等权的直线不会据此减权。",
+    ),
+    (
+        "stat-mixed-effects",
+        "stat-panel-fixed-effects",
+        "把某组观测缩到一行，追问是否要为从未出现过的组估计偏移。先区分固定组常数、总体分布与组外预测。",
+    ),
+    (
+        "stat-logit",
+        "ml-probability-calibration",
+        "若原打分器完全锁定，检查是否只允许学习分数到概率的变换。另用未参与换算的一批记录验证可靠性。",
+    ),
+    (
+        "ml-hierarchical-clustering",
+        "ml-kmeans",
+        "给定三点，要求改变群数后仍保留前一步的嵌套关系。重新分配到最近中心不能保证嵌套，合并树则须注明链接准则。",
+    ),
+    (
+        "ml-gaussian-mixture",
+        "ml-kmeans",
+        "同一位置附近的两群方差相差十倍。比较按距离给出的唯一标签和按混合占比、协方差计算的后验概率。",
+    ),
+    (
+        "ml-dbscan",
+        "ml-kmeans",
+        "在紧密点群外增加一个孤立点。题意允许将它留作噪声吗？再看半径和最少邻居数的定义是否包括自身。",
+    ),
+    (
+        "sig-otsu",
+        "ml-decision-tree",
+        "固定灰度直方图，交换像素的人工类别标注。按灰度类内方差切分不依赖标注，监督分类的切分可能改变。",
+    ),
+    (
+        "opt-qp",
+        "opt-milp",
+        "允许一个动作取半份，再把偏差翻倍。二次损失变为四倍，开关费用仍由是否启用决定。若两种条件都在，核混合整数二次模型。",
+    ),
+    (
+        "disc-mst",
+        "disc-dijkstra",
+        "把起终点外的一个顶点用昂贵边接上。全图铺设成本必须计入这条边，原起终点的最短路可能完全不变。",
+    ),
+    (
+        "disc-knapsack",
+        "disc-dp",
+        "先写可行域。固定容量下的独立整件选择可以用动态规划求解。若当期行动改变下一期容量或收益，须再定义跨期状态。",
+    ),
+    (
+        "opt-minimax-regret",
+        "opt-scenario-cvar",
+        "给每个情景所有行动加同一笔损失，各情景增量可以不同。相对该情景最优行动的后悔值不变，绝对损失的尾部一般会变。",
+    ),
+    (
+        "sim-events",
+        "sim-station-chain",
+        "保持平均到达率相同，把半数需求移到最初几分钟。稳态公式无法描述该次峰值积压，事件回放还需追到最后一位离开。",
+    ),
+    (
+        "sim-finite-source",
+        "sim-finite-capacity",
+        "检查故障源全部排队时还能否发出新请求。有限源会减少到达强度，有限空间则要记录被拒绝的外来请求。",
+    ),
+    (
+        "num-bisection",
+        "num-newton-root",
+        "在区间中点令导数接近零。检查两端连续异号条件和每次迭代是否仍在允许区间内。",
+    ),
+    (
+        "num-spline",
+        "num-finite-difference",
+        "只改变远端斜率条件，比较中心点的运动估计。局部差分不依赖远端，但整条分段三次曲线可能随之改变。",
+    ),
+    (
+        "mech-ode-ivp",
+        "mech-heat-diffusion-cn",
+        "保持中心初值不变而提高相邻网格的温度。若传热速率随空间曲率改变，应保留空间离散和边界条件，不能只用单点状态。",
+    ),
+    (
+        "ts-var",
+        "ts-vecm",
+        "分别扰动共同趋势和长期组合的偏差。若只需在后者偏离时修正增长，须验证协整秩、调整项和联合预测的还原。",
+    ),
+    (
+        "ts-path-forecast",
+        "ts-calendar-paths",
+        "将同一天的工作日和周末标识互换。验证按小时和按星期对齐的预测如何变化，再分别检查全窗误差和最高负荷。",
+    ),
 )
 TESTS = {frozenset((a, b)): s for a, b, s in PAIRS}
+
+
+def shortlist_checks(order):
+    """Compare the top candidate with other active candidates. Never re-rank."""
+    reviewed = [
+        (i, x["card_id"])
+        for i, x in enumerate(order[:5], 1)
+        if x.get("role") in {"candidate", "baseline", "integer_dispatch"}
+        and x.get("disposition") in {"CONDITIONAL", "REVIEW"}
+        and not x.get("failed")
+    ]
+    if not reviewed or reviewed[0][0] != 1:
+        return []
+    key = reviewed[0][1]
+    checks = []
+    for position, other in reviewed[1:]:
+        prompt = TESTS.get(frozenset((key, other)))
+        if prompt:
+            checks.append(dict(first=key, alternative=other, position=position, check=prompt))
+    return checks
 
 
 def next_checks(row):

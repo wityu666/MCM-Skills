@@ -6,6 +6,7 @@
 
 | 需要解决的问题 | 从这里开始 |
 |---|---|
+| 同一组读数要求变化率、累计量，或固定方案复核后又要重算 | [从运算和约束选择方法](skills/mcm-modeling-library/references/operation-checks.md)，在自动候选下查看具体区分检验和未通过的条件 |
 | 希望读懂问法并保留自动排序的失误 | [独立读题与逐问复核](skills/mcm-modeling-library/references/independent-routing.md)。遇到漏选要核对实际方程、限制与反例。默认由调用技能的助手处理，不需要手填标签 |
 | 怎样处理“这是否成立”和“在什么条件下更好” | [按原句拆解与核实指代](skills/mcm-modeling-library/references/study-failures.md)，[主候选的依据和反例](skills/mcm-modeling-library/references/relation-evidence.md) |
 | 背景相似，改变一个条件是否要换模型 | [两问逐项对照](skills/mcm-modeling-library/references/independent-routing.md)，用 `--contrast A B` 核对独立推导与自动首选的变化 |

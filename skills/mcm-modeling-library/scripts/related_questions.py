@@ -142,6 +142,8 @@ class QuestionIndex:
         facts = row['declared_facts']
         request = row['request']
         blocked = set(row['excluded_methods'])
+        blocked.update(row.get('operation_conflicts', {}))
+        blocked.update(row.get('target_conflicts', {}))
         for r in row['routes']:
             blocked.update(
                 m['card_id']
@@ -167,7 +169,9 @@ class QuestionIndex:
             return set()
         actual = {c['card_id'] for c in row['comparison_order']}
         from math_evidence import VETO
-        for key in ('stat-all-distinct', 'sim-station-chain'):
+        if facts.get('finite_capacity') is True:
+            blocked.add('sim-mm1')
+        for key in ('stat-all-distinct', 'sim-station-chain','sim-mm1'):
             if VETO[key].search(request):
                 blocked.add(key)
         for k, c in self.cards.items():

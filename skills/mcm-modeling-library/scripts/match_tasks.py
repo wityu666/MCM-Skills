@@ -15,9 +15,10 @@ import sys
 from task_scope import banned_cards, coverage, history_only, inventory, split_notes, writing, writing_only
 from evidence_review import review_evidence, relation_checks, conditional_projection, fixed_work_checks
 from target_mode import target_mode
-from math_evidence import match_basis, RULE_DIGEST, EXTRA, VETO
+from math_evidence import match_basis, RULE_DIGEST, EXTRA, VETO, operation_denials, target_conflicts
+from method_contrasts import shortlist_checks
 
-from query_models import (contains_phrase, forward_numeric, intent_signals, knowledge_gaps, match_routes, named_cards, narrow_context, pinned, reject_constant, route_index, search,
+from query_models import (copy_scope, contains_phrase, forward_numeric, intent_signals, knowledge_gaps, match_routes, named_cards, narrow_context, pinned, reject_constant, route_index, search,
                           unique_object, validate_cards, version_conflict)
 
 
@@ -358,9 +359,11 @@ def task_routes(task, index, cards, upstream=()):
         intent.update(explicit_gap=False,requested_forecast=False,separate_static_output=False)
         if intent['work']=='insufficient':
             intent['work']='review'
+    reader_request=copy_scope(request)
+    reader_output=copy_scope(deliverable)
     communication = kind in ('communication', 'mixed') or bool(
-        COMMUNICATION.search(request) or COMMUNICATION.search(deliverable) or
-        writing(request) or writing(deliverable) or intent['writing'])
+        COMMUNICATION.search(reader_request) or COMMUNICATION.search(reader_output) or
+        writing(reader_request) or writing(reader_output) or intent['writing'])
     if intent['work']=='reuse' and kind not in ('mixed','communication') and (
             intent.get('discrepancy_check') or (not COMMUNICATION.search(request) and not writing(request))):
         communication=False
@@ -667,6 +670,9 @@ def task_routes(task, index, cards, upstream=()):
                         'review-selection':['review_budget','comparable_scores'],
                         'tracking-change':['ordered_history','comparable_windows']}
     task_requirements = {}
+    blocked_operations = operation_denials(request, facts) if not no_model else {}
+    endpoint_veto = (target_conflicts(request) if not no_model and kind != 'mixed'
+                    and not outputs and not split and not upstream else {})
     for rule, _ in matches:
         checks = [*extra_conditions.get(rule['id'],()),*rule.get('additional_conditions',())]
         if checks:
@@ -754,7 +760,19 @@ def task_routes(task, index, cards, upstream=()):
                     and re.search(r'exponential|指数分布',request,re.I)
                     and re.search(r'\b(?:full|block|turn\w* away|lost|reject\w*)\b|满员|拒绝|阻塞',request,re.I)
                     and not re.search(r'batch service|批量服务|priority|优先级',request,re.I))
-                if not finite_service:
+                single_wait = (
+                    card['id']=='sim-mm1' and re.search(
+                        r'\b(?:one|single|only one) (?:exponential )?(?:clerk|server|agent|desk|counter|machine)\b|'
+                        r'单个服务台|单台|一台服务|一位服务|一个窗口|一名服务|唯一窗口',request,re.I)
+                    and re.search(r'poisson|泊松',request,re.I)
+                    and re.search(r'exponential|memoryless|无记忆|指数分布|指数服务',request,re.I)
+                    and re.search(r'wait|length|sojourn|steady|average|queue|等待|队长|稳态|逗留',request,re.I)
+                    and not re.search(
+                        r'\b(?:batch service|priority|finite capacity|blocked|loss system|rejected|turned away|'
+                        r'limited room|waiting places|maximum number|two servers|multiple|parallel|repair pool)\b|'
+                        r'优先级|批量服务|拒绝|满员|劝返|有限容量|多台|上限|最多|多个|并行|有限源|报修',request,re.I)
+                )
+                if not finite_service and not single_wait:
                     role='contrast'
             if card['id'] == 'mech-heat-diffusion-cn' and missing_mechanisms:
                 role = 'contrast'
@@ -784,7 +802,16 @@ def task_routes(task, index, cards, upstream=()):
                 required = [key for key in required if key != 'continuous_only']
             if role not in ('contrast', 'relaxation', 'diagnostic'):
                 required.extend(sorted(task_requirements.get(card['id'],set()).difference(required)))
+            if role in ('candidate', 'baseline', 'integer_dispatch'):
+                required.extend(k for k in blocked_operations.get(card['id'], ()) if k not in required)
             option=route_card(card, required, facts, role, labels)
+            if card['id'] in endpoint_veto and role in ('candidate', 'baseline', 'integer_dispatch'):
+                option['failed'].append(endpoint_veto[card['id']])
+                option['disposition']='REJECTED'
+            if card['id']=='sim-mm1' and (
+                    facts.get('finite_capacity') is True or VETO['sim-mm1'].search(text)):
+                option['failed'].append('原题存在有限等候、拒入或并行服务条件。无限等候单台基准仅可另列对照。')
+                option['disposition']='REJECTED'
             if card['id'] in ('stat-all-distinct', 'sim-station-chain') and VETO[card['id']].search(text):
                 reason = ('抽样不放回或安排不重复，需要另核是否存在随机占位。'
                           if card['id']=='stat-all-distinct' else
@@ -1108,12 +1135,23 @@ def task_routes(task, index, cards, upstream=()):
             'acceptance': task.get('acceptance'), 'source_anchor': task.get('source_anchor'),
             'dependencies': task.get('dependencies', []), 'declared_facts': task.get('method_facts', {}),
             'communication_output': communication, 'mentions': mentions, 'routes': routes, 'gaps': gaps}
+    if endpoint_veto:
+        row['target_conflicts'] = endpoint_veto
+        row['gaps'].extend(key + '　' + reason for key, reason in endpoint_veto.items())
+    if blocked_operations:
+        row['operation_conflicts'] = blocked_operations
+        for key, absent in blocked_operations.items():
+            row['gaps'].append(key + ' 的必要条件未满足。' + '、'.join(labels[f] for f in absent))
     if not no_model and not upstream and not intent['explicit_gap']:
         match_basis(row, task.get('request') or '', index, facts, route_index(), route_card, history_only)
         if row.get('math_evidence'):
             observed = {x['card_id'] for x in row['math_evidence'] if x.get('support',{}).get('scope')=='conjunction'}
             row['forecast_mode'], row['mode_basis'] = target_mode(
                 request, row['work_review'], forecast, topics, relations=observed)
+    # Counterexamples may challenge the shortlist but must never vote on it.
+    # The user can inspect a concrete change of assumptions without a second file.
+    if row["work_review"] == "CANDIDATES":
+        row["comparison_checks"] = shortlist_checks(row["comparison_order"])
     return row
 
 
@@ -1342,7 +1380,16 @@ def brief(report):
             options = [m['name'] + ('（待核）' if m['disposition']=='CONDITIONAL' else '')
                        for m in row['comparison_order'][:3]]
             lines.append('可先比较 ' + '、'.join(options) + '。前提和对照见下文。')
+        for c in row.get('comparison_checks', []):
+            lines.append('首选与第 %d 项可怎样区分　%s / %s' % (c['position'],c['first'],c['alternative']))
+            lines.append(c['check'])
         for item in row.get('math_evidence', []):
+            if item.get('support',{}).get('scope')=='cross-checked cues':
+                s = item['support']
+                lines.append('对照候选　关系第 %d 条，定位 %d / %d 组。只供核查，不确认条件。' %
+                             (s['relation_row'],s['confirmed_groups'],s['required_groups']))
+                if 'missing_group' in s:
+                    lines.append('缺少独立证据　请查这条关系中的第 %d 组条件。' % s['missing_group'])
             if item.get('support',{}).get('scope')=='conditional alternative only':
                 support=item['support']
                 lines.append('只找到部分关系　%d / %d 组线索。另查最低输入和缺失条件。' % (support['confirmed_groups'],support['required_groups']))

@@ -57,8 +57,13 @@ def compare(report, cards, choices):
         declared = row['declared_facts']
         check = []
         if card:
+            denied.extend(route_index()['facts'][v] for v in row.get('operation_conflicts', {}).get(cid, []))
             # A separate proposal cannot bypass a negative statement or
             # recast a solver/diagnostic as a mathematical justification.
+            if cid=='sim-mm1' and (declared.get('finite_capacity') is True or VETO[cid].search(row['request'])):
+                denied.append('先区分有限与无限等候空间，检查是否允许拒入及并行服务。')
+            if cid in row.get('target_conflicts', {}):
+                denied.append(row['target_conflicts'][cid])
             if row['excluded_methods'].get(cid):
                 denied.append(row['excluded_methods'][cid])
             if version_conflict(row['request'], cid):

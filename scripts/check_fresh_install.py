@@ -243,6 +243,27 @@ def check_fresh_install():
         if ('每个分支' not in related.stdout or '按原口径复核' not in related.stdout or
                 '相似问法' not in related.stdout or branch['forecast_mode'] != 'conditional'):
             raise ValueError('The isolated query failed to distinguish branches, reading and review')
+        rate_questions = Path(temp)/'rate-operations.json'
+        rate_questions.write_text(json.dumps([
+            {'id':'I','text':'We recorded velocity every second. Estimate the net displacement and repeat at half the spacing.'},
+            {'id':'D','text':'We recorded velocity every second. Estimate acceleration at the midpoint from two symmetric readings.'},
+            {'id':'X','text':'We recorded velocity every second. Estimate the net displacement and repeat at half the spacing.',
+             'method_facts':{'observation_grid':False}},
+            {'id':'Q','text':'One clerk, Poisson arrivals, exponential service. At most four may wait, further arrivals are rejected. What is the loss rate?'},
+        ]),encoding='utf-8')
+        operations = subprocess.run([
+            sys.executable,'-B',str(library/'scripts/intake.py'),'--file',str(rate_questions),
+            '--breakdown','--related'],cwd=temp,check=True,capture_output=True,text=True)
+        def identifiers(r):
+            return [v['card_id']for v in r['comparison_order']]
+        a,b,c,d = json.loads(operations.stdout)['tasks']
+        if (identifiers(a)[:1] != ['num-quadrature'] or
+                identifiers(b)[:1] != ['num-finite-difference'] or
+                'num-quadrature' not in c.get('operation_conflicts',{}) or
+                'num-quadrature' in identifiers(c) or
+                'num-quadrature' in [e['card_id']for e in c['related_questions']] or
+                'sim-mm1' in identifiers(d) or 'sim-finite-capacity' not in identifiers(d)):
+            raise ValueError('Installed screen lost an operator, a denied premise or a capacity limit')
         independent = subprocess.run([
             sys.executable,'-B',str(library/'scripts/intake.py'),'--text',
             'Mass is 4 kg. Initial speed is 8 m/s. A constant 3 N opposes motion. Find when the speed first falls to 2 m/s.',
@@ -333,7 +354,8 @@ def check_fresh_install():
             raise ValueError('Empty bilingual workspace did not report controlled missing evidence')
     return {'status': 'PASS', 'scope': 'TEMPORARY_FRESH_INSTALL_AND_READBACK',
             'modules': len(EXPECTED_SKILLS), 'precheck': initial['status'],
-            'identical_reinstall': 'REUSED', 'installed_cli_checks': 24,
+            'identical_reinstall': 'REUSED', 'installed_cli_checks': 25,
+            'operation_review':'PASS',
             'omitted_unit_guard':'PASS','commuter_calendar':'PASS',
             'independent_reading':'PASS',
             'linked_obligations':'PASS', 'local_kernels':'PASS',

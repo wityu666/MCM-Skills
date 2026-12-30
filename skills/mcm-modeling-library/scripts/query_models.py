@@ -134,13 +134,28 @@ def narrow_context(hits):
     return result
 
 
+
+_DECLINED_COPY = re.compile(
+    r"\b(?:(?:do not|must not|never|don't|no need to)\s+(?:write|draft|prepare|produce|compose|submit|include|add)\s+(?:an? |the )?"
+    r"|(?:write|draft|produce|prepare|submit)\s+no\s+)(?:additional |separate |new |formal |short |long |one.page )?"
+    r"(?:memo(?:randum)?|press release|newsletter|letter|report|summary|poster|caption|footnotes?|email)\b"
+    r"|(?:勿|(?<!分)别|无需|不用|不要|不必|不需要|不要求|禁止|不得)(?:再|单独|另外|另)?(?:写|写作|提交|附上|起草|撰写|准备|新增)?"
+    r"(?:一份|一篇|一封|一段|一个|额外的|单独的)?(?:备忘录|信件|信函|建议书|公开信|摘要|宣传稿|新闻稿|画报|海报|脚注|图注|简报|报告)",
+    re.I,
+)
+
+def copy_scope(text):
+    """Filter an explicit document exclusion for role detection only."""
+    return _DECLINED_COPY.sub(" ", text)
+
+
 def intent_signals(text):
     """Language cues to a role and information boundary. No positive fact is granted.
 
     For a mixed prompt these flags pertain to the referenced output only.
     Downstream modeling must still check units, clock and actual observations.
     """
-    q=' '.join(text.split())
+    q=' '.join(copy_scope(text).split())
     def hit(pattern):return bool(_rule(pattern).search(q))
     reuse=hit(r'\b(?:previous|preceding|earlier|already|given|existing|fixed|supplied|'
               r'provided|chosen|same order|do not recalculate|without recalculating)\b'
@@ -153,10 +168,10 @@ def intent_signals(text):
               r'|(?:^|[.?!]\s+)(?:please\s+)?multiply\b|\bmultiply the (?:given|approved|existing|reported)\b'
               r'|照抄|誊写|抄入|按原顺序|原样|转填|填到|填入|填表|对照表|乘以|逐日乘|单位换算|只需汇总|只画|标在|标出位置|直接代入')
     deliver=hit(r'\b(?:draft|rewrite|compress|proofread|write|prepare|shorten|translate|summari[sz]e|edit|caption|'
-                r'explain to)\b.{0,90}\b(?:letter|press|article|memo|abstract|brief|caption[s]?|accessible|'
+                r'explain to)\b.{0,90}\b(?:letter|press|article|memo|abstract|brief|caption[s]?|footnotes?|accessible|'
                 r'alt text|poster|slides|summary|paragraph|headings?|recommendations?|audience|report|executive)\b'
                 r'|(?:改写|压缩|翻译|润色|编写|撰写|写成|缩写|拟写|起草|重写|草拟|浓缩|写一|补一|为.{0,10}写)'
-                r'.{0,46}(?:摘要|说明|图注|标题|建议|简报|备忘录|信件|通告|新闻|简介|短文|海报|汇报|报告)'
+                r'.{0,46}(?:摘要|说明|脚注|图注|标题|建议|简报|备忘录|信件|通告|新闻|简介|短文|海报|汇报|报告)'
                 r'|(?:已有|现有|给定|这段|这份|这张).{0,28}(?:摘要|图表|正文|论文|结果).{0,18}(?:改写|压缩|翻译|润色|缩写|简化|写成)')
     future=hit(r'\b(?:predic\w*|forecasts?|projected|ahead|tomorrow|coming (?:\w+ )?(?:days?|weeks?|months?|years?)|next (?:\w+ )?(?:weeks?|days?|years?|'
                r'hours?|months?|quarters?|seasons?|saturday|monday|periods?|editions?)|future|outlook)\b'
@@ -259,8 +274,8 @@ def intent_signals(text):
                       r'[^.?!]{0,95}\b(?:notice|memo|memorandum|paragraph|caption|article|report|letter|summary|release|abstract|reply|brief|note|message|email|flyer)\b')
     writing_limit=writing_limit or hit(
         r'\b(?:summari[sz]e|draft|write|turn|translate|rephrase|prepare|compose|rewrite|produce|convert|redraft|word)\b.{0,82}'
-        r'\b(?:reply|email|note|message|letter|caption|notice|summary|memo|paragraph|announcement|briefing|leaflet|sentences?|public statement|press release|headline|handout|public bulletin|flyer|poster|plain language)\b'
-        r'|(?:改写|概括|转述|撰写|起草|拟一|写一|写成|翻译|编写|拟写).{0,42}(?:信件|回信|说明|摘要|通知|短信|短笺|图注|短文|通告|海报|公告|简报|提示|文案|备忘录|邮件|指南)')
+        r'\b(?:reply|email|note|footnotes?|message|letter|caption|notice|summary|memo|paragraph|announcement|briefing|leaflet|sentences?|public statement|press release|headline|handout|public bulletin|flyer|poster|plain language)\b'
+        r'|(?:改写|概括|转述|撰写|起草|拟一|写一|写成|翻译|编写|拟写).{0,42}(?:信件|回信|说明|摘要|通知|短信|短笺|脚注|图注|短文|通告|海报|公告|简报|提示|文案|备忘录|邮件|指南)')
     writing_limit=writing_limit or hit(
         r'(?:整理成|转成|写成|代拟|只写|撰写|写论文|润色|翻成|改写|编写).{0,48}(?:文字|一段|短句|句话|一条|读者|说明段|符号说明|告示|模型假设|论文|读者|通俗表述|建议书|来信|附录|局限性)'
         r'|(?:不再做|不需要|无需|不展开).{0,15}(?:计算|分析|求解|推导|拟合).{0,18}(?:只写|只需说明|只整理)'
@@ -418,6 +433,130 @@ def intent_signals(text):
               r'|已审核|只需|仅需|只要|原样|不变|无需|不要重|不得改|原顺序|不重新|直接代入') else
           'reuse' if audit and not fresh and not blocked else
           'insufficient' if blocked and not other else 'review')
+    # Separate the operation being requested from words quoted from an old
+    # document. Printed predictions, thresholds and schedules can all be
+    # checked without estimating new values. Conversely an approved dataset
+    # is not an approved decision or a fitted probability map.
+    inspect_values=hit(
+        r'\b(?:verify|audit|inspect|recompute|re-?calculate|check|recheck|cross.check|reconcile|flag|'
+        r'correct any)\b.{0,64}\b(?:claim|percentage|proportion|total|sum|entries|accuracy|rate|denominator|'
+        r'calculation|figures?|figures reported|claims|assignments?|arithmetic|numbers?|conflicts?|sources?)\b|'
+        r'(?:复核|核对|逐行检查|逐项检查|核算|验算|重算|复算|校核|核验).{0,40}(?:表|单|原文|行|列|数字|比例|分母|分配|安排|方案|选择|计算|'
+        r'错误|冲突|违规|是否|一致|相符|漏|原数|原值|合计|单位|件数|人数|口径|笔记|图表|图例)')
+    keep_fixed=hit(
+        r'\b(?:published|as stated|stated|existing|recorded|provided|supplied|printed|claims?|'
+        r'approved|as reported|entry|entries|worksheet|old|without fitting|do not alter|unchanged)\b|'
+        r'原表|表尾|原记录|原单|原方案|旧规则|上次|已有|原始|旧表|原数据|原报告|原稿|只复核|只核对|'
+        r'已给|已有结果|原样|已执行|已完成|原有|原来|已排|排好|既定|这张表|这份表|本表|旧材料|现有表|现有方案|原有方案')
+    continuing=hit(
+        r'\b(?:and|then|next|afterwards?|also|in addition|separately|subsequently)\s+(?:please\s+)?(?:fit|solve|choose|select|'
+        r'optimi[sz]e|reassign|design|develop|derive|compute|calculate|find (?:the|a) (?:cheaper|better|best|'
+        r'minimum|maximum|least|most|lowest|highest|shorter|shortest|optimal|new)|predict|forecast|estimate|suggest a new)\b|'
+        r'(?:然后|随后|接着|另外|另行|同时|并且|之后|还要|再请|还请|另请|并)(?:再|请|重新)?(?:拟合|推导|预测|估计|求解|优化|建模|设计|计算|算出|排出|提出新)')
+    requested_decision=hit(
+        r'\b(?:select|choose|pick|seek)\b.{0,80}\b(?:least|lowest|highest|maximi[sz]|minimi[sz]|most profitable|'
+        r'best|cheapest|optimal|feasible)\b|\b(?:what|which).{0,55}\b(?:commit to|should .{0,28}announce)\b|'
+        r'\b(?:learn|fit|estimate|construct)\b.{0,58}\b(?:calibration|conversion|mapping|curve|probabilities)\b|'
+        r'(?:选择|选出|挑选|确定).{0,18}(?:最优|最小|最低|最大|最高)|'
+        r'(?:用|由|根据).{0,18}(?:分数|打分|得分).{0,14}(?:换算|转化|转成|映射|校准).{0,14}概率')
+    requested_copy=hit(
+        r'改写|翻译|润色|转述|草拟|撰写|(?:请|要求|重新|并|只|仅).{0,22}写成|拟写|拟一|写[一二两三四五六七八九十\d]+[句行段条]|'
+        r'\b(?:rewrite|translate|word a|rephrase|draft a|prepare a|compose|write a|write two|write one)\b')
+    if not blocked and not continuing and not positive_request and not new_goal and (
+            inspect_values and keep_fixed and not requested_decision and not requested_copy and not omit_review):
+        work='reuse'
+        deliver=writing_limit=False
+        discrepancy=audit_only=True
+        fresh=False
+    if (not blocked and requested_copy and not (new_goal or continuing or positive_request)
+            and hit(r'已审核|已审定|已核准|已核对|已确定|已确认|已批准|已定稿|已签字|不加新|不得增加|不增加|'
+                    r'\b(?:approved|unchanged|confirmed|signed.off|verified|already accepted)\b')
+            and hit(r'摘要|海报|图注|通知|提示|声明|简介|短文|简报|文案|标题|读者|几句|[一二两三四五六七八九十\d]+句|'
+                    r'\b(?:notice|announcement|caption|public|plain language|poster|sentences?|report|email|blurb)\b')):
+        work='writing'
+        deliver=writing_limit=True
+        discrepancy=audit_only=False
+    if (not blocked and (inspect_values or verification) and not continuing and not requested_copy and not requested_decision
+            and hit(r'只(?:要|需)?(?:复核|核查|核对|验算|检查|校核)|仅(?:需)?(?:复核|核查|核对|验算|检查|校核)')
+            and hit(r'(?:不要|不得|别|勿|不必|不需要|无需)(?:重新|重排|另拟|另算|修改|更改|换|改)|只审旧|只审这批')
+            and not hit(r'另(?:请|求|行求|行估计|请估计)|且(?:拟合|设计|优化|计算|求解)|并(?:给出新|重新|求解)')):
+        work='reuse'
+        deliver=writing_limit=fresh=False
+        discrepancy=audit_only=True
+    if (continuing and (inspect_values or verification) and work=='reuse' and not blocked
+            and not hit(r'\b(?:do not|never|avoid|without|no need to)\b[^.?!;]{0,50}\b(?:and|then|also)\s+'
+                        r'(?:compute|calculate|fit|predict|forecast|solve|choose|design|select)\b|'
+                        r'(?:不必|不要|不得|禁止|无需|不用)[^。！？；，]{0,24}(?:并|随后|然后)(?:计算|求解|预测|拟合)')):
+        work='review'
+        discrepancy=audit_only=False
+        fresh=True
+    if (not blocked and not requested_copy and work in ('writing','reuse') and requested_decision
+            and not hit(r'\b(?:just|only)\s+(?:check|verify|audit|rewrite)|'
+                        r'\b(?:must not|do not|no need to|without|never)\s+(?:re)?(?:choose|select|fit|pick|model|design|'
+                        r'optimis|optimiz|change|predict|estimat)|只核对|仅核对|只复核|只验算|不要重选|不重新|禁止重新|不做新')):
+        work='review'
+        deliver=writing_limit=audit_only=discrepancy=False
+        fresh=True
+
+    # Existing text, a frozen fitted model, and an unfitted new mapping are
+    # three different starting points. Verify the requested operation itself.
+    if not blocked and not positive_request and not continuing and not new_goal:
+        if hit(r'(?:请|帮我|麻烦|只需|仅需|只|仅|请替我).{0,18}(?:校对|核算|核对|校核|复查|验算|复核)') and hit(
+                r'图纸|清单|单位|数值|账簿|原稿|表头|各项|行号|原数|计算过程|计算单|是否.{0,16}(?:相同|对上|吻合|一致)') and not hit(
+                r'另(?:求|算)|拟合新|求最优|新方案|另给|新预测|重算全|重新规划|写一|转述|改写|翻译|撰写'):
+            work='reuse'
+            discrepancy=audit_only=True
+            fresh=deliver=writing_limit=False
+        elif hit(r'(?:写成|代拟|起草|转成|改写|转述|撰写|写.{0,5}[句行段条封])[^。！？]{0,40}(?:文案|备忘|公告|展签|说明|通知|邮件|引言|导言|标题|信函|文字|摘要|手册|标牌|告示|短文|便条)') and hit(
+                r'原话|不再|不增加|不修改|原有|已定|已通过|已确认|已经确认|保留|此前确认|已经决定|已审核|已审批|已经核准|已有'):
+            work='writing'
+            deliver=writing_limit=True
+            fresh=discrepancy=audit_only=False
+    # A numeric compression or reconstruction target need not be a request
+    # to shorten prose. A held-out check does not imply a pre-existing fit.
+    if not blocked and work in ('writing','reuse') and not hit(
+            r'只核对|仅验证|只验算|只复核|只写|无需新分析|不要重|已经拟合|只转述|'
+            r'\b(?:only check|verify only|just check|do not estimate|do not fit|without fitting|without refitting|'
+            r'rewrite|proofread|write a memo|draft a|an existing estimate|as printed|no new model)\b'):
+        if ((hit(r'降维|压缩|还原|映射') and hit(r'向量|矩阵|变量|系数|方向|投影|信号|主成分')
+                and hit(r'正交|垂直|方差|协方差|特征值|重构|均方误差') and not hit(r'改写|简报|字数|短文|汉字|英文摘要|写一'))
+        or (hit(r'\b(?:learn|fit|predict|estimate)\b.{0,74}\b(?:ratings?|scores?|prediction|preferences?|future outcomes?)\b')
+                and hit(r'\b(?:unseen|latent|sparse|new (?:items?|units?|cases?)|missing|not rated|later ratings?)\b')
+                and not hit(r'\b(?:edit|rephrase|only audit|check a|already fitted|precomputed|as supplied)\b'))):
+            work='review'
+            fresh=True
+            deliver=writing_limit=discrepancy=audit_only=False
+    if not blocked and not (new_goal or positive_request or continuing or requested_decision):
+        confirmed=hit(
+            r'\b(?:already|signed|approved|verified|agreed|agrees?|confirmed|accepted|given|prepared|'
+            r'fixed figures|no new|no calculations?|unchanged|retain|preserve|as is|no additional|only the supplied)\b|'
+            r'已确认|已经确认|已核定|已决定|已通过|已核准|已审定|不再|不增加|不重算|不引入|不得补|已知结论|原样保留|保留原')
+        write_to=hit(
+            r'\b(?:write|rewrite|give only|provide only|restate|prepare|(?<!a )(?<!the )draft|summari[sz]e|turn|convert|translate|'
+            r'condense|shorten|recast)\b[^.!?]{0,93}\b(?:public|notice|message|note|update|letter|email|handout|'
+            r'caption|client|audience|sentences?|paragraph|layperson|announcement|poster|press release|summary|'
+            r'committee|explanation|readers?|managers?|visitors?)\b|'
+            r'(?:请|帮忙|仅需|只需|只要|为|给|把|将)[^。！？，]{0,34}(?:写成|写.{0,4}[句行条段封]|概括成|转告|转述|改成|改写|转成|整理成|'
+            r'压缩成|起草|翻成|转为|编辑为)[^。！？]{0,45}(?:提示|公告|告示|通知|短信|文案|邮件|新闻稿|简报|短文|说明|简介|信函|宣传|备忘|摘要|海报|展签|给.{0,10}看)')
+        if (confirmed and write_to and work not in ('reuse','insufficient') and not hit(
+                r'\b(?:do not|never|without|skip)\s+(?:writing|rewriting|write|draft|preparing)|'
+                r'\b(?:derive|fit|compute|calculate|design|obtain|find|develop|produce)\s+(?:the |an? )?(?:formula|coefficients?|model|'
+                r'equation|forecasts?|probabilit\w*)\b|'
+                r'不(?:要|必|得|用|再|需).{0,4}(?:写成|改写|写一|撰写|起草)')):
+            work='writing'
+            deliver=writing_limit=True
+            fresh=discrepancy=audit_only=False
+        elif (hit(r'\b(?:audit|verify|recount|cross.check|inspect|recalculate|confirm|check|recheck)\b')
+              and hit(r'\b(?:claimed|given|printed|reported|approved|recorded|already|as stated|existing|'
+                      r'precomputed|submitted|adopted|proposed|table shows|sheet says|schedule says|announced)\b')
+              and hit(r'\b(?:totals?|percentage|arithmetic|units?|sum|consistency|discrepanc\w+|whether it adds up|'
+                      r'errors? in|violations?|wrong|correctly|mismatch\w*|typo|transcription|contradiction)\b')
+              and not hit(r'\b(?:predict|estimate|optimi[zs]e|develop|propose|implement|choose|select|'
+                          r'fit|model a|how many more|new strategy|construct|design|draft|write)\b')):
+            work='reuse'
+            discrepancy=audit_only=True
+            deliver=writing_limit=False
+
     return dict(work=work,requested_forecast=future,explicit_gap=blocked,
                 time_series_cue=future and regular and dated and not blocked,
                 separate_static_output=blocked and other,current_task=static_request,writing=deliver,
@@ -444,6 +583,11 @@ def structural_matches(text):
     cue('episode-audit',r'预警|告警|报警|\b(?:alarms?|alerts?|warnings?)\b',
         r'命中|漏报|召回|提前报|报中|找回比例|\b(?:missed|hits?|recall|detected|warnable)\b',
         r'全部|完整|独立登记|实际事件|\b(?:entire|all|independent|eligible)\b')
+    cue('episode-audit',r'预警|警告|警报|提醒|\b(?:alarms?|alerts?|warnings?)\b',
+        r'下一|后一次|一场只|每次|首次|不重复|\b(?:next|at most once|once|first)\b',
+        r'可报|机会|可发送|间隔|发报点|\b(?:opportunit\w*|schedule\w*|eligible|cooldown|minutes apart)\b',
+        r'命中|漏报|找回|覆盖|比例|\b(?:missed|hits?|recall|caught|catch|fraction|share|covered)\b',
+        r'发作|起点|事件|报警|发生|\b(?:onsets?|episodes?|events?|occurrences?)\b')
     cue('inventory-choice',r'少备|少订|缺货|不够用|\b(?:shortage|stockout|underage|understock\w*)\b',
         r'卖不掉|积压|剩余|滞销|多备|\b(?:surplus|leftover|unsold|overage|overstock\w*)\b',
         r'损失|费用|成本|利润|\b(?:charge|cost|loss|penalty|profit)\b')
@@ -763,11 +907,29 @@ def match_routes(query):
             # explicit resampling request (including a later clause) stays.
             if not re.search(r'重复抽样',re.sub(r'(?:不|不许|不得|禁止|无须|不能|避免|不可)重复抽样','',query.compact)):
                 found.remove('重复抽样')
+        if rule['id']=='space-time-spread' and found and set(found)<={'扩散','spread','空间分布'} and re.search(
+                r'热扩散|热导|温度场|导热|thermal diffusivity|heat conduction|heat equation',query,re.I
+        ) and not re.search(r'栖息|野外|物种|spatial spread|spread across|habitat|species',query,re.I):
+            continue
+        # Known transitions with specified actions are not observational
+        # estimates of treatment effects. Keep a true causal question.
+        if (rule['id']=='intervention'and found and set(found)<={'intervention','interventions'}
+            and re.search(r'\b(?:transition\w*|probabilities)\b',query,re.I)
+            and re.search(r'\b(?:action|actions|fixed rule|policy|discount|strategy|choose)\b',query,re.I)
+            and not re.search(r'caus|observational|effect of|treatment|impact|inference|estimate the effect',query,re.I)):
+            continue
+        if rule['id']=='geometric-packing' and found and set(found)<={'packing','装箱'}:
+            # Physical packing requires some notion of placement or shape.
+            # A packing line and a vessel's capacity in boxes need neither.
+            if (re.search(r'\bpacking (?:line|plant|process|machine|records?|date|staff|team|time)\b|[可能]装箱数|装箱数量',query,re.I)
+                    and not re.search(r'\b(?:spatial|overlap|dimensions?|width|height|fit|rotation|'
+                                      r'packing problem|orientation|packing layout)\b|位置|重叠|尺寸|排布|摆放|长宽|旋转',query,re.I)):
+                continue
         if rule['id']=='occupancy' and found==['出发'] and not re.search(
                 r'车程|时间表|出发时|搭乘|路段|各站|交通|行驶|出发点|车次|出发地|车辆|路程|行走',query):
             continue
         if rule['id']=='competing-outcomes' and found and set(found)<={'不能再','无法再','再也不能'}:
-            if not re.search(r'入组|出组|永久|随访|退出|失访|终止|删失|退学|离开|返回|不再有资格|首次事件|再入',query):
+            if not re.search(r'入组|出组|永久|随访|退出|失访|终止|删失|退学|离开|返回|不再有资格|首次事件|再入|跟踪截止|观察截止',query):
                 continue
         if rule['id']=='rank-exit' and found and all(t in ('last two','last place')for t in found):
             if not any(contains_phrase(query,t) for t in ('eliminated','elimination','judges save','contestant',

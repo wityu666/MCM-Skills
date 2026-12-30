@@ -44,9 +44,20 @@ _VETO = {
     "mech-steady-bar": r"transient|time step|瞬态|非稳态|时间步",
     "opt-scenario-cvar": r"without probabilities|no (?:joint |scenario )?probabilities|不设概率|未知概率|概率未知|无概率|不给概率|不.{0,9}报概率|不愿.{0,8}概率|不使用概率",
     "ts-seasonal-naive": r"没有周期|无周期|无季节性|no (?:cycle|seasonality|repeating pattern)",
-    "sim-mm1": r"(?:two|multiple|several|many) (?:clerks?|servers?|agents?)|多个窗口|两名|多服务台|finite capacity|capacity limit|容量有限",
+    "sim-mm1": (
+        r"\b(?:two|multiple|several|many|parallel)\s+(?:clerks?|counters?|servers?|agents?|desks?)\b|"
+        r"(?<!in)finite (?:capacity|queue|waiting room|system size)|capacity limit|limited (?:room|space|capacity)|"
+        r"waiting (?:places|seats|slots)|turned away|turns? away|arrivals? (?:are )?(?:blocked|refused|rejected|lost)|"
+        r"(?:at most|maximum of|only space for).{0,22}(?:may wait|can wait|in the system|waiting)|"
+        r"多个窗口|两名服务|两位服务|多个服务|多服务台|有限(?:等候|容量|排队空间)|容量有限|"
+        r"最多.{0,9}(?:人等候|排队|容纳|人等待|人留在)|满员|劝返|拒绝进入|满时离开|满则拒收"
+    ),
     "ctrl-lqr-discrete": r"(?<!in)finite[ -]horizon(?! is infinite)|time.varying feedback|有限时域|限定期数",
     "stat-bradley-terry": r"allow(?:s)? ties|including draws|允许平局",
+    "stat-wls": r"(?<!un)equal (?:precision|variance|influence|weights?)|same precision|same variance|common variance|homoscedastic|等权|(?<!异)同方差|方差相同|精度相同",
+    "stat-bootstrap": r"不放回|无放回|without replacement",
+    "sig-box-counting": r"flow rate|mass per second|流率|流速|质量流量",
+    "ctrl-arx-identification": r"non.linear|nonlinear|非线性|neural|神经网络",
 }
 
 
@@ -78,7 +89,15 @@ def _load(source):
 _EXACT, _SEP_LINE, _ADDITIONAL = _RULES.partition("# [alternative-wording]")
 if not _SEP_LINE:
     raise ValueError("Missing boundary between specific and broader cues")
-SPECIFIC = _load(_EXACT)
+_PLAIN, _OPS_LINE, _OPS = _EXACT.partition("# [explicit-operations]")
+if not _OPS_LINE:
+    raise ValueError("Missing operation section")
+STANDARD = _load(_PLAIN)
+OPERATIONS = _load(_OPS)
+if not OPERATIONS or any(len(g) < 3 for _, _, g in OPERATIONS):
+    raise ValueError("Operation evidence must have at least three independent groups")
+SPECIFIC = STANDARD + OPERATIONS
+_OPERATION_ROWS = {id(row): j for j, row in enumerate(OPERATIONS, 1)}
 BROAD = _load(_ADDITIONAL)
 RULES = SPECIFIC + BROAD
 VETO = {k: re.compile(v, re.I) for k, v in _VETO.items()}
@@ -113,6 +132,19 @@ EXTRA = {
     "ts-paired-lags": ("forecast_clock",),
     "sim-finite-capacity": ("markov_queue",),
     "mech-logistic-growth": ("carrying_law",),
+    # A generic reading of a task must not restore a more specific
+    # procedure after a user has explicitly rejected its assumptions.
+    "num-spline": ("observation_grid", "spline_boundary"),
+    "sim-mm1": ("single_server", "markov_queue"),
+    "num-piecewise-linear": ("observation_grid",),
+    "disc-bellman-ford": ("signed_reach",),
+    "disc-matching": ("bipartite_pairs",),
+    "stat-bradley-terry": ("repeated_pairs",),
+    "ts-arima": ("stationary_changes",),
+    "ts-vecm": ("series_relation",),
+    "ml-hierarchical-clustering": ("feature_matrix",),
+    "ml-kmeans": ("feature_matrix",),
+    "ml-dbscan": ("feature_matrix",),
 }
 # Match a finite neighbourhood in the original wording. Separately numbered
 # questions and paragraphs cannot contribute complementary halves of a rule.
@@ -172,21 +204,109 @@ def _witness(text, patterns, start):
     return [dict(text=text[i:j], start=start + i, end=start + j) for i, j in best[1]]
 
 
-def observe(request, *, rules=RULES):
+def observe(request, *, rules=RULES, provenance=None):
     """Evidence by card. Excerpts refer to the exact unnormalized input."""
     found = {}
+    # Record the actual winning row. A later, longer alternative for the
+    # same card must also replace the previous evidence reference.
+    operations = _OPERATION_ROWS if provenance is not None else {}
     prev = 0
     for stop, origin in [*(m.span() for m in _SEP.finditer(request)), (len(request), len(request))]:
         text = request[prev:stop]
         if text.strip():
-            for cid, facts, patterns in rules:
+            for entry in rules:
+                cid, facts, patterns = entry
                 if cid in VETO and VETO[cid].search(text):
                     continue
                 proof = _witness(text, patterns, prev)
                 if proof and (cid not in found or len(proof) > len(found[cid][1])):
                     found[cid] = (facts, proof)
+                    if provenance is not None:
+                        provenance.pop(cid, None)
+                        if id(entry) in operations:
+                            provenance[cid] = {
+                                "operation_row": operations[id(entry)],
+                                "rule_sha256": RULE_DIGEST,
+                                "confirmed_groups": len(proof),
+                                "required_groups": len(patterns),
+                            }
         prev = origin
     return found
+
+
+# A solver subproblem or a background mechanism can be a useful check
+# without being the answer to the requested endpoint. Suppress only
+# single-target conflicts. Mixed tasks require separate evidence.
+def target_conflicts(request):
+    if not request or _SEP.search(request.strip()) or re.search(
+        r"separately|also (?:find|derive|calculate|solve|compare)|both steady and|"
+        r"additionally|two tasks|另(?:求|算|计算|行)|同时(?:求|计算|比较)|分别求|再求", request, re.I
+    ):
+        return {}
+    def has(p):
+        return re.search(p, request, re.I) is not None
+    blocked = {}
+    if (
+        has(r"\b(?:observations?|measurements?|readings?|sensors?)\b|观测|读数|传感器|测量")
+        and has(r"\b(?:noise|noisy|errors?|uncertainty|variance|gaussian)\b|噪声|误差|不确定|方差|高斯")
+        and has(
+            r"after (?:each|every) (?:new )?(?:reading|observation|measurement)|"
+            r"(?:using|given|conditioned on) (?:only )?(?:the |all )?(?:readings|measurements|observations)"
+            r".{0,30}(?:so far|to date|to this point)|posterior (?:state|mean)|"
+            r"每次(?:新)?(?:测量|观测|读数)后|根据.{0,12}(?:测量|观测|读数).{0,14}(?:更新|修正)|后验(?:状态|均值)"
+        )
+        and not has(r"first passage|barrier|crossing|unconditional|首达|穿越|无条件")
+    ):
+        blocked["sim-brownian"] = "要求给定历次观测后的估计。独立增量的无条件模拟没有测量更新。"
+    if (
+        has(r"unit[- ](?:norm|length|vector)|norm (?:of |equal to |is )?(?:1\b|one\b)|"
+            r"单位(?:长度|向量|方向|范数)|(?:长度|范数)(?:为|等于|取|=)\s*(?:1(?![\d.])|一)")
+        and has(r"project(?:ion)?|reconstruct|direction|eigenvector|投影|重建|方向|特征向量")
+        and has(r"reconstruct|(?:retain|preserve|explai\w*|largest|maximi\w*).{0,18}varianc|重建|还原|保留.{0,14}(?:变异|方差)|协方差")
+    ):
+        blocked["opt-qp"] = "方向的单位范数等式是二次约束。先核重建、保留方差或协方差目标，不能直接当线性约束凸二次规划。"
+    if (
+        has(r"(?:constant|stationary|optimal|state)[- ]feedback (?:gain|law)|反馈增益|定常反馈|状态反馈律")
+        and has(r"\b(?:infinite|indefinitely|forever)\b|无限时|无穷时|无限期")
+        and not has(r"receding horizon|predictive control|滚动优化|滚动时域|预测控制")
+    ):
+        blocked["opt-qp"] = "无限时域要求反馈律和闭环稳定性，单次有限维二次优化不能据此给出所求律。"
+    if (
+        has(r"after (?:the )?(?:heating (?:stops|ends)|power.off|shutdown|switch.off|shut.off)|"
+            r"(?:switched|turned|shut) off|断电后|停热后|关断后|停止加热后|切断.{0,6}后|热源关闭后")
+        and has(r"\b(?:seconds?|minutes?|hours?)\b|(?:\d|[一二两三四五六七八九十百])\s*(?:s\b|min\b|秒|分钟|小时)|降至|冷却|cooling")
+        and has(r"thermal|diffusiv|temperatur|heat|导热|温度|热扩散")
+        and not has(r"(?:new|final) (?:equilibrium|steady)|最终平衡|新的?稳态|达到稳态后")
+    ):
+        blocked["mech-steady-bar"] = "关停后有限时刻需要初值和热扩散率，原热源的稳态解仅能描述关停前的条件。"
+    if (
+        has(r"(?:may|can|allowed to) (?:be )?(?:reused?|repeat|serve again|work (?:on )?multiple)|"
+            r"without (?:a )?reuse limit|允许复用|可以重复选|可重复(?:使用|选择|上场|排班)|可连(?:续)?上多|可多次(?:选用|安排)")
+        and has(r"no (?:shared|total|switching|overall|changeover)|no limit on (?:total|reuse)|"
+                r"(?:没有|无|不限).{0,4}(?:总工时|共享|总量|次数|切换|换班|跨期)")
+        and not has(r"at most once|only once|without replacement|只能一次|只能选一次|不可重复|不得重复|至多.{0,5}一次")
+    ):
+        blocked["disc-matching"] = "允许跨期复用，单次一对一指派会删掉可行安排。另查总量、期际转移和切换代价。"
+    return blocked
+
+
+def operation_denials(request, facts):
+    """Only apply a rejected premise to the operation for which it was required.
+
+    Example: a false observation grid vetoes quadrature of measured rates.
+    It is irrelevant to integrating a specified analytic function. Never
+    inherit evidence from another question or infer a positive fact.
+    """
+    false = {k for k, v in facts.items() if v is False}
+    if not false or not isinstance(request, str):
+        return {}
+    failed = defaultdict(set)
+    for rule in OPERATIONS:
+        cid, prerequisites, _ = rule
+        items = false.intersection(prerequisites)
+        if items and observe(request, rules=(rule,)):
+            failed[cid].update(items)
+    return {key: sorted(failed[key]) for key in sorted(failed)}
 
 
 # Do not treat the occurrence of a word in one example as a model decision.
@@ -196,15 +316,15 @@ class _EvidenceIndex:
     def __init__(self, catalog, examples):
         from related_questions import terms
 
-        docs = [json.loads(q) for q in (catalog, examples)]
-        cards = {v["id"]: v for v in docs[0]["cards"]}
-        ex = {v["id"]: v for v in docs[1]["examples"]}
-        if (
-            len(cards) != len(docs[0]["cards"])
-            or set(cards) != set(ex)
-            or len(ex) != len(docs[1]["examples"])
-            or not cards
-        ):
+        records = json.loads(catalog)["cards"]
+        cards = {v["id"]: v for v in records}
+        phrases = (
+            json.loads(examples)["examples"]
+            if examples is not None
+            else [dict(id=key, zh="", en="") for key in cards]
+        )
+        ex = {v["id"]: v for v in phrases}
+        if len(cards) != len(records) or set(cards) != set(ex) or len(ex) != len(phrases) or not cards:
             raise ValueError("Incomplete or duplicate bilingual relationship entry")
         inv = defaultdict(list)
         sizes = Counter()
@@ -223,7 +343,7 @@ class _EvidenceIndex:
             ]
             for k, v in inv.items()
         }
-        self.hash = hashlib.sha256(catalog + examples).hexdigest()
+        self.hash = hashlib.sha256(catalog + (examples or b"")).hexdigest()
 
     def match(self, text):
         from related_questions import terms
@@ -283,7 +403,7 @@ def _partial(row, request, complete, cards):
     lexical = idx.match(request)
     spans_by_term = defaultdict(set)
     provisional = []
-    for cid, extra, pats in SPECIFIC:
+    for cid, extra, pats in STANDARD:
         if (
             cid not in lexical
             or cid not in cards
@@ -407,31 +527,283 @@ def _physical_scope(row, request, cards):
     return row
 
 
+# A relation about a conditional calculation still requires its essential
+# objects. These are vetoes on *weak* candidate proposals only. The test
+# never certifies the assumptions or converts the row to a proven model.
+CORE_REFERENTS = {
+    "mech-route-work": r"work\b|total energy|power|joule|traction|work against|mechanical energy|牵引|机械功|做功|焦耳|能耗|耗能|总功|功率|能量",
+    "num-quadrature": r"volume|integrat|displacement|distance traveled|amount|area|energy|net flow|charge|流量|流率|功率|累计|总量|位移|体积|路程|积分|能量|面积|里程",
+    "num-finite-difference": r"deriv|velocity|directional change|instantaneous|slope|gradient|speed|acceleration|导数|每秒|变化率|加速度|瞬时|速度|斜率|梯度",
+    "ctrl-state-space": r"update|propagat|input|observability|sampled system|state vector|sensor.{0,16}equation|recursive|驱动|状态|系统矩阵|转移矩阵|采样周期|递推|可观|输出方程|更新",
+    "ctrl-arx-identification": r"lag|delay|past inputs?|previous input|former|滞后|延迟|过去.{0,10}输入|历史输入|上期",
+    "ts-seasonal-naive": r"season|periodic|repeat|phase|weekday|same (?:hour|day|month|week)|cycle|周期|季节|相位|星期|重复|去年|同期|上周|去年同月|同一时刻",
+    "ts-calendar-paths": r"hours?|hourly|weekday|day of (?:the )?week|weekend|小时|每周|工作日|周末|计时",
+    "sim-events": r"arriv|queue|departs?|service|waiting|customer|completion time|event list|顾客|到达|服务|排队|离开|等候|事件表|完成时间",
+    "sim-finite-source": r"machines?|sources?|population|fixed pool|devices?|operating|equipment|机台|设备|报修|有限源|机器|故障",
+    "sim-station-chain": r"tandem|in series|servers?|queue|desk|counter|stages?|service|bottleneck|排队|瓶颈|服务|窗口|柜台|工序|串联",
+    "disc-knapsack": r"indivisible|whole|capacity|space|capacity|mass|weight|volume|budget|time limit|limiting|either take|载重|不可拆|整件|容量|预算|上限|限额|工时|总长|总时长|体积|重量",
+    "disc-matching": r"one.{0,11}each|one.to.one|exactly one|at most one|no.{0,18}twice|one per|distinct|qualified|eligible|assign|matching|pairing|一对一|各.{0,6}一|每.{0,7}一|名额|匹配|配对|指派|安排|分配",
+    "disc-dijkstra": r"non.negative|positive|非负|正权|长度为正|正长度|没有负",
+    "disc-mst": r"link all|without cycles|tree|connected|connect all|reach one another|every.{0,17}can be reached|连通|全连|铺设|全部相连|互通|生成树",
+    "disc-mincost-flow": r"transship|shipm|transport|freight|per unit|per ton|route cost|via|intermediate|flows?|运输|运费|转运|中转|发运|每单位|费用流|单位成本",
+    "disc-ordered-schedule": r"ordered|sequence|successive|predecessor|gap|consecutive|separation|相邻|顺序|顺位|间隔|到达顺序|先后",
+    "game-shapley": r"group|members?|coalition|permutation|joint|ordering|enter|contribut|join|cooperat|联盟|合作|合办|联合|签入|加入|新增贡献|贡献|合用",
+    "game-weighted-voting": r"vot|ballot|majority|quota|coalition|票|表决|联盟|多数|议案",
+    "stat-all-distinct": r"all different|all unique|any pair|two.{0,18}same|coincid|birthday|collision|duplicate|no two|same code|at least two|相同编号|同色|两两|成对重复|至少一对|号码相同|重号|重复出现|碰撞",
+    "stat-stratified-share": r"strat|sampled separately|drawn separately|in each group|by group|抽样层|各层|分层|组内抽|各组.{0,12}抽|各自.{0,10}抽|分别.{0,7}抽",
+    "stat-wls": r"precision|variance|uncertaint|reliability|standard error|standard deviation|weighted|方差|精度|标准差|权重|标准误|加权",
+    "stat-spatial-lag": r"spatial|neighbou?r|adjacen|network weight|空间|邻接|邻居|相邻地区|邻近地区",
+    "ml-shap": r"individual prediction|attribut|explain why|contribut|how much each|归因|各自贡献|变量贡献|预测值.{0,10}分解",
+    "eval-grey-relation": r"reference sequence|reference series|distinguishing|relational degree|resolution coefficient|in relation to|参考序列|母序列|关联系数|分辨系数|相同尺度",
+    "sig-box-counting": r"occup|logarithm|box.size|scale of grid|fractal|covering|网格尺度|覆盖|轮廓|分形|盒子",
+}
+_CORE = {cid: re.compile(pattern, re.I) for cid, pattern in CORE_REFERENTS.items()}
+
+
+def _eligible_evidence(cid, text):
+    if cid in _CORE and not _CORE[cid].search(text):
+        return False
+    if cid.startswith("num-") and cid in {"num-finite-difference", "num-quadrature"}:
+        if re.search(
+            r"heat equation|heat diffusion|unknown (?:parameter|coefficients)|"
+            r"导热方程|热扩散|二阶偏导|热传导|参数辨识|空间曲率|对位置的二阶导|空间二阶导数",
+            text,
+            re.I,
+        ):
+            return False
+    if cid == "disc-knapsack" and not re.search(
+        r"indivisible|items?|subset|take|pack|select|pieces?|choose|choose which|whether to buy|"
+        r"挑选|子集|选取|选中|挑哪|取舍|放入|整件|背包|每个项目|只能选|选哪些",
+        text,
+        re.I,
+    ):
+        return False
+    if cid == "disc-mincost-flow" and not re.search(
+        r"route|road|arcs?|transport|ship\w*|from.{0,22}to|via|deliver\w*|supply.{0,35}demand|"
+        r"线路|路径|弧|运输|分配|送达|配送|跨区|发运|中转|货物|供需|运输网络|供给",
+        text,
+        re.I,
+    ):
+        return False
+    if cid == "stat-hypothesis-tests" and re.search(
+        r"normality|distribution functions?|分布函数", text, re.I
+    ):
+        return False
+    if cid == "sim-finite-source" and re.search(
+        r"external arrivals?|unlimited|outside pool|infinite population|无限|不限数量|外来流", text, re.I
+    ):
+        return False
+    if cid == "stat-risk-set" and re.search(r"prevent|competing|互斥|竞争|永久|无法再", text, re.I):
+        return False
+    if cid == "sim-mdp" and re.search(
+        r"fixed policy|fixed rule|unchanged policy|给定策略|策略不变|固定策略|不再决策", text, re.I
+    ):
+        return False
+    return True
+
+
+# Secondary screen for a question expressed with unfamiliar terminology.
+# Evidence comes exclusively from the supplied mathematical relations and
+# original input spans. Retrieval examples do not vote on this decision.
+_CONTEXT_GENERIC = re.compile(
+    r"^(?:different|other|available|same|known|even|maximum|minimum|most|both|when|fixed|least|first|last|choice|set|"
+    r"there|results?|best|across|simple|through|may|per|inside|either|period|percent|cases?|within|of|out|near|"
+    r"other|next|nothing|whole|amount|interval|assume|earliest|number of|value|given|possible|times|today|average|"
+    r"一般|首先|同时|最小|最大|最好|最后|当前|实际|剩下|共同|各自|相同|不同|期间|来自|采用|过去|最近|得到|给出|保持|全部|其余|某个|某一|每次|可以|可能|每组|信息|每期|开始|应当)$",
+    re.I,
+)
+
+
+def _distinctive(row, request, cards, existing, topics, protected):
+    """At most one open premise and at least three separate, located cues.
+
+    The score compares support from the request's patterns, including rival
+    cards. Individual matches to one and the same substring are not votes.
+    All final accepted spans are checked by the exact interval solver.
+    """
+    if (
+        not 32 <= len(request) <= 1050
+        or protected
+        or row["knowledge_gaps"]
+        or row["output_types"]
+        or row["physical_baselines"]
+        or row["excluded_methods"]
+        or row["split_review"]
+        or row["kind"] == "mixed"
+        or row["communication_output"]
+        or row["forecast_review"] == "INSUFFICIENT"
+        or _SEP.search(request.strip("\n"))
+        or topics
+        & {
+            "episode-audit",
+            "paired-lag",
+            "ecological-coupling",
+            "finite-survey",
+            "space-time-spread",
+            "coupled-history",
+            "deployment-outcome",
+            "first-occurrence",
+            "regularized-inverse",
+            "conditional-choice",
+            "battery",
+            "inverse-shares",
+        }
+        or any(r.get("upstream_task") for r in row["routes"])
+        or any(y["disposition"] == "REJECTED" for t in row["routes"] for y in t["candidates"])
+        or len(row.get("math_evidence", [])) >= 3
+    ):
+        return {}, {}
+    # The lookup-only example index and neighboring question text are absent.
+    lex = _fields_only().match(request)
+    local = defaultdict(set)
+    result = []
+    for j, (cid, facts, patterns) in enumerate(RULES, 1):
+        if cid not in cards or cid in AUXILIARY or cid in row.get("operation_conflicts", {}):
+            continue
+        if cid in VETO and VETO[cid].search(request):
+            continue
+        if len(patterns) < 3:
+            continue
+        found = []
+        words = set()
+        for p in patterns:
+            hits = set()
+            for a in p.finditer(request):
+                if not _NEGATED.search(request[max(0, a.start() - 30) : a.start()]):
+                    hits.add(a[0].casefold())
+            found.append(bool(hits))
+            words.update(hits)
+        if sum(found) < 2:
+            continue
+        for term in words:
+            local[term].add(cid)
+        if sum(found) < 3 or len(found) - sum(found) > 1:
+            continue
+        if not all(found) and len(STANDARD) < j <= len(SPECIFIC):
+            continue
+        result.append((j, cid, facts, patterns, found))
+
+    def weight(term):
+        term = term.casefold()
+        if _WEAK.fullmatch(term) or _CONTEXT_GENERIC.fullmatch(term):
+            return 0.0
+        size = 5 if term.isascii() else 2
+        return min(len(term) / size, 1.0) / max(1, len(local[term])) ** 0.5
+
+    aggregate = defaultdict(set)
+    for term, keys in local.items():
+        for cid in keys:
+            aggregate[cid].add(term)
+    best = {}
+    for j, cid, facts, patterns, found in result:
+        proof = _witness(request, [p for p, keep in zip(patterns, found) if keep], 0)
+        if not proof or not _eligible_evidence(cid, request):
+            continue
+        termset = {p["text"].casefold() for p in proof}
+        strong = sum(weight(t) >= 0.4 for t in termset)
+        field_pos, _, shared = lex.get(cid, (None, 0.0, 0))
+        field_ok = field_pos is not None and field_pos <= 6 and shared >= 2
+        if len(termset) < 3 or (strong < 2 and not (strong and field_ok)):
+            continue
+        # The wider support is a tie-breaker, not a substitute for a cue.
+        strength = sum(weight(t) for t in sorted(termset))
+        breadth = sum(weight(t) for t in sorted(aggregate[cid] - termset))
+        s = 0.62 * strength + 0.17 * min(4.0, breadth) + (0.40 if all(found) else 0.0)
+        if field_pos is not None:
+            s += 1.15 / (field_pos**0.50) * min(1, shared / 3)
+        if s <= best.get(cid, (-1,))[0]:
+            continue
+        info = dict(
+            scope="cross-checked cues",
+            confirmed_groups=len(proof),
+            required_groups=len(found),
+            relation_row=j,
+            field_rank=field_pos,
+            shared_terms=shared,
+            distinctive=strong,
+            rule_sha256=RULE_DIGEST,
+            source_sha256=_fields_only().hash,
+            priority=round(s, 6),
+        )
+        if not all(found):
+            info["missing_group"] = found.index(False) + 1
+        best[cid] = (s, tuple(facts), proof, info)
+    if not best:
+        return {}, {}
+    order = sorted(best, key=lambda k: (-best[k][0], k))
+    first = order[0]
+    winner = best[first]
+    if first in existing:
+        return {}, {}
+    have_strong = any(
+        q.get("support", {}).get("scope") == "conjunction" for q in row.get("math_evidence", [])
+    )
+    if winner[0] < (2.25 if have_strong else 1.60):
+        return {}, {}
+    runner = max((best[c][0] for c in existing if c in best), default=0.0)
+    if existing and winner[0] - runner < (0.49 if have_strong else 0.20):
+        return {}, {}
+    # A complete rule can be stronger than a vague indexing cue. If a
+    # prerequisite is missing, name its row and retain the uncertainty.
+    picks = []
+    for key in order[: 2 if not existing else 1]:
+        v = best[key]
+        if v[0] < max(1.60, winner[0] - 0.23):
+            continue
+        if v[3].get("missing_group") and (v[3]["distinctive"] < 2 and v[3]["shared_terms"] < 3):
+            continue
+        picks.append(key)
+    return {k: best[k][1:3] for k in picks}, {k: best[k][3] for k in picks}
+
+
+@lru_cache(maxsize=1)
+def _fields_only():
+    """Independent input fields, assumptions and purpose. No sample prompts."""
+    raw = (SOURCE.parent / "catalog.json").read_bytes()
+    return _EvidenceIndex(raw, None)
+
+
 def match_basis(row, request, cards, facts, table, make_card, history_only):
     """Retain specific answers first. A broader reading is a separate conditional check."""
     _match(row, request, cards, facts, table, make_card, history_only)
+    # Preserve the original specialized priority on competing
+    # interpretations before consulting another mathematical relation.
     if (
-        row.get("work_review") not in {"CANDIDATES", "MANUAL_REVIEW"}
-        or row.get("knowledge_gaps")
-        or row.get("output_types")
-        or row.get("excluded_methods")
-        or row.get("split_review")
-        or row.get("kind") == "mixed"
-        or any(e.get("support", {}).get("scope") == "conjunction" for e in row.get("math_evidence", []))
-        or not isinstance(request, str)
-        or len(request) < 30
-        or len(request) > 1200
-        or _SEP.search(request.strip("\n"))
-        or row["forecast_review"] == "INSUFFICIENT"
-        or row["communication_output"]
-        or row["physical_baselines"]
+        isinstance(request, str)
+        and 30 <= len(request) <= 1200
+        and not row["knowledge_gaps"]
+        and not row["physical_baselines"]
+        and not row["output_types"]
+        and not row["excluded_methods"]
+        and not row["split_review"]
+        and row["kind"] != "mixed"
+        and not any(e.get("support", {}).get("scope") == "conjunction" for e in row.get("math_evidence", []))
+        and not _SEP.search(request.strip("\n"))
+        and row["work_review"] in {"MANUAL_REVIEW", "CANDIDATES"}
     ):
-        return row
-    _match(row, request, cards, facts, table, make_card, history_only, wide=True)
+        _match(row, request, cards, facts, table, make_card, history_only, wide=True)
+    # Never broaden a local physics problem, a negative decision or a
+    # declared task. The optional comparison is made within eligible text.
+    if (
+        isinstance(request, str)
+        and row.get("work_review") in {"CANDIDATES", "MANUAL_REVIEW"}
+        and not row["knowledge_gaps"]
+        and not row["physical_baselines"]
+        and not row["output_types"]
+        and not row["excluded_methods"]
+        and not row.get("split_review")
+        and not row.get("mentions")
+        and not row["declared_facts"]
+        and not row["dependencies"]
+        and row["kind"] == "unspecified"
+        and len(row["comparison_order"]) < 5
+        and not any(v.get("limited_to") == "idealized_local_relation" for v in row["comparison_order"])
+    ):
+        _match(row, request, cards, facts, table, make_card, history_only, wide=True, discriminate=True)
     return row
 
 
-def _match(row, request, cards, facts, table, make_card, history_only, *, wide=False):
+def _match(row, request, cards, facts, table, make_card, history_only, *, wide=False, discriminate=False):
     """Add only supported direct alternatives, inside existing task vetoes.
 
     Existing candidate roles and decisions are preserved. Output schemas
@@ -457,7 +829,7 @@ def _match(row, request, cards, facts, table, make_card, history_only, *, wide=F
     routes = row["routes"]
     topics = {r["topic"] for r in routes}
     # A task-specific restriction is stronger than inferred similarity.
-    if topics & {
+    protected = topics & {
         "intervention",
         "staggered-adoption",
         "local-stability",
@@ -479,7 +851,18 @@ def _match(row, request, cards, facts, table, make_card, history_only, *, wide=F
         "regularized-inverse",
         "same-ballots",
         "votes",
-    }:
+    }
+    # A fixed-choice menu can contain binary comparisons. Explicit pairwise
+    # odds and a request to estimate relative strength are a distinct goal.
+    # Retain scoped exits and every other specialised route.
+    binary_choice = (
+        bool(protected)
+        and protected <= {"conditional-choice", "votes"}
+        and not wide
+        and re.search(r"(?<!log )odds|relative strength|head.to.head|胜算|对阵|相对实力", request, re.I)
+        and not re.search(r"eliminat|exit rule|knockout|淘汰|出局|退赛", request, re.I)
+    )
+    if protected and not binary_choice:
         return row
     if any(r.get("upstream_task") for r in routes):
         return row
@@ -488,11 +871,29 @@ def _match(row, request, cards, facts, table, make_card, history_only, *, wide=F
         c["card_id"] for r in routes if r["topic"] not in ("lexical", "mentioned") for c in r["candidates"]
     }
     rejected = {c["card_id"] for r in routes for c in r["candidates"] if c["disposition"] == "REJECTED"}
-    if rejected and not existing:
+    if (
+        rejected
+        and not existing
+        and (
+            wide
+            or any(
+                t["topic"] != "mentioned" and any(x["disposition"] == "REJECTED" for x in t["candidates"])
+                for t in routes
+            )
+        )
+    ):
         return row
-    anchors = observe(request, rules=BROAD if wide else SPECIFIC)
+    origin = {}
+    anchors = {} if discriminate else observe(request, rules=BROAD if wide else SPECIFIC, provenance=origin)
+    if binary_choice:
+        anchors = {k: v for k, v in anchors.items() if k == "stat-bradley-terry"}
+        if not anchors:
+            return row
     support = {}
-    if wide:
+    if discriminate:
+        anchors, support = _distinctive(row, request, cards, existing, topics, protected)
+        anchors, _ = _independent_cues(request, anchors, existing, topics, discriminate=True)
+    elif wide:
         if rejected or topics & {"episode-audit", "paired-lag", "ecological-coupling", "finite-survey"}:
             return row
         anchors, support = _independent_cues(request, anchors, existing, topics)
@@ -518,12 +919,14 @@ def _match(row, request, cards, facts, table, make_card, history_only, *, wide=F
         anchors.pop("ts-path-forecast", None)
     if "first-occurrence" in topics:
         allowed = {"mech-logistic-growth", "stat-risk-set", "stat-competing-incidence"}
-        anchors = {
-            k: v for k, v in anchors.items() if k in allowed and k not in partial and k not in support
-        }
+        anchors = {k: v for k, v in anchors.items() if k in allowed and k not in partial and k not in support}
     if "deployment-outcome" in topics:
         # Choice among alternatives is distinct from a future purchase label.
         specific = {"mech-logistic-growth", "stat-choice-logit"}
+        if not wide and re.search(
+            r"monotone|nondecreas|probability map|calibrat|换算|单调|校准", request, re.I
+        ):
+            specific.add("ml-probability-calibration")
         anchors = {
             k: v for k, v in anchors.items() if k in specific and k not in partial and k not in support
         }
@@ -608,6 +1011,46 @@ def _match(row, request, cards, facts, table, make_card, history_only, *, wide=F
         anchors.pop("mech-linear-compartments", None)
     if "stat-mixed-effects" in anchors:
         anchors.pop("stat-anova", None)
+    if (
+        "ts-var" in anchors
+        and "ts-var" not in partial
+        and re.search(r"lagged?|autoregress|time lags?|滞后|前.{0,4}期|过去.{0,5}天", request, re.I)
+        and not re.search(
+            r"spatial weight|border|neighbou?r.{0,15}matrix|空间权|空间滞后|相邻矩阵|邻接矩阵", request, re.I
+        )
+    ):
+        anchors.pop("stat-spatial-lag", None)
+        if not re.search(
+            r"non.stationary|unit root|cointegrat|wander|drift|非平稳|单位根|协整|随机游走|漂移",
+            request,
+            re.I,
+        ):
+            anchors.pop("ts-cointegration", None)
+    if (
+        "stat-elasticnet" in anchors
+        and "stat-elasticnet" not in partial
+        and not re.search(r"separate fits?|compare with|分别拟合|另拟|对比", request, re.I)
+    ):
+        anchors.pop("stat-ridge", None)
+        anchors.pop("stat-lasso", None)
+    if "stat-standardized-bounds" in anchors and not re.search(
+        r"vot|ballot|coalition|表决|投票|票数|联盟", request, re.I
+    ):
+        anchors.pop("game-weighted-voting", None)
+    if "ml-collaborative-filtering" in anchors and not re.search(
+        r"coincid|collision|at least one pair|生日|碰撞|重号", request, re.I
+    ):
+        anchors.pop("stat-all-distinct", None)
+    if "sig-linear-filter" in anchors and re.search(
+        r"attenuat|stop.band|pass.band|gain|增益|衰减|压低|通带|阻带", request, re.I
+    ):
+        anchors.pop("sig-dft-fft", None)
+    if (
+        "stat-empirical-summary" in anchors
+        and re.search(r"(?:quantile|percentile|median|分位|中位数)", request, re.I)
+        and not re.search(r"integral|area under|integrat|积分|累计量|求积", request, re.I)
+    ):
+        anchors.pop("num-quadrature", None)
     if "ts-var" in anchors and re.search(r"joint|jointly|多变量|联合|相互", request, re.I):
         anchors.pop("ts-sarima", None)
     if "inverse-nonlinear-calibration" in anchors and re.search(
@@ -620,6 +1063,71 @@ def _match(row, request, cards, facts, table, make_card, history_only, *, wide=F
         anchors.pop("stat-anova", None)
     if "ctrl-kalman-linear" in anchors:
         anchors.pop("ts-garch", None)
+    # Outputs of a model can be stricter than the generic calculation used
+    # inside it. Resolve only explicit, direct objectives, not a partial cue.
+    if (
+        "sig-hilbert-analytic" in anchors
+        and "sig-hilbert-analytic" not in partial
+        and re.search(r"phase|analytic signal|瞬时|解析信号|相位", request, re.I)
+    ):
+        if not re.search(
+            r"also.{0,22}spectrum|whole.record spectrum|另求频谱|同时.{0,12}频谱", request, re.I
+        ):
+            anchors.pop("sig-dft-fft", None)
+    if (
+        "ts-vecm" in anchors
+        and "ts-vecm" not in partial
+        and re.search(r"adjust|correct|revert|调整|修正|拉回", request, re.I)
+    ):
+        anchors.pop("ts-cointegration", None)
+        anchors.pop("ts-var", None)
+    if (
+        "ts-arima" in anchors
+        and "ts-arima" not in partial
+        and re.search(r"level forecast|forecast.{0,32}level|原序列|水平预测|还原", request, re.I)
+        and not re.search(
+            r"conditional variance|volatility|variance equation|动态方差|条件方差|波动率", request, re.I
+        )
+    ):
+        anchors.pop("ts-garch", None)
+    if (
+        "num-finite-difference" in anchors
+        and "num-finite-difference" not in partial
+        and re.search(
+            r"rate of change|derivative|speed at|instantaneous|每秒.{0,5}改变|加速度|求.{0,6}导数|瞬时",
+            request,
+            re.I,
+        )
+        and not re.search(
+            r"integral|accumulated|total distance|积分|同时.{0,10}位移|总路程|累计", request, re.I
+        )
+    ):
+        anchors.pop("num-quadrature", None)
+    if (
+        "mech-steady-bar" in anchors
+        and "mech-steady-bar" not in partial
+        and re.search(
+            r"at equilibrium|steady state|no longer chang|不再变化|达到稳态|长期稳定", request, re.I
+        )
+        and not re.search(r"transient|time stepping|time step|瞬态|随时间的|时间步", request, re.I)
+    ):
+        anchors.pop("mech-heat-diffusion-cn", None)
+    if (
+        "stat-poisson" in anchors
+        and re.search(
+            r"variance (?:equals|is equal to) (?:the )?(?:conditional )?mean|方差等于(?:其)?(?:条件)?(?:均值|期望)",
+            request,
+            re.I,
+        )
+        and not re.search(r"overdispers|greater than|larger than|过离散|额外离散|大于均值", request, re.I)
+    ):
+        anchors.pop("stat-negative-binomial", None)
+    if "stat-ols" in anchors and re.search(
+        r"(?<!un)equal (?:precision|variance|influence|weights?)|same precision|same variance|common variance|等权|同方差|方差相同|精度相同",
+        request,
+        re.I,
+    ):
+        anchors.pop("stat-wls", None)
     if "ml-hmm" in anchors:
         anchors.pop("sim-markov", None)
         anchors.pop("ctrl-kalman-linear", None)
@@ -655,6 +1163,8 @@ def _match(row, request, cards, facts, table, make_card, history_only, *, wide=F
     for cid, (extra, proof) in anchors.items():
         if (
             cid in rejected
+            or cid in row.get("operation_conflicts", {})
+            or cid in row.get("target_conflicts", {})
             or cid in row["excluded_methods"]
             or cid not in cards
             or cid in AUXILIARY
@@ -663,6 +1173,8 @@ def _match(row, request, cards, facts, table, make_card, history_only, *, wide=F
         ):
             continue
         c = cards[cid]
+        if cid == "sim-mm1" and facts.get("finite_capacity") is True:
+            continue
         if c["family"] == "time-series" and (
             ((cid in partial or cid in support) and row["forecast_review"] == "NOT_REQUESTED")
             or history_only(request)
@@ -699,6 +1211,7 @@ def _match(row, request, cards, facts, table, make_card, history_only, *, wide=F
                 pending.append((partial[cid][0], cid, proof, sorted(required)))
             continue
         score = (
+            support.get(cid, {}).get("priority", 0.0),
             cid not in support,
             len(proof),
             sum(min(10, len(e["text"])) for e in proof),
@@ -708,6 +1221,19 @@ def _match(row, request, cards, facts, table, make_card, history_only, *, wide=F
     if not candidates and not pending:
         return row
     candidates.sort(key=lambda x: (tuple(-n for n in x[0]), x[1]))
+    # Measurement noise can be homoscedastic even when the intercept
+    # and slope vary across subjects. Retain the pooled line as a check.
+    if (
+        not wide
+        and "stat-mixed-effects" in anchors
+        and "stat-mixed-effects" not in partial
+        and re.search(
+            r"random (?:intercepts?|slopes?)|subject.specific (?:slopes?|intercepts?)|"
+            r"随机(?:斜率|截距)|(?:每|各).{0,10}(?:自己的|各自的|独立的).{0,12}(?:斜率|截距)",
+            request, re.I,
+        )
+    ):
+        candidates.sort(key=lambda entry: entry[1] in {"stat-ols", "stat-wls", "stat-panel-fixed-effects"})
     # Insert at most two secondary hypotheses. Preserve an existing high
     # priority candidate, and never pad a shortlist to the evaluation depth.
     room = 2 if not candidates and not existing else 1
@@ -788,9 +1314,7 @@ def _match(row, request, cards, facts, table, make_card, history_only, *, wide=F
         re.I,
     ):
         minor = {t for cid in primary - partial.keys() for t in narrower.get(cid, ())}
-        removed = [
-            x for x in row["comparison_order"] if x["topic"] in minor and x["card_id"] not in primary
-        ]
+        removed = [x for x in row["comparison_order"] if x["topic"] in minor and x["card_id"] not in primary]
         if removed:
             row["secondary_topics"] = sorted({x["topic"] for x in removed})
             row["comparison_order"] = [x for x in row["comparison_order"] if x not in removed]
@@ -804,7 +1328,9 @@ def _match(row, request, cards, facts, table, make_card, history_only, *, wide=F
                 card_id=cid,
                 fragments=z["fragments"],
                 conditions=z["conditions"],
-                support=partial[cid][3] if cid in partial else {"scope": "conjunction"},
+                support=(
+                    partial[cid][3] if cid in partial else {"scope": "conjunction", **origin.get(cid, {})}
+                ),
                 relation=core[0] if isinstance(core, list) else core,
                 countercheck=cards[cid]["verification"][0]["method"],
             )
@@ -814,26 +1340,26 @@ def _match(row, request, cards, facts, table, make_card, history_only, *, wide=F
     return row
 
 
-def _independent_cues(request, anchors, existing, topics):
+def _independent_cues(request, anchors, existing, topics, *, discriminate=False):
     """Avoid a new primary based on generally applicable words alone."""
     # Broad patterns are useful only for an actual request. A description of
     # an example or a request for corrections is insufficient.
     if not re.search(
         r"[?？]|\b(?:what|how|which|when|predict|estimate|infer|determine|explain|give|compute|"
         r"fit|calculate|derive|identify|provide|choose|classify|design|formulate|select|assign|"
-        r"find|report|draw|show|plan|rank|evaluate|construct|minimi[sz]e|maximi[sz]e|compare)\b|"
+        r"find|return|supply|recover|reconstruct|report|draw|show|plan|rank|evaluate|construct|minimi[sz]e|maximi[sz]e|compare)\b|"
         r"求|如何|怎样|估计|推断|判断|给出|列出|指出|推导|计算|评估|设计|拟合|建立|估算|"
         r"预测|比较|找出|确定|选出|选择|决定|构造|说明|算出|分析|安排|划分|能否",
         request,
         re.I,
     ):
         return {}, {}
-    lex = _bundle().match(request)
+    lex = {} if discriminate else _bundle().match(request)
     support = {}
     anchors = {cid: d for cid, d in anchors.items() if cid not in existing}
     # Use a partial paraphrase only if the card fields provide a second
     # signal. A single decisive missing group stays explicit in the record.
-    if not anchors:
+    if not anchors and not discriminate:
         for d, (cid, extra, patterns) in enumerate(BROAD, 1):
             if cid not in lex or cid in existing or cid in AUXILIARY or len(patterns) < 4:
                 continue
@@ -869,7 +1395,7 @@ def _independent_cues(request, anchors, existing, topics):
         anchors.pop("opt-robust", None)
     _essential = {
         "stat-risk-set": r"censor|follow.up|observation end|last seen|survival|lost to|study end|working at|right.censor|跟踪|随访|删失|失访|观察截止|寿命|停止观察|仍在观察|最后一次",
-        "num-piecewise-linear": r"linear|straight|constant rate|constant slope|线性|直线|斜率不变|匀速",
+        "num-piecewise-linear": r"linear|straight|constant rate|constant slope|unchanging speed|constant velocity|线性|直线|斜率不变|匀速",
         "disc-time-expanded-flow": r"\b(?:transport\w*|move\w*|ship\w*|wait\w*|transit|link\w*|arcs?|network|throughput|routes?|node\w*|travel)\b|中转|运输|线路|流量|调拨|路段|转运|路网|节点|通过量",
         "ctrl-kalman-linear": r"gaussian|noise|varianc|uncertaint|disturbance|normal error|高斯|噪|方差|不确定|扰动",
         "sim-mdp": r"probabili|chance|transition|转移|概率|可能性",
@@ -877,7 +1403,7 @@ def _independent_cues(request, anchors, existing, topics):
         "disc-flow": r"capac|upper bound|limit|at most|up to|throughput|最多|容量|运力|上限|限额|至多",
         "opt-robust": r"unknown|uncertain|range of (?:possible|values)|admissible|any value|vary|varies|不确定|未知|波动|任意|浮动|扰动",
         "opt-minimax-regret": r"worst|largest|maximum|biggest|greatest|最坏|最大|最不利|最差",
-        "game-stackelberg": r"observ|after|respond|sees?|follower|second (?:player|firm)|react|responds?|看到|跟随|后者|得知|观察|回应|反应|再决定|后选",
+        "game-stackelberg": r"observ|after|respond|sees?|follower|second (?:player|firm)|then (?:choos|pick|select)|react|responds?|看到|跟随|后者|得知|观察|回应|反应|再决定|后选",
         "stat-all-distinct": r"independen|replacement|all different|any two|duplicates?|coincid|collision|同号|相撞|重合|两两|两人|独立|重复出现|任意两",
         "sig-delaunay-voronoi": r"nearest|closest|equidistant|bisector|最近|等距|垂直平分",
         "mech-discharge-cutoff": r"cutoff|cut.off|threshold|shut|fall below|first.{0,24}reach|何时|低于|关机|切断|截止|阈值|首次",
@@ -942,6 +1468,10 @@ def _independent_cues(request, anchors, existing, topics):
                 re.I,
             )
         )
+        if discriminate:
+            if len(notable) >= 2:
+                viable[cid] = (extra, proof)
+            continue
         if existing and (rank > 10 or shared < 2) and not specific:
             continue
         if len(notable) >= 2 and (specific or rank <= 16 or len(proof) >= 4 and len(notable) >= 3):
@@ -966,7 +1496,12 @@ def _append_conditional(row, candidates, cards, facts, table, make_card, support
             continue
         x["disposition"] = "CONDITIONAL"
         x["limited_to"] = "alternative_relation"
-        if cid in support:
+        if cid in support and support[cid]["scope"] == "cross-checked cues":
+            x["limited_to"] = "evidence_check"
+            x["missing"].append("候选仅用于比较。须另查未匹配的关系与必要输入。")
+            if "missing_group" in support[cid]:
+                x["missing"].append("关系表中有一个条件未能从原文定位。")
+        elif cid in support:
             x["limited_to"] = "partial_relation"
             x["missing"].append("还有一组条件没有原文支持，先核对相应模型关系、题设和反例。")
         x["missing"].append("仅从题意的不同说法得到假设。核对所求量、输入与约束后再比较。")

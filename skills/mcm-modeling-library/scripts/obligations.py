@@ -68,12 +68,11 @@ def review(plan, inventory, task, primary, cards, index, route):
     # Do not infer new permissions from an excerpt. Preserve all explicit
     # vetoes, even when they occur outside the clause being considered.
     rejected = {
-        m["card_id"]
-        for s in primary["routes"]
-        for m in s["candidates"]
-        if m["disposition"] == "REJECTED"
+        m["card_id"] for s in primary["routes"] for m in s["candidates"] if m["disposition"] == "REJECTED"
     }
-    labels = {x["clause"] for x in plan["negative_actions"]}
+    rejected.update(primary.get("operation_conflicts", {}))
+    rejected.update(primary.get("target_conflicts", {}))
+    labels = {x["clause"] for x in plan["negative_actions"] if x.get("role") != "communication"}
     plan["constraints"] = [k for k, c in clauses.items() if "constraint" in c["flags"]]
     grouped = len(items) > 1 or any(t["context_clauses"] for t in items)
     for t in items:
@@ -115,9 +114,7 @@ def review(plan, inventory, task, primary, cards, index, route):
             or task.get("forecast_evidence")
             or primary["knowledge_gaps"]
         ):
-            result["checks"] = [
-                "先把已有输出、依赖、预测时点及机理缺口逐项映射。不得靠拆分放宽原合同。"
-            ]
+            result["checks"] = ["先把已有输出、依赖、预测时点及机理缺口逐项映射。不得靠拆分放宽原合同。"]
             continue
 
         def screen(s):
@@ -166,6 +163,9 @@ def review(plan, inventory, task, primary, cards, index, route):
             for m in options
         ]
         result["checks"].extend(_checks(text) or [t["verify"]])
+        for pair in direct.get("comparison_checks", []):
+            if pair["first"] in result["direct"] and pair["alternative"] in result["direct"]:
+                result["checks"].append(pair["check"])
         if not options and result["status"] == "CANDIDATES":
             result["status"] = "MANUAL_REVIEW"
         if not options and result["status"] == "MANUAL_REVIEW":

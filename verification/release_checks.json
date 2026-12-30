@@ -1,11 +1,11 @@
 {
   "status": "PASS",
-  "release": "mcm-portable-1.5.1",
-  "date": "2026-12-29",
+  "release": "mcm-portable-1.5.2",
+  "date": "2026-12-30",
   "scope": "Portable MCM A-C utilities. Regression and reference behavior only. No assertion of contest standing.",
   "models": 245,
   "skill_modules": 26,
-  "python_tests": 2373,
+  "python_tests": 2606,
   "python_version": "3.13.5",
   "entrypoints": [
     "scripts/validate.py",
@@ -35,7 +35,7 @@
     "mcm-modeling-discrete": 66,
     "mcm-modeling-evaluation": 14,
     "mcm-modeling-inverse": 47,
-    "mcm-modeling-library": 786,
+    "mcm-modeling-library": 1019,
     "mcm-modeling-mechanisms": 152,
     "mcm-modeling-numerical": 40,
     "mcm-modeling-optimization": 171,
@@ -50,14 +50,14 @@
   "checks": {
     "skills": 26,
     "cards": 245,
-    "relative_links": 632,
+    "relative_links": 639,
     "skill_calls": 77,
     "implementation_bindings": 56,
     "evidence_bindings": 126,
     "task_routes": 214,
     "source_records": 326,
     "example_pairs": 245,
-    "relation_rows": 626,
+    "relation_rows": 817,
     "relation_cards": 237,
     "octave_files": 116
   },
@@ -73,6 +73,6 @@
     "values": 306372,
     "scope": "Separate development verification. Selected numeric outputs and equivalent inputs. No native MATLAB claim."
   },
-  "installed_cli_checks": 24,
-  "previous_report_sha256": "7a6d98e127d55b26d1372ae47fc4e187b5e33e41b58a4bdb3f37036693eae923"
+  "installed_cli_checks": 25,
+  "previous_report_sha256": "aba0ba8642a7c103171fb61bf09f02e621d1d8cd203f1d8c3d191c963c5dc7c5"
 }

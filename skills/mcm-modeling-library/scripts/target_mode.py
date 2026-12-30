@@ -36,6 +36,18 @@ def target_mode(request, decision, status, topics, *, relations=frozenset()):
         return tag('conditional', 'branches')
     if 'sim-markov' in relations and find(r'以后|之后|几晚|晚后|步后|天后|未来|往后|次日|下一步|第.{0,5}(?:期|天|步)|\b(?:after|steps? later|tomorrow|next (?:day|period))\b'):
         return tag('conditional', 'specified_transition')
+    if 'sim-mdp' in relations and find(
+        r'\b(?:probabilities|transitions?|discount|future rewards?)\b|转移概率|折现|贴现|未来回报'
+    ):
+        return tag('conditional','given_policy_transitions')
+    if 'mech-heat-diffusion-cn' in relations and find(
+        r'时间步|断电|秒后|冷却|温度随时间|\b(?:time step|cooling|after|evolution|time course)\b'
+    ):
+        return tag('mechanism','given_heat_dynamics')
+    if 'ctrl-arx-identification' in relations and not history_only(text) and find(
+        r"预报|预测|下一|未来|\b(?:predict\w*|forecast\w*|next|future)\b"
+    ):
+        return tag("time_series", "lagged_input_output")
     if 'ts-paired-lags' in relations and find(
         r'回算|历史|哪[些个].{0,12}(?:时点|日|小时)|打分|平均绝对误差|共同样本|已发生|'
         r'\b(?:scoring|scored|which dates|which days|compare errors|common targets|observed errors|historical)\b'):
@@ -60,18 +72,28 @@ def target_mode(request, decision, status, topics, *, relations=frozenset()):
         return tag('conditional', 'specified_random_law')
     if 'mech-ode-ivp' in relations and find(r'ground|falls?|speed on|release height|落地|落下'):
         return tag('mechanism', 'mechanical_response')
-    if relations & {'ts-var','ts-garch','ts-sarima','ts-ets'} and not history_only(text) and find(
+    if relations & {'ts-var','ts-garch','ts-sarima','ts-ets','ts-arima','ts-vecm'} and not history_only(text) and find(
         r'\b(?:forecast\w*|future|tomorrow|predict\w*|ahead)\b|预报|预测|外推|明天|下一'
     ):
         return tag('time_series', 'series_path')
     if relations & {'stat-choice-logit','stat-bradley-terry','stat-pls','ml-probability-calibration','ml-collaborative-filtering'} and find(
-        r'新(?:样本|菜单|候选|名单|一批|批次|对象|上架)|未见|下一次|未参与|\b(?:new|unseen|next|untested|held.out|future)\b'
+        r'新(?:样本|菜单|候选|名单|一批|批次|对象|上架)|未见|下一次|未参与|留出批次|later ratings?|unrated|not rated|\b(?:new|unseen|next|untested|held.out|future)\b'
     ):
         return tag('new_case', 'new_observational_unit')
     if relations & {'stat-episode-recall','stat-capacity-cutoff','stat-share-account'} and not find(
         r'未来|外推|明年|tomorrow|\bforecast(?:ing)? next\b'
     ):
         return tag('retrospective','observed_outcomes')
+    if relations & {'ts-calendar-paths','ts-path-forecast'} and not history_only(text) and find(
+        r'未来|预测|预报|明天|后续时点|外推|\b(?:predict\w*|forecast\w*|ahead|next|tomorrow|future)\b'
+    ) and not find(
+        r'现有预测|历史预测|已发预测|旧预测|回放|复算|验证原表|\b(?:archived|already issued|past forecasts?|replay)\b'
+    ):
+        return tag('time_series', 'ordered_path')
+    if relations & {'num-quadrature','num-finite-difference','num-piecewise-linear','num-spline'} and find(
+        r'测得|读数|记录|实测|取样|\b(?:observed|samples?|readings?|measured|recorded)\b'
+    ) and not find(r'预测|未来|前瞻|外推|\b(?:future|forecast|predict|extrapolate|tomorrow)\w*\b'):
+        return tag('retrospective','given_grid')
     if 'ts-seasonal-naive' in relations and not history_only(text):
         return tag('time_series', 'repeated_phase')
     if 'mech-logistic-growth' in relations and find(r'when|until|growth over|多久|何时|多少天|达到|到达时间'):

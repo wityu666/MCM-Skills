@@ -706,7 +706,14 @@
         "二维",
         "边缘",
         "平面区域",
-        "三角网格"
+        "三角网格",
+        "三角单元",
+        "三角形单元",
+        "三角剖分",
+        "triangular elements",
+        "triangular cells",
+        "triangle elements",
+        "triangular meshes"
       ],
       "baseline": "先比较轴对称域和单位方形，算边缘弧长加权极差或离散度。保留初始、终止或中心达到相同目标时的温度场。",
       "methods": [
@@ -862,7 +869,15 @@
         "static inundation",
         "连通低地",
         "连通淹没",
-        "淹没面积"
+        "淹没面积",
+        "连通水体",
+        "共边过水",
+        "网格进水",
+        "水域掩膜",
+        "connected wet cells",
+        "connected to water",
+        "inundated cells",
+        "ocean seeds"
       ],
       "context_any": [
         "coastal",
@@ -886,7 +901,14 @@
         "relative water level",
         "sea seeds",
         "高程",
-        "水位"
+        "水位",
+        "标高",
+        "水尺",
+        "栅格",
+        "水位线",
+        "elevations",
+        "sea-level datum",
+        "water level"
       ],
       "baseline": "按题定严格或含等号水位判据筛格，以全部符合格作上界，再检查与既有水域连通。",
       "methods": [
@@ -923,7 +945,13 @@
         "剪切应力",
         "wall stress",
         "壁面应力",
-        "excess stress"
+        "excess stress",
+        "切向应力",
+        "壁面负荷",
+        "壁面剪力",
+        "wall shear",
+        "wall loading",
+        "tangential stress"
       ],
       "context_any": [
         "waves",
@@ -950,7 +978,15 @@
         "wear through",
         "lining",
         "磨穿",
-        "减薄"
+        "减薄",
+        "磨损",
+        "磨掉",
+        "露底",
+        "穿透试片",
+        "wear",
+        "erosion rate",
+        "eroded",
+        "erodes"
       ],
       "baseline": "先算临界以下无退蚀与恒定应力的贯穿时刻，再逐段累计失效。",
       "methods": [
@@ -13952,7 +13988,14 @@
         "二维",
         "边缘",
         "平面区域",
-        "三角网格"
+        "三角网格",
+        "三角单元",
+        "三角形单元",
+        "三角剖分",
+        "triangular elements",
+        "triangular cells",
+        "triangle elements",
+        "triangular meshes"
       ],
       "note": "二维传热只在平面近似和边界参数有依据时支持数值。不能用一维零端点例子判断角部过热。",
       "route": "plane-heat"
@@ -13992,7 +14035,15 @@
         "static inundation",
         "连通低地",
         "连通淹没",
-        "淹没面积"
+        "淹没面积",
+        "连通水体",
+        "共边过水",
+        "网格进水",
+        "水域掩膜",
+        "connected wet cells",
+        "connected to water",
+        "inundated cells",
+        "ocean seeds"
       ],
       "context_any": [
         "coastal",
@@ -14016,7 +14067,14 @@
         "relative water level",
         "sea seeds",
         "高程",
-        "水位"
+        "水位",
+        "标高",
+        "水尺",
+        "栅格",
+        "水位线",
+        "elevations",
+        "sea-level datum",
+        "water level"
       ],
       "note": "给定相对水位的静态淹没无法单独将冰量推成局地未来海平面，也不能回答动态流速。",
       "route": "connected-water"
@@ -14040,7 +14098,13 @@
         "剪切应力",
         "wall stress",
         "壁面应力",
-        "excess stress"
+        "excess stress",
+        "切向应力",
+        "壁面负荷",
+        "壁面剪力",
+        "wall shear",
+        "wall loading",
+        "tangential stress"
       ],
       "context_any": [
         "waves",
@@ -14067,7 +14131,15 @@
         "wear through",
         "lining",
         "磨穿",
-        "减薄"
+        "减薄",
+        "磨损",
+        "磨掉",
+        "露底",
+        "穿透试片",
+        "wear",
+        "erosion rate",
+        "eroded",
+        "erodes"
       ],
       "note": "仅表示经标定的表面退蚀。波浪和水沙比例改变材料强度与形状时须另建关系，缺失时不能报最佳配比。",
       "route": "surface-recession"
