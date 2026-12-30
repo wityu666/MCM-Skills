@@ -45,7 +45,7 @@ def test_real_bundle_is_valid():
     assert result['counts']['source_records'] == 326
     assert result['counts']['task_routes'] == 218
     assert result['counts']['example_pairs'] == 249
-    assert result['counts']['octave_files'] == 143
+    assert result['counts']['octave_files'] == 145
     assert result['counts']['relation_rows'] == 1314
     assert result['counts']['relation_cards'] == 243
     assert result['counts']['delivery_terms'] == 2727

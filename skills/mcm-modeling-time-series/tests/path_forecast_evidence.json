@@ -1,8 +1,8 @@
 {
   "status": "PASS",
-  "scope": "Yearly prefixes, dated publications, scope changes, recency loss blend, overlap horizons, scale and point penalties, extension stability and invalid inputs.",
-  "tests": 461,
-  "entrypoint": "python3 -B -m pytest -q -p no:cacheprovider --import-mode=importlib skills/mcm-modeling-time-series/tests/test_path_forecast.py skills/mcm-modeling-time-series/tests/test_stable_paths.py skills/mcm-modeling-time-series/tests/test_share_guard.py skills/mcm-modeling-time-series/tests/test_anchored_share.py skills/mcm-modeling-time-series/tests/test_balanced_share.py skills/mcm-modeling-time-series/tests/test_annual_blend.py skills/mcm-modeling-time-series/tests/test_annual_issue.py skills/mcm-modeling-time-series/tests/test_path_limits.py",
+  "scope": "Annual prefix and publication clock checks, fixed horizons, limits, minimax added absolute loss against multiple ex ante comparators and unavailable inputs.",
+  "tests": 504,
+  "entrypoint": "python3 -B -m pytest -q -p no:cacheprovider --import-mode=importlib skills/mcm-modeling-time-series/tests/test_path_forecast.py skills/mcm-modeling-time-series/tests/test_stable_paths.py skills/mcm-modeling-time-series/tests/test_share_guard.py skills/mcm-modeling-time-series/tests/test_anchored_share.py skills/mcm-modeling-time-series/tests/test_balanced_share.py skills/mcm-modeling-time-series/tests/test_annual_blend.py skills/mcm-modeling-time-series/tests/test_annual_issue.py skills/mcm-modeling-time-series/tests/test_path_limits.py skills/mcm-modeling-time-series/tests/test_reference_center.py",
   "test_date": "2026-12-30",
   "runtime": {
     "python": "3.13.5",
@@ -45,6 +45,10 @@
     {
       "path": "scripts/path_limits.py",
       "sha256": "cfdde5f9570739b333703ac36aeb148732b9129bd284e610e6e4ea70b56f9360"
+    },
+    {
+      "path": "scripts/reference_center.py",
+      "sha256": "110af45af52b7d00c8bd66acb35841da8e3dc80d42c1edfbdad5c3941dc04ec5"
     }
   ],
   "test_files": [
@@ -79,6 +83,10 @@
     {
       "path": "tests/test_path_limits.py",
       "sha256": "99ed7b3720a2cd4c40132d62d023762967763e3e196919ba624e4b8c93a78fa3"
+    },
+    {
+      "path": "tests/test_reference_center.py",
+      "sha256": "2bf16af5e7f0a098afb9f6da402092d46a8587c90b9d72784c9fb988ee2d0424"
     }
   ],
   "matlab_status": "NOT_EXECUTED",

@@ -72,7 +72,8 @@
     "test_contact_envelope",
     "test_sphere_cover_bound",
     "test_corridor_flow",
-    "test_activation_quadratic"
+    "test_activation_quadratic",
+    "test_reference_center"
   ],
   "files_sha256": {
     "mcm-data-researcher/scripts/panel_counts.m": "783d13bcfe0f3e08eda2d56d86f35e60fa516abec82b9373debca514f30226a5",
@@ -183,6 +184,7 @@
     "mcm-modeling-time-series/scripts/phase_bridge.m": "64fbca4ef3b272a67b501e5437bd3a04b3dbe2cc6bfa0ef05fdf3983a4f8c009",
     "mcm-modeling-time-series/scripts/phase_reversion.m": "3fc9b8e1a6e39b934281702ee961f032c3b2b1da38ff2c2fd8001e4775f44c0b",
     "mcm-modeling-time-series/scripts/prefix_guard.m": "b48d1f81a6ff18bc173da52d9454f679d93c06e0d3c17a9f9dcf969f98c03de3",
+    "mcm-modeling-time-series/scripts/reference_center.m": "1a84cdf92827811c4597c4148f59f21e4f61f2f01f8c902f6805071573a470ec",
     "mcm-modeling-time-series/scripts/share_guard.m": "5b7db49aee08a5f820b28befcdab6924c5af4406c010a5155a2647fb49f1eaaf",
     "mcm-modeling-time-series/scripts/weekly_guard.m": "3d3caf634f3f807e090904888c43e26195089e17c4645269298dea46d96d85ce",
     "mcm-modeling-time-series/tests/test_anchored_share.m": "625a47a6f3256aa2a46b3f65becf233bf5b10245260eb6a304a511eaa48b109f",
@@ -197,6 +199,7 @@
     "mcm-modeling-time-series/tests/test_lag_comparison.m": "570ab571a24eafefebd36509c5ca23a7fa35a16d3167f5ec8dec82b43fa539dc",
     "mcm-modeling-time-series/tests/test_path_limits.m": "0815a4891ca3b716fa99d908842cd8fc3120fe6029fe16e7b629c68033655abe",
     "mcm-modeling-time-series/tests/test_phase_bridge.m": "3382daa76ed162c416e95e1e2169d12402a2ace7f3b2c50435c1a45f1cea665b",
+    "mcm-modeling-time-series/tests/test_reference_center.m": "c4a648971ab53602607edf439523c8b5059215b9cab358d82ff2ca848d2c18bf",
     "mcm-modeling-time-series/tests/test_share_guard.m": "dfc1b77a0ff48ec56ade4f077714856aa068245eb71b517eab22616bf010606a",
     "mcm-modeling-time-series/tests/test_stable_paths.m": "3acda44340eadc37b8a677cd01dcc96c0a94bd2d9855094d2c06f5f3967565a7",
     "mcm-modeling-time-series/tests/test_weekly_guard.m": "91018355a3c421733d6dd9c3a5f9a2789609815069d445675fd411c435db1d6d",

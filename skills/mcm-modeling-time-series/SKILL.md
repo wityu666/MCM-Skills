@@ -8,6 +8,7 @@ description: "为 MCM A、B、C 题按频率、预测起点和动态结构选择
 先确认所求量、发出年或小时、观测年、最早公布时点、统计口径、版本、单位和分母。用[递推关系](references/recurrence-and-change.md)区分水平、增量、波动、联合预测与预设情景。复验时先查[以往使用过的目标时段](../mcm-result-verifier/references/previous-windows.md)。
 
 - **多年外推。** 按[年度发出与额外误差限制](references/annual-issue.md)准备 annual_issue 输入。保留原始末值、近期均值与有依据的周期基准。若迟报 d 年，先推 d+h 步，交付最后 h 步。路径长度改变时共同年份须逐值核对。事先给定多个误差限额可用 path_limits。若互相冲突，报告冲突提前期和最小放宽量。
+- **成熟窗口不足。** 先写领域基准和选择理由，按[参照比较与最坏额外误差](references/reference-center.md)检验。守恒、长期水平、周期、末值分别给可证伪条件。可比较的连续量允许折中时才用 reference_center 形成情景，同时有多个硬限额仍用 path_limits。
 - **逐小时预测。** 按[时钟与缺格](references/stable-paths.md)、[多重周期与完整窗口](references/path-forecast.md)决定是否可发。通勤型非负计数比较[同星期基准](references/calendar-transfer.md)，单列工作日、周末和水平变化。全窗峰值与逐时点估计查[峰值错位](references/phase-bridge.md)。真实零、缺报、尚未成熟的真值必须分列。
 - **选择与验收。** 多年完整路径用[同跨度到期窗](../mcm-result-verifier/references/long-validation.md)，逐点权重用[冻结与删期](../mcm-result-verifier/references/forecast-stability.md)。保留固定候选和每次实际选择。全程、最后五期、末点、最差地区分别报告。政策、统计口径或模型变更不得回写原始得分。检验不过时给基准和情景，避免把短窗优势外推。
 - [区间、提前期](../mcm-result-verifier/references/forecast-evaluation.md)和[预警时点](../mcm-result-verifier/references/event-alerts.md)分别评分。转化为行动时按[时点与配对](../mcm-result-verifier/references/paired-evidence.md)核报价、下单、成交、费用和延迟，扰动未来真值确保历史决定不变。

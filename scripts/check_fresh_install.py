@@ -150,6 +150,14 @@ def check_fresh_install():
                        or q['comparison_order'][0]['disposition']!='CONDITIONAL'
                        for q,target in zip(unit_rows[:2],['opt-lp','opt-milp']))):
             raise ValueError('Resource domain changed or editorial scope was lost after installation')
+        center=subprocess.run([sys.executable,'-B','-c',
+            "import sys;sys.path.insert(0,sys.argv[1]);"
+            "from reference_center import reference_center;from path_limits import path_limits;"
+            "p=[[40,40],[30,33]];z=reference_center(p,primary_limit=2);"
+            "print(z['status'],z['path'],z['maximum'],path_limits(z['path'],p,[2,2])['status'])",
+            str(destination/'mcm-modeling-time-series/scripts')],cwd=temp,check=True,capture_output=True,text=True)
+        if center.stdout.strip()!='SCENARIO [38.0, 38.0] 8.0 INCOMPATIBLE':
+            raise ValueError('Reference scenario or hard joint limits changed after installation')
         compared=subprocess.run([
             sys.executable,'-B',str(library/'scripts/reconcile.py'),
             '--file',str(library/'assets/reader-question.txt'),
@@ -439,7 +447,8 @@ def check_fresh_install():
             raise ValueError('Empty bilingual workspace did not report controlled missing evidence')
     return {'status': 'PASS', 'scope': 'TEMPORARY_FRESH_INSTALL_AND_READBACK',
             'modules': len(EXPECTED_SKILLS), 'precheck': initial['status'],
-            'identical_reinstall': 'REUSED', 'installed_cli_checks': 31,
+            'identical_reinstall': 'REUSED', 'installed_cli_checks': 32,
+            'reference_center':'PASS',
             'resource_decision_scope':'PASS',
             'offline_ranking':'PASS','full_path_selection':'PASS','three_model_examples':'PASS',
             'previous_targets':'PASS',

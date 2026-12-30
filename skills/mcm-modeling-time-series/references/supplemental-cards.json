@@ -158,7 +158,8 @@
         "年序列按近远窗口的方向一致性组合阻尼斜率。有界占比的保守候选另乘 g=1/(1+(s/L)²)。以末值为参照，平均位移最多为预算系数乘 L/2。",
         "逐年额度法每期只用先前保留量和本期新增额度，约束任意前缀相对末值的额外绝对误差。长期情景用末值、近年均值、可解释周期和局部阻尼趋势对照。",
         "annual_blend 在已经到期的内部窗口计算误差。距离最近一年的间隔 a、已知长度 m 给权重 √m exp(−a/15)，用于组合候选，不充作独立验证。",
-        "path_limits 逐年取各参照路径 r 与额度 b 的区间 [r−b,r+b] 的交集。冲突时不给路径，报告需要的最小共同增量。"
+        "path_limits 逐年取各参照路径 r 与额度 b 的区间 [r−b,r+b] 的交集。冲突时不给路径，报告需要的最小共同增量。",
+        "逐步最坏额外绝对损失为到当期最小、最大参照值的较大距离。无额外约束取极值中点，有单一主参照上限时将中点投影到该区间。"
       ],
       "objective_constraints": [
         "不得使用尚未发布的标签。延迟空档不计入评价损失，预测必须跨过该空档。",
@@ -171,7 +172,8 @@
       "将路径检验与仅末点的检验分开。列出删一期、最差分组和完全退回的代价。",
       "需要约束时在评价前定偏差预算，输出每期变化系数和单位。",
       "按发出时点和共同目标比较全程、尾段与末年，单列可用的非重叠验证起点。报告当时选择的方案，固定方案成绩另列。",
-      "annual_issue 逐年截取可见历史。迟报 d 年时先推 h+d 步，再取末 h 步。缺测、发布空档、统计定义变化和不可解状态各留原位。"
+      "annual_issue 逐年截取可见历史。迟报 d 年时先推 h+d 步，再取末 h 步。缺测、发布空档、统计定义变化和不可解状态各留原位。",
+      "每年先核可用的领域对照。无成熟窗口且多个水平都合理时，可按 reference_center 给出保守情景。核单一参照与逐步最强参照的区别。"
     ],
     "verification": [
       {
@@ -191,7 +193,8 @@
       "将偏差预算宣称为未来误差带。",
       "政策突变无法由过去平滑外推。不同时间分母、供给上限和总量假设都要重算。全程预算不能限制末点增损。",
       "同时约束整段均值并按不同跨度重复缩放会改写早期结果。若要共享前缀，使用 prefix_guard 或 anchored_share，按同一历史验证。",
-      "最后五期或末点可能比末值差，已知周期基准也可能胜过组合。逐年上限只针对最后观测参照的额外误差。"
+      "最后五期或末点可能比末值差，已知周期基准也可能胜过组合。逐年上限只针对最后观测参照的额外误差。",
+      "逐期中点受极端参照影响，最小化逐步最坏偏离不保证实际 MAE 最低，同时有多项硬限额需要另查交集。"
     ],
     "fallback": [
       "验证不足时分列基准和条件路径，记录行动翻转点。小时周期另查星期、班次和例外日。"
@@ -223,7 +226,8 @@
         "scripts/prefix_guard.py → prefix_guard",
         "scripts/annual_blend.py → annual_blend",
         "scripts/annual_issue.py → annual_issue",
-        "scripts/path_limits.py → path_limits"
+        "scripts/path_limits.py → path_limits",
+        "scripts/reference_center.py → reference_center"
       ],
       "dependencies": [
         "Python 标准库"
@@ -244,7 +248,8 @@
         "scripts/prefix_guard.m → prefix_guard",
         "scripts/annual_blend.m → annual_blend",
         "scripts/annual_issue.m → annual_issue",
-        "scripts/path_limits.m → path_limits"
+        "scripts/path_limits.m → path_limits",
+        "scripts/reference_center.m → reference_center"
       ],
       "dependencies": [
         "MATLAB 基础运算"
@@ -259,8 +264,8 @@
     "implementation_evidence": {
       "python": {
         "status": "PASS",
-        "scope": "Yearly prefixes, dated publications, scope changes, recency loss blend, overlap horizons, scale and point penalties, extension stability and invalid inputs.",
-        "tests": 461,
+        "scope": "Annual prefix and publication clock checks, fixed horizons, limits, minimax added absolute loss against multiple ex ante comparators and unavailable inputs.",
+        "tests": 504,
         "report": "tests/path_forecast_evidence.json",
         "tested_at": "2026-12-30",
         "source_sha256": "13092b086b28c18037411bb7de1119dddd518cf878ff0a30038b3093d6d66904"

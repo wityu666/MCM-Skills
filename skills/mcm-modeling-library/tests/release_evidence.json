@@ -1,7 +1,7 @@
 {
   "status": "PASS",
   "scope": "Bilingual role and model ranking, independent text evidence, operator and scope tests, exclusions, combined obligations and resource domain checks. No claim of semantic completeness.",
-  "release": "1.6.1",
+  "release": "1.6.2",
   "tests": 1237,
   "entrypoint": "python3 -B -m pytest -q --import-mode=importlib -p no:cacheprovider skills/mcm-modeling-library/tests",
   "execution_context": "This repository. Outcome counted from generated JUnit XML.",
@@ -106,7 +106,7 @@
     },
     {
       "path": "assets/catalog.json",
-      "sha256": "8fd10aa59b5bff8d0b912a0d77f7d9572fb05dc7995fbc100842f86015600a78"
+      "sha256": "9679f5d93393823bc1f5db858e84d1ad09540af4a36fd4c5a5349a4339516731"
     },
     {
       "path": "assets/task-routes.json",
@@ -283,7 +283,7 @@
       "sha256": "f67621d591425ec6aa42d3e458544c81fefe6a13591148e54e35df370b281e74"
     }
   ],
-  "previous_report_sha256": "bb3d04ce95bfacf37a4cd41ee7ef88263e1242c4dfb0a917d81e76cc448178ae",
+  "previous_report_sha256": "3c29ccb1f3587119ecff9d1263d1b4a09973a0ba7e458975bca3732802e0eb15",
   "matlab_status": "NOT_EXECUTED",
   "real_case_reproduced": false
 }

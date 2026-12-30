@@ -1,8 +1,8 @@
 {
   "status": "PASS",
-  "scope": "Annual issue, prefix extension, chronological gaps, weighted candidates, calendar and clock checks. No external inference.",
-  "release": "1.6.0",
-  "tests": 685,
+  "scope": "Annual issue, prefix extension, chronological gaps, weighted candidates, minimax reference center, calendar and clock checks. No external inference.",
+  "release": "1.6.2",
+  "tests": 728,
   "entrypoint": "python3 -B -m pytest -q --import-mode=importlib -p no:cacheprovider skills/mcm-modeling-time-series/tests",
   "execution_context": "This repository. Outcome counted from generated JUnit XML.",
   "test_date": "2026-12-30",
@@ -71,6 +71,10 @@
     {
       "path": "scripts/prefix_guard.py",
       "sha256": "9c06d3352e3131f90f62c911a39d93582fcbce6ed069c4cba7eace55314208a5"
+    },
+    {
+      "path": "scripts/reference_center.py",
+      "sha256": "110af45af52b7d00c8bd66acb35841da8e3dc80d42c1edfbdad5c3941dc04ec5"
     },
     {
       "path": "scripts/seasonal_naive.py",
@@ -147,6 +151,10 @@
       "sha256": "ad708e66aa517cff5fa609f4bca671b395fae98c1c080d1296ce86f1d8e5085c"
     },
     {
+      "path": "tests/test_reference_center.py",
+      "sha256": "2bf16af5e7f0a098afb9f6da402092d46a8587c90b9d72784c9fb988ee2d0424"
+    },
+    {
       "path": "tests/test_share_guard.py",
       "sha256": "8906e311042d66c4533ca28fe75fc50e5c2fbbcbfb0496208700c07e2563e8a6"
     },
@@ -155,7 +163,7 @@
       "sha256": "84853b5c4e762b2236826521d477ffe24f99fd30900ea25bb3ddbf9d5309faaf"
     }
   ],
-  "previous_report_sha256": "5ea023024eb3fa9ee9a2b4fa3366a8d17cc6a0a16b14db83adf720b3d4bde25a",
+  "previous_report_sha256": "98a0b3cd73a8c5dd2f2e17a5f3537d6929e0081220c648a94591c20d975637de",
   "matlab_status": "NOT_EXECUTED",
   "real_case_reproduced": false
 }
