@@ -72,7 +72,7 @@ def target_mode(request, decision, status, topics, *, relations=frozenset()):
         return tag('conditional', 'specified_random_law')
     if 'mech-ode-ivp' in relations and find(r'ground|falls?|speed on|release height|落地|落下'):
         return tag('mechanism', 'mechanical_response')
-    if relations & {'ts-var','ts-garch','ts-sarima','ts-ets','ts-arima','ts-vecm'} and not history_only(text) and find(
+    if relations & {'ts-var','ts-garch','ts-sarima','ts-ets','ts-arima','ts-arma','ts-vecm'} and not history_only(text) and find(
         r'\b(?:forecast\w*|future|tomorrow|predict\w*|ahead)\b|预报|预测|外推|明天|下一'
     ):
         return tag('time_series', 'series_path')

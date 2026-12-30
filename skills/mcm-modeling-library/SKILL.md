@@ -5,6 +5,8 @@ description: "为 MCM A、B、C 题学习、检索和选择模型，按问题结
 
 # MCM 建模技能库
 
+小时或跨年数据先认左端所求量，逐项还原滞后、创新或长期差额。根据[递推关系与信息时点](../mcm-modeling-time-series/references/recurrence-and-change.md)区分固定发报、滚动更新、均值与波动，别用频率替代公式。
+
 先按[独立读题与排序核对](references/independent-routing.md)确定任务类型、直接关系、基准和反例。题意不明确时，优先列举能区分的最小例子。有完整判断记录可用 [reconcile.py](scripts/reconcile.py) 与本地筛选逐问核对。同一背景的两个要求可用 --contrast 比较前提变化，保留首轮排名并做一次有区分力的检验。
 
 遇到原始数据相同而所求量变化，按[运算、单位与约束](references/operation-checks.md)做手算。用 comparison_checks 对照现有首选和其他候选，核 operation_conflicts 中被否决的条件，以及 target_conflicts 中与所求量不符的方法。缺少候选时回到直接推导。

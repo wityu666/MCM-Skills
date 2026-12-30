@@ -211,6 +211,9 @@ def intent_signals(text):
     if future and hit(r'\b(?:no (?:later|subsequent|repeat) (?:readings?|observations?|years?)|only (?:a|one) cross.section)\b'
                       r'|没有后续年份|只观察到一期|一次横截面|只有截面'):
         missing=True
+    if hit(r"(?:连续|过去|历经)\s*(?:\d+|[一二三四五六七八九十]+)\s*(?:个)?(?:季度|季|月份|月)") and hit(
+            r"预报|预测|更新|新息|季节项"):
+        regular = dated = True
     # A dated event is not evidence of a usable time series. Explicit
     # nontransportability takes priority even if periods occur elsewhere.
     future=future or hit(r'\bnext (?:tuesday|wednesday|thursday|friday|sunday)\b|下届|下学期|下一批')
@@ -1005,6 +1008,12 @@ def match_routes(query):
     if 'first-occurrence' in topics and 'censored-duration' in topics and re.search(
         r'last day|tied|observed|tracking ended|without fail|随访|仍在|观察结束|删失', query, re.I):
         hits=[(r,h) for r,h in hits if r['id']!='first-occurrence']
+    # In Chinese, the substring for vote counts also occurs in ticket sales.
+    # Mask only the sales phrase. Retain explicit ballots and separate tasks.
+    if 'votes' in topics and re.search(r'(?:售票|购票|退票|车票|门票|机票|卖票|出票|订票)数',query):
+        rest=re.sub(r'(?:售票|购票|退票|车票|门票|机票|卖票|出票|订票)数','',query)
+        if not re.search(r'得票|选票|投票|票数|表决|票权|评委|淘汰|\b(?:votes?|ballots?)\b',rest,re.I):
+            hits=[(r,h)for r,h in hits if r['id']!='votes']
     if 'votes' in topics and re.search(r'赞成|通过门槛|否决|获通过|voting quota|weighted votes?',query,re.I) and not re.search(
             r'eliminat|judges?|viewer|出局|淘汰|评委|观众',query,re.I):
         hits=[(r,h)for r,h in hits if r['id']!='votes']

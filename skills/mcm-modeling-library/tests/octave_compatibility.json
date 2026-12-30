@@ -59,7 +59,8 @@
     "test_gapped_hours",
     "test_station_chain",
     "test_protected_slots",
-    "test_commuter_path"
+    "test_commuter_path",
+    "test_change_path"
   ],
   "files_sha256": {
     "mcm-data-researcher/scripts/panel_counts.m": "783d13bcfe0f3e08eda2d56d86f35e60fa516abec82b9373debca514f30226a5",
@@ -147,6 +148,7 @@
     "mcm-modeling-statistics/tests/test_standard_bounds.m": "10129f6c89dfc38a50b1b3ef64a85d527e3aa9b18960369473a824888bd320d7",
     "mcm-modeling-time-series/scripts/annual_path.m": "8d8558864746ebc6cacefe3cb88266575f524c71b00e97ab69694ac283ab2f34",
     "mcm-modeling-time-series/scripts/bounded_path.m": "d8fc31695a2565bea07c6d1454cded6323339dcc9d7ed86748d39b28b565410e",
+    "mcm-modeling-time-series/scripts/change_path.m": "da74cf9151cd7b99ee41b43c9ae876abed9a7affeb83a8eb857f4b7d1ed19374",
     "mcm-modeling-time-series/scripts/commuter_path.m": "bd2e9ad0b82bd336e5ce85031c56100fb9c4594d2394f358dc44524076f5a4f5",
     "mcm-modeling-time-series/scripts/forecast_baselines.m": "9bfee629858732c93df7ddcd34983ac8428669850a8775023c115e97bac3c74e",
     "mcm-modeling-time-series/scripts/gapped_hours.m": "975d2e8b1a17f993c59a23c3e0aea562182f83d913aad1305dab61f9d12eafc6",
@@ -157,6 +159,7 @@
     "mcm-modeling-time-series/scripts/phase_reversion.m": "3fc9b8e1a6e39b934281702ee961f032c3b2b1da38ff2c2fd8001e4775f44c0b",
     "mcm-modeling-time-series/scripts/share_guard.m": "5b7db49aee08a5f820b28befcdab6924c5af4406c010a5155a2647fb49f1eaaf",
     "mcm-modeling-time-series/scripts/weekly_guard.m": "3d3caf634f3f807e090904888c43e26195089e17c4645269298dea46d96d85ce",
+    "mcm-modeling-time-series/tests/test_change_path.m": "c5b1af4f2668cb0b15dd3cc2758da9a0ab5a548aa86e06d0f72aba48e81accf1",
     "mcm-modeling-time-series/tests/test_commuter_path.m": "9ac54cf7a89f46311b05a0ac46982d05f5b3e12a30770e1eb642a7143aaab154",
     "mcm-modeling-time-series/tests/test_forecast_baselines.m": "f785f6ea5198efaf17a92606e855a3bd44033b54bcb11348faf734219a3f16b6",
     "mcm-modeling-time-series/tests/test_gapped_hours.m": "4b19050a9351370d26a8b19aa523db2c5261ec0723a349430db3f3d3073a25ac",
@@ -169,13 +172,13 @@
     "mcm-result-verifier/scripts/decision_checks.m": "96960d9bfdaa976731e3eea2a320d8107a333cc81848ce397c600d66efd22d01",
     "mcm-result-verifier/scripts/event_alerts.m": "8e6f963b8fc33998fb3bc6149760543faf2da98f9619c8ea27681369e9cc2978",
     "mcm-result-verifier/scripts/forecast_scores.m": "b985a08c06d33ef01a54da43bb5fd3c0ea1a2e040904252f45fdbfc8c99831a7",
-    "mcm-result-verifier/scripts/forecast_stability.m": "47d766b37873bfb0d361962bd7724256cc3b9e4b7644ac373b89df4334b1c35b",
+    "mcm-result-verifier/scripts/forecast_stability.m": "da5996cec6eb4e473238cc892052c611d937e0d8c2af405f70e977d7c2ee4897",
     "mcm-result-verifier/scripts/paired_evidence.m": "b78056db067647f79fefbd5901aa1675a3fa13430f18a39e491b1d9def7ae9eb",
     "mcm-result-verifier/scripts/path_audit.m": "abd928f286d98f2fc64cd4065ba84f5dc1662e25d2c6c123f7ce62caf9467aa3",
     "mcm-result-verifier/tests/test_decision_checks.m": "5affc096796266a8364d94f2fa4884f819f13f3ead5838fa09f3429a89bbe010",
     "mcm-result-verifier/tests/test_event_alerts.m": "47c5e9283ee8aac5efaec89c4c392583d9df346696e4e37369c8855476515d28",
     "mcm-result-verifier/tests/test_forecast_scores.m": "3e96ac0da4c6ad84fee03dea324fd7f77b319a6d1535f76522171c029b069f27",
-    "mcm-result-verifier/tests/test_forecast_stability.m": "01faf2c2d20892057f4b02b6b37fefb1f3752d0873c73b9c51fa15b87d4c5800",
+    "mcm-result-verifier/tests/test_forecast_stability.m": "44102b769c610bbe8a396a5201ccd544649c0db368ff679ceffeecf709a598ac",
     "mcm-result-verifier/tests/test_paired_evidence.m": "ed6e69a3aa74058c761410a5c543d91ef643ffe7afa284c729b8405a61d5b31c",
     "mcm-result-verifier/tests/test_path_audit.m": "bf91831f39dfe18a7edc7b6c0d9aaefb9384163195690ff43b33f86343c7d348"
   }

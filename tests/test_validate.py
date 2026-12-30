@@ -45,8 +45,8 @@ def test_real_bundle_is_valid():
     assert result['counts']['source_records'] == 326
     assert result['counts']['task_routes'] == 214
     assert result['counts']['example_pairs'] == 245
-    assert result['counts']['octave_files'] == 116
-    assert result['counts']['relation_rows'] == 817
+    assert result['counts']['octave_files'] == 118
+    assert result['counts']['relation_rows'] == 821
     assert result['counts']['relation_cards'] == 237
     assert (REPOSITORY/'skills/mcm-modeling-time-series/scripts/commuter_path.m').is_file()
     assert (REPOSITORY/'skills/mcm-modeling-time-series/tests/test_commuter_path.m').is_file()
@@ -72,6 +72,8 @@ def test_real_bundle_is_valid():
     'mcm-modeling-library/assets/independent-example.json',
     'mcm-result-verifier/scripts/path_audit.py',
     'mcm-modeling-time-series/scripts/phase_bridge.py',
+    'mcm-modeling-time-series/scripts/levels.py',
+    'mcm-modeling-time-series/scripts/change_path.m',
     'mcm-modeling-library/scripts/local_similarity.py',
     'mcm-modeling-library/assets/question-examples.json',
     'mcm-result-verifier/scripts/forecast_stability.py',

@@ -37,6 +37,15 @@ function test_forecast_stability()
     mat(1:9,8:9)=repmat([3 0],9,1);
     ok=forecast_stability(mat,3,[0 1],3,0,[],true,mat(:,[1 2 4]),true);
     assert(ok.by_horizon{1}.weight==1 && ok.by_horizon{1}.validation{2}.min_without_unit==3);
+    u=[0;1;2;5;9;12];
+    y=[ones(6,1),u,u,u+3,u+3,double(u==12),zeros(6,1),3*double(u<3),double(u>2)];
+    easy=forecast_stability(y,12,[0 1]);
+    strict=forecast_stability(y,12,[0 1],3,0,[],false,y(:,[1 2 4]),false,true);
+    d=strict.by_horizon{1}.validation{2};
+    assert(d.min_without_window==-1 && d.critical_window==0 && d.max_origins_removed==3);
+    assert(d.min_without==1 && easy.by_horizon{1}.weight==1 && strict.by_horizon{1}.weight==0);
+    small=forecast_stability(y(1:3,:),5);
+    assert(isnan(small.by_horizon{1}.validation{2}.min_without_window));
     no=forecast_stability(zeros(0,9),1);
     assert(strcmp(no.status,'NO_TEST_ROWS') && isempty(no.by_horizon));
     tests={ [data;data(1,:)], [1 0 1 1 1 0 4 8 4], [1 0 0 1 4 0 1 1 1], ...

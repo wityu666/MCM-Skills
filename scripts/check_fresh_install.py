@@ -332,6 +332,20 @@ def check_fresh_install():
             cwd=temp, check=True, capture_output=True, text=True)
         if estimates.stdout.strip()!='0.19 [0.25, 0.25] 0.75 9.0 6.0':
             raise ValueError('The installed denominator or loss examples disagree with hand calculations')
+        horizons = subprocess.run([
+            sys.executable,'-I','-B','-c',
+            "import sys;sys.path[:0]=sys.argv[1:];from levels import change_path;"
+            "from forecast_stability import evaluate;"
+            "r=change_path([100]*504+[50]*168,4);"
+            "d=[dict(unit='a',origin=i,available=i,target=i+3,released=i+3,role='validation',"
+            "actual=0,baseline=3 if i<=2 else 0,candidate=0 if i<=2 else 1) for i in (0,1,2,5,9)];"
+            "a=evaluate(d,locked_at=12,weights=[0,1],require_window_robustness=True)['by_horizon'][0];"
+            "print(r['days_used'],r['sustained'],round(r['factor'],2),a['selection'],"
+            "a['validation'][1]['diagnostic']['min_without_window'])",
+            str(destination/'mcm-modeling-time-series/scripts'),str(verifier/'scripts')],
+            cwd=temp,check=True,capture_output=True,text=True)
+        if horizons.stdout.strip()!='7 True 0.6 KEEP_BASELINE -1.0':
+            raise ValueError('Clock or overlap check changed after installation')
         alerts = subprocess.run([
             sys.executable, '-B', str(verifier/'scripts/event_alerts.py'),
             str(verifier/'assets/alerts-demo.json')], cwd=temp, check=True,
@@ -354,7 +368,8 @@ def check_fresh_install():
             raise ValueError('Empty bilingual workspace did not report controlled missing evidence')
     return {'status': 'PASS', 'scope': 'TEMPORARY_FRESH_INSTALL_AND_READBACK',
             'modules': len(EXPECTED_SKILLS), 'precheck': initial['status'],
-            'identical_reinstall': 'REUSED', 'installed_cli_checks': 25,
+            'identical_reinstall': 'REUSED', 'installed_cli_checks': 26,
+            'window_and_change':'PASS',
             'operation_review':'PASS',
             'omitted_unit_guard':'PASS','commuter_calendar':'PASS',
             'independent_reading':'PASS',

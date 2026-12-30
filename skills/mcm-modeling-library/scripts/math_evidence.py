@@ -141,6 +141,7 @@ EXTRA = {
     "disc-matching": ("bipartite_pairs",),
     "stat-bradley-terry": ("repeated_pairs",),
     "ts-arima": ("stationary_changes",),
+    "ts-arma": ("regular_clock",),
     "ts-vecm": ("series_relation",),
     "ml-hierarchical-clustering": ("feature_matrix",),
     "ml-kmeans": ("feature_matrix",),
@@ -287,6 +288,14 @@ def target_conflicts(request):
         and not has(r"at most once|only once|without replacement|只能一次|只能选一次|不可重复|不得重复|至多.{0,5}一次")
     ):
         blocked["disc-matching"] = "允许跨期复用，单次一对一指派会删掉可行安排。另查总量、期际转移和切换代价。"
+    if (
+        has(r"\bno (?:clear |repeating )?(?:seasonal (?:cycle|component|pattern)|seasonality)\b|"
+            r"\bno (?:gaps?|trend) or seasonal cycle\b|(?:没有|无|不含)(?:任何|明显)?季节(?:性|周期|项)")
+        and has(r"\b(?:forecast|predict|estimate|fit)\b|预测|预报|拟合")
+        and not has(r"(?:compare|benchmark|baseline|sensitivity|test against)|基准|对比|比较|对照")
+    ):
+        reason = "明确无季节项。先核均值方程与创新项，不能由数据频率推断季节性。"
+        blocked.update({"ts-seasonal-naive": reason, "ts-sarima": reason, "ts-calendar-paths": reason})
     return blocked
 
 
@@ -999,6 +1008,22 @@ def _match(row, request, cards, facts, table, make_card, history_only, *, wide=F
         anchors.pop("stat-ols", None)
     if "disc-delivery-cut" in anchors:
         anchors.pop("disc-flow", None)
+    # One reported innovation variance is not an evolving variance.
+    # Make no inference when variance dynamics are explicitly requested.
+    if (
+        ("ts-arma" in anchors or "ts-sarima" in anchors)
+        and not re.search(
+            r"conditional variance|volatil|variance forecast|squared (?:error|shock|innovation)|"
+            r"previous variance|variance equation|条件方差|波动率|波动方程|冲击平方|方差预测|误差平方",
+            request, re.I,
+        )
+    ):
+        anchors.pop("ts-garch", None)
+    if "ts-vecm" in anchors and "ts-vecm" not in partial and re.search(
+        r"latest gap|lagged gap|equilibrium error|上期差额|均衡误差|上一期偏离", request, re.I
+    ):
+        anchors.pop("ts-var", None)
+        anchors.pop("ts-arima", None)
     # Prefer the model that can produce the whole target over a partial fit.
     if "stat-choice-logit" in anchors:
         anchors.pop("stat-logit", None)

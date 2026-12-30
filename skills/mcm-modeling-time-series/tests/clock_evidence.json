@@ -1,0 +1,117 @@
+{
+  "status": "PASS",
+  "scope": "Calendar and information sets, common observed hours, shifted levels and loss budgets. No external inference.",
+  "release": "1.5.3",
+  "tests": 364,
+  "entrypoint": "python3 -B -m pytest -q --import-mode=importlib -p no:cacheprovider skills/mcm-modeling-time-series/tests",
+  "execution_context": "This repository. Outcome counted from generated JUnit XML.",
+  "test_date": "2026-12-30",
+  "runtime": {
+    "python": "3.13.5",
+    "numpy": "2.1.3",
+    "scipy": "1.15.3"
+  },
+  "source_files": [
+    {
+      "path": "scripts/calendar_paths.py",
+      "sha256": "a03d01707a9244c40f6accd3622d004ac6590e233fd40f287f673ecaff10a903"
+    },
+    {
+      "path": "scripts/commuter.py",
+      "sha256": "e7b675895a39a440adf042d8c34af7897aa738a94d809e72487897fbd967c33e"
+    },
+    {
+      "path": "scripts/fetch_chronos_tiny.py",
+      "sha256": "14ccb58af0fbe750918d35eceb503311486df6f6057c730c2da13c782c0f7ceb"
+    },
+    {
+      "path": "scripts/forecast_check.py",
+      "sha256": "3c99ed3bfddaa9a39776a06a4ef9aa8c5fabe3aa7653e9d2903d068f10f9d99c"
+    },
+    {
+      "path": "scripts/gapped_hours.py",
+      "sha256": "8119bdadcab30e3d7de9cff9dada958742f8ade059bdb59ecef577afdc409822"
+    },
+    {
+      "path": "scripts/lag_comparison.py",
+      "sha256": "dd8e964a1c3acbbb874d6cb66b869c9db1c60e4f35979b90525255bf24699215"
+    },
+    {
+      "path": "scripts/levels.py",
+      "sha256": "e8ac63c39ffddad97a20936e672a9f0799585b11e4de8f53a6b74827781be8ea"
+    },
+    {
+      "path": "scripts/path_forecast.py",
+      "sha256": "43e02df98b4b1b504496ae739d24d79ad148a6e8ef24d494bf4b934ef1281f9d"
+    },
+    {
+      "path": "scripts/phase_bridge.py",
+      "sha256": "49c3db1fead01471ef6005face42ca92864ff26f30463e2dcfe309e5c903be5b"
+    },
+    {
+      "path": "scripts/seasonal_naive.py",
+      "sha256": "27ffb3bd87a959113628e6134f973ae6d8c6fb4a2470539c40e9731eea208498"
+    },
+    {
+      "path": "scripts/share_guard.py",
+      "sha256": "57d8f7ee74c61cdda47ac8204d7a0e8bbfae246294b24e8b9b4f64900b93275d"
+    },
+    {
+      "path": "scripts/stable_paths.py",
+      "sha256": "6c37353d4672ab5d5f4cae926df6e0096a7f083cc76fa49101b82d0f5129c643"
+    },
+    {
+      "path": "scripts/test_seasonal_naive.py",
+      "sha256": "d119f6314b3d2f97e19dee59613f49485b8da509cfeb0c645466c4b67d409684"
+    }
+  ],
+  "test_files": [
+    {
+      "path": "tests/test_calendar_paths.py",
+      "sha256": "3655b35e2f4ac4c83bda85d4fda18adf5b3d1eb5e08eeb1b41eeed35ce435e62"
+    },
+    {
+      "path": "tests/test_commuter.py",
+      "sha256": "5336e10d7306b282f463035162500d37b643b65b91da95a6cc3d639b3ebdca81"
+    },
+    {
+      "path": "tests/test_forecast_check.py",
+      "sha256": "2afbc28051036bd9a3a15f3a9728b0da735b401c521928965cff86141393a6bf"
+    },
+    {
+      "path": "tests/test_gapped_hours.py",
+      "sha256": "76ebab768c88eff8bb43f5b57cd72676a3121faee4f0c8163529cd5bbe51f517"
+    },
+    {
+      "path": "tests/test_lag_comparison.py",
+      "sha256": "67094fce6e73bf9ff32de9a3bf94c7d05dd702f9446c73b578ca19029d2117ca"
+    },
+    {
+      "path": "tests/test_levels.py",
+      "sha256": "ea9873e9eb02bc79c7e98ad3162037cdad2cbe1905536bd2f5a60b8f792960ca"
+    },
+    {
+      "path": "tests/test_optional_fetch.py",
+      "sha256": "eff9a07c0b7b7e811e8ff87a4e7b0e1163d93ff883e96bd0c6177afd2d815850"
+    },
+    {
+      "path": "tests/test_path_forecast.py",
+      "sha256": "4b064eb8d0fae465c3965ed8d9046bb9dedc2f3c51e9e90a4bcde5cedaa3009a"
+    },
+    {
+      "path": "tests/test_phase_bridge.py",
+      "sha256": "ad708e66aa517cff5fa609f4bca671b395fae98c1c080d1296ce86f1d8e5085c"
+    },
+    {
+      "path": "tests/test_share_guard.py",
+      "sha256": "8906e311042d66c4533ca28fe75fc50e5c2fbbcbfb0496208700c07e2563e8a6"
+    },
+    {
+      "path": "tests/test_stable_paths.py",
+      "sha256": "84853b5c4e762b2236826521d477ffe24f99fd30900ea25bb3ddbf9d5309faaf"
+    }
+  ],
+  "previous_report_sha256": null,
+  "matlab_status": "NOT_EXECUTED",
+  "real_case_reproduced": false
+}

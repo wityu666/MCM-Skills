@@ -1,4 +1,4 @@
-function out = forecast_stability(data,lockedAt,weights,minimum,tolerance,worstAllowed,reused,expectedKeys,requireUnitRobustness)
+function out = forecast_stability(data,lockedAt,weights,minimum,tolerance,worstAllowed,reused,expectedKeys,requireUnitRobustness,requireWindowRobustness)
 %FORECAST_STABILITY Matched MAE, deletion diagnostics and guarded selection.
 % Numeric columns: series ID, origin, known by, target, truth released,
 % role (0 validation, 1 test), observation, reference, alternative.
@@ -6,7 +6,10 @@ function out = forecast_stability(data,lockedAt,weights,minimum,tolerance,worstA
 % NaN metrics denote absence of a denominator, not a zero score.
 % Optionally require positive validation gain after deletion of any one
 % unit, using unit-equal means. Include the expected keys with this option.
-    narginchk(2,9);
+% Tenth argument also removes each overlapping validation cluster.
+    narginchk(2,10);
+    if nargin<10,requireWindowRobustness=false;end
+    assert(islogical(requireWindowRobustness) && isscalar(requireWindowRobustness));
     if nargin<9,requireUnitRobustness=false;end
     assert(islogical(requireUnitRobustness) && isscalar(requireUnitRobustness));
     if nargin<3, weights=[0 .25 .5 .75 1]; end
@@ -54,7 +57,8 @@ function out = forecast_stability(data,lockedAt,weights,minimum,tolerance,worstA
     end
     hs=unique(h);
     out=struct('status',status,'horizons',hs,'by_horizon',{{}},'expected_grid_checked',nargin>=8,...
-        'require_unit_robustness',requireUnitRobustness);
+        'require_unit_robustness',requireUnitRobustness, ...
+        'require_window_robustness',requireWindowRobustness);
     for j=1:numel(hs)
         train=data(h==hs(j)&~target,:);
         hold=data(h==hs(j)&target,:);
@@ -68,6 +72,7 @@ function out = forecast_stability(data,lockedAt,weights,minimum,tolerance,worstA
                     summary.row_gain>tolerance && summary.unit_gain>tolerance && ...
                     (isempty(worstAllowed) || summary.worst_origin_gain>=-worstAllowed) && ...
                     (~requireUnitRobustness || summary.min_without_unit>tolerance) && ...
+                    (~requireWindowRobustness || summary.min_without_window>tolerance) && ...
                     summary.min_without>max(tolerance,value)
                 value=summary.min_without; selected=w(i);
             end
@@ -135,7 +140,23 @@ function r=score(a,w,tol)
     [~,ix]=min(avg);
     assert(all(isfinite([b;v;m;avg;mean(avg);mean(gap);mean(m)])) && ...
            (n==1 || all(isfinite(loo))),'Rescale before calculating losses.');
-    r=struct('n',size(a,1),'origins',n,'units',numel(ids),'origin_gain',mean(avg), ...
+    [before,preErr]=accumulate(avg);
+    [back,backErr]=accumulate(flipud(avg));
+    after=flipud(back); postErr=flipud(backErr);
+    l=1;last=0;low=Inf;centre=NaN;removed=0;
+    for j=1:n
+        while l<j && times(j)-times(l)>=step,l=l+1;end
+        while last<n && times(last+1)-times(j)<step,last=last+1;end
+        taken=last-l+1;removed=max(removed,taken);
+        if taken==n
+            low=NaN;centre=NaN;break
+        end
+        retained=((before(l)+after(last+1))+(preErr(l)+postErr(last+1)))/(n-taken);
+        assert(isfinite(retained),'Rescale before window diagnostics.');
+        if retained<low,low=retained;centre=times(j);end
+    end
+    r=struct('min_without_window',low,'critical_window',centre,'max_origins_removed',removed, ...
+        'n',size(a,1),'origins',n,'units',numel(ids),'origin_gain',mean(avg), ...
         'row_gain',mean(gap),'unit_gain',mean(m),'min_without',worst,'worst_unit',ids(i), ...
         'worst_unit_gain',loss,'worst_origin_gain',min(avg),'positive',sum(avg>tol), ...
         'critical_unit',critical,'min_without_unit',leaveUnit,'unit_omission_sensitive',unitSensitive, ...
@@ -144,4 +165,19 @@ function r=score(a,w,tol)
         'negative',sum(avg< -tol),'tied',sum(abs(avg)<=tol),'baseline_mae',mean(b), ...
         'candidate_mae',mean(v),'overlapping',any(diff(times)<step),'nonoverlap_chain',count, ...
         'by_origin',[times totals b v avg loo]);
+end
+
+function [s,c]=accumulate(x)
+    % Prefix sums with Neumaier compensation for unbalanced signed gains.
+    s=zeros(numel(x)+1,1);c=s;
+    for k=1:numel(x)
+        s(k+1)=s(k)+x(k);
+        if abs(s(k))>=abs(x(k))
+            residual=(s(k)-s(k+1))+x(k);
+        else
+            residual=(x(k)-s(k+1))+s(k);
+        end
+        c(k+1)=c(k)+residual;
+    end
+    assert(all(isfinite(s)) && all(isfinite(c)),'Rescale before summing gains.');
 end

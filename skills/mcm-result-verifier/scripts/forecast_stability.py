@@ -66,6 +66,40 @@ def _mean(xs):
     return _number(fsum(vals)/len(vals))
 
 
+def _overlap_check(origins, gains, h):
+    """Omit every forecast window intersecting one reference window.
+
+    Windows are (origin, origin+h]. Adjacent disjoint blocks are kept.
+    Return no minimum if any deletion has an empty complement. The
+    computation is origin-equal and describes fixed (not refitted) forecasts.
+    """
+    from bisect import bisect_left, bisect_right
+    n = len(gains)
+    # The operands are finite binary64 values. An exact common scale keeps
+    # cancellation in a deleted block from changing the sign of its remainder.
+    fractions = [float(d).as_integer_ratio() for d in gains]
+    scale = max(b for _, b in fractions)
+    prefix = [0]
+    for a, b in fractions:
+        prefix.append(prefix[-1] + a * (scale // b))
+    sizes, kept = [], []
+    for t in origins:
+        lo = bisect_right(origins, t-h)
+        hi = bisect_left(origins, t+h)
+        nleft = lo+n-hi
+        sizes.append(hi-lo)
+        if not nleft:
+            kept.append(None)
+            continue
+        total = prefix[lo] + prefix[-1] - prefix[hi]
+        kept.append(_number(total / (scale*nleft)))
+    if not all(x is not None for x in kept):
+        return dict(min_without_window=None, critical_window=None, max_origins_removed=max(sizes))
+    worst = min(range(n), key=kept.__getitem__)
+    return dict(min_without_window=kept[worst], critical_window=origins[worst],
+                max_origins_removed=max(sizes))
+
+
 def _summary(rows,w,tol):
     if not rows:return None
     groups=defaultdict(list)
@@ -120,7 +154,8 @@ def _summary(rows,w,tol):
                 tied=sum(abs(v)<=tol for v in changes),min_without=min(loo,default=None),
                 flips=[bins[i]['origin']for i,x in enumerate(loo)if (x>tol)!=(g>tol)],
                 overlapping=gap is not None and gap<horizon,
-                nonoverlap_chain=_spaced([b['origin']for b in bins],horizon),by_origin=bins)
+                nonoverlap_chain=_spaced([b['origin']for b in bins],horizon),by_origin=bins,
+                **_overlap_check([b['origin'] for b in bins],changes,horizon))
 
 
 def _spaced(origins,h):
@@ -150,7 +185,7 @@ def _evidence(diag, minimum, tol):
 
 def evaluate(records, *, locked_at, weights=(0,.25,.5,.75,1), minimum=3,
              tolerance=0., worst_allowed=None, reused=False, expected_keys=None,
-             require_unit_robustness=False):
+             require_unit_robustness=False, require_window_robustness=False):
     """Audit a panel of matched point forecasts, separated by horizon.
 
     Select per-horizon convex blends on validation, never on test. The default
@@ -161,11 +196,16 @@ def evaluate(records, *, locked_at, weights=(0,.25,.5,.75,1), minimum=3,
     If require_unit_robustness is True, every single-unit deletion must also
     retain positive unit-weighted validation gain above tolerance. One unit
     has no such denominator. This check does not create new time origins.
+    If require_window_robustness is True, omit all windows intersecting
+    each validation window in turn. The remaining origin-equal mean must
+    still beat the baseline. This does not remove shared training history.
     For a joint decision freeze a shared weight or test the joint constraint
     separately. No independent-sample claim follows from spacing.
     """
     at=_tick(locked_at);need=_tick(minimum);tol=_number(tolerance)
     if type(reused)is not bool or need<2 or tol<0:raise ValueError('Invalid reuse flag, support or tolerance')
+    if type(require_window_robustness) is not bool:
+        raise ValueError('Declare whether overlapping windows must be omitted')
     if type(require_unit_robustness)is not bool:
         raise ValueError('Declare whether replicated units are required')
     if worst_allowed is not None and _number(worst_allowed)<0:raise ValueError('Worst loss allowance must be nonnegative')
@@ -198,6 +238,9 @@ def evaluate(records, *, locked_at, weights=(0,.25,.5,.75,1), minimum=3,
                 if require_unit_robustness:
                     if diag['min_without_unit'] is None:reasons.append('NO_UNIT_REPLICATION')
                     elif diag['min_without_unit']<=tol:reasons.append('UNIT_OMISSION_UNSTABLE')
+                if require_window_robustness:
+                    if diag['min_without_window'] is None:reasons.append('NO_DISJOINT_REMAINDER')
+                    elif diag['min_without_window']<=tol:reasons.append('WINDOW_OMISSION_UNSTABLE')
                 if worst_allowed is not None and diag['worst_origin_gain']< -worst_allowed:
                     reasons.append('WORST_ORIGIN_LIMIT')
             candidates.append(dict(weight=w,diagnostic=diag,reasons=reasons if w else []))
@@ -223,7 +266,8 @@ def evaluate(records, *, locked_at, weights=(0,.25,.5,.75,1), minimum=3,
                 scope='Matched point forecasts. Positive means a reduction in MAE. No claim of future dominance.',
                 locked_at=at,minimum=need,tolerance=tol,worst_allowed=worst_allowed,reused=reused,
                 expected_grid_checked=expected_keys is not None,
-                require_unit_robustness=require_unit_robustness,by_horizon=output)
+                require_unit_robustness=require_unit_robustness,
+                require_window_robustness=require_window_robustness,by_horizon=output)
 
 
 def read_pairs(path):
@@ -247,6 +291,8 @@ def main():
     a.add_argument('--worst-allowed',type=float)
     a.add_argument('--expected',type=Path,help='Predeclared CSV of unit,origin,target. Compare the exact set.')
     a.add_argument('--reused',action='store_true')
+    a.add_argument('--require-window-robustness',action='store_true',
+                   help='Require positive validation gain after removing every overlapping cluster')
     a.add_argument('--require-unit-robustness',action='store_true',
                    help='Require positive unit-weighted validation gain after each unit deletion')
     try:
@@ -260,7 +306,8 @@ def main():
                 keys=[(u,int(t),int(q))for u,t,q in reader]
         data=evaluate(read_pairs(r.input),locked_at=r.locked_at,minimum=r.minimum,weights=r.weights,
                       tolerance=r.tolerance,worst_allowed=r.worst_allowed,reused=r.reused,expected_keys=keys,
-                      require_unit_robustness=r.require_unit_robustness)
+                      require_unit_robustness=r.require_unit_robustness,
+                      require_window_robustness=r.require_window_robustness)
         print(json.dumps(data,indent=2,ensure_ascii=False,allow_nan=False))
     except (OSError,ArithmeticError,ValueError,TypeError,csv.Error)as exc:
         print(json.dumps(dict(status='ERROR',error=str(exc)),ensure_ascii=False));return 2

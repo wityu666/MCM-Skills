@@ -786,6 +786,12 @@ ctrl-local-menu stage_separable action_grid / reuse|repeat|serve again|work (?:o
 mech-heat-diffusion-cn heat_domain / thermal diffusiv|heat diffusion|diffusiv|热扩散 / ends?|boundary|rod|wire|bar|两端|边界|杆|棒 / after (?:the )?(?:heating|shutdown|power.off|switch.off)|switched off|turned off|shut off|关断后|断电后|停热后|停止加热后|热源关闭后 / temperature|cool|temperature profile|温度|冷却|降至
 num-bisection continuous_bracket difference_defined / continuous|连续 / opposite (?:answers|signs|sides)|bracket|异号|两端.{0,10}相反 / target|equal|threshold|root|目标|为零|阈值 / width|tolerance|accuracy|wide|精度|宽度|误差 / quer(?:y|ies)|evaluation|interval|iteration|调用|区间|次查询|迭代
 
+# Forecasting a conditional mean requires the lagged objects and the information clock.
+ts-arma ordered_history regular_clock / stable (?:zero |constant )?mean|stationary|平稳|均值稳定 / preceding (?:reading|observation|value)|previous (?:one|reading|observation|value)|lagged (?:reading|value)|上期(?:值|观测)|上一(?:期|时刻)的?(?:数值|值|观测)|自身滞后 / previous (?:shock|error|innovation|disturbance)|preceding (?:shock|error|innovation)|lagged (?:innovation|shock|error)|前一期(?:冲击|误差|扰动|新息)|上(?:次|一?期)(?:冲击|误差|扰动|新息) / independent|white noise|innovation|white.noise|独立|白噪声 / forecast|predict|预报|预测
+ts-sarima ordered_history complete_season regular_clock / monthly|quarterly|seasonal|逐月|月度|每月|季度|每季 / subtract|differenc|minus|减去|扣除|差分 / same (?:month|quarter|season)|last year|year earlier|上年|上一年|去年|同期|同月|同季 / disturbance|innovations?|errors?|shocks?|扰动|冲击|误差|新息 / change|lagged|previous|adjusted|变化量|差值|滞后|上月|上季 / forecast|predict|预报|预测
+ts-ets ordered_history complete_season regular_clock / level|baseline|underlying value|基础量|基础值|水平项|基线 / trend|slope|growth|increment|增长项|增量|斜率|趋势项 / seasonal|monthly|quarterly|seasons?|offset|季节|每月|季度|同月|同期|每季 / prediction error|forecast error|innovation|observed minus|actual minus|预报误差|预测误差|实测减|实际减|新息 / update|add|adjust|correct|修正|加到|校正|更新 / forecast|predict|预报|预测
+ts-vecm ordered_history series_relation regular_clock / vector|jointly|both (?:indices|series)|two (?:series|variables)|向量|两条序列|联合 / stationary|mean.reverting|平稳|均值回归 / gap|spread|deviation from equilibrium|linear combination|价差|差额|偏离|线性组合|均衡误差 / changes?|first differences?|increments?|短期变化|增量|差分|变化量 / adjustment|previous gap|lagged gap|latest gap|last gap|error correction|拉回|上期差额|上一期偏离|回调|修正 / forecast|predict|预测|预报
+
 # [alternative-wording]
 # Additional ways to state the operation, its domain and its constraints.
 # Each row is a conjunction. Do not infer true facts from an excerpt.

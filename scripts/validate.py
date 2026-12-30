@@ -454,11 +454,12 @@ def validate(root):
         except (OSError, ValueError, TypeError, AttributeError, RecursionError) as error:
             record(path, error)
 
-    for name in ['mcm-modeling-library','mcm-modeling-paper-writing',
+    for name in ['mcm-modeling-library','mcm-modeling-paper-writing','mcm-modeling-time-series',
                  'mcm-data-researcher','mcm-modeling-numerical','mcm-result-verifier']:
         diagnostic = name in {'mcm-data-researcher','mcm-modeling-numerical','mcm-result-verifier'}
         report_path = skills / name / 'tests' / (
-            'diagnostic_evidence.json' if diagnostic else 'release_evidence.json')
+            'diagnostic_evidence.json' if diagnostic else
+            'clock_evidence.json' if name=='mcm-modeling-time-series' else 'release_evidence.json')
         try:
             details = read_json(report_path, skills)
             if (not isinstance(details, dict) or details.get('status') != 'PASS'
