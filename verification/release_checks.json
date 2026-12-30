@@ -1,11 +1,11 @@
 {
   "status": "PASS",
-  "release": "mcm-portable-1.5.3",
+  "release": "mcm-portable-1.5.4",
   "date": "2026-12-30",
   "scope": "Portable MCM A-C utilities. Regression and reference behavior only. No assertion of contest standing.",
   "models": 245,
   "skill_modules": 26,
-  "python_tests": 2715,
+  "python_tests": 2747,
   "python_version": "3.13.5",
   "entrypoints": [
     "scripts/validate.py",
@@ -16,12 +16,12 @@
   "matlab_runtime_status": "NOT_EXECUTED",
   "matlab_static_analysis": {
     "analyzer": "MathWorks mlint R2026a",
-    "files": 118,
+    "files": 120,
     "diagnostics": 0
   },
   "octave_compatibility": {
     "runtime": "GNU OCTAVE 11.3.0",
-    "test_groups": 55,
+    "test_groups": 56,
     "backend": "GLPK for LP and MIP",
     "report": "skills/mcm-modeling-library/tests/octave_compatibility.json"
   },
@@ -43,14 +43,14 @@
     "mcm-modeling-simulation": 85,
     "mcm-modeling-statistics": 210,
     "mcm-modeling-time-series": 385,
-    "mcm-result-verifier": 270,
+    "mcm-result-verifier": 300,
     "mcm-suite": 70,
-    "repository": 88
+    "repository": 90
   },
   "checks": {
     "skills": 26,
     "cards": 245,
-    "relative_links": 648,
+    "relative_links": 656,
     "skill_calls": 77,
     "implementation_bindings": 56,
     "evidence_bindings": 126,
@@ -59,7 +59,7 @@
     "example_pairs": 245,
     "relation_rows": 821,
     "relation_cards": 237,
-    "octave_files": 118
+    "octave_files": 120
   },
   "screening": {
     "routes": 214,
@@ -69,10 +69,10 @@
   },
   "expanded_cross_check": {
     "runtime": "GNU Octave",
-    "runs": 3630,
-    "values": 619089,
+    "runs": 3685,
+    "values": 640301,
     "scope": "Separate development verification. Selected numeric outputs and equivalent inputs. No native MATLAB claim."
   },
-  "installed_cli_checks": 26,
-  "previous_report_sha256": "41a864ebaea5c282544b6a3e927735d375516f60efcb745632103496999c865a"
+  "installed_cli_checks": 27,
+  "previous_report_sha256": "de7a427f1fb0ce0151a44a3a83de012583821474f02e489e70cc55ac1bf4b690"
 }

@@ -5,6 +5,8 @@ description: 对 MCM A、B、C 题的冻结 Python 或 MATLAB 结果做风险定
 
 # MCM 结果复核
 
+做盲测、复验或声称新题前，先核[旧题、同源数据和历次目标时段](references/previous-windows.md)。在查看结果前查原件摘要和实际日期交集。摘要变动、来源改名或发报时间改变不能单独证明独立。
+
 长跨度与逐日重发的预测可按[重叠窗口删除检验](references/forecast-stability.md)整段移除共享目标期的起点。删空、方向翻转和验证期不足要分开，测试段只作评估。
 
 对每个提前期比较原基准。额外核全窗、峰值、末点、删一地区与单一对象是否受损。无可评分样本写 N/A。条件分组可看[投入和重选](../mcm-modeling-optimization/references/protected-slots.md)。

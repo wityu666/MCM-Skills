@@ -1,7 +1,7 @@
 {
   "status": "PASS",
   "scope": "Time series recurrences, seasonal assumptions, requested quantities, disjoint text evidence, bilingual roles and exclusions. No claim of semantic completeness.",
-  "release": "1.5.3",
+  "release": "1.5.4",
   "tests": 1039,
   "entrypoint": "python3 -B -m pytest -q --import-mode=importlib -p no:cacheprovider skills/mcm-modeling-library/tests",
   "execution_context": "This repository. Outcome counted from generated JUnit XML.",
@@ -82,7 +82,7 @@
     },
     {
       "path": "assets/catalog.json",
-      "sha256": "ee5c41f3f23abe08e705a99c8302efeebeb024f96592bc272df739f7a4392c55"
+      "sha256": "e6424963a07addc60555b6aef98bc0bf65eba874eb6d961823db499f0f6f15f4"
     },
     {
       "path": "assets/task-routes.json",
@@ -235,7 +235,7 @@
       "sha256": "f67621d591425ec6aa42d3e458544c81fefe6a13591148e54e35df370b281e74"
     }
   ],
-  "previous_report_sha256": "a49217af65892b8df20af0bd6af0b4a99f9d6c82691b771315fbb0f604a5565c",
+  "previous_report_sha256": "e2eb891c8217dd6ea72404df70c91109aaf144e19440820678b58ff2e4cec930",
   "matlab_status": "NOT_EXECUTED",
   "real_case_reproduced": false
 }

@@ -1,8 +1,8 @@
 {
   "status": "PASS",
-  "scope": "Matched estimates, window overlap and unit deletion, event denominators, result bindings and bilingual checks. Training diagnostics only.",
-  "release": "1.5.3",
-  "tests": 270,
+  "scope": "Source reuse, prior targets, fixed clocks, window and unit deletion, result bindings and bilingual checks. Training diagnostics only.",
+  "release": "1.5.4",
+  "tests": 300,
   "entrypoint": "python3 -B -m pytest -q --import-mode=importlib -p no:cacheprovider skills/mcm-result-verifier/tests",
   "execution_context": "This repository. Outcome counted from generated JUnit XML.",
   "test_date": "2026-12-30",
@@ -35,6 +35,10 @@
     {
       "path": "scripts/path_audit.py",
       "sha256": "b6cc7c2c68c43769f706154b17f80e23ea6eec9125000f8e3fe75e71bffc5a66"
+    },
+    {
+      "path": "scripts/previous_windows.py",
+      "sha256": "fee869e691d173a2cd0c3924a594129a3face1843f73437b584fc284aecd6c0d"
     },
     {
       "path": "scripts/verify_answer_map.py",
@@ -83,6 +87,10 @@
       "sha256": "b014f530327629002822db1d7f880151e0cf0e853e8b31494a4e9a44077a7f3e"
     },
     {
+      "path": "tests/test_previous_windows.py",
+      "sha256": "ea12bdd20cbc73be3a59110870c9f5a126da5ce91f9f0292c86b2157bfffb540"
+    },
+    {
       "path": "tests/test_reported_values.py",
       "sha256": "2fb395c680489acb54a98c3c9f8d68837ad9a90bcda5ec8315f2456f78f3972a"
     },
@@ -91,7 +99,7 @@
       "sha256": "cafe566de25f35e5cd93ac2a7b28cafb0b898d83ed66cf1c3dfb7bd24d9e7312"
     }
   ],
-  "previous_report_sha256": "ac0c0b6feced312c9b65292953b202b4102cc667bb86e61a6e6fb2a755fd334f",
+  "previous_report_sha256": "76243d7adbaa497fef32020e2c375b44ee7152524cbde6ec37abf5b961a79ccb",
   "matlab_status": "NOT_EXECUTED",
   "real_case_reproduced": false
 }

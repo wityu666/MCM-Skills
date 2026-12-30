@@ -332,6 +332,15 @@ def check_fresh_install():
             cwd=temp, check=True, capture_output=True, text=True)
         if estimates.stdout.strip()!='0.19 [0.25, 0.25] 0.75 9.0 6.0':
             raise ValueError('The installed denominator or loss examples disagree with hand calculations')
+        overlap = subprocess.run([
+            sys.executable,'-I','-B','-c',
+            "import sys;sys.path.insert(0,sys.argv[1]);from previous_windows import compare_windows;"
+            "v=lambda a,b:dict(source='public',sha256='a'*64,unit='u',target='load',clock='h',start=a,end=b);"
+            "s=compare_windows([v(0,24),v(24,48)],[v(0,48),v(48,96),v(1,49)]);"
+            "print(s['shared'],s['exact'],s['rows'][0]['status'],s['rows'][2]['shared_ticks'])",
+            str(verifier/'scripts')],cwd=temp,check=True,capture_output=True,text=True)
+        if overlap.stdout.strip()!='2 0 FULLY_COVERED 47':
+            raise ValueError('Cross-run target overlap was missed after installation')
         horizons = subprocess.run([
             sys.executable,'-I','-B','-c',
             "import sys;sys.path[:0]=sys.argv[1:];from levels import change_path;"
@@ -368,7 +377,8 @@ def check_fresh_install():
             raise ValueError('Empty bilingual workspace did not report controlled missing evidence')
     return {'status': 'PASS', 'scope': 'TEMPORARY_FRESH_INSTALL_AND_READBACK',
             'modules': len(EXPECTED_SKILLS), 'precheck': initial['status'],
-            'identical_reinstall': 'REUSED', 'installed_cli_checks': 26,
+            'identical_reinstall': 'REUSED', 'installed_cli_checks': 27,
+            'previous_targets':'PASS',
             'window_and_change':'PASS',
             'operation_review':'PASS',
             'omitted_unit_guard':'PASS','commuter_calendar':'PASS',

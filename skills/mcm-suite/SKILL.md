@@ -5,6 +5,8 @@ description: 协调 MCM 美赛 A、B、C 题的选题、建模、数据检索、
 
 # MCM 美赛技能集入口
 
+历年题与预测盲测先对照[原题接触史、来源及共同目标时段](../mcm-result-verifier/references/previous-windows.md)。区分仅看过题面、做过筛选、完整答过和已读同题解答。已有目标真值不能换个起点或话题名称后重新算作未见。
+
 默认用[独立读题与候选复核](../mcm-modeling-library/references/independent-routing.md)。在看到任何自动排序前，先用原问定分流、目标、数学关系、简单基准和反例。若两遍冲突或没有候选，回到原文和可计算例子。保留未核实的条件，给用户直接可用的判断。
 
 用[逐句证据](../mcm-modeling-library/references/relation-evidence.md)区分待核关系、局部推导与已否决的方法。长题用 --breakdown 查同句多项交付。由解题者完成建模、计算与复核，用户无需替工具填表或选择卡号。
