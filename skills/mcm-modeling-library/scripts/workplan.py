@@ -540,12 +540,31 @@ def draft(inventory):
 
 
 def recover_existing(plan,inventory,primary):
-    """Retain an audit or editorial request whose exact clause needs a reader.
+    """Retain a decision, audit or editorial request needing a clause check.
 
     Never manufacture a task for calculation, a model, or a denied action.
     The hint is only a candidate locator, and includes the complete clause.
     """
-    if plan["tasks"] or primary["work_review"] not in {"REUSE","COMMUNICATION"}:
+    if plan["tasks"]:
+        return
+    if primary.get("resource_review"):
+        # Recover the actual objective sentence when a table or an
+        # introductory phrase obscures the imperative. No new model is run.
+        from resource_plan import locator
+        entry = locator(inventory, plan["negative_actions"])
+        if entry:
+            c, token = entry
+            key = c["id"]
+            text = c["text"]
+            plan["tasks"].append(dict(
+                id="D001",clause=key,offset=0,stop=len(text),role="decision",
+                verb=token,source_excerpt=text,
+                qualifiers=list(dict.fromkeys(q[0] for q in _BOUND.finditer(text))),
+                verify=CHECKS["decision"],context_clauses=[],possible_upstream=[],
+                reference_cue=None,locator_status="CONFIRM_CLAUSE"))
+            plan["other_clauses"]=[v for v in plan["other_clauses"] if v["clause"]!=key]
+        return
+    if primary["work_review"] not in {"REUSE","COMMUNICATION"}:
         return
     role="review" if primary["work_review"]=="REUSE" else "communication"
     denied={z["clause"] for z in plan["negative_actions"] if z["role"]==role}

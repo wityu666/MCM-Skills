@@ -24,6 +24,7 @@ _RULES = _RULE_BYTES.decode("utf-8")
 # Disambiguation applies to this recognition layer only. A separate
 # deliverable or a user's required method still needs its own review.
 _VETO = {
+    "opt-miqp": r"continuous (?:QP|relaxation)|relax integrality|ignore (?:the )?(?:binary|integer|integrality)|all (?:already |remain )?(?:open|running)|no (?:new )?(?:fixed charge|binary|integer)|quadratic constraints?|仅求松弛|只求连续|开关已定|全部已开启|无需整数|二次约束",
     "eval-indicator-transforms": r"do not (?:re.?scale|normalize|normalise|transform)|no (?:re.?scaling|normalization)|不可归一|禁止缩放|不(?:要|得|许)重新归一",
     "stat-competing-incidence": r"no other (?:event|outcome).{0,12}(?:prevent|preclud)|there (?:are|is) no competing|without competing events|不存在竞争|无竞争事件|没有其他事件",
     "disc-mincost-flow": r"开机费|只有开机|启用费|固定启动|固定启用|开通费用|fixed (?:opening|activation|setup) (?:charge|cost|fee)|startup fee|fixed.charge",
@@ -144,6 +145,7 @@ EXTRA = {
     # procedure after a user has explicitly rejected its assumptions.
     "num-spline": ("observation_grid", "spline_boundary"),
     "sim-mm1": ("single_server", "markov_queue"),
+    "opt-miqp": ("integer_decisions", "quadratic_form"),
     "num-piecewise-linear": ("observation_grid",),
     "disc-bellman-ford": ("signed_reach",),
     "disc-matching": ("bipartite_pairs",),
@@ -258,6 +260,10 @@ def target_conflicts(request):
     def has(p):
         return re.search(p, request, re.I) is not None
     blocked = {}
+    if has(r"\b(?:only (?:solve|calculate|compute|find|give) (?:the )?continuous relaxation|"
+           r"continuous relaxation only)\b|仅求连续松弛|只求连续松弛"):
+        for cid in ("opt-miqp", "opt-milp"):
+            blocked[cid] = "本问只求连续松弛。保留原问题的约束与目标，实际整数方案不在本问交付范围。"
     if (
         has(r"\b(?:observations?|measurements?|readings?|sensors?)\b|观测|读数|传感器|测量")
         and has(r"\b(?:noise|noisy|errors?|uncertainty|variance|gaussian)\b|噪声|误差|不确定|方差|高斯")
@@ -837,6 +843,7 @@ _SUBTASKS = {
     "sim-merge-queue": ("sim-fluid-wait", "num-piecewise-linear", "sim-finite-capacity", "sim-station-chain", "num-quadrature"),
     "ml-naive-bayes": ("stat-logit",),
     "opt-qp": ("opt-lp",),
+    "opt-miqp": ("opt-milp", "opt-qp", "opt-lp"),
     "opt-weight-regions": ("opt-lp", "opt-milp", "stat-correlation", "opt-multiobjective", "ml-probability-calibration"),
     "sig-otsu": ("opt-milp", "stat-empirical-summary"),
     "stat-bootstrap": ("sim-monte-carlo", "stat-empirical-summary"),

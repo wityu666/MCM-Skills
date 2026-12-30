@@ -119,10 +119,22 @@ def _unrelated_rim(query):
     )
 
 
+def _ambiguous_physics(topic, query):
+    if topic=="normal-impact":
+        # Electrical power transfer and financial impact are not a collision.
+        return (bool(re.search(r"\b(?:voltage|resistance|transmission lines?|power grid)\b|输电|架线",query,re.I))
+                and not re.search(r"\b(?:collision|contact point|impulse|rebound|inertia|ball|bat|impact point|restitution)\b|碰撞|冲量|击球|恢复系数",query,re.I))
+    if topic=="plane-heat":
+        return (bool(re.search(r"\bheat exchangers?\b", query,re.I))
+                and not re.search(r"\b(?:thermal (?:field|diffusion|conductivity)|conduction|temperature (?:profile|field|distribution)|plate|mesh|boundary condition|heat (?:flux|equation|transfer))\b|温度场|热传导|导热系数|温度分布",query,re.I))
+    return False
+
+
 def knowledge_gaps(query):
     query=_Text(query)
     return [rule['note'] for rule in route_index().get('gaps', [])
             if not (rule["route"] == "plane-heat" and _unrelated_rim(query))
+            and not _ambiguous_physics(rule["route"],query)
             and any(contains_phrase(query, t) for t in rule['signals'])
             and any(contains_phrase(query, t) for t in rule['context_any'])]
 
@@ -929,6 +941,8 @@ def match_routes(query):
         if any(contains_phrase(query, term) for term in rule.get('unless', [])):
             continue
         found = [term for term in rule['signals'] if contains_phrase(query, term)]
+        if found and _ambiguous_physics(rule["id"],query):
+            continue
         # Net contribution per unit in an optimization is a payoff,
         # not a request to infer causal impact.
         if rule["id"] == "intervention" and set(found) == {"净贡献"} and re.search(
@@ -940,6 +954,13 @@ def match_routes(query):
                 and re.search(r"weight|mass|dimension|length|height|diameter|curvature|重量|质量|长度|尺寸|高度|直径|曲率",query,re.I)
                 and not re.search(r"data|validation|test set|cross.validation|sample|训练|检验集|验证|数据|样本",query,re.I)):
             continue
+        if rule['id']=='integer' and found:
+            positive = re.sub(
+                r"\b(?:no|without|not|ignore|excluding)\s+(?:any )?(?:integer|binary) (?:decision )?(?:variable|requirement|choice|constraint)s?\b|"
+                r"\b(?:need not be|needn't be|do not have to be|are not required to be) (?:an )?integers?\b|"
+                r"\bintegers? (?:are )?not required\b|无需整数|不需整数|不要求整数|非整数", " ", query, flags=re.I)
+            if positive != query:
+                found = [w for w in found if contains_phrase(positive,w)]
         if rule['id']=='sample-replay' and '重复抽样' in found:
             # "不重复抽样" describes the sample design. A *separate*,
             # explicit resampling request (including a later clause) stays.

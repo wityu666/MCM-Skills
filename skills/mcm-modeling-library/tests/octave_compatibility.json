@@ -71,7 +71,8 @@
     "test_path_ladder",
     "test_contact_envelope",
     "test_sphere_cover_bound",
-    "test_corridor_flow"
+    "test_corridor_flow",
+    "test_activation_quadratic"
   ],
   "files_sha256": {
     "mcm-data-researcher/scripts/panel_counts.m": "783d13bcfe0f3e08eda2d56d86f35e60fa516abec82b9373debca514f30226a5",
@@ -108,6 +109,7 @@
     "mcm-modeling-mechanisms/tests/test_weak_sindy.m": "8be582ef6bcecc9b63d582066984009156d63122b18104cdc1ef1988c8bef794",
     "mcm-modeling-numerical/scripts/local_stability.m": "cc229a05fe3218643681ad1df3e05421853863b72a4641d80a1276956130d082",
     "mcm-modeling-numerical/tests/test_local_stability.m": "2fb64510a31caa17db67e530d97fc399eda9a29e424bfc8b813e85c6a9b9b6e1",
+    "mcm-modeling-optimization/scripts/activation_quadratic.m": "c4775180e68b043c14da02e67b70d600e276356d90fbb1618567dac3ab83df32",
     "mcm-modeling-optimization/scripts/minimax_regret.m": "fa0e72f5e6c4ab6f701f31a7f8710d7009cbff08392b463f19131405b2a2dba0",
     "mcm-modeling-optimization/scripts/packing_witness.m": "149fa9db90c2573e51201d0dc635f7c8a2f4d866bfbf0055320237f586de2399",
     "mcm-modeling-optimization/scripts/protected_slots.m": "1a202c2504ce6c05f12217736f68bb80c2dcc04709e1109066f2b10907f3e9f6",
@@ -119,6 +121,7 @@
     "mcm-modeling-optimization/scripts/sphere_cover_bound.m": "a4954871c46562e603ce9a26d64a2cae566cd591cc3a9696ab7cd563db56048b",
     "mcm-modeling-optimization/scripts/stress_menu.m": "b7706280a9473dd8190faec1ae93b90da6b3a0e50567373526a1597d271139ea",
     "mcm-modeling-optimization/scripts/weight_regions.m": "c1dd35e497ce51298d75b05c2b0930020c6bad3515630073d675c3078db23762",
+    "mcm-modeling-optimization/tests/test_activation_quadratic.m": "1381f507a46722893dd731790bf55a9ea307c1b76e5d01125aa27fe7f20e3c8a",
     "mcm-modeling-optimization/tests/test_packing_witness.m": "e6d6e022b00622a91793cfc77f8ef7ae0f39eaf6f7cbe6d5937c6c339e3540b3",
     "mcm-modeling-optimization/tests/test_protected_slots.m": "fd1207ea86eb5687653026eedcab639f143328ee3e0847f610a9a675d5cba8dd",
     "mcm-modeling-optimization/tests/test_recourse_menu.m": "e948b263bd574e952cbdf1c3d561ca1228629c260108a95e427b5f4b63012991",

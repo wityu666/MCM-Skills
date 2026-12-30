@@ -1099,5 +1099,119 @@
         "limitation": "原生 MATLAB 验证未完成。GNU Octave 兼容检查单列。"
       }
     }
+  },
+  {
+    "id": "opt-miqp",
+    "name": "混合整数二次规划与固定费分配",
+    "family": "optimization",
+    "kind": "model",
+    "aliases": [
+      "MIQP",
+      "mixed integer quadratic programming",
+      "mixed-integer quadratic program",
+      "整数二次规划"
+    ],
+    "purpose": "启用选择与连续量同时影响成本，目标含平方费用或偏差，约束为线性。",
+    "minimum_data": [
+      "固定费、容量、一次及二次项、需求、变量域、开关与连续量的联动边界。",
+      "一般情形需核相关项、对称化与目标的二分之一因子。"
+    ],
+    "assumptions": [
+      "按最小化写，核连续子问题凸性。若有二次约束或启用量与连续量直接相乘，先重查模型类别。",
+      "随包实现只核不超过 12 条互相独立的并联活动。一条需求等式、正容量与严格正对角二次项，线性项和固定费非负，输入须按规定整数单位。连续流量允许非整数。"
+    ],
+    "mathematics": {
+      "notation": [
+        "y 为激活指示量，x 为流量，U 为容量，F 为固定费，c 和 a 为一次与二次项，D 为总需求。"
+      ],
+      "core": [
+        "一般形式为 min ½ zᵀQz + bᵀz，约束 l ≤ Az ≤ u，部分变量要求整数或二元。",
+        "特例为 min Σ(Fᵢ yᵢ + cᵢ xᵢ + aᵢ xᵢ²)，Σ xᵢ = D，0 ≤ xᵢ ≤ Uᵢ yᵢ，yᵢ∈{0,1}。",
+        "固定启用集合后，xᵢ = clip((λ−cᵢ)/(2aᵢ),0,Uᵢ)。按边际价格断点插值求 λ，逐组合核对偶值。"
+      ],
+      "objective_constraints": "固定费每个开关只计一次。不同节点守恒、损耗影响可交付量、跨期启停或相关二次项均须另建模型。"
+    },
+    "baseline": "两条相同路线，单条容量 5，启用费 4，边际常数 0，平方项系数 1。总需求 2 时任选一条，费用 8。总需求 4 时两条各分 2，费用 16。",
+    "algorithm_steps": [
+      "写出二元决策、流量、单位、上下界与二次项，检查是否需要混合整数二次约束。",
+      "小例枚举开关，跳过容量不足子集，固定开关后按边际费用平衡。",
+      "核原式费用、需求残差、整数开关、容量与对偶差。一般问题需可处理 MIQP 的求解器及可行解和对偶界。"
+    ],
+    "verification": [
+      {
+        "check": "穷举连续子问题各个面",
+        "method": "小例把各量分为零、自由和达到容量。用有理数解自由量的驻点。",
+        "expected": "最小可行费用与返回值在误差内相等。"
+      },
+      {
+        "check": "需求越界与零需求",
+        "method": "用容量和加一、零两个需求。",
+        "expected": "超量报告 INFEASIBLE，零需求不开启任何通道。"
+      }
+    ],
+    "failure_modes": [
+      "将二次损耗作为成本又从守恒式重复扣减。",
+      "给连续二次规划解取整后冒充混合整数最优。",
+      "把仅适用于单需求的并联分配直接套到网状线路。"
+    ],
+    "fallback": [
+      "用未启用的变量为零的可行方案作上界，用合法松弛作下界。二次约束、规模或非凸性超出范围时另列求解器与误差。"
+    ],
+    "references": [
+      {
+        "title": "Gurobi Example Tour, qp.py",
+        "url": "https://docs.gurobi.com/projects/examples/en/current/examples/python/qp.html",
+        "checked_at": "2026-12-30",
+        "evidence": "verified_primary",
+        "verified_scope": "核对二次目标和整数变量分步建模示例。"
+      },
+      {
+        "title": "Gurobi Example Tour, qp.m",
+        "url": "https://docs.gurobi.com/projects/examples/en/current/examples/matlab/qp.html",
+        "checked_at": "2026-12-30",
+        "evidence": "verified_primary",
+        "verified_scope": "核对二次矩阵和二元域字段。两份本地实现为独立推导，未依赖第三方求解器。"
+      }
+    ],
+    "python": {
+      "apis": [
+        "scripts/activation_quadratic.py → activation_quadratic"
+      ],
+      "dependencies": [
+        "Python 标准库"
+      ],
+      "implementation_notes": [
+        "穷举小型并联分配并核对连续子问题的对偶值。一般 MIQP 不在实现范围。"
+      ]
+    },
+    "matlab": {
+      "apis": [
+        "scripts/activation_quadratic.m → activation_quadratic"
+      ],
+      "dependencies": [
+        "MATLAB 基础函数"
+      ],
+      "implementation_notes": [
+        "同一受限问题。首个开关对应数值 1，流量按行顺序返回列向量。原生运行状态独立记录。"
+      ]
+    },
+    "knowledge_level": "REFERENCE_IMPL_TESTED",
+    "reference_implementation": "scripts/activation_quadratic.py",
+    "implementation_evidence": {
+      "python": {
+        "status": "PASS",
+        "scope": "Small fixed-charge separable convex quadratic allocations with 1-12 units. Exact rational enumeration of box faces on independent tiny tests. No general MIQP solver claim.",
+        "tests": 42,
+        "report": "tests/activation_quadratic_evidence.json",
+        "tested_at": "2026-12-30",
+        "source_sha256": "a1e16a6028828260ed8f31c45ea864214ea64060a38360127f2e03053917aba8"
+      },
+      "matlab": {
+        "status": "STATIC_NOT_EXECUTED",
+        "path": "scripts/activation_quadratic.m",
+        "source_sha256": "c4775180e68b043c14da02e67b70d600e276356d90fbb1618567dac3ab83df32",
+        "limitation": "未在原生 MATLAB 上运行。GNU Octave 兼容验证单列。"
+      }
+    }
   }
 ]

@@ -82,6 +82,9 @@ def _requested_order(order, request, outputs, topics, gaps):
                 gaps.append(explanation)
     def ask(pat):
         return re.search(pat,request,re.I)
+    if ('quadratic-activation' in topics and not set(outputs)-{'quadratic_activation_plan'}
+            and not ask(r"ignore|relaxation|only continuous|compare|comparison|alternative|not use|禁止|仅作|比较|忽略|松弛")):
+        prefer({'opt-miqp'}, '题面要求整数二次规划。核查开关、二次目标和仿射约束，线性整数规划另需等价变换。')
     if ('ordered-departures' in topics and 'occupancy' in topics
             and not set(outputs)-{'time_slots','operating_performance','maximum_units'}
             and ask(r"varying (?:duration|length)|different speeds?|different durations?|variable duration|"
@@ -218,6 +221,13 @@ def specialize(matches, outputs, text, facts, upstream):
     rules = {r['id']: r for r in route_index()['routes']}
     def cue(*terms):
         return any(contains_phrase(text, t) for t in terms)
+    if (not outputs and not upstream and not facts.get('integer_decisions') and
+            re.search(r"\b(?:only (?:solve|calculate|compute|find|give) (?:the )?continuous relaxation|"
+                      r"continuous relaxation only)\b|仅求连续松弛|只求连续松弛",text,re.I)
+            and re.search(r"\b(?:MIQP|quadratic (?:cost|objective|penalty))\b|整数二次规划|二次费用|二次目标",text,re.I)):
+        if 'quadratic-penalty' not in ids:
+            matches.append((rules['quadratic-penalty'], []))
+            ids.add('quadratic-penalty')
     # Repeated observations do not establish intertemporal coupling.
     # A declared finite menu or separability warrants a comparison even
     # when a question only names a sequence of decisions.
@@ -477,6 +487,18 @@ def task_routes(task, index, cards, upstream=()):
             audit = check_role['role'] == 'reuse'
             intent.update(work=check_role['role'], writing=write, additional_work=not write and not audit,
                           audit_only=audit, discrepancy_check=audit)
+    allocation=None
+    if (kind is None and not upstream and not has_mixed_scope and not intent['explicit_gap']
+            and not any(task.get(k) for k in ('source_anchor','deliverables','acceptance','structure',
+                         'output_types','dependencies','method_facts','forecast_evidence','excluded_methods'))):
+        from resource_plan import audit_only, planning_task
+        allocation=planning_task(task.get('request') or '')
+        if audit_only(task.get('request')) and not intent['writing']:
+            intent.update(work="reuse",writing=False,additional_work=False,audit_only=True,discrepancy_check=True)
+            check_role=None
+        if allocation and intent['work'] in ('writing','reuse'):
+            intent.update(work="review",writing=False,additional_work=True,audit_only=False,discrepancy_check=False)
+            check_role=None
     if (not kind and not has_mixed_scope and not intent['explicit_gap'] and not check_role
             and re.search(r"(?:拟合|估计|计算|分析|预测)(?:已|已经|均已)(?:结束|做完|完成|确认|锁定|定稿)",request)
             and re.search(r"(?:只|仅)(?:需|要)?(?:重写|改写|润色|整理|翻译|写出|撰写)",request)
@@ -493,6 +515,11 @@ def task_routes(task, index, cards, upstream=()):
         writing(reader_request) or writing(reader_output) or intent['writing'])
     if intent['work']=='reuse' and kind not in ('mixed','communication') and (
             intent.get('discrepancy_check') or (not COMMUNICATION.search(request) and not writing(request))):
+        communication=False
+    if allocation:
+        from planning_structure import incoming
+    if allocation and communication and (not writing(reader_request) or incoming(reader_request)) and not re.search(
+            r"\b(?:write|prepare|draft|deliver|produce|submit|provide)\b.{0,30}\b(?:briefing|memo|letter|report)\b|撰写|写信",request,re.I):
         communication=False
     outputs = task.get('output_types', [])
     available = route_index()['outputs']
@@ -1311,6 +1338,9 @@ def task_routes(task, index, cards, upstream=()):
             observed = {x['card_id'] for x in row['math_evidence'] if x.get('support',{}).get('scope')=='conjunction'}
             row['forecast_mode'], row['mode_basis'] = target_mode(
                 request, row['work_review'], forecast, topics, relations=observed)
+        if not any(task.get(k) for k in ('source_anchor','deliverables','acceptance','kind','forecast_evidence')):
+            from resource_plan import propose
+            propose(row, task.get('request') or '', index, facts, route_index(), route_card, allocation)
     # Counterexamples may challenge the shortlist but must never vote on it.
     # The user can inspect a concrete change of assumptions without a second file.
     if row["work_review"] == "CANDIDATES":
@@ -1513,6 +1543,10 @@ def brief(report):
         if row.get('work_review') in ('REUSE','COMMUNICATION','INSUFFICIENT','MIXED_REVIEW'):
             lines.append('先核任务边界　'+{'REUSE':'按原口径复核或沿用','COMMUNICATION':'只交受众材料',
                          'INSUFFICIENT':'资料不足，先说明限制','MIXED_REVIEW':'分开计算与文稿'}[row['work_review']])
+        if row.get('resource_review'):
+            note = row['resource_review']
+            lines.append('决策域待核　'+note['card_id']+'。核对原句的单位、目标和限制，表中系数需逐行绑定。')
+            lines.append('原文线索　'+'、'.join(v['text'] for v in note['fragments']))
         if row.get('transfer_review'):
             z=row['transfer_review']
             lines.append('词项共现提出的条件候选　'+z['proposal']+'。此前首选　'+(z['previous_first'] or '无')+'。')

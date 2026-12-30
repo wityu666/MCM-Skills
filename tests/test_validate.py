@@ -40,21 +40,21 @@ def test_real_bundle_is_valid():
     result = validate(REPOSITORY)
     assert result['status'] == 'PASS', result['errors']
     assert result['counts']['skills'] == 26
-    assert result['counts']['cards'] == 248
-    assert result['counts']['implementation_bindings'] == 59
+    assert result['counts']['cards'] == 249
+    assert result['counts']['implementation_bindings'] == 60
     assert result['counts']['source_records'] == 326
-    assert result['counts']['task_routes'] == 217
-    assert result['counts']['example_pairs'] == 248
-    assert result['counts']['octave_files'] == 141
-    assert result['counts']['relation_rows'] == 1310
-    assert result['counts']['relation_cards'] == 242
+    assert result['counts']['task_routes'] == 218
+    assert result['counts']['example_pairs'] == 249
+    assert result['counts']['octave_files'] == 143
+    assert result['counts']['relation_rows'] == 1314
+    assert result['counts']['relation_cards'] == 243
     assert result['counts']['delivery_terms'] == 2727
     assert result['counts']['transfer_terms'] == 7262
     assert result['counts']['transfer_methods'] == 134
     assert (REPOSITORY/'skills/mcm-modeling-time-series/scripts/commuter_path.m').is_file()
     assert (REPOSITORY/'skills/mcm-modeling-time-series/tests/test_commuter_path.m').is_file()
     resources = json.loads((REPOSITORY/'skills/mcm-modeling-library/assets/task-routes.json').read_text())
-    assert len(resources['outputs']) == 198 and len(resources['facts']) == 202
+    assert len(resources['outputs']) == 199 and len(resources['facts']) == 202
     assert resources['outputs']['local_action_menu'] != resources['outputs']['successive_actions']
     assert resources['outputs']['review_priority'] != resources['outputs']['class_label']
     assert resources['outputs']['within_unit_trend'] != resources['outputs']['monitoring_measures']

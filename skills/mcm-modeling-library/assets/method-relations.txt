@@ -1329,6 +1329,7 @@ ctrl-pid control_history / current.{0,16}error|present deviation|instantaneous e
 ctrl-state-space / dx\s*\/\s*dt|differential equation|continuous.time|微分方程|连续时间 / holds?|held|constant input|保持|恒定输入 / sampling|sampled|discret|each.{0,10}frame|采样|离散化|每帧 / equation|update|transition|recurrence|递推|转移|方程|更新 / reading|measurement|observation|output|读数|观测|输出
 sig-otsu / grey|gray|grayscale|intensity|灰度|亮度 / pixels?|histogram|像素|直方图 / boundary|threshold|cutoff|分界|阈值|门槛 / squared|variance|平方|方差 / within|each group|each class|各自|类内|组内|各组 / minimi|smallest|least|最小|最低
 
+opt-qp quadratic_form continuous_only / quadratic|二次(?:型|费用|项|成本)|平方成本 / fixed (?:amount|total)|meet (?:the |a )?(?:given |fixed )?(?:demand|requirement)|total (?:demand|output|load)|总量固定|满足需求|总产量 / (?:already|remain) (?:running|open|active)|no (?:fixed|activation|setup) (?:cost|charge)|continuous (?:output|flow|allocation)|已开机|全部开启|连续(?:产量|流量)|无固定费 / minimiz|minimis|least.cost|lowest cost|最小化|最低成本|费用最小
 # [alternative-wording]
 # Additional ways to state the operation, its domain and its constraints.
 # Each row is a conjunction. Do not infer true facts from an excerpt.
@@ -1488,3 +1489,7 @@ sig-linear-filter / sample|sequence|signal|input|采样|序列|信号|输入 / w
 sig-delaunay-voronoi coordinate_plane / closest|nearest|equidistant|distance|最近|等距|距离 / area|region|divide|boundary|partition|cell|区域|边界|平面|分区|划分|服务区 / facility|facilities|centres?|stations?|sites?|points?|depots?|centers?|locations?|站点|中心|设施|商店|位置|坐标|站|点 / each|every|which|assigned|served by|corresponding|每个|各|归属|划归|分给|负责
 sig-box-counting / grid|boxes|squares?|mesh|网格|方格|盒|格子 / scales?|sizes?|double|halv|side length|resolution|尺度|边长|加倍|减半|分辨率 / occupied|touched|cover|contain|intersect|碰到|占用|覆盖|包含|相交|非空 / slope|log|exponent|dimension|scaling|斜率|双对数|指数|维数|标度
 sig-wavelet-dwt / signal|time series|series|readings?|干扰|信号|时序|序列 / scales?|level|detail|coarse|approximation|resolution|层|尺度|细节|低频|分辨 / pairs?|adjacent|odd|even|subband|downsampl|相邻|成对|奇偶|下采样|子带 / coefficients?|reconstruct|threshold|noise|energy|系数|重建|阈值|降噪|噪声|能量
+# [mixed-integer-quadratic]
+opt-miqp integer_decisions quadratic_form / mixed.integer quadratic|MIQP|混合整数二次|整数二次规划 / minimiz|minimis|cost|objective|allocate|成本|最小|目标|分配 / integer|switch|activat|variables?|constraint|budget|capacity|整数决策|启用|变量|约束|预算|容量
+opt-miqp integer_decisions quadratic_form / binary (?:activation|switch|variable|decis)|fixed (?:opening |setup |activation )?(?:cost|charge|fee)|whether to (?:open|build)|二元变量|是否启用|固定费|启用成本 / quadratic cost|square of (?:flow|output|the flow)|二次成本|二次费用|费用.{0,12}平方|成本.{0,12}平方 / capacity|linear constraints?|flow balance|demand|容量|产能|线性约束|流量守恒|总产量
+opt-miqp integer_decisions quadratic_form / (?:build|open|activate|install|construct) (?:each|a new|any|a |the )|选建|开通|启用 / (?:quadratic|square.law|square of the) (?:loss|operating|power|flow|cost)|功率平方|平方损耗|二次损耗 / fixed|construction|investment|capital|建造|投资|固定 / cost|objective|minimum|成本|目标|最小

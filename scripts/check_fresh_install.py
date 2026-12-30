@@ -135,6 +135,21 @@ def check_fresh_install():
                 or 'sim-station-chain' not in drafts[0]['method_review']['direct']):
             raise ValueError('Lost an assignment, condition or local method')
         library=destination/'mcm-modeling-library'
+        plan_text='为使总利润最大化，请分配两个车间的原料用量，合计不得超过60吨，每吨原料分别产生5元和8元的利润，总工时为100小时，分别每吨耗时2和3小时。原料可分割，允许小数。'
+        plans=Path(temp)/'resource.json'
+        plans.write_text(json.dumps([
+            dict(text=plan_text),
+            dict(text=plan_text.replace('原料可分割，允许小数','原料只允许整批，必须取整')),
+            dict(text=plan_text,kind='communication')],ensure_ascii=False),encoding='utf-8')
+        plan_check=subprocess.run([sys.executable,'-B',str(library/'scripts/intake.py'),
+            '--file',str(plans),'--breakdown','--related'],cwd=temp,check=True,capture_output=True,text=True)
+        unit_rows=json.loads(plan_check.stdout)['tasks']
+        if (len(unit_rows)!=3 or unit_rows[-1]['comparison_order'] or unit_rows[-1]['work_review']!='COMMUNICATION'
+                or any(not q.get('resource_review') or q['declared_facts'] or not q['comparison_order']
+                       or q['comparison_order'][0]['card_id']!=target
+                       or q['comparison_order'][0]['disposition']!='CONDITIONAL'
+                       for q,target in zip(unit_rows[:2],['opt-lp','opt-milp']))):
+            raise ValueError('Resource domain changed or editorial scope was lost after installation')
         compared=subprocess.run([
             sys.executable,'-B',str(library/'scripts/reconcile.py'),
             '--file',str(library/'assets/reader-question.txt'),
@@ -424,7 +439,8 @@ def check_fresh_install():
             raise ValueError('Empty bilingual workspace did not report controlled missing evidence')
     return {'status': 'PASS', 'scope': 'TEMPORARY_FRESH_INSTALL_AND_READBACK',
             'modules': len(EXPECTED_SKILLS), 'precheck': initial['status'],
-            'identical_reinstall': 'REUSED', 'installed_cli_checks': 30,
+            'identical_reinstall': 'REUSED', 'installed_cli_checks': 31,
+            'resource_decision_scope':'PASS',
             'offline_ranking':'PASS','full_path_selection':'PASS','three_model_examples':'PASS',
             'previous_targets':'PASS',
             'window_and_change':'PASS',

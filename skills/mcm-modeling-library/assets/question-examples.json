@@ -1241,6 +1241,11 @@
       "id": "sim-corridor-flow",
       "zh": "同一路段上协作车比例变化，能否拿出一条车道专用？核对匝道、回堵和普通车队的等待。",
       "en": "On a fixed corridor, compare time-dependent queues for shared and dedicated lanes as the fraction of cooperative vehicles changes."
+    },
+    {
+      "id": "opt-miqp",
+      "zh": "可选择启用若干条生产线，需付固定费。连续产量的成本随产量平方增加。在总产量与线性容量限制下如何选择开关及分配量？",
+      "en": "Given a fixed charge to open each production line and a quadratic cost of continuous output, choose the binary switches and levels to meet a total under linear capacity limits."
     }
   ]
 }

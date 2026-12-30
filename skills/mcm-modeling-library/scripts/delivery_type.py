@@ -424,6 +424,10 @@ _LATER_WRITING = re.compile(
 )
 _SEPARATE_GOAL = re.compile(
     r"\b(?:check|review|audit|verify|compute|derive|design|fit|forecast|predict|model|calculate|find)\b|"
+    r"\b(?:choose|plan|allocate|decide|select)\b[^.!?\n]{0,100}\b(?:minimi[sz]e|maximi[sz]e)\b|"
+    r"\b(?:choose|select|determine|find) (?:the |a |an )?(?:[a-z-]+ ){0,2}(?:routes?|allocations?|schedule|assignment|mix|amounts?|quantities|flows?)\b|"
+    r"\b(?:choose|select|decide) which (?:lines?|machines?|sites?|facilities|routes?|links?) to (?:activate|open|build|use)\b|"
+    r"(?:制定|选择|分配|安排)[^。！？]{0,45}(?:最低|最大化|最小化|最高)|"
     r"\b(?:is|are|does|can)\s+[^.!?]{1,95}\?|核对|核查|比较|推导|查证|求解|计算|估计|拟合|预测|建模|复核|审查",
     re.I,
 )
@@ -455,6 +459,14 @@ def mixed_scope(text):
         flags=re.I,
     )
     for m in _LATER_WRITING.finditer(words):
+        # "Prepare for execution" is an action. An actual report,
+        # memo or briefing must retain its own deliverable.
+        if re.search(r"\bprepare$",m[0],re.I) and not re.search(
+                r"\b(?:advice|statement|plan document|presentation|playbook|report|letter|notice|memo|"
+                r"summary|handout|brief(?:ing)?|caption|instructions?|email|message|guidance|article|newsletter|"
+                r"slides?|poster|speech|recommendations?|document|outline|text|explanation|appeal)\b",
+                re.split(r"[.!?\n]",words[m.end():m.end()+80],maxsplit=1)[0],re.I):
+            continue
         if _SEPARATE_GOAL.search(words[: m.start()]):
             return True
     return bool(_ANALYSIS_DUE.search(words) and _DOC_DUE.search(words))

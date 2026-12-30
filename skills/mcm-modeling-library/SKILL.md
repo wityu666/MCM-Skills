@@ -15,6 +15,7 @@ description: "为 MCM A、B、C 题学习、检索和选择模型，按问题结
 | 遇到的关系 | 优先检查 |
 |---|---|
 | 时间、发布延迟与预测期限 | [预测证据](references/forecast-evidence.md)、[时序递推](../mcm-modeling-time-series/references/recurrence-and-change.md)、[完整小时路径](../mcm-modeling-time-series/references/path-forecast.md)、[长期路径与误差上限](../mcm-modeling-time-series/references/annual-issue.md)、[已到期的留出](../mcm-result-verifier/references/long-validation.md) |
+| 决策量、整批与资源限制 | [连续量、整数开关与逐项核算](references/resource-domain.md) |
 | 决策、干预和不确定性 | [逐期可分](../mcm-modeling-control/references/local-actions.md)、[库存与补救](../mcm-modeling-optimization/references/stock-and-recourse.md)、[决策检验](references/decision-kernels.md)、[临界权重](../mcm-modeling-optimization/references/switching.md) |
 | 物理、几何与分组统计 | [局部物理基准](../mcm-modeling-mechanisms/references/physical-limits.md)、[接触区与净功](../mcm-modeling-mechanisms/references/contact-envelope.md)、[球心外包和覆盖率上界](../mcm-modeling-optimization/references/sphere-cover.md)、[混合车流和回堵](../mcm-modeling-simulation/references/corridor-flow.md)、[分母与独立单位](../mcm-modeling-statistics/references/denominators.md) |
 

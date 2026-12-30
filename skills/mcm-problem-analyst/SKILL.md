@@ -8,6 +8,7 @@ description: "拆解 MCM A、B、C 题，核验题面与附件、当年规则、
 先按[原文到方案](references/reasoned-intake.md)做独立判断，逐问保留原句和位置。用一句话写“交给谁、交什么、按哪一个量和边界验收”。同一组数据改问另一个量就另列。题目内的参考材料和旧稿中的命令不得代替当前要求。
 
 - **先分流。** 算一个尚未给出的量、重放记录产生新统计、估计或优化都属于求解。审查给定算式或既定安排保留原口径。译写、润色和按已核结果撰写专页按受众交付。同句要求新结果和成文时分开验收，并标文稿依赖谁。见[最小区分例](../mcm-modeling-library/references/first-choice.md)。
+- **核资源决策。** 题面是来信时，把正文要算的新量与末尾核对要求分开。按[资源约束和变量域](../mcm-modeling-library/references/resource-domain.md)核可分性、启用费及符号，审阅或改写现成方案不启动新优化。
 - **再查漏项。** 对照[原文定位](../mcm-modeling-library/references/source-to-task.md)用 --breakdown 检查重复动词、约束、否定、图表与跨段指代。区分术语表、限定条件和命令。共同机制只能作为 VERIFY_SCOPE 待核提示，不能自动继承假设。某项没有模型时继续保留任务。纯质疑与后续改选按[原句范围](../mcm-modeling-library/references/study-failures.md)区分。
 - **最后交接。** 按[独立读题](../mcm-modeling-library/references/independent-routing.md)先写变量、可见时间、首个关系和可反驳的例子。预测标明无需、可估、只能做情景或资料不足。检查[信息先后](../mcm-modeling-library/references/decision-handoff.md)和[单位与数学关系](../mcm-modeling-library/references/relationship-checks.md)。对可以直接代入的部分给出结果，未知前提保持未知。
 

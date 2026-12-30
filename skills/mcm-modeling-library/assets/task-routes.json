@@ -14030,6 +14030,39 @@
       ],
       "check": "删掉通信、加入换道损失、换峰形、改汇入量和步长，重算建议。",
       "fallback": "没有时段或分向实测时给到达与换道成本情景，在翻转范围提出监测项。"
+    },
+    {
+      "id": "quadratic-activation",
+      "pattern_ids": [
+        "P03"
+      ],
+      "signals": [
+        "MIQP",
+        "整数二次规划",
+        "mixed integer quadratic",
+        "mixed-integer quadratic",
+        "开关与二次费用",
+        "binary activation with quadratic cost"
+      ],
+      "baseline": "在小例穷举开关并独立求连续子问题。",
+      "methods": [
+        {
+          "card": "opt-miqp",
+          "requires": [
+            "integer_decisions",
+            "quadratic_form"
+          ]
+        },
+        {
+          "card": "opt-qp",
+          "requires": [
+            "quadratic_form"
+          ],
+          "role": "relaxation"
+        }
+      ],
+      "check": "二次项在目标还是约束，是否有离散变量，分清开关和容量。",
+      "fallback": "不具备等价线性化时，保留真实可行值与可证明的松弛界，不能把取整当作最优性验证。"
     }
   ],
   "gaps": [
@@ -14901,6 +14934,9 @@
     ],
     "group_traffic_delay": [
       "corridor-stream"
+    ],
+    "quadratic_activation_plan": [
+      "quadratic-activation"
     ]
   }
 }

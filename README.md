@@ -2,7 +2,7 @@
 
 这套技能只处理 **MCM A、B、C**。用中文协作，支持 Python 与 MATLAB 两条实现路线，正式成稿交付完整中文版和英文版，英文版用于正式提交。模型卡、选型规则、论文模板、原创参考代码和测试都在仓库内，克隆后无需原始资料盘。
 
-26 个技能覆盖 13 个数学方法家族。248 张卡中有 189 张理论指南，另有 59 张附带在特定范围内测试过的 Python 参考实现。每张卡列出适用条件、最低数据、数学定义、求解思路、可行基准和验证方法。实际题目的参数和结论仍由本题证据决定。
+26 个技能覆盖 13 个数学方法家族。249 张卡中有 189 张理论指南，另有 60 张附带在特定范围内测试过的 Python 参考实现。每张卡列出适用条件、最低数据、数学定义、求解思路、可行基准和验证方法。实际题目的参数和结论仍由本题证据决定。
 
 | 需要解决的问题 | 从这里开始 |
 |---|---|
@@ -97,7 +97,7 @@ python3 skills/mcm-modeling-library/scripts/intake.py --file skills/mcm-modeling
 python3 skills/mcm-modeling-library/scripts/intake.py --text "预测下周到达量，据此安排班次，并写一段说明给主管。" --breakdown --brief
 ```
 
-套件附有 [248 对中英例题](skills/mcm-modeling-library/assets/question-examples.json)。[双语查找与使用说明](skills/mcm-modeling-library/references/retrieval.md)区分主候选、辅助查找、预测对象和证据状态。默认本地运行，不依赖外部模型。可选的 E5 只供翻阅近例，不能证明适用。需要真正作答时，请从数学关系推导目标并逐项核前提，缺重要信息时给可识别的窄结论及反例。
+套件附有 [249 对中英例题](skills/mcm-modeling-library/assets/question-examples.json)。[双语查找与使用说明](skills/mcm-modeling-library/references/retrieval.md)区分主候选、辅助查找、预测对象和证据状态。默认本地运行，不依赖外部模型。可选的 E5 只供翻阅近例，不能证明适用。需要真正作答时，请从数学关系推导目标并逐项核前提，缺重要信息时给可识别的窄结论及反例。
 
 手算对照另见[分段导热](skills/mcm-modeling-mechanisms/references/steady-bar.md)、[连续队列](skills/mcm-modeling-simulation/references/fluid-wait.md)、[阈值与超额](skills/mcm-modeling-statistics/references/cutoff-rule.md)和[小时路径与峰值](skills/mcm-modeling-time-series/references/phase-bridge.md)。
 
@@ -120,7 +120,7 @@ python3 skills/mcm-modeling-library/scripts/match_tasks.py --outputs
 python3 skills/mcm-result-verifier/scripts/event_alerts.py skills/mcm-result-verifier/assets/alerts-demo.json
 ```
 
-匹配工具有 217 类任务提示、198 种可选输出类型和 202 项可选前提。保留英文原题，在 `structure` 用一句话说明要估计、安排或检验的量，需要时给出 `output_types`。工具按输出交替列出可比较候选。逐问核对原文、假设、许可与验证边界。纯摘要与信件不套模型。已明确依赖的敏感性分析能复用上游路线，仍须确认上游实际模型。没有可靠的专用机理时应报告缺口。
+匹配工具有 218 类任务提示、199 种可选输出类型和 202 项可选前提。保留英文原题，在 `structure` 用一句话说明要估计、安排或检验的量，需要时给出 `output_types`。工具按输出交替列出可比较候选。逐问核对原文、假设、许可与验证边界。纯摘要与信件不套模型。已明确依赖的敏感性分析能复用上游路线，仍须确认上游实际模型。没有可靠的专用机理时应报告缺口。
 
 | 阶段 | 技能 |
 |---|---|
@@ -146,7 +146,9 @@ python3 skills/mcm-suite/scripts/audit_bilingual_delivery.py --root /path/to/pro
 
 ## 验证
 
-当前 1.6.0 包含 1,310 条可检查的数学关系，覆盖 242 张卡。初筛使用两张自建系数表。它们由已开卷训练材料汇总得到，随包安装，默认无需联网或外部权重。辅助语言排序可提名其中的 134 类方法，完整卡库仍可按 ID 检索。自动首选只代表先验算哪一种方法。题材、翻译、否定范围、引用和信息条件都可能被误判。
+当前 1.6.1 包含 1,314 条可检查的数学关系，覆盖 243 张卡。初筛使用两张自建系数表。它们由已开卷训练材料汇总得到，随包安装，默认无需联网或外部权重。辅助语言排序可提名其中的 134 类方法，完整卡库仍可按 ID 检索。自动首选只代表先验算哪一种方法。题材、翻译、否定范围、引用和信息条件都可能被误判。
+
+资源配置题先用[半单位试解](skills/mcm-modeling-library/references/resource-domain.md)区分可分量、整批和启用开关，再核对每项消耗的符号、单位和约束方向。长邮件中的核算要求可能附属于新决策。对于固定启用费与平方成本，可以用[小规模并联分配模型及 Python 和 MATLAB 示例](skills/mcm-modeling-optimization/references/activation-quadratic.md)独立核算。脚本保留判断所依据的原文片段和待核条件。
 
 日常从仓库根目录运行以下检查。临时安装验证含独立目录下的离线排序、长期路径、三类新模型和错误输入处理。
 
