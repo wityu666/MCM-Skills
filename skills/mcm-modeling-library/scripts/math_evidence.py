@@ -27,11 +27,11 @@ _VETO = {
     "opt-miqp": r"continuous (?:QP|relaxation)|relax integrality|ignore (?:the )?(?:binary|integer|integrality)|all (?:already |remain )?(?:open|running)|no (?:new )?(?:fixed charge|binary|integer)|quadratic constraints?|仅求松弛|只求连续|开关已定|全部已开启|无需整数|二次约束",
     "eval-indicator-transforms": r"do not (?:re.?scale|normalize|normalise|transform)|no (?:re.?scaling|normalization)|不可归一|禁止缩放|不(?:要|得|许)重新归一",
     "stat-competing-incidence": r"no other (?:event|outcome).{0,12}(?:prevent|preclud)|there (?:are|is) no competing|without competing events|不存在竞争|无竞争事件|没有其他事件",
-    "disc-mincost-flow": r"开机费|只有开机|启用费|固定启动|固定启用|开通费用|fixed (?:opening|activation|setup) (?:charge|cost|fee)|startup fee|fixed.charge",
+    "disc-mincost-flow": r"开机费|只有开机|启用费|固定启动|固定启用|开通费用|fixed (?:opening|activation|setup) (?:charge|cost|fee)|startup fee|(?<!no )(?<!without )fixed.charge",
     "stat-risk-set": r"(?:互斥|竞争).{0,15}(?:原因|故障|结局)|competing (?:events?|causes?|outcomes?)|continuous (?:expansion|growth) rate|(?:扩展|增长|新增)速率.{0,22}(?:未占|尚未覆盖|饱和)",
     "num-piecewise-linear": r"penaliz|penalis|smoothness penalt|squared differences|正则|惩罚|差的平方和|差值平方",
     "stat-all-distinct": r"不重复抽|抽.{0,12}不重复|不放回|无放回|without replacement|all different costs|no two adjacent|distinct (?:treatments?|costs?)",
-    "sim-station-chain": r"turned away|turns away|leaves? immediately|(?:finite|limited) (?:capacity|waiting room|queue)|满员离开|拒绝进入|无处等待|有限排队空间",
+    "sim-station-chain": r"(?<!nobody is )(?<!no one is )(?<!none are )(?<!never )(?<!not )turned away|turns away|leaves? immediately|\b(?:finite|limited) (?:capacity|waiting room|queue)|满员离开|(?<!不会)拒绝进入|无处等待|有限排队空间",
     "ts-calendar-paths": r"误差控制|每小时.{0,6}(?:以内|容差)|within (?:one|a) unit per hour",
     "disc-time-expanded-flow": r"cannot save (?:unused|idle) capacity|fluid queue|连续排队|不能储存剩余产能",
     "ctrl-kalman-linear": r"(?:noiseless|noise.free|exact) (?:measurements?|position readings?|readings?|observations?)|(?:观测|读数|测量)(?:完全)?无误差|无噪声(?:读数|测量|观测)|sequence of (?:hidden |operating )?(?:states|modes)|状态序列|完整工况|整条最可能",
@@ -531,7 +531,7 @@ def _physical_scope(row, request, cards):
     if cid == "mech-connected-inundation":
         scoped = re.sub(
             r"\b(?:unknown|missing|no.data) (?:cells?|pixels?) (?:are |must be )?(?:blocked|barriers?|impassable)\b|"
-            r"(?:缺测|未知|缺失)(?:网格|格子|像元)(?:作为|视为|设为|按)(?:阻隔|障碍|不可通行)",
+            r"(?:缺测|未知|缺失)(?:网格|格子|像元|格)(?:作为|视为|设为|按|当作)(?:阻隔|障碍|屏障|不可通行)",
             "", request, flags=re.I)
     if re.search(
         r"未知|缺少|未给|无法获得|未测|unspecified|not given|is missing|unknown|unmeasured|not available|real.world|实地预测",
@@ -583,7 +583,7 @@ CORE_REFERENTS = {
     "disc-matching": r"one.{0,11}each|one.to.one|exactly one|at most one|no.{0,18}twice|one per|distinct|qualified|eligible|assign|matching|pairing|一对一|各.{0,6}一|每.{0,7}一|名额|匹配|配对|指派|安排|分配",
     "disc-dijkstra": r"non.negative|positive|非负|正权|长度为正|正长度|没有负",
     "disc-mst": r"link all|without cycles|tree|connected|connect all|reach one another|every.{0,17}can be reached|连通|全连|铺设|全部相连|互通|生成树",
-    "disc-mincost-flow": r"transship|shipm|transport|freight|per unit|per ton|route cost|via|intermediate|flows?|运输|运费|转运|中转|发运|每单位|费用流|单位成本",
+    "disc-mincost-flow": r"transship|shipm|transport|freight|per unit|per ton|route cost|via|intermediate|flows?|运输|运费|转运|中转|发运|每单位|费用流|单位成本|每吨|转接|转发|转走|中间.{0,8}不损耗|每.{1,5}元|→",
     "disc-ordered-schedule": r"ordered|sequence|successive|predecessor|gap|consecutive|separation|相邻|顺序|顺位|间隔|到达顺序|先后",
     "game-shapley": r"group|members?|coalition|permutation|joint|ordering|enter|contribut|join|cooperat|联盟|合作|合办|联合|签入|加入|新增贡献|贡献|合用",
     "game-weighted-voting": r"vot|ballot|majority|quota|coalition|票|表决|联盟|多数|议案",
@@ -618,7 +618,7 @@ def _eligible_evidence(cid, text):
         return False
     if cid == "disc-mincost-flow" and not re.search(
         r"route|road|arcs?|transport|ship\w*|from.{0,22}to|via|deliver\w*|supply.{0,35}demand|"
-        r"线路|路径|弧|运输|分配|送达|配送|跨区|发运|中转|货物|供需|运输网络|供给",
+        r"线路|路径|弧|运输|分配|送达|配送|跨区|发运|中转|货物|供需|运输网络|供给|转发|转接|→",
         text,
         re.I,
     ):
@@ -1008,6 +1008,7 @@ def _physical_after_state(row, request, cards, facts, table):
     mark = re.search(
         r"(?:measurement|reading|observed|recorded|measured|sensor)[^.?!]{0,62}(?:after (?:the )?(?:separation|collision|impact)|post.impact)|"
         r"(?:after (?:the )?(?:impact|contact|collision|separation)|post.impact)[^.?!]{0,52}(?:measured|recorded|reading|sensor|observed)|"
+        r"(?:free motion|flight|motion) (?:after|following) (?:the )?(?:impact|separation|collision)\s*[.:]\s*(?:use|with|take) (?:the )?(?:measured|observed|recorded)|"
         r"(?:撞后|碰后|碰撞后|分离后).{0,20}(?:测得|实测|记录)|(?:测得|实测|记录).{0,18}(?:撞后|碰后|碰撞后|分离后)",
         request, re.I,
     )
@@ -1213,7 +1214,12 @@ def _learned_alternative(row, request, cards, facts, table, make_card, history_o
             return
         proposed["topic"]="text-proposal-"+cid
     proposed["disposition"]="CONDITIONAL"
-    proposed["limited_to"]="language_association"
+    # An incomplete mathematical relation remains incomplete even when
+    # independent text features support moving it upward.
+    prior_limit = (existing or {}).get("limited_to")
+    proposed["limited_to"] = prior_limit or "language_association"
+    if prior_limit:
+        note["previous_limit"] = prior_limit
     missing=[table["facts"][q] for q in need]
     missing.extend(card["minimum_data"][:1])
     proposed["missing"].extend(s for s in missing if s not in proposed["missing"])
@@ -1226,7 +1232,7 @@ def _learned_alternative(row, request, cards, facts, table, make_card, history_o
                 for item in route["candidates"]:
                     if item["card_id"]==cid:
                         item.update(disposition="CONDITIONAL", missing=list(proposed["missing"]),
-                                    limited_to="language_association")
+                                    limited_to=proposed["limited_to"])
     else:
         option={k:v for k,v in proposed.items() if k!="topic"}
         row["routes"].append(dict(

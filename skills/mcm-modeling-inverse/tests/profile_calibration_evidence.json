@@ -1,0 +1,34 @@
+{
+  "status": "PASS",
+  "scope": "Box-constrained two-coefficient profiles on five one-shape families, gap detection and rational-response calibration with denominator checks. Synthetic exercises only. No claim for general Bayesian inversion.",
+  "tests": 54,
+  "entrypoint": "python3 -B -m pytest -q -p no:cacheprovider --import-mode=importlib skills/mcm-modeling-inverse/tests/test_profile_calibration.py skills/mcm-modeling-inverse/tests/test_rational_calibration.py",
+  "test_date": "2026-12-31",
+  "runtime": {
+    "python": "3.13.5",
+    "numpy": "2.1.3",
+    "scipy": "1.15.3"
+  },
+  "source_files": [
+    {
+      "path": "scripts/profile_calibration.py",
+      "sha256": "881cde70fa98b75c39d555ec941eb9ac2a675fb2973ab15973b32abd242a14a1"
+    },
+    {
+      "path": "scripts/rational_calibration.py",
+      "sha256": "98d841417b5c8d03e6813647c3f6ffadbdbcfbd46fbd1a5ff68befc55b59a300"
+    }
+  ],
+  "test_files": [
+    {
+      "path": "tests/test_profile_calibration.py",
+      "sha256": "7b8cb4788710906062a97438782d30cf08ff3f9a5db131040c38e6ee8769a5ed"
+    },
+    {
+      "path": "tests/test_rational_calibration.py",
+      "sha256": "214142a4752622e3ff4b55e023842308dc34e12766e18ffdebb2f9d4c753a550"
+    }
+  ],
+  "matlab_status": "NOT_EXECUTED",
+  "real_case_reproduced": false
+}

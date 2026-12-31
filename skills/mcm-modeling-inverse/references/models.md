@@ -92,10 +92,10 @@ Baseline 两个参数只以和进入观察，零空间(1,-1)可手核
 ## 带界非线性校准与Gaussian MAP组件
 
 
-模型ID `inverse-nonlinear-calibration`　类别 `method`　知识等级 `THEORY_GUIDE_REVIEWED`
+模型ID `inverse-nonlinear-calibration`　类别 `method`　知识等级 `REFERENCE_IMPL_TESTED`
 
 
-从观测反推有定义域的前向模型参数
+从观测反推有定义域的前向模型参数。随包测试范围为[可分离有界回归](profile-calibration.md)和[三次有理响应](rational-calibration.md)。MAP 和任意方程的通用实现需另行验证。
 
 
 ### 输入和适用条件
@@ -124,15 +124,9 @@ Baseline 两个参数只以和进入观察，零空间(1,-1)可手核
 - 用审阅最小二乘方法/多初值校准
 - 独立前向、梯度、剖面和留出核验
 
-Python - apis - scipy.optimize.least_squares
-- scipy.linalg.solve_triangular
-- dependencies - SciPy
-- implementation_notes - 实现方向；本卡未有独立运行复现证据。
+随包 Python 文件为 profile_calibration.py、rational_calibration.py。单形状模型用 NumPy，有理式另用 SciPy。两者均需独立留出后再判断泛化。
 
-MATLAB - apis - lsqnonlin
-- lsqcurvefit
-- dependencies - Optimization Toolbox
-- implementation_notes - 实现方向；本卡未有独立运行复现证据。
+MATLAB 对应文件为 profile_calibration.m、rational_calibration.m、support_gaps.m。工具箱中的 lsqnonlin 和 lsqcurvefit 可作可选对照。实际执行记录与兼容运行记录分列。
 
 
 ### 验证和回退

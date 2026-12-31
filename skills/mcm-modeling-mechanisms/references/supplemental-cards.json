@@ -1150,5 +1150,115 @@
         "limitation": "原生 MATLAB 验证未完成。GNU Octave 兼容检查单列。"
       }
     }
+  },
+  {
+    "id": "mech-storage-chain",
+    "family": "mechanisms",
+    "kind": "model",
+    "name": "串联蓄量演算与侧向交换",
+    "aliases": [
+      "串联调蓄",
+      "蓄量演算",
+      "storage routing",
+      "cascaded storage",
+      "side storage routing",
+      "storage chain"
+    ],
+    "purpose": "从分段平均输入和已建立的单调蓄量曲线估计出流、水位和侧区蓄水的条件过程。",
+    "minimum_data": [
+      "统一单位的入流、分段历时、各段蓄量和水位随出流的表、参考状态及起始量。",
+      "侧向交换另需平衡库容曲线和非负交换时间。"
+    ],
+    "assumptions": [
+      "各段采用单值的水位与蓄量关系，输入是段内平均，区间出流取隐式末端值。表格从参考流量和零超额蓄量开始。",
+      "忽略动量传播、反向水流和对上游的反馈。若任务要求真实到达时间、回水动力或漫溢分支，应另建传播模型并实测校核。"
+    ],
+    "mathematics": {
+      "notation": [
+        "q 为参考以上出流，S、H、B 分别为主槽蓄量、水位、侧区平衡蓄量。R 为侧区即时蓄量，I 包含上游出流与本地增量，β=Δt/(Δt+τ)。"
+      ],
+      "core": [
+        "S(q′)+Δt q′+β B(q′)=S(q)+Δt I+βR。R′=(1−β)R+β B(q′)。",
+        "上游 q′ 计入同一步下一段的 I。各段相加，主侧总蓄量的改变等于累计入量减最末段累计出量。"
+      ],
+      "objective_constraints": [
+        "单调表逐区间线性插值反演。严禁截住越界解继续运算。下游受体须另核统一水准基面、连通途径和评估尺度。"
+      ]
+    },
+    "baseline": "单段 S=2q，初始为空，时间步 1，入流 3，无侧区。第一步 q=1，余蓄量 2，若第二步零入流则出流为 2/3。",
+    "algorithm_steps": [
+      "画出输入、受体、边界、历时和基面。先核观测和情景的区别。",
+      "预先验证所有表和初态，从上游开始逐段推进，记录表范围、各段和总体积残差。",
+      "改变时间步、流量曲线和侧区交换率，另查实测余量与非同时洪峰。"
+    ],
+    "verification": [
+      {
+        "check": "独立标量根",
+        "method": "按新旧蓄量差重写每段连续方程，用另一种求根法计算。",
+        "expected": "各段流率与蓄量对应，总残差在单位容差内。"
+      },
+      {
+        "check": "方向和范围",
+        "method": "取静态零输入、带初始侧蓄量、超表三例。",
+        "expected": "不生成额外体积，回流来自侧区，越界拒绝。"
+      }
+    ],
+    "failure_modes": [
+      "公用地形基面未经校正。",
+      "把条件峰值、极端情景或静态连通范围当成已验证的真实危险边界。",
+      "把日平均值当成小时洪峰或把瞬态当成稳态。"
+    ],
+    "fallback": [
+      "若无输入、蓄量曲线或旅行时间证据，给出条件水位阈值、量纲和所需观测，不输出实地预警。"
+    ],
+    "references": [
+      {
+        "title": "USACE HEC-HMS Technical Reference Manual, Modified Puls",
+        "url": "https://www.hec.usace.army.mil/software/hec-hms/documentation/HEC-HMS_Technical_Reference_Manual-20231106.pdf#page=204",
+        "checked_at": "2026-12-31",
+        "evidence": "verified_primary",
+        "checked_scope": "仅借鉴连续方程与库容演算的基本思路。附带算法为后向欧拉和独立的侧区交换假设。"
+      }
+    ],
+    "python": {
+      "apis": [
+        "scripts/storage_chain.py → storage_chain"
+      ],
+      "dependencies": [
+        "NumPy"
+      ],
+      "implementation_notes": [
+        "输入行代表时间区间，列为区段。每步返回完整边界状态和局部残差。"
+      ]
+    },
+    "matlab": {
+      "apis": [
+        "scripts/storage_chain.m → storage_chain"
+      ],
+      "dependencies": [
+        "MATLAB 基础函数"
+      ],
+      "implementation_notes": [
+        "输入与 Python 同顺序，时间步列向量。流量表有共同横轴。"
+      ]
+    },
+    "knowledge_level": "REFERENCE_IMPL_TESTED",
+    "reference_implementation": "scripts/storage_chain.py",
+    "implementation_evidence": {
+      "python": {
+        "status": "PASS",
+        "scope": "Implicit routing with multiple monotone piecewise-linear rating tables and optional side stores. Includes independent root checks. No field certification.",
+        "tests": 22,
+        "report": "tests/storage_chain_evidence.json",
+        "tested_at": "2026-12-31",
+        "source_sha256": "c041b986c922cee578c301378a27b3a251119507e8bc44b93784e48550a4b189"
+      },
+      "matlab": {
+        "status": "STATIC_NOT_EXECUTED",
+        "path": "scripts/storage_chain.m",
+        "source_sha256": "bdfca57667fc48f49555a2944e11266a31fcd111bfee01db7f03dfea4517968a",
+        "limitation": "未取得原生 MATLAB 执行结果。GNU Octave 的兼容验证单列。"
+      }
+    }
   }
 ]

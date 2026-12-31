@@ -1246,6 +1246,21 @@
       "id": "opt-miqp",
       "zh": "可选择启用若干条生产线，需付固定费。连续产量的成本随产量平方增加。在总产量与线性容量限制下如何选择开关及分配量？",
       "en": "Given a fixed charge to open each production line and a quadratic cost of continuous output, choose the binary switches and levels to meet a total under linear capacity limits."
+    },
+    {
+      "id": "mech-storage-chain",
+      "zh": "若干串联河段给出了单调蓄量曲线与水位表。输入逐段来流，核侧区蓄水延迟、出流和总体积守恒。",
+      "en": "Route interval inflows through a storage chain of reaches with monotone discharge and stage tables. Check delayed side storage and volume balance."
+    },
+    {
+      "id": "disc-label-span",
+      "zh": "每个图顶点用一个正整数编号。相邻编号要保持不同的间隔，如何求最小跨度并证明所需下界？",
+      "en": "Each vertex receives a positive integer. Edge labels specify minimum pairwise gaps. Find the minimum span and prove a matching lower bound."
+    },
+    {
+      "id": "stat-cohort-scores",
+      "zh": "同一批留出对象在若干起点各有多类概率和成熟结果，怎样比较基础与扩展模型的概率评分，检查删组后的增益？",
+      "en": "On the same held units and disjoint forecast origins, compare the multiclass Brier scores of two probability forecasts and drop groups to test the gain."
     }
   ]
 }

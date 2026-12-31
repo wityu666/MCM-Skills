@@ -10,6 +10,21 @@ method. Keep the full original order, including vetoes and absent choices.
 # miniature example before selecting a route.
 PAIRS = (
     (
+        "disc-label-span",
+        "opt-milp",
+        "目标是标签区间宽度还是独立设备分配费用？两个顶点允许标签 1 和 6，使用两个标签不等于只需两个位置。核最强间隔与下界。",
+    ),
+    (
+        "mech-storage-chain",
+        "mech-connected-inundation",
+        "给的是随时间改变的入流还是固定水位？前者先闭合蓄量与出流，后者还须找到从水源到受体的连通路径。",
+    ),
+    (
+        "stat-cohort-scores",
+        "stat-correlation",
+        "历史相关不能替代新对象的概率增益。固定对象和时点，把新特征去掉后重做基准预测，比较同一多类损失。",
+    ),
+    (
         "num-finite-difference",
         "num-quadrature",
         "求变化率还是累计量？把采样间隔加倍，前者除以间隔，后者乘以间隔。再用常数序列核单位。",

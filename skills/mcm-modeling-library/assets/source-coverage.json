@@ -3333,7 +3333,7 @@
       "link_basis": "exact_or_name_containment_and_declared_topic_rules",
       "guide_levels": {
         "stat-ols": "THEORY_GUIDE_REVIEWED",
-        "inverse-nonlinear-calibration": "THEORY_GUIDE_REVIEWED"
+        "inverse-nonlinear-calibration": "REFERENCE_IMPL_TESTED"
       },
       "qualification": "Topic/variant/composition links, not proof the source implementation or application is reproduced.",
       "source_metadata": "material-index.json#pycand-least-squares"
@@ -3350,7 +3350,7 @@
       ],
       "link_basis": "exact_or_name_containment_and_declared_topic_rules",
       "guide_levels": {
-        "inverse-nonlinear-calibration": "THEORY_GUIDE_REVIEWED"
+        "inverse-nonlinear-calibration": "REFERENCE_IMPL_TESTED"
       },
       "qualification": "Topic/variant/composition links, not proof the source implementation or application is reproduced.",
       "source_metadata": "material-index.json#pycand-map"
@@ -3367,7 +3367,7 @@
       ],
       "link_basis": "exact_or_name_containment_and_declared_topic_rules",
       "guide_levels": {
-        "inverse-nonlinear-calibration": "THEORY_GUIDE_REVIEWED"
+        "inverse-nonlinear-calibration": "REFERENCE_IMPL_TESTED"
       },
       "qualification": "Topic/variant/composition links, not proof the source implementation or application is reproduced.",
       "source_metadata": "material-index.json#pycand-bayesian-inverse"
@@ -5473,6 +5473,7 @@
   "notes": [
     "Portable summary mapping each historical source concept to bundled guide cards, or retaining the documented ambiguity/tool state.",
     "Names and candidate IDs resolve to material-index.json records inside this skill; no original corpus access occurs.",
-    "A guide link is a topic/variant/composition pointer, not identity or correctness proof for an external implementation."
+    "A guide link is a topic/variant/composition pointer, not identity or correctness proof for an external implementation.",
+    "A tested calibration card covers only its named deterministic kernels. Bayesian, MAP and other linked concepts are references unless independently exercised."
   ]
 }

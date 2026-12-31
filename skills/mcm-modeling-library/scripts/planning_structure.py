@@ -69,6 +69,26 @@ def _rule(cid, name, check, *groups):
 # Identify information and objective structure before a numerical solver.
 _RULES = (
     _rule(
+        "opt-milp",
+        "parallel_options",
+        "为每组的可行档位设置互斥开关。分别核全部资源。只有独立串联成功且每档概率为正，才将乘积取对数并预先列表。零概率、相关失效和非线性联动须另处置。",
+        r"\b(?:reliabilit\w*|system success|joint success)\b|可靠度|可靠性|同时成功|整体成功",
+        r"\b(?:product of|multipl\w*|all .{0,16}function|series system)\b|相乘|连乘|乘积|串联",
+        r"\b(?:spares?|redundan\w*|backup units?|integer levels?|options per)\b|备用件|备件|冗余|选一档",
+        r"\b(?:weight|volume|mass|space)\b|体积|重量|空间",
+        r"\b(?:prices?|costs?|budget)\b|造价|成本|预算",
+    ),
+    _rule(
+        "opt-multiobjective",
+        "weighted_idle",
+        "先分目标与硬性限额。利润与按成本计的闲置损失同时要求优化时，明确优先顺序及权重尺度。计件与可分产量各核一次。",
+        r"\b(?:profit|earnings?|revenue)\b|利润|收入",
+        r"\b(?:idle time|unused capacity|slack hours?|unused hours?)\b|闲置时间|空闲工时|闲置产能",
+        r"\b(?:weights?|weighted|penalties|priority|proportional)\b|权重|加权|比例|优先级",
+        r"\b(?:minimi[sz]\w*|as little as possible|reduc\w*)\b|最低|最少|最小|尽量少",
+        r"\b(?:maximi[sz]\w*|as much as possible|highest|largest profit)\b|最高|最大|最多|尽量多",
+    ),
+    _rule(
         "opt-stochastic",
         "before_and_after",
         "将不可追回的首期量写成所有情景共享的一份。后期量只能依赖已观察的信息。核联合情景、概率和无法补足的罚值。",
@@ -182,6 +202,13 @@ _SPECIAL = {
     ),
     "divisible_shipping": _pattern(
         r"uncertain demand|two.stage|scenarios?|per vehicle|vehicles? (?:used|deployed)|routes? must|time windows?|fixed (?:charge|fee|cost)|whether to open|no fractional|whole (?:units|trips|trucks)|inventory carry|piecewise|discount|choose which|multiple objectives?|需求不确定|整车|整批|车辆启动|固定费|是否启用|多目标|分段费|不同情景"
+    ),
+    "parallel_options": _pattern(
+        r"correlated|dependent failures?|common.cause|conditional dependence|joint failure law|continuous number|"
+        r"失效有关|相关失效|共同原因|共因|非独立|连续冗余"
+    ),
+    "weighted_idle": _pattern(
+        r"only objective|single objective|idle time (?:limit|cap)|profit target only|唯一目标|只考虑利润|闲置上限"
     ),
     "conflicting_objectives": _pattern(
         r"(?:emissions?|pollution) (?:is |are )?(?:capped|limited|fixed|only a constraint)|single objective|仅约束|唯一目标|排放不得超过"

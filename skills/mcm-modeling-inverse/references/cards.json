@@ -252,7 +252,11 @@
     "aliases": [
       "nonlinear inverse",
       "parameter calibration",
-      "Gaussian MAP"
+      "Gaussian MAP",
+      "nonlinear calibration",
+      "非线性标定",
+      "非线性校准",
+      "rational response calibration"
     ],
     "purpose": "从观测反推有定义域的前向模型参数",
     "minimum_data": [
@@ -270,7 +274,9 @@
       "core": [
         "基础min_(lb<=theta<=ub) .5 sum_i rho(r_i²)",
         "Gaussian prior theta~N(mu0,C0)时加.5||C0^(-1/2)(theta-mu0)||²；相关噪声用Sigma白化",
-        "线性Gaussian时与适当Tikhonov同类，统计Bayesian泛类由statistics引用"
+        "线性Gaussian时与适当Tikhonov同类，统计Bayesian泛类由statistics引用",
+        "给定 k，y=a+b f(x,k) 的线性系数在矩形内求加权最小二乘。比较内部驻点、各边极值和角点，对 k 保留剖面水平集的各连通段。",
+        "有理式 f(x)=(a₀+a₁x+a₂x²+a₃x³)/(1+b₁x+b₂x²+b₃x³)。用目标响应的加权误差拟合，固定分母后分子线性。检查整个查询区间的分母极值。"
       ],
       "objective_constraints": [
         "参数界、正值/对数域和loss必须声明"
@@ -280,30 +286,39 @@
       "确认观察/误差和参数单位",
       "冻结界、loss/先验及切分",
       "用审阅最小二乘方法/多初值校准",
-      "独立前向、梯度、剖面和留出核验"
+      "独立前向、梯度、剖面和留出核验",
+      "先定单位、误差、参数界、发布时点和整组留出。核原响应残差、多个起点、剖面与缩放雅可比，再在留出观测上比较常数和简单直线。"
     ],
     "python": {
       "apis": [
         "scipy.optimize.least_squares",
-        "scipy.linalg.solve_triangular"
+        "scipy.linalg.solve_triangular",
+        "scripts/profile_calibration.py → profile_calibration",
+        "scripts/rational_calibration.py → rational_calibration",
+        "scripts/rational_calibration.py → support_gaps"
       ],
       "dependencies": [
-        "SciPy"
+        "SciPy",
+        "NumPy"
       ],
       "implementation_notes": [
-        "实现方向；本卡未有独立运行复现证据。"
+        "随包实现限于单形状参数的可分离加权平方损失与三次比三次有理式。正则项、后验推断、相关噪声和任意方程需另行验证。有理式用 SciPy，单形状例程仅需 NumPy。"
       ]
     },
     "matlab": {
       "apis": [
         "lsqnonlin",
-        "lsqcurvefit"
+        "lsqcurvefit",
+        "scripts/profile_calibration.m → profile_calibration",
+        "scripts/rational_calibration.m → rational_calibration",
+        "scripts/support_gaps.m → support_gaps"
       ],
       "dependencies": [
-        "Optimization Toolbox"
+        "Optimization Toolbox",
+        "MATLAB 基础函数供随包实现使用"
       ],
       "implementation_notes": [
-        "实现方向；本卡未有独立运行复现证据。"
+        "随包实现限于单形状参数的可分离加权平方损失与三次比三次有理式。正则项、后验推断、相关噪声和任意方程需另行验证。附带求解器自行计算阻尼最小二乘步骤。列出的工具箱函数为可选对照。"
       ]
     },
     "baseline": "一参数F(theta)=2theta、sigma=1的有界LS可手解",
@@ -322,13 +337,19 @@
         "check": "泛化/先验",
         "method": "留出/多初值/先验扰动",
         "expected": "报告多解与先验依赖"
+      },
+      {
+        "check": "单位和支持",
+        "method": "输入换单位、加密网格，并按时间或横轴整段删除。",
+        "expected": "保留原响应的预测和误差，区间内无训练邻点时标明空档。"
       }
     ],
     "failure_modes": [
       "目标项断行遗漏",
       "分母/对数域错",
       "残差小但不可识别",
-      "鲁棒loss未解释"
+      "鲁棒loss未解释",
+      "极点穿越、秩亏、固定未知量、训练观测内大空档都可能隐藏预测失败。优化器结束不等于真实参数唯一。"
     ],
     "fallback": [
       "固定有依据参数",
@@ -348,9 +369,30 @@
         "checked_at": "2026-10-04",
         "evidence": "verified_primary",
         "checked_scope": "已打开作者128页报告并读病态、正则化定义与相关目录；卡中公式/手核独立验算，不称整报告所有变体已读"
+      },
+      {
+        "title": "NIST StRD Hahn1",
+        "url": "https://www.itl.nist.gov/div898/strd/nls/data/LINKS/DATA/Hahn1.dat",
+        "checked_at": "2026-12-31",
+        "evidence": "verified_primary",
+        "checked_scope": "核过前向方程、观测轴、公开初始值或认证参数与残差。认证数值仅供独立对照。"
+      },
+      {
+        "title": "NIST StRD Thurber",
+        "url": "https://www.itl.nist.gov/div898/strd/nls/data/LINKS/DATA/Thurber.dat",
+        "checked_at": "2026-12-31",
+        "evidence": "verified_primary",
+        "checked_scope": "核过前向方程、观测轴、公开初始值或认证参数与残差。认证数值仅供独立对照。"
+      },
+      {
+        "title": "NIST StRD Eckerle4",
+        "url": "https://www.itl.nist.gov/div898/strd/nls/data/LINKS/DATA/Eckerle4.dat",
+        "checked_at": "2026-12-31",
+        "evidence": "verified_primary",
+        "checked_scope": "核过前向方程、观测轴、公开初始值或认证参数与残差。认证数值仅供独立对照。"
       }
     ],
-    "knowledge_level": "THEORY_GUIDE_REVIEWED",
+    "knowledge_level": "REFERENCE_IMPL_TESTED",
     "related_families": [
       "statistics",
       "mechanisms",
@@ -369,7 +411,24 @@
         "role": "definition-domain/objective warning",
         "notes": "该例目标断行和零分母定义域风险；本卡不复制原例。"
       }
-    ]
+    ],
+    "reference_implementation": "scripts/profile_calibration.py",
+    "implementation_evidence": {
+      "python": {
+        "status": "PASS",
+        "scope": "Box-constrained two-coefficient profiles on five one-shape families, gap detection and rational-response calibration with denominator checks. Synthetic exercises only. No claim for general Bayesian inversion.",
+        "tests": 54,
+        "report": "tests/profile_calibration_evidence.json",
+        "tested_at": "2026-12-31",
+        "source_sha256": "881cde70fa98b75c39d555ec941eb9ac2a675fb2973ab15973b32abd242a14a1"
+      },
+      "matlab": {
+        "status": "STATIC_NOT_EXECUTED",
+        "path": "scripts/profile_calibration.m",
+        "source_sha256": "93abdd88594baea62a4fa2961c63f4329f2ee21839c2372d450e07326c8450f9",
+        "limitation": "未取得原生 MATLAB 执行结果。GNU Octave 的兼容验证单列。"
+      }
+    }
   },
   {
     "id": "inverse-identifiability",

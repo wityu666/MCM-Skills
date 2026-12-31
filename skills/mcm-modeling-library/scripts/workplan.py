@@ -19,6 +19,7 @@ ACTIONS = {
     ),
     "analysis": (
         r"\b(?:calculate|compute|estimate|model|determine|derive|provide|identify|measure|recover|reconstruct|return|infer|obtain|count|fit|learn|expand|supply|"
+        r"route(?=\s+(?:the |interval |given )*(?:inflow|flow|hydrograph))|"
         r"evaluate|compare|construct|explain|describe|summari[sz]e|analy[sz]e|find|"
         r"characteri[zs]e|develop(?: and analy[sz]e)?|demonstrate|prove|discuss|show|rank|flag|quantify|trace|"
         r"consider|make (?:an? |the )?model|under what conditions|when (?:will|would|does|is|are))\b|"
@@ -72,7 +73,8 @@ _BOUND = re.compile(
 )
 _CALLBACK = re.compile(
     r"\b(?:using (?:this|that|the above)|based on|these results|your (?:model|"
-    r"answer|results|forecasts)|earlier results|this (?:table|curve|forecast|is true|more|less|strategy|scenario)|"
+    r"answer|results|forecasts)|earlier results|(?:repeat|revisit|extend|redo) (?:requirements?|tasks?|parts?|questions?)|"
+    r"this (?:table|curve|forecast|is true|more|less|strategy|scenario)|"
     r"(?:is|does|would) (?:this|that|it)\b|the current practice|such a (?:plan|strategy)|"
     r"it to|with those|the table|the results|from part \w+)\b|"
     r"利用上述|上问|据此|前述|沿用|上表|上述|以此|以上结果|该结果|同一模型|上一步|该做法|这种做法|这一方案|该方案",
@@ -227,7 +229,7 @@ _DIRECTIVE = [
 _DEFINITION = re.compile(
     r"^(?:[A-Za-z][A-Za-z0-9_ -]{0,28}|[\u3400-\u9fff]{1,12})\s*[:：]\s*"
     r"(?:the (?:number|name|total|amount|average|length|identifier|distance|ratio|sum|value) of\b|"
-    r"an? (?:number|identifier|measure|unit|value|road|highway|vehicle)\b|指|表示|是指|观测单位)",
+    r"an? (?:number|identifier|measure|unit|value|road|highway|vehicle|written evaluation|evaluation|assessment|rating|description|record|score)\b|指|表示|是指|观测单位)",
     re.I,
 )
 
@@ -260,6 +262,52 @@ def _complete_clause(text, cues, negatives, cid):
                 and re.search(r"(?:then|finally|and)\s+$",text[:pos],re.I)
                 and re.match(r"\s+(?:the |our )?(?:difference|conclusion|results?|findings?)\b",text[pos+len(verb):],re.I)):
             cues[pos]=("communication",verb)
+    # Background actors may evaluate objects. They are not the requested auditor.
+    for pos, (kind, verb) in list(cues.items()):
+        if (kind == "review" and re.search(
+                r"\b(?:users?|customers?|clients?|participants?|visitors?|members?|readers?)\b"
+                r"[^.!?]{0,52}\b(?:may|can|could|opportunity to|allowed to|able to)\b"
+                r"(?:\s+\w+\s+and)?\s*$", text[:pos], re.I)):
+            del cues[pos]
+    # Keep a compound directive intact if an earlier action has no object of its own.
+    for pos, (kind, verb) in sorted(list(cues.items())):
+        next_pos = min((k for k in cues if k > pos), default=None)
+        if (next_pos is not None and kind == cues[next_pos][0] == "analysis"
+                and re.fullmatch(r"\s*(?:,\s*)?(?:and|or|以及|并|、)\s*",
+                                 text[pos+len(verb):next_pos], re.I)):
+            del cues[next_pos]
+    # "Analyze ... to identify, describe and explain X" has one object.
+    # Do not emit an orphan "to identify," as a separate answer.
+    for pos, (role, verb) in sorted(list(cues.items())):
+        if (role == "analysis" and re.fullmatch(r"describe|characteri[sz]e|explain", verb, re.I)
+                and re.search(r"\bto (?:identify|locate|estimate|detect)\s*,\s*$", text[:pos], re.I)
+                and any(j < pos and r == "analysis" for j, (r, _) in cues.items())):
+            del cues[pos]
+    # Analysis in a new list item requires its own locator even inside a sentence.
+    for m in re.finditer(
+            r"(?:^|[•●▪◦‣]\s*|(?:under|given) [^?!;.]{1,60},\s*|for example,\s*)"
+            r"(?P<q>(?:what|which|where|how (?:far|much|many|long|often)|(?:is|do|does|can|could|will|are|would)\s+"
+            r"(?!you\b|we need\b|these correct\b))\b)(?=[^!?]{1,310}\?)", text, re.I):
+        q = m.start("q")
+        if not any(q <= p < text.find("?", q) for p in cues) and re.search(
+                r"\b(?:affect|exceed|reach|change|depend|vary|explain|raise|alter|increase|decrease|improve|"
+                r"associated|correlated|likely|cause|influence|predict|drive|indicate|incite|lead to|result in|can we|should we)\b",
+                text[q:text.find("?", q)], re.I):
+            cues[q] = ("analysis", m["q"].strip())
+    # A sentence truncated in a source scan can end directly at the next
+    # heading. Preserve both pieces, flag the incomplete question for review.
+    for m in re.finditer(
+            r"\b(what|which|how (?:many|far|large|long|much))\b(?=[^!?]{1,155}\b"
+            r"(?:requirement|part|question|task)\s+(?:[a-z]|\d{1,2})\s*:)", text, re.I):
+        if not cues and not _NEG.search(text[:m.start()]):
+            cues[m.start()] = ("unresolved", m[0])
+    for m in re.finditer(
+            r"\b(?:repeat|revisit|redo|adapt|extend)\s+(?:the\s+)?(?:parts?|questions?|tasks?|requirements?|"
+            r"analysis (?:in|of) (?:part|question))\s+(?:[a-z]|\d{1,2})\b|"
+            r"(?:重复|重做|推广|拓展)第?[一二三四五六七八九十\d]+问", text, re.I):
+        if (not _NEG.search(text[:m.start()]) and
+                re.search(r"(?:^|[.:：]\s*|(?:please|then|now)\s+)$", text[:m.start()], re.I)):
+            cues.setdefault(m.start(), ("analysis", m[0]))
     repeated = list(_REPEATED.finditer(text))
     if len(repeated)>=2 and (len({m[0].strip().lower() for m in repeated})<len(repeated)
                              or re.search(r"\b(?:job|task|role|goal)s? (?:is|are)\b",text,re.I)):
@@ -602,6 +650,10 @@ def brief_lines(plan):
             r = a["method_review"]
             lines.append("  - 分项核对　" + r["status"] + "　" + "、".join(r["candidates"][:5]))
             lines.extend("    - " + s for s in r["checks"])
+            for audit in r.get("inspection", []):
+                labels = "、".join(audit["inspect"]) or "核对数据"
+                lines.append("  - 补充核验，未计入首选　" + labels + "　来源 " + "、".join(audit["source_clauses"]))
+                lines.extend("    - " + s for s in audit["checks"])
             common=r.get("shared_context")
             if common:
                 lines.append("  - 共同机制待核　"+common["card_id"]+"　来源 "+"、".join(common["source_clauses"]))

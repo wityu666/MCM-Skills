@@ -1,9 +1,9 @@
 {
   "status": "PASS",
-  "scope": "Annual prefix and publication clock checks, fixed horizons, limits, minimax added absolute loss against multiple ex ante comparators and unavailable inputs.",
-  "tests": 504,
-  "entrypoint": "python3 -B -m pytest -q -p no:cacheprovider --import-mode=importlib skills/mcm-modeling-time-series/tests/test_path_forecast.py skills/mcm-modeling-time-series/tests/test_stable_paths.py skills/mcm-modeling-time-series/tests/test_share_guard.py skills/mcm-modeling-time-series/tests/test_anchored_share.py skills/mcm-modeling-time-series/tests/test_balanced_share.py skills/mcm-modeling-time-series/tests/test_annual_blend.py skills/mcm-modeling-time-series/tests/test_annual_issue.py skills/mcm-modeling-time-series/tests/test_path_limits.py skills/mcm-modeling-time-series/tests/test_reference_center.py",
-  "test_date": "2026-12-30",
+  "scope": "Annual release clocks, path stability, publication delays, common and unit reversion, trend agreement, comparator limits and incomplete records. No certification of extrapolative accuracy.",
+  "tests": 583,
+  "entrypoint": "python3 -B -m pytest -q -p no:cacheprovider --import-mode=importlib skills/mcm-modeling-time-series/tests/test_path_forecast.py skills/mcm-modeling-time-series/tests/test_stable_paths.py skills/mcm-modeling-time-series/tests/test_share_guard.py skills/mcm-modeling-time-series/tests/test_anchored_share.py skills/mcm-modeling-time-series/tests/test_balanced_share.py skills/mcm-modeling-time-series/tests/test_annual_blend.py skills/mcm-modeling-time-series/tests/test_annual_issue.py skills/mcm-modeling-time-series/tests/test_path_limits.py skills/mcm-modeling-time-series/tests/test_reference_center.py skills/mcm-modeling-time-series/tests/test_panel_reversion.py skills/mcm-modeling-time-series/tests/test_coherent_trend.py skills/mcm-modeling-time-series/tests/test_panel_scenarios.py skills/mcm-modeling-time-series/tests/test_bounded_panel.py",
+  "test_date": "2026-12-31",
   "runtime": {
     "python": "3.13.5",
     "numpy": "2.1.3",
@@ -49,6 +49,22 @@
     {
       "path": "scripts/reference_center.py",
       "sha256": "110af45af52b7d00c8bd66acb35841da8e3dc80d42c1edfbdad5c3941dc04ec5"
+    },
+    {
+      "path": "scripts/panel_reversion.py",
+      "sha256": "6021b3d5d53fd5f35f590d05d28529ba098984ff908ceefccb7b44c33c3d9e9a"
+    },
+    {
+      "path": "scripts/coherent_trend.py",
+      "sha256": "ff9208155211b67475b2ab5c28b48d625bb0ff1373e2b2b49bf2dd2a5e47b8cb"
+    },
+    {
+      "path": "scripts/panel_scenarios.py",
+      "sha256": "76ed7c98366d498534a8e33ae681bfbc74948c252118556246674810545565b1"
+    },
+    {
+      "path": "scripts/bounded_panel.py",
+      "sha256": "4087038e6312f99ae2a3df553580e009cd150c6458346d42223fb73b70453e70"
     }
   ],
   "test_files": [
@@ -87,6 +103,22 @@
     {
       "path": "tests/test_reference_center.py",
       "sha256": "2bf16af5e7f0a098afb9f6da402092d46a8587c90b9d72784c9fb988ee2d0424"
+    },
+    {
+      "path": "tests/test_panel_reversion.py",
+      "sha256": "f2acfb640c4e4744091e3e2204aabeecc857fdfe9c1f9c1a765ec6df24ef2bfa"
+    },
+    {
+      "path": "tests/test_coherent_trend.py",
+      "sha256": "efc29dcb70ef1968dc3e566f2a4eb3af5197ecb6a05bdfe3f67ea477c54c0a10"
+    },
+    {
+      "path": "tests/test_panel_scenarios.py",
+      "sha256": "b298b131dbb771091d3766d036540395d3dc6cc2843682145506c1a2b1ba35a4"
+    },
+    {
+      "path": "tests/test_bounded_panel.py",
+      "sha256": "eeeb41490a2d33711faf5170910163df67826e2456e4e830ce5b66d321c02284"
     }
   ],
   "matlab_status": "NOT_EXECUTED",

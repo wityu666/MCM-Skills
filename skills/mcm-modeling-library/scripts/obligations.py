@@ -174,4 +174,6 @@ def review(plan, inventory, task, primary, cards, index, route):
             result["checks"].append("还需明确数学关系或输入。可独立推导，不从无关的例题填补候选。")
     from document_scope import attach
     attach(plan, inventory, task, primary, index, rejected, inherited)
+    from observation_targets import attach_targets
+    attach_targets(plan, inventory, task, primary, index, rejected, inherited)
     return plan

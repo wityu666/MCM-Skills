@@ -36,6 +36,7 @@ _NEW_WORK = re.compile(
 )
 _HIST_ONLY = re.compile(
     r'(?<!\w)(?:do\s+not|don[’\x27]t|must\s+not|never|no\s+need\s+to)\s+(?:forecast|predict|extrapolate)\b'
+    r'|\b(?:do not|never|no need to) (?:generate|produce|issue|fit|make) (?:a |any )?(?:new |fresh |additional )?forecasts?\b'
     r'|\b(?:no\s+(?:future\s+)?forecasts?\b(?!\s+(?:errors?|residuals?|leakage|bias|data|updates?|models?|'
     r'accuracy|intervals?|values?|labels?|improvement|failures?|results?))(?:\s+(?:are\s+)?(?:needed|required))?|'
     r'historical description only|historical analysis only)\b'
@@ -127,9 +128,9 @@ _DECIDE = frozenset(
     )
 )
 _BAN_BEFORE = re.compile(
-    r'(?:\b(?:do not|does not|must not|may not|cannot|never|don[’\x27]t|avoid|without|exclude|'
-    r'prohibit|not allowed to)\s+(?:(?:use|using|apply|applying|employ|include|rely on|fit|the|a|an)\s+)*'
-    r'|(?:禁止|不允许|不得|不能|不要|不采用|不用|不使用|排除|禁用)(?:使用|采用|调用|拟合|应用|选用|引入|借助|依赖|直接|再|任何|该)*)\s*$',
+    r'(?:\b(?:no|do not|does not|must not|may not|cannot|never|don[’\x27]t|avoid|without|exclude|'
+    r'prohibit|not allowed to)\s+(?:(?:use|using|apply|applying|run|running|employ|include|rely on|fit|the|a|an)\s+)*'
+    r'|(?:禁止|不允许|不得|不能|不要|不采用|不用|不使用|排除|禁用|不许|不准)(?:使用|采用|调用|拟合|应用|选用|引入|借助|依赖|直接|再|任何|该)*)\s*$',
     re.I,
 )
 _BAN_AFTER = re.compile(
@@ -152,6 +153,11 @@ def history_only(request):
     if not _HIST_ONLY.search(request):
         return False
     remaining = _HIST_ONLY.sub(' ', request)
+    if (re.search(r"(?:do not|never) (?:forecast|predict) (?:the )?(?:level|mean|height|series|price|value)\b|"
+                  r"不(?:必|要|用)预测.{0,8}(?:水平|均值|数值|价格|序列本身)", request, re.I)
+            and re.search(r"(?:need|find|predict|forecast|estimate).{0,48}(?:variance|volatility).{0,28}(?:next|ahead)|"
+                          r"(?:给出|需要|求|计算|预测).{0,16}(?:下期|未来|接下来).{0,10}(?:方差|波动率)", request, re.I)):
+        return False
     return not re.search(
         r'(?:\b(?:but|instead|then|also|and)\b[^.;\n]{0,28}\b(?:forecast|predict|extrapolate)'
         r'|(?:^|[.!?。！？]\s*)\s*(?:forecast|predict|extrapolate)\b'
@@ -191,14 +197,24 @@ def banned_cards(request, mentions, index, explicit=None):
         raise ValueError('excluded_methods must contain distinct registered card IDs')
     exclusions = {cid: '已登记不允许使用该方法' for cid in explicit}
     if not re.search(
-        r'\b(?:not|don[’\x27]t|cannot|avoid|without|never|forbid\w*|prohibit\w*|exclude\w*|banned|disallowed)\b'
+        r'\b(?:no|not|don[’\x27]t|cannot|avoid|without|never|forbid\w*|prohibit\w*|exclude\w*|banned|disallowed)\b'
         r'|不|禁止|禁用|不得|排除',
         request,
         re.I,
     ):
         return exclusions
-    for cid, found in mentions.items():
-        terms = {cid, index[cid]['name'], found, *index[cid].get('aliases', [])}
+    # A prohibition may use an umbrella term absent from a card title,
+    # or may use a different alias than the first positive mention.
+    broad = {'opt-milp': {'integer programming', 'integer optimization', 'mixed integer linear programming',
+                          'integer linear programming', '整数规划', '整数优化', '混合整数规划', '整数线性规划'},
+             'opt-miqp': {'integer programming', 'integer optimization', '整数规划', '整数优化', '混合整数规划'},
+             'opt-lp': {'linear programming'}}
+    candidates = dict(mentions)
+    for cid, terms in broad.items():
+        if cid in index and any(term in request.casefold() for term in terms):
+            candidates.setdefault(cid, '')
+    for cid, found in candidates.items():
+        terms = {cid, index[cid]['name'], found, *index[cid].get('aliases', []), *broad.get(cid,())}
         for term in terms:
             if not term or not isinstance(term, str):
                 continue
@@ -215,6 +231,12 @@ def banned_cards(request, mentions, index, explicit=None):
                     before,
                     re.I,
                 ):
+                    continue
+                # "No method is prohibited" and "no X is needed" are
+                # not direct bans. Keep an explicit contrast local.
+                if re.search(r'\bno\s*$',before,re.I) and re.match(
+                        r"(?:is |are )?(?:required|necessary|needed|forbidden|banned|prohibited|excluded|mandatory)\b|"
+                        r"(?:can|could|has|would|will|should) |(?:tool|software|package|license|solver) (?:is )?(?:installed|available|provided|needed)\b",after,re.I):
                     continue
                 if _BAN_BEFORE.search(before + ' ') or _BAN_AFTER.search(after):
                     exclusions[cid] = '原问包含紧邻方法名的禁用表述，复核其适用范围'

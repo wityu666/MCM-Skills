@@ -31,6 +31,13 @@ SIGNATURES = (
     ('surface-recession',r'侵蚀|衬层|衬片|涂层|冲刷|磨损|erosion|lining',
         r'剪切应力|切向应力|切应力|shear stress',r'厚度|thickness|毫米|wear',
         r'临界|不超过|超过|threshold|exceeds?'),
+    ('connected-water', r'cells?|pixels?|grid|网格|单元格|方格',
+        r'waterline|water level|tide|水位|潮位|水面',
+        r'shared sides?|common edge|edge.adjacent|four.neigh|相邻|共边|四邻',
+        r'below|lower|at or below|低于|不高于', r'area|volume|depth|面积|水深|体积'),
+    ('surface-recession',r'surface stress|applied stress|表面应力|施加应力',
+        r'thick|erosion|coating|film|厚|涂层|薄膜',r'threshold|above|exceed|临界|超过|阈值',
+        r'wear|recede|erosion|磨耗|磨损|退蚀',r'per (?:second|minute|hour)|每分钟|每秒|每小时'),
     # Discrete objects, graphs, and consecutive choices.
     (
         'one-to-one',

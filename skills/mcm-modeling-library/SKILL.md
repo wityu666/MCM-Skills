@@ -5,6 +5,8 @@ description: "为 MCM A、B、C 题学习、检索和选择模型，按问题结
 
 # MCM 建模技能库
 
+单问先辨明[原文量词和具体决策](references/decision-structure.md)。所求量可以改变首项，编号、题型和输出格式不应决定方法。检查人工判断与脚本是否在回答同一个问题。读出共同假设和每问独立所需的测量，保留题图、漏问和证据不足项。
+
 **首选必须能产生题目要验收的量。** 先从[原句](../mcm-problem-analyst/references/reasoned-intake.md)写下任务类型、变量、单位、目标、约束、可见时点和一个可推翻的关系。按[独立判断](references/independent-routing.md)选一个主方法与简单基准，给可手算的反例，再读自动初筛。
 
 1. 读[陌生题首选与分流](references/first-choice.md)。裸题用 [intake.py](scripts/intake.py) 的 --breakdown，示例见[输入](assets/intake-example.json)。长题核[多项交付与共同条件](references/source-to-task.md)。原始数据回放可能要求新量，审旧表和写摘要各有独立的验收条件。混合要求拆问。

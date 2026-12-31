@@ -5,6 +5,8 @@ description: 为 MCM A、B、C 题把冻结模型实现为可复现的 Python �
 
 # MCM Python 编码
 
+从冻结的单位、实体顺序和时间列直接构造[分组概率](../mcm-modeling-statistics/references/cohort-scores.md)、[年度路径](../mcm-modeling-time-series/references/panel-scenarios.md)或[标定](../mcm-modeling-inverse/references/profile-calibration.md)输入。用一个闭式例和一个故意缺项的例子复核。输出按原始键回连，核对不可用状态与数值零。
+
 按任务调用本包的[年度发报与多基准限额](../mcm-modeling-time-series/references/annual-issue.md)、[长期验证](../mcm-result-verifier/references/long-validation.md)、[接触范围](../mcm-modeling-mechanisms/references/contact-envelope.md)、[连续覆盖界](../mcm-modeling-optimization/references/sphere-cover.md)或[走廊仿真](../mcm-modeling-simulation/references/corridor-flow.md)。先用小例核输入与单位，任务脚本只写项目目录。
 
 按[时钟和量纲](../mcm-modeling-time-series/references/stable-paths.md)选 hourly_path、gapped_hours、annual_path 或 share_guard。按[问题结构](../mcm-modeling-library/references/study-failures.md)调用已测参考函数。布尔、零、缺失、整数单位与分母都要单测。

@@ -305,7 +305,7 @@ _NEGATIVE = rx(
     r"rather than (?:only )?|instead of (?:only )?|非|不是|不用|允许非|无需|不需|不要求|不限于)$"
 )
 _ONLY_AMOUNTS = rx(
-    r"\b(?:as (?:large|small) as|fractional(?:ly)?|divisible|continuously|scal(?:ing|able)|"
+    r"\b(?:as (?:large|small) as(?=\s*\d)|fractional(?:ly)?|divisible|continuously|scal(?:ing|able)|"
     r"scale (?:anywhere|up|each|from|down)|part(?:ial|ially) (?:allocations?|units?|funding|lots?|batches)|"
     r"any (?:amount|level|quantity)|allow(?:ed)? partial|partial units?|decimals?|"
     r"from zero (?:to|up to)|between (?:0|zero) and|from 0 (?:to|up to))\b|"

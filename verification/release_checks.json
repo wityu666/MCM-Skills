@@ -1,11 +1,11 @@
 {
   "status": "PASS",
-  "release": "mcm-portable-1.6.2",
-  "date": "2026-12-30",
+  "release": "mcm-portable-1.7.0",
+  "date": "2026-12-31",
   "scope": "Portable MCM A-C utilities. Regression and reference behavior only. No assertion of contest standing.",
-  "models": 249,
+  "models": 252,
   "skill_modules": 26,
-  "python_tests": 3437,
+  "python_tests": 3724,
   "python_version": "3.13.5",
   "entrypoints": [
     "scripts/validate.py",
@@ -16,12 +16,12 @@
   "matlab_runtime_status": "NOT_EXECUTED",
   "matlab_static_analysis": {
     "analyzer": "MathWorks mlint R2026a",
-    "files": 145,
+    "files": 169,
     "diagnostics": 0
   },
   "octave_compatibility": {
     "runtime": "GNU OCTAVE 11.3.0",
-    "test_groups": 68,
+    "test_groups": 78,
     "backend": "GLPK for LP and MIP",
     "report": "skills/mcm-modeling-library/tests/octave_compatibility.json"
   },
@@ -32,50 +32,50 @@
   "module_cases": {
     "mcm-data-researcher": 30,
     "mcm-modeling-control": 36,
-    "mcm-modeling-discrete": 66,
+    "mcm-modeling-discrete": 89,
     "mcm-modeling-evaluation": 14,
-    "mcm-modeling-inverse": 47,
-    "mcm-modeling-library": 1237,
-    "mcm-modeling-mechanisms": 170,
+    "mcm-modeling-inverse": 101,
+    "mcm-modeling-library": 1307,
+    "mcm-modeling-mechanisms": 192,
     "mcm-modeling-numerical": 40,
     "mcm-modeling-optimization": 227,
     "mcm-modeling-paper-writing": 12,
     "mcm-modeling-simulation": 106,
-    "mcm-modeling-statistics": 210,
-    "mcm-modeling-time-series": 750,
-    "mcm-result-verifier": 326,
+    "mcm-modeling-statistics": 232,
+    "mcm-modeling-time-series": 829,
+    "mcm-result-verifier": 343,
     "mcm-suite": 70,
     "repository": 96
   },
   "checks": {
     "skills": 26,
-    "cards": 249,
-    "relative_links": 739,
+    "cards": 252,
+    "relative_links": 812,
     "skill_calls": 77,
-    "implementation_bindings": 60,
-    "evidence_bindings": 149,
-    "task_routes": 218,
+    "implementation_bindings": 64,
+    "evidence_bindings": 167,
+    "task_routes": 223,
     "source_records": 326,
-    "delivery_terms": 2727,
-    "transfer_terms": 7262,
-    "transfer_methods": 134,
-    "example_pairs": 249,
-    "relation_rows": 1314,
-    "relation_cards": 243,
-    "octave_files": 145
+    "delivery_terms": 5291,
+    "transfer_terms": 79910,
+    "transfer_methods": 249,
+    "example_pairs": 252,
+    "relation_rows": 1332,
+    "relation_cards": 246,
+    "octave_files": 169
   },
   "screening": {
-    "routes": 218,
-    "output_types": 199,
-    "facts": 202,
+    "routes": 223,
+    "output_types": 204,
+    "facts": 210,
     "known_mechanism_gaps": 5
   },
   "expanded_cross_check": {
     "runtime": "GNU Octave",
-    "runs": 3061,
-    "values": 479883,
+    "runs": 3434,
+    "values": 884694,
     "scope": "Separate development verification. Selected numeric outputs and equivalent inputs. No native MATLAB claim."
   },
-  "installed_cli_checks": 32,
-  "previous_report_sha256": "4340ba97e872421ebc05f6e491daea3c72237660745dd6e3c6d0d55b8b66398f"
+  "installed_cli_checks": 35,
+  "previous_report_sha256": "c58e90a5925eed8d4b5a0487cfd72c73bb2168667606a956129f681217adb98b"
 }

@@ -5,6 +5,8 @@ description: "为 MCM A、B、C 题比较数学规划与随机搜索，先定义
 
 # MCM 优化与不确定性决策
 
+先用[同表量词反例](../mcm-modeling-library/references/decision-structure.md)检查至多、至少、恰好、同时选取、固定费用和可分数量。若同一整数规划程序能表达多个结构，分别核对实际目标和可行集。条件不同的两条模型建议不能因求解器相同就合并。
+
 资源分配先做[半单位试解与逐行核算](../mcm-modeling-library/references/resource-domain.md)。分清连续量、整批、启用费和混合池的未知乘积。核查每个资源的方向与未列系数，给连续界和实际可行值。
 
 启用开关与平方费用同时出现时查[混合整数二次规划](references/activation-quadratic.md)。只有可分成本和一条总需求等式时才用随包并联分配小例。

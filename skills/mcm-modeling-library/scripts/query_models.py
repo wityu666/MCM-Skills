@@ -121,10 +121,28 @@ def _unrelated_rim(query):
 
 def _ambiguous_physics(topic, query):
     if topic=="normal-impact":
+        # A separate oscillator can have its own measured equations.
+        # A normal impact described as uncoupled context is not a data gap for that task.
+        if (re.search(r"固有(?:角)?频率|normal modes?|natural frequenc",query,re.I)
+                and re.search(r"振型|mode shapes?",query,re.I)
+                and re.search(r"不耦合|无耦合|not coupled|uncoupled|independent of the impact",query,re.I)
+                and not re.search(r"(?:求|计算|另算).{0,8}(?:冲量|碰后速度)|find.{0,16}(?:impulse|post.impact)",query,re.I)):
+            return True
         # Electrical power transfer and financial impact are not a collision.
         return (bool(re.search(r"\b(?:voltage|resistance|transmission lines?|power grid)\b|输电|架线",query,re.I))
                 and not re.search(r"\b(?:collision|contact point|impulse|rebound|inertia|ball|bat|impact point|restitution)\b|碰撞|冲量|击球|恢复系数",query,re.I))
+    if topic=="connected-water" and re.search(r"四角|four corners|interpolat|双线性",query,re.I):
+        if (re.search(r"估算.{0,12}高程|某点.{0,8}高程|elevation at|interpolat.{0,11}height",query,re.I)
+                and not re.search(r"(?:水深|淹没|淹水|积水|连通|水面).{0,8}(?:面积|体积|距离)|flooded area|inundated|flood volume",query,re.I)):
+            return True
     if topic=="plane-heat":
+        # Temperature can be just a measured scalar. Four corner values
+        # define a lookup, but give no thermal boundary-value problem.
+        if (re.search(r"four (?:nearest )?(?:corners?|vertices)|四个顶点|四角|四个格点|周围四点",query,re.I)
+                and re.search(r"bilinear|interpolat|straight.line|linear along|constant slope|双线性|插值|线性折算|直线变化",query,re.I)
+                and not re.search(r"heat (?:transfer|flux|equation)|diffusion|diffusivity|boundary (?:data|conditions?)|"
+                                  r"热扩散|导热|传热|初值|边界条件|热通量",query,re.I)):
+            return True
         return (bool(re.search(r"\bheat exchangers?\b", query,re.I))
                 and not re.search(r"\b(?:thermal (?:field|diffusion|conductivity)|conduction|temperature (?:profile|field|distribution)|plate|mesh|boundary condition|heat (?:flux|equation|transfer))\b|温度场|热传导|导热系数|温度分布",query,re.I))
     return False
@@ -257,6 +275,23 @@ def intent_signals(text):
         r'(?!\s+(?:for|on|in|from|before|after|until|during|since)\b)|'
         r'(?:(?:无|缺少|未提供|没有|不具备)(?:任何|可用的?)?(?:历史数据|历史观测|时间序列|历史记录|历年记录|过去的观测))'
     )
+    # A wholly unobserved series cannot be inferred from requested cadence.
+    # Restrict this to an unqualified absence of input, not missing future observations.
+    unobserved = unobserved or hit(
+        r"(?:^|[.!?;]\s*|\b(?:we |i |they |you )?(?:have|has) |\bthere (?:are|is) )"
+        r"(?:no|zero) (?:usable |past |training )?(?:observations?|data|measurements?|history|readings?)"
+        r"(?: (?:at all|available|yet|whatsoever))?\s*(?:[;.!?]|$)|"
+        r"(?:没有|缺乏|无|未给出|未提供)(?:任何|可用的?)?(?:数据|观测(?:数据|值)?|量测记录|实测值?)\s*(?:[。；，！？]|$)"
+    )
+    future = future or (
+        hit(r"\b(?:corresponding|same) weekday|同星期几|同日历周|同月同期") and
+        hit(r"\b(?:reuse|reusing|most recently observed|fallback|copy|last observed|repeat|carry forward)|照搬|对照|复制|基线") and
+        hit(r"\b(?:next|coming|future|fallback|planning sheet|project|predict)|下周|后续|之后|未来|接下来|逐日")
+    )
+    future = future or (hit(r'照搬|复制|逐期重复|原样重复|repeat|reuse|copy') and
+                        hit(r'上周同|同星期|同一月份|same .{0,12}(?:weekday|month|period)') and
+                        hit(r'对照|不更新|基准|下周|未来|forecast|baseline|future|next'))
+    future = future or hit(r'\b(?:variance|volatility)\b.{0,32}\b(?:of|for) (?:the )?next\b|下期.{0,8}(?:方差|波动率)')
     blocked=future and (no_support or unobserved or (missing and (explicit or not (regular and dated))))
     # Questions about evidence, mechanisms and choices can have dates but
     # no demand prediction, or a forecast only for their second part.
@@ -619,6 +654,26 @@ def structural_matches(text):
                 return
             matches.append(hit[0])
         result[topic]=matches
+    cue('integer-label-span',r'\b(?:channels?|frequencies|labels?)\b|频道|信道|频率|编号|标号',
+        r'\b(?:sites?|transmitters?|vertices|vertex|edges?|lattice|neighbou?rs?)\b|顶点|邻居|站点|发射机|相邻',
+        r'\b(?:differ|separation|apart|gaps?|spacing)\b|间隔|至少相差|差值|相隔',
+        r'\b(?:at least|minimum|distance|within|span|integer)\b|至少|距离|最小|整数|跨度')
+    cue('integer-label-span',r'irregular|non.uniform|differences?|distance|不规则|几何|间隔',
+        r'interference|signal collisions|avoid .{0,15}overlap|干扰|冲突',
+        r'transmitters?|stations?|antennas?|发射机|站点|基站|天线')
+    cue('storage-routing',r'flooding|flood wave|hydrograph|洪水|洪峰|洪涝|洪灾',
+        r'downstream|upstream|river|stream|creek|支流|干流|河段|上下游|下游',
+        r'routing|flow|extend|reach|inflow|hydrograph|storage|传播|入流|上溯|回水|演进|水量')
+    cue('storage-routing',r'\b(?:discharge|outflow|storage)\b|出流|蓄量|库容',
+        r'\b(?:reaches|reservoirs?|rating table|in series|side storage)\b|侧向|侧区|串联|河段|水库',
+        r'\b(?:hydrograph|time steps?|increments?|inflow|balance|monotone)\b|单调|入水|来流|流量过程|时间步|守恒')
+    cue('held-probabilities',r'incremental|improv|compare|better|adds? value|改善|增益|是否更准|比较',
+        r'\b(?:probabilit\w*|Brier|multiclass)\b|多类概率|概率预测|概率评分',
+        r'held.?out|disjoint|holdout|unseen|grouped|留出|隔离|不重叠|未见')
+    cue('response-calibration',r'\b(?:nonlinear|rational|power law|exponential)\b|非线性|幂律|指数曲线|有理式',
+        r'calibrat|fit|estimat|recover|反求|标定|拟合|估计',
+        r'parameters?|coefficients?|未知量|系数|参数',
+        r'readings?|measurements?|observations?|data points|实测|测量|观测|读数')
     cue('episode-audit',r'预警|告警|报警|\b(?:alarms?|alerts?|warnings?)\b',
         r'命中|漏报|召回|提前报|报中|找回比例|\b(?:missed|hits?|recall|detected|warnable)\b',
         r'全部|完整|独立登记|实际事件|\b(?:entire|all|independent|eligible)\b')
@@ -991,6 +1046,11 @@ def match_routes(query):
                 and not re.search(r'重叠|排布|摆放|形状|宽度|互斥|旋转|尺寸|overlap|orientation|dimensions?|rotat|placement',query,re.I)):
             continue
         if rule['id']=='geometric-packing' and found and set(found)<={'packing','装箱'}:
+            if (re.search(r'\b(?:combined weight|weight (?:capacity|limit|allowance)|weighs?)\b|限重|重量上限',query,re.I)
+                    and re.search(r'\b(?:choose|selection|selected|pick|subset|score|value)\b|选取|得分|收益',query,re.I)
+                    and not re.search(r'\b(?:overlap|rotations?|dimensions?|orientations?|height|width|coordinates?|'
+                                      r'between .{0,18}corners?)\b|尺寸|排布|重叠|坐标|摆放',query,re.I)):
+                continue
             # Physical packing requires some notion of placement or shape.
             # A packing line and a vessel's capacity in boxes need neither.
             if (re.search(r'\bpacking (?:line|plant|process|machine|records?|date|staff|team|time)\b|[可能]装箱数|装箱数量',query,re.I)
@@ -1059,6 +1119,8 @@ def match_routes(query):
     inject('forecast',forward_numeric(query))
     special=structural_matches(query)
     for topic,signals in special:
+        if _ambiguous_physics(topic, query):
+            continue
         if any(contains_phrase(query,t) for t in by_topic[topic].get('unless',[])):
             continue
         if not any(r['id']==topic for r,_ in hits):
@@ -1362,6 +1424,20 @@ def named_cards(cards, text):
             if explicit_name(text, term):
                 found[cid] = term
                 break
+    # A two-letter edge label in a list of (capacity, cost) pairs may
+    # accidentally spell a solver alias. Check every occurrence first.
+    if found.get('opt-sa') == 'SA' and not re.search(
+            r'anneal|temperature|cooling|退火|降温|禁用|不用|do not use|avoid', text, re.I):
+        edge_list=r'(?<![A-Za-z])([A-Z]{2})\s*[:=]?\s*[(（]\s*\d+(?:\.\d+)?\s*[,，]'
+        arcs=re.findall(edge_list,text)
+        if ('SA' in arcs and len(set(arcs)) >= 3 and
+                not re.search(r'(?<![A-Za-z])SA(?![A-Za-z])',re.sub(edge_list,'',text))):
+            found.pop('opt-sa')
+    if (found.get('disc-dp') == 'DP' and re.search(r'\bdp[_-]?id\b',text,re.I)
+            and re.search(r'\b(?:assigned|assign|each|paired|pair|one per)\b',text,re.I)
+            and not re.search(r"dynamic programming|recurrence|(?:use|run|solve with|avoid|via|apply) (?:the )?DP\b|"
+                              r"动态规划|用\s*DP|禁用|禁止使用|不得采用",text,re.I)):
+        found.pop('disc-dp')
     if 'opt-milp' in found and found.get('opt-lp') == 'linear programming':
         found.pop('opt-lp')
     return found

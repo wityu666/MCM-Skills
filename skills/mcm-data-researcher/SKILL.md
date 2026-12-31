@@ -5,6 +5,8 @@ description: "为 MCM A、B、C 题核验题设数据，补充可复查的公开
 
 # MCM 数据与资料研究
 
+标定时按[实测记录与量程缺口](../mcm-modeling-inverse/references/rational-calibration.md)保留原始单位、轴变换、重复测量、误差来源与独立留出编号。公开资料若为历史修订值或重建值，标出发布日期假设。不得把最后存续的样本名单提前给历史预测。题面限用附件时只在许可输入中寻找证据。
+
 开始盲测前，先查[旧资料和目标期](../mcm-result-verifier/references/previous-windows.md)。下载地址和文件名会变，检查原件摘要和同一时钟下的任务交集。若事后才发现重复，保留原计划并另发更正。
 
 两份文件合用时先做[记录链接、资格和证据边界](../mcm-modeling-statistics/references/programme.md)检查。名称、选择菜单、原始观测和历年修订分别处理，不能自动把缺记录记为零。

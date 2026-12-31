@@ -425,6 +425,63 @@ def check_fresh_install():
             cwd=temp,check=True,capture_output=True,text=True)
         if studies.stdout.strip()!='True 2.0 1 DRAINED 1.6':
             raise ValueError('One of the three installed model kernels failed a hand check')
+        # Independent runs on the installed files, outside the source tree.
+        # Pin a change of objective, an audit-only boundary and a disabled method.
+        menu = ('Select from the listed bundles. Each bundle has a cost and a list of members. '
+                'Each member must be covered exactly once. Minimize total cost. '
+                'Give the selected indices.\nBundle,charge,members\nX1,8,A B\nX2,5,B C\nX3,4,D A\nX4,7,B E')
+        boundary_file = Path(temp)/'decisions170.json'
+        boundary_file.write_text(json.dumps([
+            dict(text=menu),dict(text=menu.replace('exactly once','at least once')),
+            dict(text=menu+'\nOnly audit the approved schedule.'),
+            dict(text=menu+'\nDo not use integer programming.')]),encoding='utf-8')
+        checked = subprocess.run([sys.executable, '-B', str(library/'scripts/intake.py'), '--file',
+            str(boundary_file),'--breakdown','--related'], cwd=temp,check=True,capture_output=True,text=True)
+        a,b,c,d=json.loads(checked.stdout)['tasks']
+        if (a.get('decision_structure',{}).get('name')!='partition'
+                or b.get('decision_structure',{}).get('name')!='set_cover'
+                or c['work_review']!='REUSE' or c['comparison_order']
+                or 'opt-milp' not in d['excluded_methods']
+                or 'opt-milp' in [m['card_id'] for m in d['comparison_order']]):
+            raise ValueError('Installed selector lost a relation, a review or a veto')
+        for group, program, expected in [
+            ('physical', """
+from label_span import label_span, periodic_check
+from storage_chain import storage_chain
+from profile_calibration import profile_calibration
+from rational_calibration import support_gaps
+g=label_span([[0,2,1],[2,0,2],[1,2,0]])
+a=periodic_check([[1,2,1]],[(0,1,1)])
+v=storage_chain([0,1,5],[[0,2,10]],[[-3,-2,2]],[[3],[0]],[1,1])
+m=profile_calibration([1,2,3,4,5],[5,14,29,50,77],'power',(.4,4),(0,5),(0,8),
+                      sigma=[1]*5,budget=.1,x_new=[6])
+q=support_gaps([0,8,16,24,32,40,41,42,51,52,53,61,69,77],[45])
+print(g['lower'],g['upper'],a['violations'],round(float(v['outflow'][2,0]),6),
+      m['rank'],round(float(m['predictions'][0]),4),bool(m['outside'][0]),bool(q['local_gap'][0]))
+""",'4 4 1 0.666667 3 110.0 True True'),
+            ('calendar', """
+from cohort_scores import cohort_scores
+from path_challenge import challenge_paths
+from bounded_panel import bounded_panel
+from panel_scenarios import issue_scenarios
+years=range(2000,2013)
+x=[list(range(i,i+12))+[None]for i in (1,4,7)]
+s=issue_scenarios(years,x,range(2001,2014),['a','b','c'],origin=2012,horizon=5,
+                  length=12,bounds=(0,100),comparable_since=2000)
+r=bounded_panel([a[:12]for a in x],s['scenario']['baselines']['last'],bounds=(0,100),delay=1,absolute_limit=0)
+clock=[[i,i,t,t,t+1,t+1]for t in (0,1,2)for i in (1,2)]
+q=cohort_scores(clock,[1,2]*3,[[.5,.5]]*6,[[.8,.2],[.2,.8]]*3,
+                roster=[[i[0],i[2]]for i in clock],development=[9],scored_at=3)
+b=challenge_paths([],candidate='trend',references=['last','recent'],expected_keys=[],horizon=5,locked_at=3)
+print(s['delay'],r['steps'][0],r['point_bound'].max(),q['wins'],round(q['gains']['date'],2),b['status'])
+""",'1 2 0.0 3 0.42 UNSCORED')]:
+            run = subprocess.run([sys.executable,'-I','-B','-c',
+                'import sys;sys.path[:0]=sys.argv[1:]\n'+program,
+                *(str(destination/('mcm-modeling-'+k)/'scripts')for k in
+                  ('inverse','discrete','mechanisms','statistics','time-series')),str(verifier/'scripts')],
+                cwd=temp,check=True,capture_output=True,text=True)
+            if run.stdout.strip()!=expected:
+                raise ValueError('Numerical readback failed in installed group '+group)
         alerts = subprocess.run([
             sys.executable, '-B', str(verifier/'scripts/event_alerts.py'),
             str(verifier/'assets/alerts-demo.json')], cwd=temp, check=True,
@@ -447,7 +504,8 @@ def check_fresh_install():
             raise ValueError('Empty bilingual workspace did not report controlled missing evidence')
     return {'status': 'PASS', 'scope': 'TEMPORARY_FRESH_INSTALL_AND_READBACK',
             'modules': len(EXPECTED_SKILLS), 'precheck': initial['status'],
-            'identical_reinstall': 'REUSED', 'installed_cli_checks': 32,
+            'identical_reinstall': 'REUSED', 'installed_cli_checks': 35,
+            'quantifier_and_veto':'PASS','calibration_and_routing':'PASS','panel_and_cohort':'PASS',
             'reference_center':'PASS',
             'resource_decision_scope':'PASS',
             'offline_ranking':'PASS','full_path_selection':'PASS','three_model_examples':'PASS',

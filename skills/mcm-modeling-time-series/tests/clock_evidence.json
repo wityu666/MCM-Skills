@@ -1,11 +1,11 @@
 {
   "status": "PASS",
-  "scope": "Annual issue, prefix extension, chronological gaps, weighted candidates, minimax reference center, calendar and clock checks. No external inference.",
-  "release": "1.6.2",
-  "tests": 728,
+  "scope": "Annual issue and clock checks, panel reversion, change persistence, scenario and reference limits. No external inference.",
+  "release": "1.7.0",
+  "tests": 807,
   "entrypoint": "python3 -B -m pytest -q --import-mode=importlib -p no:cacheprovider skills/mcm-modeling-time-series/tests",
   "execution_context": "This repository. Outcome counted from generated JUnit XML.",
-  "test_date": "2026-12-30",
+  "test_date": "2026-12-31",
   "runtime": {
     "python": "3.13.5",
     "numpy": "2.1.3",
@@ -29,8 +29,16 @@
       "sha256": "7f9f3ddbabd4493f0276aee064746ddb4638e8ba1babf43811bf27378fd05674"
     },
     {
+      "path": "scripts/bounded_panel.py",
+      "sha256": "4087038e6312f99ae2a3df553580e009cd150c6458346d42223fb73b70453e70"
+    },
+    {
       "path": "scripts/calendar_paths.py",
       "sha256": "2bcfa9a08d273710854381f19ff71712329aa514a040e3ef28fe77aee9c03673"
+    },
+    {
+      "path": "scripts/coherent_trend.py",
+      "sha256": "ff9208155211b67475b2ab5c28b48d625bb0ff1373e2b2b49bf2dd2a5e47b8cb"
     },
     {
       "path": "scripts/commuter.py",
@@ -55,6 +63,14 @@
     {
       "path": "scripts/levels.py",
       "sha256": "5df9259a8846e1eda572094c58f27d9d370386e0baf8ad4684bb387ccf857c3f"
+    },
+    {
+      "path": "scripts/panel_reversion.py",
+      "sha256": "6021b3d5d53fd5f35f590d05d28529ba098984ff908ceefccb7b44c33c3d9e9a"
+    },
+    {
+      "path": "scripts/panel_scenarios.py",
+      "sha256": "76ed7c98366d498534a8e33ae681bfbc74948c252118556246674810545565b1"
     },
     {
       "path": "scripts/path_forecast.py",
@@ -111,8 +127,16 @@
       "sha256": "1420c650fa7bf53dfa0fa49a33066f21c279986941635a2dc18ff6172e63cb43"
     },
     {
+      "path": "tests/test_bounded_panel.py",
+      "sha256": "eeeb41490a2d33711faf5170910163df67826e2456e4e830ce5b66d321c02284"
+    },
+    {
       "path": "tests/test_calendar_paths.py",
       "sha256": "3655b35e2f4ac4c83bda85d4fda18adf5b3d1eb5e08eeb1b41eeed35ce435e62"
+    },
+    {
+      "path": "tests/test_coherent_trend.py",
+      "sha256": "efc29dcb70ef1968dc3e566f2a4eb3af5197ecb6a05bdfe3f67ea477c54c0a10"
     },
     {
       "path": "tests/test_commuter.py",
@@ -139,6 +163,14 @@
       "sha256": "eff9a07c0b7b7e811e8ff87a4e7b0e1163d93ff883e96bd0c6177afd2d815850"
     },
     {
+      "path": "tests/test_panel_reversion.py",
+      "sha256": "f2acfb640c4e4744091e3e2204aabeecc857fdfe9c1f9c1a765ec6df24ef2bfa"
+    },
+    {
+      "path": "tests/test_panel_scenarios.py",
+      "sha256": "b298b131dbb771091d3766d036540395d3dc6cc2843682145506c1a2b1ba35a4"
+    },
+    {
       "path": "tests/test_path_forecast.py",
       "sha256": "4b064eb8d0fae465c3965ed8d9046bb9dedc2f3c51e9e90a4bcde5cedaa3009a"
     },
@@ -163,7 +195,7 @@
       "sha256": "84853b5c4e762b2236826521d477ffe24f99fd30900ea25bb3ddbf9d5309faaf"
     }
   ],
-  "previous_report_sha256": "98a0b3cd73a8c5dd2f2e17a5f3537d6929e0081220c648a94591c20d975637de",
+  "previous_report_sha256": "8d0ba62c368adfb1ebc2425ba54d6b87afe7cdd62c4d389c4b6b921004bbdb9c",
   "matlab_status": "NOT_EXECUTED",
   "real_case_reproduced": false
 }

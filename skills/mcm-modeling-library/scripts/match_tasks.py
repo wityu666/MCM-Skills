@@ -409,6 +409,21 @@ def applied_context(matches, request, text, outputs, facts, parents):
             matches.insert(0,({**rule,'context_parent':suppliers[0]['task_id']},[]))
             topics.add(topic)
             notes.append('上游只提供候选关系。按本问重新核对适用范围、量纲、约束和证据，另做一次会改变答案的检查。')
+    if not outputs:
+        direct = topics & {'integer-label-span','storage-routing','held-probabilities',
+                           'response-calibration','panel-paths'}
+        if len(direct) == 1:
+            selected = next(iter(direct))
+            if (selected == 'integer-label-span' and 'capacity-assignment' in topics
+                    and re.search(r'\b(?:fewest|minimum number of|how many)\b.{0,50}'
+                                  r'\b(?:sites?|units?|towers?|stations?|repeaters?|devices?|facilities)\b|'
+                                  r'(?:最少|至少|多少).{0,12}(?:站点|中继|设备|台|站|座)',request,re.I)
+                    and not re.search(r'\b(?:minimum span|minimum bandwidth)\b|最小跨度|最小带宽',request,re.I)):
+                emphasis('capacity-assignment')
+                notes.append('求投入设备的数量时，间隔只约束配号。另查容量、覆盖和可行配置，不能按频段宽度推定设备数。')
+            else:
+                emphasis(selected)
+            notes.append(rules[selected]['check'])
     if 'delivery-network'in topics:
         emphasis('delivery-network')
         notes.append('总余量足够仍需核通道与目的地缺口。列出最紧接收集合和一项限运反例，区分发出与交付。')
@@ -458,7 +473,17 @@ def applied_context(matches, request, text, outputs, facts, parents):
 def task_routes(task, index, cards, upstream=()):
     labels = route_index()['facts']
     facts = facts_for(task, labels)
-    request = human_text(task.get('request'))
+    submitted = task.get('request') or ''
+    analysis_text = submitted
+    if (not upstream and task.get('kind') is None and isinstance(submitted, str)
+            and not any(task.get(k) for k in ('source_anchor','deliverables','acceptance','structure',
+                  'output_types','dependencies','method_facts','forecast_evidence','excluded_methods'))):
+        from decision_structure import body_scope, discover
+        prefix = body_scope(submitted)
+        if prefix != submitted and discover(prefix):
+            # No moving offsets. The full request remains the source of record.
+            analysis_text = prefix
+    request = human_text(analysis_text)
     deliverable = human_text(task.get('deliverables'))
     acceptance = human_text(task.get('acceptance'))
     kind = task.get('kind')
@@ -472,13 +497,19 @@ def task_routes(task, index, cards, upstream=()):
     text = ' '.join((request, deliverable, structure or '')).strip()
     intent=intent_signals(request)
     check_role = None
+    attached_scope = None
     has_mixed_scope = False
     if kind is None and not any(task.get(k) for k in (
             'output_types','dependencies','structure','method_facts','forecast_evidence','excluded_methods',
             'deliverables','source_anchor','acceptance')) and not upstream:
         import delivery_type
+        from decision_structure import roster_role
+        attached_scope = roster_role(request) if not intent["explicit_gap"] else None
         has_mixed_scope = delivery_type.mixed_scope(request)
         check_role = delivery_type.route(request, intent)
+        if attached_scope:
+            has_mixed_scope = attached_scope['role'] == 'mixed'
+            check_role = None if has_mixed_scope else attached_scope
         if has_mixed_scope and not intent["explicit_gap"]:
             intent.update(work="review", writing=True, additional_work=True,
                           audit_only=False, discrepancy_check=False)
@@ -488,15 +519,29 @@ def task_routes(task, index, cards, upstream=()):
             intent.update(work=check_role['role'], writing=write, additional_work=not write and not audit,
                           audit_only=audit, discrepancy_check=audit)
     allocation=None
-    if (kind is None and not upstream and not has_mixed_scope and not intent['explicit_gap']
+    discrete=None
+    if (kind is None and not upstream and not has_mixed_scope and not attached_scope and not intent['explicit_gap']
             and not any(task.get(k) for k in ('source_anchor','deliverables','acceptance','structure',
                          'output_types','dependencies','method_facts','forecast_evidence','excluded_methods'))):
         from resource_plan import audit_only, planning_task
-        allocation=planning_task(task.get('request') or '')
+        from decision_structure import discover
+        allocation=planning_task(analysis_text)
+        if not allocation or allocation.get('reason')!='bounded_mix_fractional':
+            discrete=discover(analysis_text)
+            if (discrete and allocation and allocation.get('reason','').startswith('bounded_mix_')
+                    and re.search(r"(?im)^\s*(?:team[, ]|subject\s*:|dear\b|to\s*:|from\s*:|memo\s*:)",request)):
+                discrete=None
+            if (discrete and allocation and allocation.get('reason','').startswith('bounded_mix_')
+                    and discrete['name'] not in ('pair_payoff','pair_route','pair_assignment','siting',
+                                                 'weighted_selection','distance_sum')):
+                discrete=None
+            if (discrete and allocation and allocation.get('basis')=='planning_structure'
+                    and allocation['card_id']!=discrete['card_id']):
+                discrete=None
         if audit_only(task.get('request')) and not intent['writing']:
             intent.update(work="reuse",writing=False,additional_work=False,audit_only=True,discrepancy_check=True)
             check_role=None
-        if allocation and intent['work'] in ('writing','reuse'):
+        if (allocation or discrete) and intent['work'] in ('writing','reuse'):
             intent.update(work="review",writing=False,additional_work=True,audit_only=False,discrepancy_check=False)
             check_role=None
     if (not kind and not has_mixed_scope and not intent['explicit_gap'] and not check_role
@@ -516,9 +561,9 @@ def task_routes(task, index, cards, upstream=()):
     if intent['work']=='reuse' and kind not in ('mixed','communication') and (
             intent.get('discrepancy_check') or (not COMMUNICATION.search(request) and not writing(request))):
         communication=False
-    if allocation:
+    if allocation or discrete:
         from planning_structure import incoming
-    if allocation and communication and (not writing(reader_request) or incoming(reader_request)) and not re.search(
+    if (allocation or discrete) and communication and (not writing(reader_request) or incoming(reader_request)) and not re.search(
             r"\b(?:write|prepare|draft|deliver|produce|submit|provide)\b.{0,30}\b(?:briefing|memo|letter|report)\b|撰写|写信",request,re.I):
         communication=False
     outputs = task.get('output_types', [])
@@ -568,6 +613,13 @@ def task_routes(task, index, cards, upstream=()):
         matches = []
     else:
         matches = match_routes(text)
+        if (not outputs and not task.get('forecast_evidence')
+                and any(r['id']=='held-probabilities' for r,_ in matches)
+                and re.search(r'\b(?:Brier|compare|performance|scoring|already issued)\b|评分|比较|检验',request,re.I)
+                and not re.search(r'\b(?:next|future|ahead|tomorrow|predict|generate|issue (?:a|new)|fit a)\b|'
+                                  r'今后|下一|明天|外推|未来|新预测|发出预报|拟合新',request,re.I)):
+            matches = [(r,h)for r,h in matches if r['id'] not in ('forecast','future-reports')]
+            intent.update(requested_forecast=False)
         if outputs:
             rules = {r['id']: r for r in route_index()['routes']}
             direct = {r['id']: h for r,h in matches}
@@ -602,7 +654,7 @@ def task_routes(task, index, cards, upstream=()):
         gaps.extend(context_notes)
         if history_only(request):
             matches = [(r,h)for r,h in matches if r['id'] not in (
-                'forecast','seasonal','future-reports','availability','hourly-paths')]
+                'forecast','seasonal','future-reports','availability','hourly-paths','panel-paths')]
             gaps.append('原问明确限制未来预测。先核对历史描述与外推的边界，不按关键词启动数值外推。')
         ids = {r['id']for r,_ in matches}
         if 'parameter-crossing' in ids and 'route-work' not in ids and not set(outputs).difference({'parameter_threshold'}):
@@ -683,7 +735,7 @@ def task_routes(task, index, cards, upstream=()):
     # Only the original request can express an implicit prohibition. Do
     # not turn an analyst's restatement into another restriction.
     mentions = named_cards(cards,text) if not no_model and kind != 'communication' and (kind is not None or not communication) else {}
-    exclusions=banned_cards(request, mentions, index,task.get('excluded_methods'))
+    exclusions=banned_cards(human_text(submitted), mentions, index,task.get('excluded_methods'))
     topics = {rule['id'] for rule, _ in matches}
     local = 'local-action' in topics
     if not no_model and kind!='communication' and topics:
@@ -916,10 +968,10 @@ def task_routes(task, index, cards, upstream=()):
                 finite_service = (card['id']=='sim-finite-capacity'
                     and (re.search(r'poisson|泊松',request,re.I)
                          or re.search(r'(?:memoryless|exponential) (?:gaps?|inter.?arrival)|gaps?.{0,65}(?:exponential|memoryless)|'
-                                      r'(?:到达间隔|到达间距).{0,12}(?:无记忆|指数)',request,re.I))
-                    and (re.search(r'exponential|指数分布',request,re.I) or len(re.findall(r'\bmemoryless\b|无记忆',request,re.I))>=2)
+                                      r'(?:到达间隔|来客间隔|到达间距|外部独立客流.{0,25}间隔).{0,24}(?:无记忆|指数)',request,re.I))
+                    and (re.search(r'exponential|指数分布|(?:服务|操作|处理)时长.{0,12}无记忆',request,re.I) or len(re.findall(r'\bmemoryless\b|无记忆',request,re.I))>=2)
                     and re.search(r'\b(?:full|block|turn\w* away|lost|reject\w*|walk away|leaves? immediately|'
-                                  r'places? occupied|walks? away|all spots? taken)\b|满员|拒绝|阻塞|满.{0,4}离开',request,re.I)
+                                  r'places? occupied|walks? away|all spots? taken)\b|满员|拒绝|阻塞|满.{0,9}(?:直接走|离开|退回)',request,re.I)
                     and not re.search(r'batch service|批量服务|priority|优先级',request,re.I))
                 single_wait = (
                     card['id']=='sim-mm1' and re.search(
@@ -1129,6 +1181,12 @@ def task_routes(task, index, cards, upstream=()):
         # Keep diagnostics and model construction in the detailed list.
         # Promote them only for a separately declared output.
         keep_topics = {k for label in outputs for k in available[label]}
+        if ('coupled-history' in topics and not outputs and not facts
+                and re.search(r'aligned|synchroni[sz]ed|对齐|同步',request,re.I)
+                and re.search(r'joint .{0,15}(?:dynamics|forecast)|forecast.{0,25}together|jointly|同时预测|共同预报|联合预测',request,re.I)
+                and re.search(r'lag|past|previous|intercept|滞后|过去|截距',request,re.I)
+                and not history_only(request)):
+            keep_topics.add('coupled-history')
         if 'growth-pulses'in topics:
             keep_topics.add('growth-pulses')
         if 'corridor-stream' in topics and upstream:
@@ -1173,13 +1231,22 @@ def task_routes(task, index, cards, upstream=()):
                  or m['topic']=='tracking-change']
     if 'staggered-adoption'in topics and facts.get('identification')is False:
         gaps.append('未识别的影响只能作为关联或反事实敏感性检查。')
-    if 'competing-outcomes'in topics:
+    combined_endpoint=bool(re.search(
+        r"(?:两种|各类|所有|这些).{0,10}(?:退出|离开|事件).{0,12}(?:同一|一个)(?:个)?(?:终点|事件)|"
+        r"\b(?:either|any|all|both) .{0,22}(?:exits?|events?|causes?).{0,20}(?:ends? |count|single endpoint|combined)\b",
+        request,re.I))
+    if 'competing-outcomes'in topics and not (combined_endpoint and not outputs and not facts):
         compare=[m for m in compare if m['card_id']!='stat-risk-set']
     if 'deployment-outcome'in topics and facts.get('outcome_time')is False:
         compare=[m for m in compare if index[m['card_id']]['family']not in ('statistics','machine-learning')]
     requested=bool(set(outputs)&{'numerical_forecast','hourly_load','matched_lags','rolling_comparison','joint_forecast','integrated_forecast'}
+                   or 'annual_panel_path' in outputs or 'panel-paths' in topics
                    or intent['requested_forecast'] or topics&{'forecast','hourly-paths','future-reports','recursive-mean',
                      'paired-lag','paired-trend','weather-weights','coupled-history','differenced-history'})
+    if (re.search(r'(?:(?:for|next) (?:weeks?|months?|days?|years?)\s+\d+|后.{0,10}预计|未来.{0,8}预测)',request,re.I)
+            and re.search(r'level|forecast|time series|increment|previous miss|差分|变化量|增加量|扰动|新息|平稳',request,re.I)
+            and re.search(r'residual|error|miss\b|update|shock|adjust|噪声|扰动|差分|新息|滞后|平稳',request,re.I)):
+        requested=True
     if (topics&{'finite-transition','decision','recourse-actions'} and
         not topics&{'forecast','paired-lag','hourly-paths'} and
         not re.search(r'预报|预测|外推|\b(?:predict\w*|forecast\w*)\b',request,re.I) and not outputs):
@@ -1322,6 +1389,9 @@ def task_routes(task, index, cards, upstream=()):
             'acceptance': task.get('acceptance'), 'source_anchor': task.get('source_anchor'),
             'dependencies': task.get('dependencies', []), 'declared_facts': task.get('method_facts', {}),
             'communication_output': communication, 'mentions': mentions, 'routes': routes, 'gaps': gaps}
+    if analysis_text != submitted:
+        row['layout_review'] = dict(start=len(analysis_text), end=len(submitted),
+            note='仅将末尾提交格式从候选排序中移出。交付时照原文逐项核对输出字段及限制。')
     if check_role:
         row["delivery_check"] = check_role
         row["gaps"].append("文字初筛补判了交付类型。复核原句是否还要求新计算、独立复查或专项行文。")
@@ -1333,14 +1403,23 @@ def task_routes(task, index, cards, upstream=()):
         for key, absent in blocked_operations.items():
             row['gaps'].append(key + ' 的必要条件未满足。' + '、'.join(labels[f] for f in absent))
     if not no_model and not upstream and not intent['explicit_gap']:
-        match_basis(row, task.get('request') or '', index, facts, route_index(), route_card, history_only)
+        match_basis(row, analysis_text, index, facts, route_index(), route_card, history_only)
         if row.get('math_evidence'):
             observed = {x['card_id'] for x in row['math_evidence'] if x.get('support',{}).get('scope')=='conjunction'}
             row['forecast_mode'], row['mode_basis'] = target_mode(
                 request, row['work_review'], forecast, topics, relations=observed)
         if not any(task.get(k) for k in ('source_anchor','deliverables','acceptance','kind','forecast_evidence')):
             from resource_plan import propose
-            propose(row, task.get('request') or '', index, facts, route_index(), route_card, allocation)
+            propose(row, analysis_text, index, facts, route_index(), route_card, allocation)
+            from requested_quantity import refine
+            refine(row, analysis_text, index, facts, route_index(), route_card, history_only)
+            chosen = row.get('operator_review')
+            if chosen and chosen['strength'] == 'direct':
+                row['forecast_mode'], row['mode_basis'] = target_mode(
+                    request, row['work_review'], forecast, topics, relations={chosen['card_id']})
+            if discrete:
+                from decision_structure import propose as propose_discrete
+                propose_discrete(row, discrete, index, route_index(), route_card)
     # Counterexamples may challenge the shortlist but must never vote on it.
     # The user can inspect a concrete change of assumptions without a second file.
     if row["work_review"] == "CANDIDATES":
@@ -1353,7 +1432,13 @@ def routing_resources():
     import delivery_type
     import transfer_rank
 
-    return dict(delivery_type_sha256=delivery_type.parameters()[-1],
+    import requested_quantity
+    import decision_structure
+    return dict(decision_structure_sha256=decision_structure.DIGEST,
+                decision_structure_enabled=decision_structure.ENABLED,
+                delivery_type_sha256=delivery_type.parameters()[-1],
+                requested_quantity_sha256=requested_quantity.DIGEST,
+                requested_quantity_enabled=requested_quantity.ENABLED,
                 transfer_weights_sha256=transfer_rank.parameters()[-1],
                 delivery_type_enabled=delivery_type.ENABLED,
                 transfer_rank_enabled=transfer_rank.ENABLED)
@@ -1551,6 +1636,18 @@ def brief(report):
             z=row['transfer_review']
             lines.append('词项共现提出的条件候选　'+z['proposal']+'。此前首选　'+(z['previous_first'] or '无')+'。')
             lines.append('原文线索　'+'、'.join(q['text']for q in z['fragments'])+'。须从原文独立还原关系，不能当作验证结果。')
+        if row.get('operator_review'):
+            z = row['operator_review']
+            lines.append('按所求量优先核验　' + z['card_id'] + '。此前首选　' + (z['previous_first'] or '无') + '。')
+            lines.append('依据　' + '、'.join(q['text'] for q in z['fragments']) + '。核查　' + z['check'])
+            if z['strength'] == 'conditional':
+                lines.append('只由局部关系与用词共同提名，尚未证实必要条件。')
+        if row.get('layout_review'):
+            lines.append('格式核对　' + row['layout_review']['note'])
+        if row.get('decision_structure'):
+            z=row['decision_structure']
+            lines.append('按离散约束优先核验　' + z['card_id'] + '　' + z['formulation'])
+            lines.append('依据　' + '、'.join(q['text'] for q in z['fragments']) + '。核查　' + z['test'])
         if row.get('delivery_check'):
             lines.append('交付类型经补判。先核是否仅依照原件复查或成文，以及是否另有求解。')
         if row.get('forecast_mode') not in (None,'none'):

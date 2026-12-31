@@ -1330,6 +1330,33 @@ ctrl-state-space / dx\s*\/\s*dt|differential equation|continuous.time|微分方�
 sig-otsu / grey|gray|grayscale|intensity|灰度|亮度 / pixels?|histogram|像素|直方图 / boundary|threshold|cutoff|分界|阈值|门槛 / squared|variance|平方|方差 / within|each group|each class|各自|类内|组内|各组 / minimi|smallest|least|最小|最低
 
 opt-qp quadratic_form continuous_only / quadratic|二次(?:型|费用|项|成本)|平方成本 / fixed (?:amount|total)|meet (?:the |a )?(?:given |fixed )?(?:demand|requirement)|total (?:demand|output|load)|总量固定|满足需求|总产量 / (?:already|remain) (?:running|open|active)|no (?:fixed|activation|setup) (?:cost|charge)|continuous (?:output|flow|allocation)|已开机|全部开启|连续(?:产量|流量)|无固定费 / minimiz|minimis|least.cost|lowest cost|最小化|最低成本|费用最小
+# An interior source or a pool can also seed a static connectivity calculation.
+mech-connected-inundation / water|pool|source cells?|水源|水池|初始水域 / same datum|common datum|相同高程基准|统一基准|同一基准 / elevation|height|terrain|地形|高程|海拔 / shared edges?|common sides?|edge.adjacent|four.neigh|上下左右|共边|四邻 / below|strictly lower|no higher|低于|严格小于|不高于 / area|volume|wet|flooded|面积|体积|水深|淹没
+
+# Measured excess-load coatings. An idealized linear law needs duration, onset, units and thickness.
+mech-shear-erosion / layer|coat|thickness|film|涂层|薄层|色层|厚度|膜厚 / stresses?|shear|壁面应力|剪切力|切应力|剪应力 / onset|threshold|only above|critical|超过|每多|临界 / below|no wear|excess|additional|以下|超过|每多|不再磨损 / per second|per minute|per hour|rate|每秒|每分钟|速率 / gone|run out|disappear|first|thickness|amount lost|露底|用完|消失|剩余|多厚|首次
+
+mech-connected-inundation / 同一基准|同一高程系|相同标高|统一高程|same datum / 地面|高程|格网|地貌|网格|cells?|grid / 每格|格子|按行|行列|pixel|unit area|cell area / 公共边|共边|共享边|上下左右|shared edge|through sides / 低于|不高于|小于|strictly below|at or below / 面积|体积|水量|湿格|volume|area / 水面|海面|湖面|水位|water level|ocean|tide
+mech-ode-ivp initial_law / motion|evolve|trajectory|运动|演化|轨迹 / measured|recorded|observed|测得|实测|观测 / initial|start|release|初态|初始 / acceleration|[a-zθωφ][″′']|rate of change|加速度|微分方程 / first.{0,14}(?:turn|reversal|peak|stop)|turning point|首次|第一次|首个极值 / step|refinement|tolerance|步长|加密|容差
+
+mech-specular-reflection / coherent|specular|镜向|相干|镜面 / reflection|reflected|reflectance|反射 / indices|index|refractive|折射率|介电 / incidence|normal|incident|法向|入射|法线 / rms|roughness|r\.m\.s|均方根|粗糙 / phase|deviations?|相位|扰动 / perpendicular|parallel|polari[sz]|垂直|平行|偏振
+
+mech-shear-erosion / recedes?|wear|erosion|thinning|减薄|侵蚀|磨损 / pascal|stress|剪切|应力 / per minute|per second|rate|每秒|每分钟|每小时 / above|below|threshold|超过|阈值|低于 / coating|layer|film|涂层|薄膜|厚度 / when|remains?|remaining|lost|消失|何时|多少
+
+mech-specular-reflection / mirror direction|specular|reflected|镜向|镜面 / fraction|power|intensity|反射比例|功率|强度 / index|indices|refractive|折射率 / lossless|nonabsorbing|无损|忽略吸收 / polariz|polaris|垂直偏振|偏振 / rms|surface heights|texture|粗糙|高度起伏 / phase|wavelength|波长|相位
+# Conditional examples for a single specified local relation. Keep all missing facts.
+mech-specular-reflection / mirror direction|specular|镜面|镜向 / fraction|incident power|power multiplier|功率|强度比 / indices|index|refractive|折射率 / incident|incidence|perpendicular|parallel|偏振|入射 / roughness|rms|height variation|均方根|粗糙 / wavelength|nm\b|wave length|纳米|波长 / coherent|gaussian|相干|高斯
+mech-connected-inundation / cells?|grid|pixels?|单元格|网格|格子 / shared sides?|edge.adjacent|common edge|four.neigh|共边|四邻|共享边 / waterline|water level|tide|水位|水面|潮位 / sea|ocean|river|source|lake|水源|海域|河道|湖泊 / below|at or below|under|低于|不高于 / area|volume|depth|面积|体积|深度
+mech-shear-erosion / coating|film|layer|试片|涂层|表层|薄膜 / surface stress|shear|applied stress|表面应力|切应力|剪应力 / threshold|exceed|above|临界|门槛|超过|超出 / wears?|erosion|thins|磨耗|磨损|磨去|磨蚀 / per (?:second|hour|minute)|每分钟|每秒|每小时 / when|expos\w*|wear through|穿透|磨透|露出|何时
+# [paired-support]
+disc-label-span link_separations span_objective / span|smallest .{0,14}label|fewest .{0,9}slots|最小跨度|最大编号|最窄频段 / pairwise|separation|gap|differ|separated|间隔|至少相差|最小差值 / graph|vertices|vertex|edges?|lattice|neighbou?rs?|stations?|图|顶点|邻居|邻接|站点 / channel|integer|label|slot|frequency|频道|编号|标号|标签|整数
+disc-label-span link_separations span_objective / assignment|assign|label|分配|指派|标号 / transmitters?|station|neighbou?r|site|vertices|发射站|发射机|相邻|站点|顶点 / differ|distance|separation|apart|间距|距离|差值|相隔 / channels?|frequenc|integers?|频道|信道|频率|编号 / at least|minimum|within|至少|最小|不小于
+mech-storage-chain storage_rating storage_forcing / outflow|discharge|hydrograph|stage|流量过程|出流|水位 / storage|reach|routing|reservoir|蓄量|库容|河段|蓄水 / series|connected|chain|delayed|implici|串联|侧向|隐式|延迟 / inflow|inputs?|volume|rating|monotone|入流|来水|入量|曲线|单调
+mech-storage-chain storage_rating storage_forcing / model|estimate|simulate|calculate|建立|估计|模拟|计算|分析 / flood|inundation|洪水|洪峰|洪涝 / downstream|reach|下游|河段 / river|tributary|reservoir|dam|stream|河流|支流|水库|湖泊
+stat-cohort-scores paired_roster probability_rows / gain|compar|improv|score|increment|增益|比较|改善|评分 / probabilit|multiclass|brier|多类|概率|布里尔 / held.out|disjoint|new units|held units|non.overlap|留出|不重叠|隔离 / origins?|dates?|times?|cohort|groups?|起点|日期|时点|分组|批次
+stat-cohort-scores paired_roster probability_rows / incremental|additional|augmented|extra feature|新增信息|增加特征|额外特征|加入文本 / probabilit|class distribution|类别分布|概率 / loss|score|error|gain|损失|误差|收益|改进 / category|group|unit|entity|product|组|实体|产品|对象
+inverse-nonlinear-calibration forward_model calibrated_support / fit|estimat|calibrat|标定|估计|拟合 / rational function|response ratio|denominator polynomial|有理函数|有理式|多项式之比 / observations?|measurements?|实测|观测 / residual|parameters?|coefficients?|极点|系数|残差|参数
+ts-path-forecast ordered_history regular_clock comparable_peers forecast_clock / forecast|predict|project|预测|预报|外推 / years?|annual|decades?|年|多年 / peer series|annual panel|panel of|across (?:countries|regions)|地区面板|年度面板|可比对象|各个地区 / maturity|origin|released|publication|delay|起点|发布时间|公布|滞后
 # [alternative-wording]
 # Additional ways to state the operation, its domain and its constraints.
 # Each row is a conjunction. Do not infer true facts from an excerpt.

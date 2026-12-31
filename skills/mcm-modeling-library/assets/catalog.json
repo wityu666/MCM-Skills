@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "version": "1.6.2",
-  "checked_date": "2026-12-30",
+  "version": "1.7.0",
+  "checked_date": "2026-12-31",
   "cards": [
     {
       "id": "ctrl-arx-identification",
@@ -3869,7 +3869,7 @@
         "mechanisms"
       ],
       "card_source": "mcm-modeling-inverse/references/cards.json",
-      "card_source_sha256": "9c45c1a92d8a3a3b9f6e5c38561e0e18be57e8e24fc91a974166e41279644bb8"
+      "card_source_sha256": "216cbb609bd35252d502ca74c3916c474563a177164e6e19f021706ce089aef7"
     },
     {
       "id": "inverse-nonlinear-calibration",
@@ -3879,7 +3879,11 @@
       "aliases": [
         "nonlinear inverse",
         "parameter calibration",
-        "Gaussian MAP"
+        "Gaussian MAP",
+        "nonlinear calibration",
+        "非线性标定",
+        "非线性校准",
+        "rational response calibration"
       ],
       "purpose": "从观测反推有定义域的前向模型参数",
       "minimum_data": [
@@ -3897,7 +3901,9 @@
         "core": [
           "基础min_(lb<=theta<=ub) .5 sum_i rho(r_i²)",
           "Gaussian prior theta~N(mu0,C0)时加.5||C0^(-1/2)(theta-mu0)||²；相关噪声用Sigma白化",
-          "线性Gaussian时与适当Tikhonov同类，统计Bayesian泛类由statistics引用"
+          "线性Gaussian时与适当Tikhonov同类，统计Bayesian泛类由statistics引用",
+          "给定 k，y=a+b f(x,k) 的线性系数在矩形内求加权最小二乘。比较内部驻点、各边极值和角点，对 k 保留剖面水平集的各连通段。",
+          "有理式 f(x)=(a₀+a₁x+a₂x²+a₃x³)/(1+b₁x+b₂x²+b₃x³)。用目标响应的加权误差拟合，固定分母后分子线性。检查整个查询区间的分母极值。"
         ],
         "objective_constraints": [
           "参数界、正值/对数域和loss必须声明"
@@ -3907,30 +3913,39 @@
         "确认观察/误差和参数单位",
         "冻结界、loss/先验及切分",
         "用审阅最小二乘方法/多初值校准",
-        "独立前向、梯度、剖面和留出核验"
+        "独立前向、梯度、剖面和留出核验",
+        "先定单位、误差、参数界、发布时点和整组留出。核原响应残差、多个起点、剖面与缩放雅可比，再在留出观测上比较常数和简单直线。"
       ],
       "python": {
         "apis": [
           "scipy.optimize.least_squares",
-          "scipy.linalg.solve_triangular"
+          "scipy.linalg.solve_triangular",
+          "scripts/profile_calibration.py → profile_calibration",
+          "scripts/rational_calibration.py → rational_calibration",
+          "scripts/rational_calibration.py → support_gaps"
         ],
         "dependencies": [
-          "SciPy"
+          "SciPy",
+          "NumPy"
         ],
         "implementation_notes": [
-          "实现方向；本卡未有独立运行复现证据。"
+          "随包实现限于单形状参数的可分离加权平方损失与三次比三次有理式。正则项、后验推断、相关噪声和任意方程需另行验证。有理式用 SciPy，单形状例程仅需 NumPy。"
         ]
       },
       "matlab": {
         "apis": [
           "lsqnonlin",
-          "lsqcurvefit"
+          "lsqcurvefit",
+          "scripts/profile_calibration.m → profile_calibration",
+          "scripts/rational_calibration.m → rational_calibration",
+          "scripts/support_gaps.m → support_gaps"
         ],
         "dependencies": [
-          "Optimization Toolbox"
+          "Optimization Toolbox",
+          "MATLAB 基础函数供随包实现使用"
         ],
         "implementation_notes": [
-          "实现方向；本卡未有独立运行复现证据。"
+          "随包实现限于单形状参数的可分离加权平方损失与三次比三次有理式。正则项、后验推断、相关噪声和任意方程需另行验证。附带求解器自行计算阻尼最小二乘步骤。列出的工具箱函数为可选对照。"
         ]
       },
       "baseline": "一参数F(theta)=2theta、sigma=1的有界LS可手解",
@@ -3949,13 +3964,19 @@
           "check": "泛化/先验",
           "method": "留出/多初值/先验扰动",
           "expected": "报告多解与先验依赖"
+        },
+        {
+          "check": "单位和支持",
+          "method": "输入换单位、加密网格，并按时间或横轴整段删除。",
+          "expected": "保留原响应的预测和误差，区间内无训练邻点时标明空档。"
         }
       ],
       "failure_modes": [
         "目标项断行遗漏",
         "分母/对数域错",
         "残差小但不可识别",
-        "鲁棒loss未解释"
+        "鲁棒loss未解释",
+        "极点穿越、秩亏、固定未知量、训练观测内大空档都可能隐藏预测失败。优化器结束不等于真实参数唯一。"
       ],
       "fallback": [
         "固定有依据参数",
@@ -3975,9 +3996,30 @@
           "checked_at": "2026-10-04",
           "evidence": "verified_primary",
           "checked_scope": "已打开作者128页报告并读病态、正则化定义与相关目录；卡中公式/手核独立验算，不称整报告所有变体已读"
+        },
+        {
+          "title": "NIST StRD Hahn1",
+          "url": "https://www.itl.nist.gov/div898/strd/nls/data/LINKS/DATA/Hahn1.dat",
+          "checked_at": "2026-12-31",
+          "evidence": "verified_primary",
+          "checked_scope": "核过前向方程、观测轴、公开初始值或认证参数与残差。认证数值仅供独立对照。"
+        },
+        {
+          "title": "NIST StRD Thurber",
+          "url": "https://www.itl.nist.gov/div898/strd/nls/data/LINKS/DATA/Thurber.dat",
+          "checked_at": "2026-12-31",
+          "evidence": "verified_primary",
+          "checked_scope": "核过前向方程、观测轴、公开初始值或认证参数与残差。认证数值仅供独立对照。"
+        },
+        {
+          "title": "NIST StRD Eckerle4",
+          "url": "https://www.itl.nist.gov/div898/strd/nls/data/LINKS/DATA/Eckerle4.dat",
+          "checked_at": "2026-12-31",
+          "evidence": "verified_primary",
+          "checked_scope": "核过前向方程、观测轴、公开初始值或认证参数与残差。认证数值仅供独立对照。"
         }
       ],
-      "knowledge_level": "THEORY_GUIDE_REVIEWED",
+      "knowledge_level": "REFERENCE_IMPL_TESTED",
       "related_families": [
         "statistics",
         "mechanisms",
@@ -3997,8 +4039,25 @@
           "notes": "该例目标断行和零分母定义域风险；本卡不复制原例。"
         }
       ],
+      "reference_implementation": "scripts/profile_calibration.py",
+      "implementation_evidence": {
+        "python": {
+          "status": "PASS",
+          "scope": "Box-constrained two-coefficient profiles on five one-shape families, gap detection and rational-response calibration with denominator checks. Synthetic exercises only. No claim for general Bayesian inversion.",
+          "tests": 54,
+          "report": "tests/profile_calibration_evidence.json",
+          "tested_at": "2026-12-31",
+          "source_sha256": "881cde70fa98b75c39d555ec941eb9ac2a675fb2973ab15973b32abd242a14a1"
+        },
+        "matlab": {
+          "status": "STATIC_NOT_EXECUTED",
+          "path": "scripts/profile_calibration.m",
+          "source_sha256": "93abdd88594baea62a4fa2961c63f4329f2ee21839c2372d450e07326c8450f9",
+          "limitation": "未取得原生 MATLAB 执行结果。GNU Octave 的兼容验证单列。"
+        }
+      },
       "card_source": "mcm-modeling-inverse/references/cards.json",
-      "card_source_sha256": "9c45c1a92d8a3a3b9f6e5c38561e0e18be57e8e24fc91a974166e41279644bb8"
+      "card_source_sha256": "216cbb609bd35252d502ca74c3916c474563a177164e6e19f021706ce089aef7"
     },
     {
       "id": "inverse-tikhonov",
@@ -4131,7 +4190,7 @@
         }
       ],
       "card_source": "mcm-modeling-inverse/references/cards.json",
-      "card_source_sha256": "9c45c1a92d8a3a3b9f6e5c38561e0e18be57e8e24fc91a974166e41279644bb8"
+      "card_source_sha256": "216cbb609bd35252d502ca74c3916c474563a177164e6e19f021706ce089aef7"
     },
     {
       "id": "inverse-tsvd",
@@ -4247,7 +4306,7 @@
         }
       ],
       "card_source": "mcm-modeling-inverse/references/cards.json",
-      "card_source_sha256": "9c45c1a92d8a3a3b9f6e5c38561e0e18be57e8e24fc91a974166e41279644bb8"
+      "card_source_sha256": "216cbb609bd35252d502ca74c3916c474563a177164e6e19f021706ce089aef7"
     },
     {
       "id": "mech-battery-soc-rc-thermal",
@@ -20371,7 +20430,7 @@
       },
       "reference_implementation": "scripts/timed_flow.py",
       "card_source": "mcm-modeling-discrete/references/supplemental-cards.json",
-      "card_source_sha256": "9f060a9faadb0b8e742cd35afc9fca8c8be5985d59a22f37662764ba097a583b"
+      "card_source_sha256": "e16bccf2b03a2996075b21d5acaa134055bf3c1f70eb0d83d0c6bbd169056766"
     },
     {
       "id": "inverse-share-bounds",
@@ -20726,7 +20785,7 @@
       },
       "reference_implementation": "scripts/battery_cutoff.py",
       "card_source": "mcm-modeling-mechanisms/references/supplemental-cards.json",
-      "card_source_sha256": "b2456675c3a83590cf4e27108f430e18e279ed11dec5ff1f9a9f083b7523e2e4"
+      "card_source_sha256": "ee699a9a837e29bf977ecb9c0a0e6ef23c9ba56c03a0d38efe5272286ef9cfdf"
     },
     {
       "id": "mech-weak-sindy",
@@ -20850,7 +20909,7 @@
       },
       "reference_implementation": "scripts/weak_sindy.py",
       "card_source": "mcm-modeling-mechanisms/references/supplemental-cards.json",
-      "card_source_sha256": "b2456675c3a83590cf4e27108f430e18e279ed11dec5ff1f9a9f083b7523e2e4"
+      "card_source_sha256": "ee699a9a837e29bf977ecb9c0a0e6ef23c9ba56c03a0d38efe5272286ef9cfdf"
     },
     {
       "id": "opt-calibrated-box",
@@ -21214,7 +21273,7 @@
       },
       "reference_implementation": "scripts/conformal_box.py",
       "card_source": "mcm-modeling-statistics/references/supplemental-cards.json",
-      "card_source_sha256": "1cd3fbbcd3fa4ee45029b1da107920ab3844dbf56d0b8cc68b6e65777d526bdb"
+      "card_source_sha256": "7379d9876a1d3bf224c216dc70c6ba43e12c738ca70d1a04ea02fde6c594eb3d"
     },
     {
       "id": "ts-chronos3",
@@ -21343,7 +21402,7 @@
       },
       "reference_implementation": "scripts/forecast_check.py",
       "card_source": "mcm-modeling-time-series/references/supplemental-cards.json",
-      "card_source_sha256": "43f6592332da6fed0f35ee384ade022541c2d483df5d36f88cd017246777abb5"
+      "card_source_sha256": "826f49052f6cde680f2c69257ffaed4438d34248b9cbf1ba7ae988451b24c5b3"
     },
     {
       "id": "mech-heat-triangle",
@@ -21459,7 +21518,7 @@
         }
       },
       "card_source": "mcm-modeling-mechanisms/references/supplemental-cards.json",
-      "card_source_sha256": "b2456675c3a83590cf4e27108f430e18e279ed11dec5ff1f9a9f083b7523e2e4"
+      "card_source_sha256": "ee699a9a837e29bf977ecb9c0a0e6ef23c9ba56c03a0d38efe5272286ef9cfdf"
     },
     {
       "id": "mech-normal-impact",
@@ -21581,7 +21640,7 @@
         }
       },
       "card_source": "mcm-modeling-mechanisms/references/supplemental-cards.json",
-      "card_source_sha256": "b2456675c3a83590cf4e27108f430e18e279ed11dec5ff1f9a9f083b7523e2e4"
+      "card_source_sha256": "ee699a9a837e29bf977ecb9c0a0e6ef23c9ba56c03a0d38efe5272286ef9cfdf"
     },
     {
       "id": "mech-specular-reflection",
@@ -21699,7 +21758,7 @@
         }
       },
       "card_source": "mcm-modeling-mechanisms/references/supplemental-cards.json",
-      "card_source_sha256": "b2456675c3a83590cf4e27108f430e18e279ed11dec5ff1f9a9f083b7523e2e4"
+      "card_source_sha256": "ee699a9a837e29bf977ecb9c0a0e6ef23c9ba56c03a0d38efe5272286ef9cfdf"
     },
     {
       "id": "mech-connected-inundation",
@@ -21810,7 +21869,7 @@
         }
       },
       "card_source": "mcm-modeling-mechanisms/references/supplemental-cards.json",
-      "card_source_sha256": "b2456675c3a83590cf4e27108f430e18e279ed11dec5ff1f9a9f083b7523e2e4"
+      "card_source_sha256": "ee699a9a837e29bf977ecb9c0a0e6ef23c9ba56c03a0d38efe5272286ef9cfdf"
     },
     {
       "id": "mech-shear-erosion",
@@ -21927,7 +21986,7 @@
         }
       },
       "card_source": "mcm-modeling-mechanisms/references/supplemental-cards.json",
-      "card_source_sha256": "b2456675c3a83590cf4e27108f430e18e279ed11dec5ff1f9a9f083b7523e2e4"
+      "card_source_sha256": "ee699a9a837e29bf977ecb9c0a0e6ef23c9ba56c03a0d38efe5272286ef9cfdf"
     },
     {
       "id": "opt-weight-regions",
@@ -22481,7 +22540,7 @@
         }
       },
       "card_source": "mcm-modeling-discrete/references/supplemental-cards.json",
-      "card_source_sha256": "9f060a9faadb0b8e742cd35afc9fca8c8be5985d59a22f37662764ba097a583b"
+      "card_source_sha256": "e16bccf2b03a2996075b21d5acaa134055bf3c1f70eb0d83d0c6bbd169056766"
     },
     {
       "id": "sim-calendar-replay",
@@ -22704,7 +22763,7 @@
         }
       },
       "card_source": "mcm-modeling-statistics/references/supplemental-cards.json",
-      "card_source_sha256": "1cd3fbbcd3fa4ee45029b1da107920ab3844dbf56d0b8cc68b6e65777d526bdb"
+      "card_source_sha256": "7379d9876a1d3bf224c216dc70c6ba43e12c738ca70d1a04ea02fde6c594eb3d"
     },
     {
       "id": "inverse-rank-support",
@@ -23044,7 +23103,7 @@
         }
       },
       "card_source": "mcm-modeling-statistics/references/supplemental-cards.json",
-      "card_source_sha256": "1cd3fbbcd3fa4ee45029b1da107920ab3844dbf56d0b8cc68b6e65777d526bdb"
+      "card_source_sha256": "7379d9876a1d3bf224c216dc70c6ba43e12c738ca70d1a04ea02fde6c594eb3d"
     },
     {
       "id": "ctrl-local-menu",
@@ -23284,7 +23343,7 @@
         }
       },
       "card_source": "mcm-modeling-mechanisms/references/supplemental-cards.json",
-      "card_source_sha256": "b2456675c3a83590cf4e27108f430e18e279ed11dec5ff1f9a9f083b7523e2e4"
+      "card_source_sha256": "ee699a9a837e29bf977ecb9c0a0e6ef23c9ba56c03a0d38efe5272286ef9cfdf"
     },
     {
       "family": "mechanisms",
@@ -23397,7 +23456,7 @@
         }
       },
       "card_source": "mcm-modeling-mechanisms/references/supplemental-cards.json",
-      "card_source_sha256": "b2456675c3a83590cf4e27108f430e18e279ed11dec5ff1f9a9f083b7523e2e4"
+      "card_source_sha256": "ee699a9a837e29bf977ecb9c0a0e6ef23c9ba56c03a0d38efe5272286ef9cfdf"
     },
     {
       "family": "simulation",
@@ -23739,7 +23798,7 @@
         }
       },
       "card_source": "mcm-modeling-statistics/references/supplemental-cards.json",
-      "card_source_sha256": "1cd3fbbcd3fa4ee45029b1da107920ab3844dbf56d0b8cc68b6e65777d526bdb"
+      "card_source_sha256": "7379d9876a1d3bf224c216dc70c6ba43e12c738ca70d1a04ea02fde6c594eb3d"
     },
     {
       "family": "statistics",
@@ -23850,7 +23909,7 @@
         }
       },
       "card_source": "mcm-modeling-statistics/references/supplemental-cards.json",
-      "card_source_sha256": "1cd3fbbcd3fa4ee45029b1da107920ab3844dbf56d0b8cc68b6e65777d526bdb"
+      "card_source_sha256": "7379d9876a1d3bf224c216dc70c6ba43e12c738ca70d1a04ea02fde6c594eb3d"
     },
     {
       "family": "statistics",
@@ -23961,7 +24020,7 @@
         }
       },
       "card_source": "mcm-modeling-statistics/references/supplemental-cards.json",
-      "card_source_sha256": "1cd3fbbcd3fa4ee45029b1da107920ab3844dbf56d0b8cc68b6e65777d526bdb"
+      "card_source_sha256": "7379d9876a1d3bf224c216dc70c6ba43e12c738ca70d1a04ea02fde6c594eb3d"
     },
     {
       "family": "statistics",
@@ -24072,7 +24131,7 @@
         }
       },
       "card_source": "mcm-modeling-statistics/references/supplemental-cards.json",
-      "card_source_sha256": "1cd3fbbcd3fa4ee45029b1da107920ab3844dbf56d0b8cc68b6e65777d526bdb"
+      "card_source_sha256": "7379d9876a1d3bf224c216dc70c6ba43e12c738ca70d1a04ea02fde6c594eb3d"
     },
     {
       "family": "statistics",
@@ -24183,7 +24242,7 @@
         }
       },
       "card_source": "mcm-modeling-statistics/references/supplemental-cards.json",
-      "card_source_sha256": "1cd3fbbcd3fa4ee45029b1da107920ab3844dbf56d0b8cc68b6e65777d526bdb"
+      "card_source_sha256": "7379d9876a1d3bf224c216dc70c6ba43e12c738ca70d1a04ea02fde6c594eb3d"
     },
     {
       "family": "statistics",
@@ -24295,7 +24354,7 @@
         }
       },
       "card_source": "mcm-modeling-statistics/references/supplemental-cards.json",
-      "card_source_sha256": "1cd3fbbcd3fa4ee45029b1da107920ab3844dbf56d0b8cc68b6e65777d526bdb"
+      "card_source_sha256": "7379d9876a1d3bf224c216dc70c6ba43e12c738ca70d1a04ea02fde6c594eb3d"
     },
     {
       "family": "statistics",
@@ -24406,7 +24465,7 @@
         }
       },
       "card_source": "mcm-modeling-statistics/references/supplemental-cards.json",
-      "card_source_sha256": "1cd3fbbcd3fa4ee45029b1da107920ab3844dbf56d0b8cc68b6e65777d526bdb"
+      "card_source_sha256": "7379d9876a1d3bf224c216dc70c6ba43e12c738ca70d1a04ea02fde6c594eb3d"
     },
     {
       "family": "discrete",
@@ -24519,7 +24578,7 @@
         }
       },
       "card_source": "mcm-modeling-discrete/references/supplemental-cards.json",
-      "card_source_sha256": "9f060a9faadb0b8e742cd35afc9fca8c8be5985d59a22f37662764ba097a583b"
+      "card_source_sha256": "e16bccf2b03a2996075b21d5acaa134055bf3c1f70eb0d83d0c6bbd169056766"
     },
     {
       "family": "time-series",
@@ -24554,7 +24613,9 @@
           "逐年额度法每期只用先前保留量和本期新增额度，约束任意前缀相对末值的额外绝对误差。长期情景用末值、近年均值、可解释周期和局部阻尼趋势对照。",
           "annual_blend 在已经到期的内部窗口计算误差。距离最近一年的间隔 a、已知长度 m 给权重 √m exp(−a/15)，用于组合候选，不充作独立验证。",
           "path_limits 逐年取各参照路径 r 与额度 b 的区间 [r−b,r+b] 的交集。冲突时不给路径，报告需要的最小共同增量。",
-          "逐步最坏额外绝对损失为到当期最小、最大参照值的较大距离。无额外约束取极值中点，有单一主参照上限时将中点投影到该区间。"
+          "逐步最坏额外绝对损失为到当期最小、最大参照值的较大距离。无额外约束取极值中点，有单一主参照上限时将中点投影到该区间。",
+          "同行年度中位数与单位偏离分别建模，早晚三分之一的平均偏离向量为 a,b。远期保留比例为 max(0,2aᵀb/(aᵀa+bᵀb))²。分母为零时无可重复差异证据。",
+          "给定同表同刻的参考路径 r，用历史逐年绝对变化均值 s 限制候选相对参考的移动。p=r+clip(w(z−r),−cs,cs)，0≤w≤1。|p−y|−|r−y|≤|p−r|。失去独立时段或分组支持时只给情景。"
         ],
         "objective_constraints": [
           "不得使用尚未发布的标签。延迟空档不计入评价损失，预测必须跨过该空档。",
@@ -24568,7 +24629,8 @@
         "需要约束时在评价前定偏差预算，输出每期变化系数和单位。",
         "按发出时点和共同目标比较全程、尾段与末年，单列可用的非重叠验证起点。报告当时选择的方案，固定方案成绩另列。",
         "annual_issue 逐年截取可见历史。迟报 d 年时先推 h+d 步，再取末 h 步。缺测、发布空档、统计定义变化和不可解状态各留原位。",
-        "每年先核可用的领域对照。无成熟窗口且多个水平都合理时，可按 reference_center 给出保守情景。核单一参照与逐步最强参照的区别。"
+        "每年先核可用的领域对照。无成熟窗口且多个水平都合理时，可按 reference_center 给出保守情景。核单一参照与逐步最强参照的区别。",
+        "有可比组时先按发布时钟筛完整前缀。比较同尺度面板回归、稳健趋势、末值、近期及长期均值、漂移与直线。用同跨度已成熟验证窗确定是否有替换资格。"
       ],
       "verification": [
         {
@@ -24589,7 +24651,8 @@
         "政策突变无法由过去平滑外推。不同时间分母、供给上限和总量假设都要重算。全程预算不能限制末点增损。",
         "同时约束整段均值并按不同跨度重复缩放会改写早期结果。若要共享前缀，使用 prefix_guard 或 anchored_share，按同一历史验证。",
         "最后五期或末点可能比末值差，已知周期基准也可能胜过组合。逐年上限只针对最后观测参照的额外误差。",
-        "逐期中点受极端参照影响，最小化逐步最坏偏离不保证实际 MAE 最低，同时有多项硬限额需要另查交集。"
+        "逐期中点受极端参照影响，最小化逐步最坏偏离不保证实际 MAE 最低，同时有多项硬限额需要另查交集。",
+        "异基准、版次变化、事后只留存活对象会扭曲长期比较。删去任一地区使某起点变空时同口径检验不可评。"
       ],
       "fallback": [
         "验证不足时分列基准和条件路径，记录行动翻转点。小时周期另查星期、班次和例外日。"
@@ -24622,7 +24685,13 @@
           "scripts/annual_blend.py → annual_blend",
           "scripts/annual_issue.py → annual_issue",
           "scripts/path_limits.py → path_limits",
-          "scripts/reference_center.py → reference_center"
+          "scripts/reference_center.py → reference_center",
+          "scripts/panel_reversion.py → panel_reversion",
+          "scripts/panel_reversion.py → issue_panel",
+          "scripts/coherent_trend.py → coherent_trend",
+          "scripts/panel_scenarios.py → panel_scenarios",
+          "scripts/panel_scenarios.py → issue_scenarios",
+          "scripts/bounded_panel.py → bounded_panel"
         ],
         "dependencies": [
           "Python 标准库"
@@ -24644,7 +24713,13 @@
           "scripts/annual_blend.m → annual_blend",
           "scripts/annual_issue.m → annual_issue",
           "scripts/path_limits.m → path_limits",
-          "scripts/reference_center.m → reference_center"
+          "scripts/reference_center.m → reference_center",
+          "scripts/panel_reversion.m → panel_reversion",
+          "scripts/issue_panel.m → issue_panel",
+          "scripts/coherent_trend.m → coherent_trend",
+          "scripts/panel_scenarios.m → panel_scenarios",
+          "scripts/issue_scenarios.m → issue_scenarios",
+          "scripts/bounded_panel.m → bounded_panel"
         ],
         "dependencies": [
           "MATLAB 基础运算"
@@ -24659,10 +24734,10 @@
       "implementation_evidence": {
         "python": {
           "status": "PASS",
-          "scope": "Annual prefix and publication clock checks, fixed horizons, limits, minimax added absolute loss against multiple ex ante comparators and unavailable inputs.",
-          "tests": 504,
+          "scope": "Annual release clocks, path stability, publication delays, common and unit reversion, trend agreement, comparator limits and incomplete records. No certification of extrapolative accuracy.",
+          "tests": 583,
           "report": "tests/path_forecast_evidence.json",
-          "tested_at": "2026-12-30",
+          "tested_at": "2026-12-31",
           "source_sha256": "13092b086b28c18037411bb7de1119dddd518cf878ff0a30038b3093d6d66904"
         },
         "matlab": {
@@ -24673,7 +24748,7 @@
         }
       },
       "card_source": "mcm-modeling-time-series/references/supplemental-cards.json",
-      "card_source_sha256": "43f6592332da6fed0f35ee384ade022541c2d483df5d36f88cd017246777abb5"
+      "card_source_sha256": "826f49052f6cde680f2c69257ffaed4438d34248b9cbf1ba7ae988451b24c5b3"
     },
     {
       "family": "time-series",
@@ -24813,7 +24888,7 @@
         }
       },
       "card_source": "mcm-modeling-time-series/references/supplemental-cards.json",
-      "card_source_sha256": "43f6592332da6fed0f35ee384ade022541c2d483df5d36f88cd017246777abb5"
+      "card_source_sha256": "826f49052f6cde680f2c69257ffaed4438d34248b9cbf1ba7ae988451b24c5b3"
     },
     {
       "family": "time-series",
@@ -24925,7 +25000,7 @@
         }
       },
       "card_source": "mcm-modeling-time-series/references/supplemental-cards.json",
-      "card_source_sha256": "43f6592332da6fed0f35ee384ade022541c2d483df5d36f88cd017246777abb5"
+      "card_source_sha256": "826f49052f6cde680f2c69257ffaed4438d34248b9cbf1ba7ae988451b24c5b3"
     },
     {
       "family": "optimization",
@@ -25479,7 +25554,7 @@
         }
       },
       "card_source": "mcm-modeling-statistics/references/supplemental-cards.json",
-      "card_source_sha256": "1cd3fbbcd3fa4ee45029b1da107920ab3844dbf56d0b8cc68b6e65777d526bdb"
+      "card_source_sha256": "7379d9876a1d3bf224c216dc70c6ba43e12c738ca70d1a04ea02fde6c594eb3d"
     },
     {
       "family": "statistics",
@@ -25588,7 +25663,7 @@
         }
       },
       "card_source": "mcm-modeling-statistics/references/supplemental-cards.json",
-      "card_source_sha256": "1cd3fbbcd3fa4ee45029b1da107920ab3844dbf56d0b8cc68b6e65777d526bdb"
+      "card_source_sha256": "7379d9876a1d3bf224c216dc70c6ba43e12c738ca70d1a04ea02fde6c594eb3d"
     },
     {
       "family": "statistics",
@@ -25697,7 +25772,7 @@
         }
       },
       "card_source": "mcm-modeling-statistics/references/supplemental-cards.json",
-      "card_source_sha256": "1cd3fbbcd3fa4ee45029b1da107920ab3844dbf56d0b8cc68b6e65777d526bdb"
+      "card_source_sha256": "7379d9876a1d3bf224c216dc70c6ba43e12c738ca70d1a04ea02fde6c594eb3d"
     },
     {
       "family": "mechanisms",
@@ -25811,7 +25886,7 @@
         }
       },
       "card_source": "mcm-modeling-mechanisms/references/supplemental-cards.json",
-      "card_source_sha256": "b2456675c3a83590cf4e27108f430e18e279ed11dec5ff1f9a9f083b7523e2e4"
+      "card_source_sha256": "ee699a9a837e29bf977ecb9c0a0e6ef23c9ba56c03a0d38efe5272286ef9cfdf"
     },
     {
       "family": "optimization",
@@ -26159,35 +26234,375 @@
       },
       "card_source": "mcm-modeling-optimization/references/supplemental-cards.json",
       "card_source_sha256": "ed3ed4d223cdce62942c94bc8aa6526e26d335486a5005766ef98b6e6391abd9"
+    },
+    {
+      "id": "disc-label-span",
+      "family": "discrete",
+      "kind": "model",
+      "name": "带间隔的图标号与最小跨度",
+      "aliases": [
+        "频差标号",
+        "频率指派",
+        "最小标号跨度",
+        "minimum span labeling",
+        "channel separation",
+        "frequency assignment",
+        "distance labelling",
+        "graph labeling",
+        "graph labelling"
+      ],
+      "purpose": "给站点或冲突图顶点分配整数编号，同时满足不同边的最小间隔，求最小区间或可验范围。",
+      "minimum_data": [
+        "有限顶点与完整对称间隔矩阵，或无界规则网格的全部临界位移、边界等号和编号起点。"
+      ],
+      "assumptions": [
+        "单个顶点只能指派一个正整数编号，零间隔允许同号，给定约束是两两对称的。",
+        "宽度按最大正整数编号计，最小值平移到 1。若按最大减最小计，数值少 1。"
+      ],
+      "mathematics": {
+        "notation": [
+          "wᵢⱼ 为对称非负整数间隔，fᵢ 为正整数标号，N 为保留的编号上界。"
+        ],
+        "core": [
+          "min N，1≤fᵢ≤N，|fᵢ−fⱼ|≥wᵢⱼ。按标签非降顺序，下一点的最早可行标号为此前各 fᵢ+wᵢⱼ 的最大值。",
+          "任意解的非降排序给出一条经过全部顶点的路径，其间隔和不超过 N−1。完整图的最小生成树权重加 1 是下界，零权边不得删。"
+        ],
+        "objective_constraints": [
+          "最小化保留频段总宽度。区间有空位时，实际用过的标号数与目标不同。"
+        ]
+      },
+      "baseline": "两个顶点的最小间隔为 5，只用两个标号但至少保留 6 个位置。三点链相邻间隔 1，两个端点可同号。",
+      "algorithm_steps": [
+        "按几何或距离规则逐对重建间隔。多条规则命中时取最大。",
+        "有限小图枚举非降顺序并按已有上界剪枝。规模较大时用满足性或整数规划判定。",
+        "无界场景以周期为构造并核所有余类及跨缝位移，另以有限子图给不限周期的下界。"
+      ],
+      "verification": [
+        {
+          "check": "独立穷举",
+          "method": "三四个点直接枚举正整数标号。",
+          "expected": "最小宽度与排序搜索一致。"
+        },
+        {
+          "check": "周期边界",
+          "method": "补上跨格和负位移，检查错误例。",
+          "expected": "单周期内部合法仍可能在连接处失败。"
+        }
+      ],
+      "failure_modes": [
+        "把不同编号当成足够间隔。",
+        "删掉零权边改变最小生成树下界。",
+        "有限图可行或某种周期无解均不能单独证明无限图最优。"
+      ],
+      "fallback": [
+        "只给可行上界和已证明下界，保留差距与预算。测量有误差时，分别检查事前固定和重测后可更换的安排。"
+      ],
+      "references": [
+        {
+          "title": "Griggs and Jin, Real Number Channel Assignments for Lattices, Section 3",
+          "url": "https://people.math.sc.edu/griggs/lattices070408.pdf",
+          "checked_at": "2026-12-31",
+          "evidence": "verified_primary",
+          "checked_scope": "核三角格点的距离约束和最小跨度定义，有限小图搜索与周期审计独立实现。"
+        }
+      ],
+      "python": {
+        "apis": [
+          "scripts/label_span.py → label_span",
+          "scripts/label_span.py → periodic_check"
+        ],
+        "dependencies": [
+          "Python 标准库"
+        ],
+        "implementation_notes": [
+          "节点编号从 0 开始。最多 64 点，最坏阶乘复杂度，提前停止只给界。"
+        ]
+      },
+      "matlab": {
+        "apis": [
+          "scripts/label_span.m → label_span",
+          "scripts/periodic_check.m → periodic_check"
+        ],
+        "dependencies": [
+          "MATLAB 基础函数"
+        ],
+        "implementation_notes": [
+          "节点编号从 1 开始。位移与间隔表每行三个整数。"
+        ]
+      },
+      "knowledge_level": "REFERENCE_IMPL_TESTED",
+      "reference_implementation": "scripts/label_span.py",
+      "implementation_evidence": {
+        "python": {
+          "status": "PASS",
+          "scope": "Small finite pair-separation problems with integer gaps, budgeted order search and periodic seam checks. No claim to solve arbitrary infinite graphs.",
+          "tests": 23,
+          "report": "tests/label_span_evidence.json",
+          "tested_at": "2026-12-31",
+          "source_sha256": "d2ef17e92e681ca1c516bb283ad42baeb171f14d0f2a28cc854c515d407d4fde"
+        },
+        "matlab": {
+          "status": "STATIC_NOT_EXECUTED",
+          "path": "scripts/label_span.m",
+          "source_sha256": "5d0c956b62fa4618e072301d743a1757b512b023b9c6e449d084d991095ef70c",
+          "limitation": "未取得原生 MATLAB 执行结果。GNU Octave 的兼容验证单列。"
+        }
+      },
+      "card_source": "mcm-modeling-discrete/references/supplemental-cards.json",
+      "card_source_sha256": "e16bccf2b03a2996075b21d5acaa134055bf3c1f70eb0d83d0c6bbd169056766"
+    },
+    {
+      "id": "mech-storage-chain",
+      "family": "mechanisms",
+      "kind": "model",
+      "name": "串联蓄量演算与侧向交换",
+      "aliases": [
+        "串联调蓄",
+        "蓄量演算",
+        "storage routing",
+        "cascaded storage",
+        "side storage routing",
+        "storage chain"
+      ],
+      "purpose": "从分段平均输入和已建立的单调蓄量曲线估计出流、水位和侧区蓄水的条件过程。",
+      "minimum_data": [
+        "统一单位的入流、分段历时、各段蓄量和水位随出流的表、参考状态及起始量。",
+        "侧向交换另需平衡库容曲线和非负交换时间。"
+      ],
+      "assumptions": [
+        "各段采用单值的水位与蓄量关系，输入是段内平均，区间出流取隐式末端值。表格从参考流量和零超额蓄量开始。",
+        "忽略动量传播、反向水流和对上游的反馈。若任务要求真实到达时间、回水动力或漫溢分支，应另建传播模型并实测校核。"
+      ],
+      "mathematics": {
+        "notation": [
+          "q 为参考以上出流，S、H、B 分别为主槽蓄量、水位、侧区平衡蓄量。R 为侧区即时蓄量，I 包含上游出流与本地增量，β=Δt/(Δt+τ)。"
+        ],
+        "core": [
+          "S(q′)+Δt q′+β B(q′)=S(q)+Δt I+βR。R′=(1−β)R+β B(q′)。",
+          "上游 q′ 计入同一步下一段的 I。各段相加，主侧总蓄量的改变等于累计入量减最末段累计出量。"
+        ],
+        "objective_constraints": [
+          "单调表逐区间线性插值反演。严禁截住越界解继续运算。下游受体须另核统一水准基面、连通途径和评估尺度。"
+        ]
+      },
+      "baseline": "单段 S=2q，初始为空，时间步 1，入流 3，无侧区。第一步 q=1，余蓄量 2，若第二步零入流则出流为 2/3。",
+      "algorithm_steps": [
+        "画出输入、受体、边界、历时和基面。先核观测和情景的区别。",
+        "预先验证所有表和初态，从上游开始逐段推进，记录表范围、各段和总体积残差。",
+        "改变时间步、流量曲线和侧区交换率，另查实测余量与非同时洪峰。"
+      ],
+      "verification": [
+        {
+          "check": "独立标量根",
+          "method": "按新旧蓄量差重写每段连续方程，用另一种求根法计算。",
+          "expected": "各段流率与蓄量对应，总残差在单位容差内。"
+        },
+        {
+          "check": "方向和范围",
+          "method": "取静态零输入、带初始侧蓄量、超表三例。",
+          "expected": "不生成额外体积，回流来自侧区，越界拒绝。"
+        }
+      ],
+      "failure_modes": [
+        "公用地形基面未经校正。",
+        "把条件峰值、极端情景或静态连通范围当成已验证的真实危险边界。",
+        "把日平均值当成小时洪峰或把瞬态当成稳态。"
+      ],
+      "fallback": [
+        "若无输入、蓄量曲线或旅行时间证据，给出条件水位阈值、量纲和所需观测，不输出实地预警。"
+      ],
+      "references": [
+        {
+          "title": "USACE HEC-HMS Technical Reference Manual, Modified Puls",
+          "url": "https://www.hec.usace.army.mil/software/hec-hms/documentation/HEC-HMS_Technical_Reference_Manual-20231106.pdf#page=204",
+          "checked_at": "2026-12-31",
+          "evidence": "verified_primary",
+          "checked_scope": "仅借鉴连续方程与库容演算的基本思路。附带算法为后向欧拉和独立的侧区交换假设。"
+        }
+      ],
+      "python": {
+        "apis": [
+          "scripts/storage_chain.py → storage_chain"
+        ],
+        "dependencies": [
+          "NumPy"
+        ],
+        "implementation_notes": [
+          "输入行代表时间区间，列为区段。每步返回完整边界状态和局部残差。"
+        ]
+      },
+      "matlab": {
+        "apis": [
+          "scripts/storage_chain.m → storage_chain"
+        ],
+        "dependencies": [
+          "MATLAB 基础函数"
+        ],
+        "implementation_notes": [
+          "输入与 Python 同顺序，时间步列向量。流量表有共同横轴。"
+        ]
+      },
+      "knowledge_level": "REFERENCE_IMPL_TESTED",
+      "reference_implementation": "scripts/storage_chain.py",
+      "implementation_evidence": {
+        "python": {
+          "status": "PASS",
+          "scope": "Implicit routing with multiple monotone piecewise-linear rating tables and optional side stores. Includes independent root checks. No field certification.",
+          "tests": 22,
+          "report": "tests/storage_chain_evidence.json",
+          "tested_at": "2026-12-31",
+          "source_sha256": "c041b986c922cee578c301378a27b3a251119507e8bc44b93784e48550a4b189"
+        },
+        "matlab": {
+          "status": "STATIC_NOT_EXECUTED",
+          "path": "scripts/storage_chain.m",
+          "source_sha256": "bdfca57667fc48f49555a2944e11266a31fcd111bfee01db7f03dfea4517968a",
+          "limitation": "未取得原生 MATLAB 执行结果。GNU Octave 的兼容验证单列。"
+        }
+      },
+      "card_source": "mcm-modeling-mechanisms/references/supplemental-cards.json",
+      "card_source_sha256": "ee699a9a837e29bf977ecb9c0a0e6ef23c9ba56c03a0d38efe5272286ef9cfdf"
+    },
+    {
+      "id": "stat-cohort-scores",
+      "family": "statistics",
+      "kind": "method",
+      "name": "多时点分组概率评分与增量检验",
+      "aliases": [
+        "按组概率评分",
+        "跨期概率检验",
+        "分组布里尔评分",
+        "grouped probability scoring",
+        "multiclass Brier",
+        "cohort Brier score",
+        "grouped Brier score"
+      ],
+      "purpose": "同一批保留对象有多类结果和两组概率。测算加入文字、时间信息或其他特征后对留出概率质量的增益。",
+      "minimum_data": [
+        "锁定的对象与起点名册、开发对象、固定类别、起点和可见时钟、完整标签及两组按相同类序排列的概率。"
+      ],
+      "assumptions": [
+        "同一对象整组隔离，每个对象归属稳定，预测窗等长且互不重叠，所有入选行都已到期。",
+        "目标是已定义的可观测类别。无反馈须按定义单列，销量、曝光和转化率不可由评论直接推出。"
+      ],
+      "mathematics": {
+        "notation": [
+          "t 为发出时点，i 为对象，c 为互斥且完备的类别。p 与 q 为基础与候选概率，y 为独热标签。"
+        ],
+        "core": [
+          "B(p)=Σc(p_c−y_c)²。gᵢₜ=B(pᵢₜ)−B(qᵢₜ)。采用未除以 2 的多类形式，范围 0 到 2。",
+          "先取每个 t 的平均增益，再对时点等权。并列逐行、先按对象平均及删任一时点、对象、类别组后的最小增益。"
+        ],
+        "objective_constraints": [
+          "所有概率均非负，行和为 1。最低时点数和实用增益阈值提前确定。删组后任何时点为空都应判为证据不足。"
+        ]
+      },
+      "baseline": "三类事件观察到第一类。历史频率等分时损失 2/3。候选给出 (0.8,0.1,0.1)，损失 0.06。须在全部名册配对。",
+      "algorithm_steps": [
+        "先锁定开发和保留单位、预测窗、类别及先验基准。旧对象后续与新对象冷启动分开。",
+        "在每个起点仅用已公布记录拟合和校准。封存概率后再核标签键、合法性和实用差值。",
+        "列分组和按时点的实际增益，删除会改变判断的组。对概率绝对校准和业务决策另行验证。"
+      ],
+      "verification": [
+        {
+          "check": "计分恒等式",
+          "method": "按 1−2p_y+Σp² 和逐类残差平方各算一次。",
+          "expected": "同一类别顺序下两种实现一致。"
+        },
+        {
+          "check": "名册反例",
+          "method": "重复一行、挪入训练对象或故意延迟一个标签。",
+          "expected": "拒绝违规，留组无基数则返回保留基准。"
+        }
+      ],
+      "failure_modes": [
+        "未发、无后续记录与真实负例混作一类。",
+        "训练期间用到预测时点之后的累计投票。",
+        "将多次观测同一对象当作独立留出或事后改成最佳时点。"
+      ],
+      "fallback": [
+        "若增益达不到阈值，保留频率或较简单的模型。数据不足时仅做组内描述及可识别范围。"
+      ],
+      "references": [
+        {
+          "title": "scikit-learn, brier_score_loss",
+          "url": "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.brier_score_loss.html",
+          "checked_at": "2026-12-31",
+          "evidence": "verified_primary",
+          "checked_scope": "核多类平方损失求和及量纲约定。分层和删组规则为本包诊断，不推断显著性。"
+        }
+      ],
+      "python": {
+        "apis": [
+          "scripts/cohort_scores.py → cohort_scores"
+        ],
+        "dependencies": [
+          "NumPy"
+        ],
+        "implementation_notes": [
+          "键和时钟取整数，类别从 1 开始。输入基准和候选各为一行一对象时点的矩阵。"
+        ]
+      },
+      "matlab": {
+        "apis": [
+          "scripts/cohort_scores.m → cohort_scores"
+        ],
+        "dependencies": [
+          "MATLAB 基础函数"
+        ],
+        "implementation_notes": [
+          "与 Python 同口径，未定义的删组增益返回 NaN。"
+        ]
+      },
+      "knowledge_level": "REFERENCE_IMPL_TESTED",
+      "reference_implementation": "scripts/cohort_scores.py",
+      "implementation_evidence": {
+        "python": {
+          "status": "PASS",
+          "scope": "Matched multiclass probabilities, unit exclusion, issuance/label timing and strict leave-group losses. Synthetic and structural tests only.",
+          "tests": 22,
+          "report": "tests/cohort_scores_evidence.json",
+          "tested_at": "2026-12-31",
+          "source_sha256": "b09309e98b31b0a1ef6dd75355eae76e291cedbf02dcf80517cba65347d11d19"
+        },
+        "matlab": {
+          "status": "STATIC_NOT_EXECUTED",
+          "path": "scripts/cohort_scores.m",
+          "source_sha256": "69e579dbbd05fc9bec91b27496baf6c53ecf96054b7d60fe7f971611bbed3083",
+          "limitation": "未取得原生 MATLAB 执行结果。GNU Octave 的兼容验证单列。"
+        }
+      },
+      "card_source": "mcm-modeling-statistics/references/supplemental-cards.json",
+      "card_source_sha256": "7379d9876a1d3bf224c216dc70c6ba43e12c738ca70d1a04ea02fde6c594eb3d"
     }
   ],
   "counts": {
-    "cards": 249,
+    "cards": 252,
     "families": {
       "control": 6,
-      "discrete": 15,
+      "discrete": 16,
       "evaluation": 11,
       "games": 7,
       "inverse": 7,
-      "mechanisms": 20,
+      "mechanisms": 21,
       "machine-learning": 43,
       "numerical": 14,
       "optimization": 31,
       "signals-images": 18,
       "simulation": 19,
-      "statistics": 38,
+      "statistics": 39,
       "time-series": 20
     },
     "kinds": {
-      "model": 115,
-      "method": 132,
+      "model": 117,
+      "method": 133,
       "auxiliary": 2
     },
     "knowledge_levels": {
-      "THEORY_GUIDE_REVIEWED": 189,
-      "REFERENCE_IMPL_TESTED": 60
+      "THEORY_GUIDE_REVIEWED": 188,
+      "REFERENCE_IMPL_TESTED": 64
     }
   },
-  "portable_scope": "249 cards, 189 theory guides and 60 cards with bounded Python tests. Pretrained weights and external services are optional. MATLAB execution is reported separately. These tests do not certify a contest solution.",
+  "portable_scope": "252 cards, 188 theory guides and 64 cards with bounded Python tests. Pretrained weights and external services are optional. MATLAB execution is reported separately. These tests do not certify a contest solution.",
   "guide_completion_date": "2026-10-04"
 }

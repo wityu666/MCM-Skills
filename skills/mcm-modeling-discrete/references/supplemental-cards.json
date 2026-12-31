@@ -359,5 +359,119 @@
         "limitation": "MATLAB 本体未执行。兼容性核对见模型库 Octave 记录。"
       }
     }
+  },
+  {
+    "id": "disc-label-span",
+    "family": "discrete",
+    "kind": "model",
+    "name": "带间隔的图标号与最小跨度",
+    "aliases": [
+      "频差标号",
+      "频率指派",
+      "最小标号跨度",
+      "minimum span labeling",
+      "channel separation",
+      "frequency assignment",
+      "distance labelling",
+      "graph labeling",
+      "graph labelling"
+    ],
+    "purpose": "给站点或冲突图顶点分配整数编号，同时满足不同边的最小间隔，求最小区间或可验范围。",
+    "minimum_data": [
+      "有限顶点与完整对称间隔矩阵，或无界规则网格的全部临界位移、边界等号和编号起点。"
+    ],
+    "assumptions": [
+      "单个顶点只能指派一个正整数编号，零间隔允许同号，给定约束是两两对称的。",
+      "宽度按最大正整数编号计，最小值平移到 1。若按最大减最小计，数值少 1。"
+    ],
+    "mathematics": {
+      "notation": [
+        "wᵢⱼ 为对称非负整数间隔，fᵢ 为正整数标号，N 为保留的编号上界。"
+      ],
+      "core": [
+        "min N，1≤fᵢ≤N，|fᵢ−fⱼ|≥wᵢⱼ。按标签非降顺序，下一点的最早可行标号为此前各 fᵢ+wᵢⱼ 的最大值。",
+        "任意解的非降排序给出一条经过全部顶点的路径，其间隔和不超过 N−1。完整图的最小生成树权重加 1 是下界，零权边不得删。"
+      ],
+      "objective_constraints": [
+        "最小化保留频段总宽度。区间有空位时，实际用过的标号数与目标不同。"
+      ]
+    },
+    "baseline": "两个顶点的最小间隔为 5，只用两个标号但至少保留 6 个位置。三点链相邻间隔 1，两个端点可同号。",
+    "algorithm_steps": [
+      "按几何或距离规则逐对重建间隔。多条规则命中时取最大。",
+      "有限小图枚举非降顺序并按已有上界剪枝。规模较大时用满足性或整数规划判定。",
+      "无界场景以周期为构造并核所有余类及跨缝位移，另以有限子图给不限周期的下界。"
+    ],
+    "verification": [
+      {
+        "check": "独立穷举",
+        "method": "三四个点直接枚举正整数标号。",
+        "expected": "最小宽度与排序搜索一致。"
+      },
+      {
+        "check": "周期边界",
+        "method": "补上跨格和负位移，检查错误例。",
+        "expected": "单周期内部合法仍可能在连接处失败。"
+      }
+    ],
+    "failure_modes": [
+      "把不同编号当成足够间隔。",
+      "删掉零权边改变最小生成树下界。",
+      "有限图可行或某种周期无解均不能单独证明无限图最优。"
+    ],
+    "fallback": [
+      "只给可行上界和已证明下界，保留差距与预算。测量有误差时，分别检查事前固定和重测后可更换的安排。"
+    ],
+    "references": [
+      {
+        "title": "Griggs and Jin, Real Number Channel Assignments for Lattices, Section 3",
+        "url": "https://people.math.sc.edu/griggs/lattices070408.pdf",
+        "checked_at": "2026-12-31",
+        "evidence": "verified_primary",
+        "checked_scope": "核三角格点的距离约束和最小跨度定义，有限小图搜索与周期审计独立实现。"
+      }
+    ],
+    "python": {
+      "apis": [
+        "scripts/label_span.py → label_span",
+        "scripts/label_span.py → periodic_check"
+      ],
+      "dependencies": [
+        "Python 标准库"
+      ],
+      "implementation_notes": [
+        "节点编号从 0 开始。最多 64 点，最坏阶乘复杂度，提前停止只给界。"
+      ]
+    },
+    "matlab": {
+      "apis": [
+        "scripts/label_span.m → label_span",
+        "scripts/periodic_check.m → periodic_check"
+      ],
+      "dependencies": [
+        "MATLAB 基础函数"
+      ],
+      "implementation_notes": [
+        "节点编号从 1 开始。位移与间隔表每行三个整数。"
+      ]
+    },
+    "knowledge_level": "REFERENCE_IMPL_TESTED",
+    "reference_implementation": "scripts/label_span.py",
+    "implementation_evidence": {
+      "python": {
+        "status": "PASS",
+        "scope": "Small finite pair-separation problems with integer gaps, budgeted order search and periodic seam checks. No claim to solve arbitrary infinite graphs.",
+        "tests": 23,
+        "report": "tests/label_span_evidence.json",
+        "tested_at": "2026-12-31",
+        "source_sha256": "d2ef17e92e681ca1c516bb283ad42baeb171f14d0f2a28cc854c515d407d4fde"
+      },
+      "matlab": {
+        "status": "STATIC_NOT_EXECUTED",
+        "path": "scripts/label_span.m",
+        "source_sha256": "5d0c956b62fa4618e072301d743a1757b512b023b9c6e449d084d991095ef70c",
+        "limitation": "未取得原生 MATLAB 执行结果。GNU Octave 的兼容验证单列。"
+      }
+    }
   }
 ]

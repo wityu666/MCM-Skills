@@ -5,6 +5,8 @@ description: "根据 MCM A、B、C 题的结构与数据匹配 baseline 和候�
 
 # MCM 方法匹配
 
+对陌生题先说明要产生的量和一个能淘汰近邻方法的反例，再运行[所求量与离散约束检查](../mcm-modeling-library/references/decision-structure.md)。读 operator_review、decision_structure 和原文位置。若识别出同一家族但约束方向、标签含义或目标函数不同，保留异议并独立重建可行域。
+
 **按数学对象和验收量给一个优先尝试的方法。** 按[原文拆解](../mcm-problem-analyst/references/reasoned-intake.md)保存任务类型、所求量、可见信息、主关系、简单基准和反例，再按[独立提名与原序核对](../mcm-modeling-library/references/independent-routing.md)看自动列表。不要将原始首选、独立推导和最终采用的方案混为一项。
 
 - 先用[陌生题的相邻方法对照](../mcm-modeling-library/references/first-choice.md)区分交付、约束和中间步骤。保留[片段与前提](../mcm-modeling-library/references/relation-evidence.md)以及被排除的方案。语言共现不能证明方法适用。查看 transfer_review、span_review、delivery_check 和 comparison_checks。

@@ -1439,5 +1439,115 @@
         "limitation": "原生 MATLAB 执行未确认。GNU Octave 的兼容性检验单列。"
       }
     }
+  },
+  {
+    "id": "stat-cohort-scores",
+    "family": "statistics",
+    "kind": "method",
+    "name": "多时点分组概率评分与增量检验",
+    "aliases": [
+      "按组概率评分",
+      "跨期概率检验",
+      "分组布里尔评分",
+      "grouped probability scoring",
+      "multiclass Brier",
+      "cohort Brier score",
+      "grouped Brier score"
+    ],
+    "purpose": "同一批保留对象有多类结果和两组概率。测算加入文字、时间信息或其他特征后对留出概率质量的增益。",
+    "minimum_data": [
+      "锁定的对象与起点名册、开发对象、固定类别、起点和可见时钟、完整标签及两组按相同类序排列的概率。"
+    ],
+    "assumptions": [
+      "同一对象整组隔离，每个对象归属稳定，预测窗等长且互不重叠，所有入选行都已到期。",
+      "目标是已定义的可观测类别。无反馈须按定义单列，销量、曝光和转化率不可由评论直接推出。"
+    ],
+    "mathematics": {
+      "notation": [
+        "t 为发出时点，i 为对象，c 为互斥且完备的类别。p 与 q 为基础与候选概率，y 为独热标签。"
+      ],
+      "core": [
+        "B(p)=Σc(p_c−y_c)²。gᵢₜ=B(pᵢₜ)−B(qᵢₜ)。采用未除以 2 的多类形式，范围 0 到 2。",
+        "先取每个 t 的平均增益，再对时点等权。并列逐行、先按对象平均及删任一时点、对象、类别组后的最小增益。"
+      ],
+      "objective_constraints": [
+        "所有概率均非负，行和为 1。最低时点数和实用增益阈值提前确定。删组后任何时点为空都应判为证据不足。"
+      ]
+    },
+    "baseline": "三类事件观察到第一类。历史频率等分时损失 2/3。候选给出 (0.8,0.1,0.1)，损失 0.06。须在全部名册配对。",
+    "algorithm_steps": [
+      "先锁定开发和保留单位、预测窗、类别及先验基准。旧对象后续与新对象冷启动分开。",
+      "在每个起点仅用已公布记录拟合和校准。封存概率后再核标签键、合法性和实用差值。",
+      "列分组和按时点的实际增益，删除会改变判断的组。对概率绝对校准和业务决策另行验证。"
+    ],
+    "verification": [
+      {
+        "check": "计分恒等式",
+        "method": "按 1−2p_y+Σp² 和逐类残差平方各算一次。",
+        "expected": "同一类别顺序下两种实现一致。"
+      },
+      {
+        "check": "名册反例",
+        "method": "重复一行、挪入训练对象或故意延迟一个标签。",
+        "expected": "拒绝违规，留组无基数则返回保留基准。"
+      }
+    ],
+    "failure_modes": [
+      "未发、无后续记录与真实负例混作一类。",
+      "训练期间用到预测时点之后的累计投票。",
+      "将多次观测同一对象当作独立留出或事后改成最佳时点。"
+    ],
+    "fallback": [
+      "若增益达不到阈值，保留频率或较简单的模型。数据不足时仅做组内描述及可识别范围。"
+    ],
+    "references": [
+      {
+        "title": "scikit-learn, brier_score_loss",
+        "url": "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.brier_score_loss.html",
+        "checked_at": "2026-12-31",
+        "evidence": "verified_primary",
+        "checked_scope": "核多类平方损失求和及量纲约定。分层和删组规则为本包诊断，不推断显著性。"
+      }
+    ],
+    "python": {
+      "apis": [
+        "scripts/cohort_scores.py → cohort_scores"
+      ],
+      "dependencies": [
+        "NumPy"
+      ],
+      "implementation_notes": [
+        "键和时钟取整数，类别从 1 开始。输入基准和候选各为一行一对象时点的矩阵。"
+      ]
+    },
+    "matlab": {
+      "apis": [
+        "scripts/cohort_scores.m → cohort_scores"
+      ],
+      "dependencies": [
+        "MATLAB 基础函数"
+      ],
+      "implementation_notes": [
+        "与 Python 同口径，未定义的删组增益返回 NaN。"
+      ]
+    },
+    "knowledge_level": "REFERENCE_IMPL_TESTED",
+    "reference_implementation": "scripts/cohort_scores.py",
+    "implementation_evidence": {
+      "python": {
+        "status": "PASS",
+        "scope": "Matched multiclass probabilities, unit exclusion, issuance/label timing and strict leave-group losses. Synthetic and structural tests only.",
+        "tests": 22,
+        "report": "tests/cohort_scores_evidence.json",
+        "tested_at": "2026-12-31",
+        "source_sha256": "b09309e98b31b0a1ef6dd75355eae76e291cedbf02dcf80517cba65347d11d19"
+      },
+      "matlab": {
+        "status": "STATIC_NOT_EXECUTED",
+        "path": "scripts/cohort_scores.m",
+        "source_sha256": "69e579dbbd05fc9bec91b27496baf6c53ecf96054b7d60fe7f971611bbed3083",
+        "limitation": "未取得原生 MATLAB 执行结果。GNU Octave 的兼容验证单列。"
+      }
+    }
   }
 ]

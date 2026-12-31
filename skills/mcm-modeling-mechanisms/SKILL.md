@@ -5,6 +5,8 @@ description: "为 MCM A、B、C 题建立动力系统、守恒、分室、热扩
 
 # MCM 机理与动力系统建模
 
+若有单调蓄量、水位和出流资料，先做[串联蓄量与侧向交换](references/storage-chain.md)的分段和全域体积核查。再独立验证峰高、时间和范围。基面、支流条件或动量近似不成立时说明具体影响。
+
 轨迹进入缓冲阵列时，按[交点、偏移、净功和峰力](references/contact-envelope.md)分别筛查。层数变化会改变首次接触高度。只有假设响应曲线时保持无量纲情景，不能推断实体安全。
 
 分段有源稳态边值问题见[沿杆求极值和流出量](references/steady-bar.md)。碰撞先区分支点与自由体，高程连通先确认等高格可否通行，见[局部关系](references/physical-limits.md)。

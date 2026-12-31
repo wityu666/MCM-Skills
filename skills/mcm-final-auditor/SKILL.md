@@ -5,6 +5,8 @@ description: "整合 MCM A–C 同一冻结版本的结果、英文论文及逐�
 
 # MCM 终审与交付
 
+作跨领域或参数稳健性声明时，独立核[多基准最弱项](../mcm-result-verifier/references/all-references.md)和[量程内空档](../mcm-modeling-inverse/references/rational-calibration.md)。若稿件称稳定改善，而末年变差、删空、标签未成熟或校验数据参与了调参，撤回该主张并修订两版。
+
 若材料含预测或同题复验，核[实际采用路径与留出](../mcm-result-verifier/references/long-validation.md)。逐一地区删除和不重叠年代数分别报告。区分首稿、开卷后修订及可复算证据，双语稿同步保留失败条件。
 
 若有逐问要求台账，复读[双语答案与证据位置](../mcm-result-verifier/references/answer-map.md)及实际页面。名义覆盖、独立复算、文字主张和视觉检查分开处理。上游改变或另行导出即更新受影响的结论。

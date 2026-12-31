@@ -5,6 +5,8 @@ description: 协调 MCM 美赛 A、B、C 题的选题、建模、数据检索、
 
 # MCM 美赛技能集入口
 
+初读时先按[所求量、约束和受众](../mcm-modeling-library/references/decision-structure.md)拆开计算、复核与专页。若要求定量外推，先写[可标定参数](../mcm-modeling-inverse/references/profile-calibration.md)及独立观测，再用[完整时段与多基准](../mcm-result-verifier/references/all-references.md)决定能否替换原方案。每个子问都有首个反例和不成立时仍能交付的窄结论。
+
 1. **从原题出发。** 按[拆题](../mcm-problem-analyst/references/reasoned-intake.md)保留原文、定义、限制、附件、读者和时点。逐问明确要新算、复核还是成文。先[独立推导](../mcm-modeling-library/references/independent-routing.md)所求量、第一条数学关系、简单基准和反例，再看[首选模型与分流](../mcm-modeling-library/references/first-choice.md)。长题用 --breakdown 检查共同机制、指代与任务边界。空候选仍应解出有证据的部分。
 2. **用同一输入验证选择。** 选一项会改变决定的[对照试验](../mcm-model-designer/references/decision-experiments.md)。核[计算关系](../mcm-modeling-library/references/relation-evidence.md)和[任务原句](../mcm-modeling-library/references/source-to-task.md)，先锁损失和判据。明确算不出的部分、缺失依据和改变建议所需的新观测。
 3. **按实际时钟做预测。** [逐时目标](../mcm-modeling-time-series/references/stable-paths.md)保留缺口、峰值和起报相位。[长期目标](../mcm-modeling-time-series/references/annual-issue.md)区分已发布历史、跨口径条件、候选与实际选用路径。用[未重叠的到期窗口](../mcm-result-verifier/references/long-validation.md)检验全程、尾段、末点和受损群体。无依据时保留基准与情景。

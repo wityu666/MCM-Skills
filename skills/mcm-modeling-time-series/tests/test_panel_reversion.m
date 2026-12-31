@@ -1,0 +1,34 @@
+function test_panel_reversion()
+x=bsxfun(@plus,(0:24)/100,[-2;0;2]);
+r=panel_reversion(x,41,[-5,5]);
+assert(abs(r.cross_epoch_agreement-1)<1e-12 && abs(r.retention_floor-1)<1e-12);
+assert(all(abs(r.path(3,:)-r.path(1,:)-4)<1e-12));
+r2=panel_reversion(x,16,[-5,5],1);
+assert(max(max(abs(r.path(:,2:17)-r2.path)))<1e-13);
+x(:,end-7:end)=x(3:-1:1,1:8);
+r=panel_reversion(x,41,[-5,5]);
+assert(abs(r.cross_epoch_agreement+1)<1e-12 && r.retention_floor==0);
+u=panel_reversion(x(3:-1:1,:),41,[-5,5]);
+assert(max(max(abs(u.path(3:-1:1,:)-r.path)))<1e-12);
+v=panel_reversion(7+x/8,41,[0 10]);
+assert(max(max(abs(7+r.path/8-v.path)))<1e-12);
+u=panel_reversion(x,41,[-10,10],0,.1,'spread');
+assert(all(u.point_bound<.100001) && all(u.mae_penalty_bound<=u.point_bound+1e-12));
+a=panel_reversion(ones(4,14),6,[0 2]);
+assert(isempty(a.cross_epoch_agreement) && a.retention_floor==0 && all(a.path(:)==1));
+yrs=1900:1924; ids={'C','B','A'}; d=yrs+1;
+z=issue_panel(yrs,x,d,ids,1921,41,15,1900,[-5,5]);
+assert(strcmp(z.status,'ISSUED') && z.delay==1 && z.latest_release==1921 && z.history_start==1906);
+x(:,22:end)=inf;
+k=issue_panel(yrs,x,d,ids,1921,41,15,1900,[-5,5]);
+assert(isequal(k.forecast.path,z.forecast.path));
+x(1,10)=NaN;
+k=issue_panel(yrs,x,d,ids,1921,41,15,1900,[-5,5]);
+assert(isequal(k.eligible,{'B';'A'}) && isequal(k.missing,{'C'}));
+d(15)=1924;
+k=issue_panel(yrs,x,d,ids,1921,41,15,1900,[-5,5]);
+assert(strcmp(k.reason,'PUBLICATION_GAP'));
+d(15)=yrs(15); x(2,11)=NaN;
+k=issue_panel(yrs,x,d,ids,1921,41,15,1900,[-5,5]);
+assert(strcmp(k.reason,'NO_PEERS'));
+end

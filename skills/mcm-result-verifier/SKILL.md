@@ -5,6 +5,8 @@ description: 对 MCM A、B、C 题的冻结 Python 或 MATLAB 结果做风险定
 
 # MCM 结果复核
 
+新模型需优于所有指定参考时用[多基准检查](references/all-references.md)。公布分组和时间删除后的最弱项，删空不准跳过。新增特征按[整组配对](../mcm-modeling-statistics/references/cohort-scores.md)计增量。标定时复核同一误差目标，额外重算[局部缺口及极点](../mcm-modeling-inverse/references/rational-calibration.md)。
+
 先核[历史接触和窗口重叠](references/previous-windows.md)。同源资料改名、换版本或移动发报时间都不能自动算成全新试验。按题目和地区列出计划数、已发、已成熟、未评分与受损对象。无可评分样本写 N/A。
 
 1. 预测按[小时与年度输入](../mcm-modeling-time-series/references/stable-paths.md)和[发布时间](../mcm-modeling-time-series/references/annual-issue.md)截断。扰动未公布值再算。不同期限的同一模型若改写共同年份，须解释变化来源。核固定基准、完整路径、峰值、尾段与末点，保留失败。

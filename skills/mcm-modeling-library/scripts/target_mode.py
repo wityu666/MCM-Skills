@@ -34,6 +34,14 @@ def target_mode(request, decision, status, topics, *, relations=frozenset()):
         return tag('unsupported', 'evidence_gap')
     if status == 'BRANCHES':
         return tag('conditional', 'branches')
+    if history_only(text) and find(r"existing predictions?|archived|existing forecasts?|earlier forecasts?|已发预测|原预测|过去预报"):
+        return tag("retrospective","existing_prediction_audit")
+    if 'held-probabilities' in topics and not find(
+        r'\b(?:next|future|ahead|predict|generate|tomorrow)\b|下一|未来|外推|明天'):
+        return tag('retrospective','matched_probability_audit')
+    if 'storage-routing' in topics and not find(r'do not use .{0,16}storage|不用.{0,7}蓄量|不采用.{0,7}调蓄') and not find(
+        r'\b(?:last year|observed losses|measurement error|recorded peaks)\b|实测误差|已记录峰值'):
+        return tag('mechanism','implicit_storage_balance')
     if "mech-contact-envelope" in relations or "sim-corridor-flow" in relations:
         return tag("mechanism", "bounded_physical_response")
     if "ts-cointegration" in relations and find(
@@ -98,6 +106,9 @@ def target_mode(request, decision, status, topics, *, relations=frozenset()):
         return tag('conditional', 'specified_random_law')
     if 'mech-ode-ivp' in relations and find(r'ground|falls?|speed on|release height|落地|落下'):
         return tag('mechanism', 'mechanical_response')
+    if relations & {'ts-ets','ts-arima'} and not history_only(text) and find(
+        r'(?:for|next) (?:weeks?|days?|months?|years?)\s+\d|后.{0,10}预计|未来.{0,8}预测'):
+        return tag('time_series', 'updated_innovation')
     if relations & {'ts-var','ts-garch','ts-sarima','ts-ets','ts-arima','ts-arma','ts-vecm'} and not history_only(text) and find(
         r'\b(?:forecast\w*|future|tomorrow|predict\w*|ahead)\b|预报|预测|外推|明天|下一'
     ):

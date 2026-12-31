@@ -21,9 +21,10 @@ _CHINESE = re.compile(r"[\u3400-\u9fff]{2,3}")
 _SURFACE = re.compile(r"(?:[a-z]{2,}(?: [a-z]{2,})?|[\u3400-\u9fff]{1,3}|[#=∑√×≤≥±^%⇒²~→∫])")
 _SUFFIXES = [re.compile(r"([a-z]{4,})" + s + r"$") for s in ("ing", "ed", "s")]
 _ASK = re.compile(
-    r"\?|？|请|求|怎样|怎么|需要|如何|哪些|选出|估计|安排|分配|分析|计算|决定|制定|设计|几何|多少|"
+    r"\?|？|请|求|怎样|怎么|需要|如何|哪些|选出|估计|安排|分配|分析|计算|决定|制定|设计|几何|多少|给出|反推|还原|识别|推断|重建|找出|选择|拟合|仿真|建模|测算|判定|确定|预测|推导|绘制|模拟|帮我|帮忙|能否|希望|算一下|算一遍|"
     r"\b(?:determine|derive|find|fit|report|show|propose|quantify|explain|help|want|calculate|need|"
-    r"minimi[sz]e|maximi[sz]e|reduce|increase|give|measure|compare|obtain|estimate|choose|solve)\b",
+    r"minimi[sz]e|maximi[sz]e|reduce|increase|give|measure|compare|obtain|estimate|choose|solve|"
+    r"select|model|recover|predict|reconstruct|rank|allocate|infer|compute|design|produce|recommend|simulate|approximate|identify|assign)\b",
     re.I,
 )
 _DENIAL = re.compile(
@@ -70,6 +71,39 @@ def features(text):
     return found
 
 
+_FUNCTION_WORDS = frozenset(
+    "the was this that for you by to from on it an and with or at as of we is have my will our such in be me your its".split()
+)
+
+
+def weighted_terms(text, version):
+    """Weight complete words and short fragments while retaining original spans."""
+    raw = features(re.sub(r"[A-Z]", lambda m: m[0].lower(), text))
+    if version == 1:
+        return {term: (*ij, 1.0) for term, ij in raw.items()}
+    terms = {}
+    for term, (start, end) in raw.items():
+        if term in _FUNCTION_WORDS:
+            continue
+        if term.isascii() and term[0].isalpha():
+            scale = 0.72 if " " in term else 1.28
+            if len(term) >= 5 and " " not in term:
+                for i in range(len(term) - 3):
+                    terms.setdefault("~" + term[i : i + 4], (start, end, 0.35))
+        elif len(term) == 1:
+            scale = 0.5 if term.isalnum() else 0.65
+        else:
+            scale = 0.85 if len(term) == 3 else 1.25
+        terms[term] = start, end, scale
+    if version == 3:
+        # Token positions, not character offsets, prevent the number of
+        # digits in a value from changing score weights.
+        starts = sorted({a for a, _, _ in terms.values()})
+        scale = {a: 1 + 0.65 * (j / max(len(starts) - 1, 1)) ** 2 for j, a in enumerate(starts)}
+        return {k: (a, b, v * scale[a]) for k, (a, b, v) in terms.items()}
+    return terms
+
+
 def _object(pairs):
     item = dict(pairs)
     if len(item) != len(pairs):
@@ -83,7 +117,7 @@ def read_parameters(raw):
         not isinstance(cfg, dict)
         or set(cfg) != {"version", "methods", "terms", "bias", "labels"}
         or type(cfg["version"]) is not int
-        or cfg["version"] != 1
+        or cfg["version"] not in (1, 2, 3)
         or cfg["labels"] != ["review", "solve", "write"]
     ):
         raise ValueError("Unknown transfer table")
@@ -106,7 +140,10 @@ def read_parameters(raw):
         raise ValueError("Invalid transfer coefficients")
     for word, item in cfg["terms"].items():
         if not (
-            _SURFACE.fullmatch(word)
+            (
+                _SURFACE.fullmatch(word)
+                or (cfg["version"] in (2, 3) and re.fullmatch(r"~[a-z]{4}", word))
+            )
             and isinstance(item, list)
             and len(item) == 3
             and check(item[0])
@@ -140,10 +177,10 @@ def assess(text, *, model=None):
         raise ValueError("Supply one nonempty, bounded-length question")
     cfg, digest = parameters() if model is None else model
     # Preserve offsets even for Unicode letters whose lowercase form expands.
-    words = features(re.sub(r"[A-Z]", lambda m: m[0].lower(), text))
+    words = weighted_terms(text, cfg["version"])
     vocab = cfg["terms"]
     present = [k for k in sorted(words) if k in vocab]
-    norm = sqrt(fsum(vocab[k][0] ** 2 for k in present))
+    norm = sqrt(fsum((vocab[k][0] * words[k][2]) ** 2 for k in present))
     if not norm:
         return None
     scores = defaultdict(float)
@@ -151,7 +188,7 @@ def assess(text, *, model=None):
     role = cfg["bias"].copy()
     for word in present:
         scale, w, pairs = vocab[word]
-        v = scale / norm
+        v = scale * words[word][2] / norm
         for i in range(3):
             role[i] += v * w[i]
         for j, price in pairs:
@@ -176,9 +213,10 @@ def assess(text, *, model=None):
     other = scores[order[1]] if len(order) > 1 else 0.0
     evidence = []
     for value, word in sorted(pieces[first], key=lambda x: (-x[0], x[1])):
-        a, b = words[word]
+        a, b, _ = words[word]
         if (
-            value < 0.004
+            word.startswith("~")  # Related fragments of one word never count as separate witnesses.
+            or value < 0.004
             or not (len(word.replace(" ", "")) >= 3 or _CHINESE.fullmatch(word))
             or any(a < q["end"] and q["start"] < b for q in evidence)
         ):
@@ -207,18 +245,21 @@ def can_propose(text):
 
 # A word with several mathematical uses cannot settle this choice alone.
 _REQUIRED = {
+    "ml-collaborative-filtering": r"recommend (?!the best (?:indicator|measure))|rank the (?:unseen|unrated)|"
+    r"unseen|unrated|not (?:yet )?(?:rated|seen)|missing (?:rating|entry|score)|"
+    r"评分矩阵|推荐给|个性化推荐|缺失.{0,6}(?:评分|偏好)|未(?:评分|看过|评价|打分)",
     "stat-choice-logit": r"choice set|alternative|one of|menu|same (?:list|page)|候选|同页|名单|备选|选项|同一组",
     "disc-mst": r"connect (?:the )?all|minimum tree|network length|wiring|link all|"
     r"线路总|一条.*一次|连通|互相|共用|全部连接|都接通",
-    "ml-dbscan": r"dense|density|isolat|core|noise|outlier|radius|neighbou?r|散点|孤点|半径|离群|密集|噪点|落单",
+    "ml-dbscan": r"dense|density|isolat|core|noise|outlier|radius|neighbou?r|散点|孤点|半径|离群|密集|噪点|落单|够密|稀疏|孤立|杂点",
     "opt-minimax-regret": r"regret|perfect hindsight|knowing|chosen instead|miss out|forgone|best .{0,12}(?:case|state)|"
-    r"后悔|后见|事先知道|预知|早知|选另一个|落后|最吃亏|事后|最优差|选错",
+    r"后悔|后见|事先知道|预知|早知|选另一个|落后|最吃亏|事后|最优差|选错|gap behind|best available|shortfall .{0,12}best|fall short",
     "ctrl-lqr-discrete": r"quadratic|square|cost matrix|cost matrices|二次|平方|²|\^2",
     "sim-mdp": r"probabili|random|uncertain|chance|discount|stochastic|概率|随机|折现|贴现|不确定",
     "mech-linear-compartments": r"transfer matrix|matrix exponential|eigen|closed.form|conserved total|"
     r"精确传播|传递矩阵|解析解|解析式|矩阵指数|守恒总量",
     "stat-wls": r"precision|variances|inverse variance|different varianc|weights?|权重|精度|方差不同|异方差",
-    "sim-finite-source": r"repair|machine|operat|device|有限源|故障|报修|设备|维修",
+    "sim-finite-source": r"repair|machine|operat|device|adjust|technician|before .{0,16}again|有限源|故障|报修|设备|维修|才再次|求助|周转|同一时间只",
     "opt-milp": r"integral|binary|indivisible|integer|batch|one (?:unit|per|of)|on.off|启用|不可分|批|整数|二元|选址",
     "stat-competing-incidence": r"competing|other (?:cause|event|outcome)|one of (?:two|several)|竞争|互斥|两种|另一种|多种结局",
     "inverse-rank-support": r"ranking|ranks?|ordinal|名次|排名|顺序",
@@ -229,8 +270,10 @@ _REQUIRED = {
     "sim-corridor-flow": r"lanes?|traffic|vehicl|roadway|车道|公路|交通|车流",
 }
 _RIVAL_NEGATIVES = {
+    "ml-collaborative-filtering": r"reputation|success or failure|successful or fail|predict (?:the )?sales|"
+    r"sentiment|probability of (?:success|return|failure)|口碑|声誉|销量|成败|情绪",
     "disc-mst": r"shortest walk|shortest route|from one|到每个|最短路|每个.+最少",
-    "ml-dbscan": r"image|pixels?|convex hull|二值图|像素|照片|凸包",
+    "ml-dbscan": r"image segmentation|connected pixels?|convex hull|二值图|像素分割|照片分割|凸包",
     "sim-mdp": r"deterministic|no randomness|无随机|确定性",
     "stat-choice-logit": r"accept or reject|only one offer|接受或拒绝|接受还是拒绝|是否接受",
     "stat-wls": r"about constant|equal variance|同方差|方差相同",
@@ -300,14 +343,15 @@ def proposal(text, row, cards, requirements, veto, excluded, gated):
     ):
         return None
     a = assess(text)
+    cfg_v2 = parameters()[0]["version"] >= 2
     if (
         not a
         or a["suggested"] != "solve"
         or a["strength"] < 0.58
         or a["terms"] < 9
         or not a["proposal"]
-        or a["score"] < 0.15
-        or a["gap"] < 0.065
+        or a["score"] < (0.12 if cfg_v2 else 0.15)
+        or a["gap"] < (0.030 if cfg_v2 else 0.065)
         or len(a["fragments"]) < 3
     ):
         return None
@@ -338,7 +382,7 @@ def proposal(text, row, cards, requirements, veto, excluded, gated):
         if (
             cid == item["card_id"]
             or item.get("limited_to") == "idealized_local_relation"
-            or a["gap"] < 0.08
+            or a["gap"] < 0.070
             or a["score"] < 0.17
         ):
             return None

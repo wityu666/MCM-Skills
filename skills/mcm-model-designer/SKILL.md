@@ -5,6 +5,8 @@ description: "把 MCM A、B、C 题的任务、数据与候选方法转为可实
 
 # MCM 模型设计
 
+在主模型之前给一个能区分近邻方案的手算例。对[计数、容量与成对费用](../mcm-modeling-library/references/decision-structure.md)先写可行集。对[实测校准](../mcm-modeling-inverse/references/profile-calibration.md)先写前向量、观测单位、误差假设、可分参数和独立留出。只有一组常态数据时，超量程结论必须保留为条件情景。
+
 先[从题目推导](../mcm-problem-analyst/references/reasoned-intake.md)，按[首选与相邻反例](../mcm-modeling-library/references/first-choice.md)回答为什么这条关系能产生所求量。按[时点和可行域](../mcm-modeling-library/references/decision-handoff.md)固定对象、单位、变量域、分母和约束。解法若只产生上界、诊断或中间量，应补齐主关系。
 
 - 首先写一个同输入的简单对照。按[方案对照](references/decision-experiments.md)选能推翻主结论的试验，写出量级、首次失效的条件、固定原案与允许重选的代价。与外部观察不一致时按[差异核查](references/check-disagreements.md)追踪版本、量纲、时段及分母。

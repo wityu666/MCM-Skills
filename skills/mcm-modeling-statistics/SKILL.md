@@ -5,6 +5,8 @@ description: "为 MCM A、B、C 题依据响应域、抽样结构与估计目标
 
 # MCM 统计模型与推断
 
+有整组留出和多个发出日时，先用[多类概率和成对增量](references/cohort-scores.md)固定同一批标签。把时间、客群组成和新增文字的作用分别算出。若分母来自特定有记录群体，在行动建议中说明漏掉的群体和漏报成本。
+
 先辨别[全体互异、一次误报与报告后赔率](references/distinct-and-report.md)各自的分母。涉及资助、录取或新项目效果时，先看[人群与条件增量](references/programme.md)，明确哪些数仅为假设。
 
 固定分数转成有限名额行动时，按[阈值与超额审查](references/cutoff-rule.md)核误报和漏报。新批核验不能重选阈值或事后截掉超限对象。

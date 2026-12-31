@@ -202,7 +202,15 @@
     "center_outer_cover": "应用上界前必须证明所有连续球心均在外包内，并排除实现不支持的半径",
     "corridor_balance": "分向路段、流量统计时段、出入口和末端去向可守恒对齐",
     "pair_headway": "相邻比例、通信成功、饱和时距及并道损失有实测或单列假设",
-    "road_storage": "路段长度、正反向速度和存储量有口径，步长符合传播限制"
+    "road_storage": "路段长度、正反向速度和存储量有口径，步长符合传播限制",
+    "storage_rating": "主槽流量、蓄量及水位表单调且覆盖全部状态，参考基面已核实",
+    "storage_forcing": "各段可用入量、时长、初态与侧区交换时间有同单位来源或有界情景",
+    "link_separations": "已由距离、边界等号及干扰档次还原完整对称间隔",
+    "span_objective": "单点单标签、编号起点、区间宽度和空档口径明确",
+    "paired_roster": "成员整组隔离，起点名册固定，预测窗等长且不重叠",
+    "probability_rows": "基准与候选同一类序，类别互斥且完备，标签已成熟，概率与键逐行相符",
+    "calibrated_support": "实测横轴、缺口、重复点、单位、误差尺度、参数界和留出段已核",
+    "comparable_peers": "同行同量纲、可比口径、共同可见的连续历史及空组处理已确定"
   },
   "routes": [
     {
@@ -805,7 +813,11 @@
         "Fresnel",
         "coherent power",
         "相干功率",
-        "菲涅耳"
+        "菲涅耳",
+        "mirror direction",
+        "single-bounce",
+        "coherent reflected",
+        "plane of incidence"
       ],
       "context_any": [
         "radio",
@@ -822,7 +834,12 @@
         "dielectric",
         "polarization",
         "极化",
-        "介质"
+        "介质",
+        "lossless",
+        "air",
+        "interface",
+        "surface heights",
+        "linear polarizations"
       ],
       "baseline": "先核正入射和相同介质，再区分 TE、TM 及相干功率比。",
       "methods": [
@@ -884,7 +901,42 @@
         "connected wet cells",
         "connected to water",
         "inundated cells",
-        "ocean seeds"
+        "ocean seeds",
+        "wet cells",
+        "inundated area",
+        "flooded area",
+        "flood depth",
+        "连通积水",
+        "地形高程格网",
+        "水深栅格",
+        "受淹体积",
+        "water reaches",
+        "original pool",
+        "wet area",
+        "wet squares",
+        "河道连通",
+        "水位稳定",
+        "积水量",
+        "连通面积",
+        "过水边界",
+        "connected footprint",
+        "新增水面面积",
+        "跨公共边",
+        "水面连通",
+        "flooded footprint",
+        "浸水面积",
+        "联通积水",
+        "新增受淹面积",
+        "进水格",
+        "新增积水量",
+        "flooded cells",
+        "wet footprint",
+        "原水域",
+        "新增水面",
+        "格子进水",
+        "海侧",
+        "静水面",
+        "积水体积"
       ],
       "context_any": [
         "coastal",
@@ -958,7 +1010,23 @@
         "壁面剪力",
         "wall shear",
         "wall loading",
-        "tangential stress"
+        "tangential stress",
+        "surface stresses",
+        "onset of wear",
+        "removal rate",
+        "wear threshold",
+        "surface shear",
+        "表面切应力",
+        "色层磨损",
+        "磨耗阈值",
+        "减薄率",
+        "surface recedes",
+        "wear rate",
+        "coating loss",
+        "abrasion rate",
+        "each excess pascal",
+        "覆层减少",
+        "厚度损失"
       ],
       "context_any": [
         "waves",
@@ -993,7 +1061,10 @@
         "wear",
         "erosion rate",
         "eroded",
-        "erodes"
+        "erodes",
+        "recedes",
+        "coating",
+        "redeposition"
       ],
       "baseline": "先算临界以下无退蚀与恒定应力的贯穿时刻，再逐段累计失效。",
       "methods": [
@@ -14063,6 +14134,277 @@
       ],
       "check": "二次项在目标还是约束，是否有离散变量，分清开关和容量。",
       "fallback": "不具备等价线性化时，保留真实可行值与可证明的松弛界，不能把取整当作最优性验证。"
+    },
+    {
+      "id": "storage-routing",
+      "pattern_ids": [
+        "P01",
+        "P02"
+      ],
+      "signals": [
+        "storage routing",
+        "storage chain",
+        "series of reaches",
+        "downstream flooding",
+        "flooding downstream",
+        "flood wave",
+        "下游洪水",
+        "河段调蓄",
+        "洪水演进",
+        "串联蓄量",
+        "水库演算"
+      ],
+      "context_any": [
+        "hydrograph",
+        "downstream",
+        "flood",
+        "outflow",
+        "river",
+        "tributary",
+        "dam",
+        "discharge",
+        "水位",
+        "过程线",
+        "河段",
+        "入流",
+        "出流",
+        "库容",
+        "下游",
+        "支流"
+      ],
+      "methods": [
+        {
+          "card": "mech-storage-chain",
+          "requires": [
+            "storage_rating",
+            "storage_forcing"
+          ]
+        }
+      ],
+      "baseline": "先核超额入量、时长、初态及水位基面。",
+      "check": "逐段反演，核主槽侧区体积账并独立改变步长。峰值、传播速度与地形连通须分别验证。",
+      "fallback": "无同步观测时只给条件曲线、阈值、标定缺口与最低补测要求。"
+    },
+    {
+      "id": "integer-label-span",
+      "pattern_ids": [
+        "P03"
+      ],
+      "signals": [
+        "minimum span",
+        "channel separation",
+        "frequency assignment",
+        "channel assignment",
+        "frequency assignments",
+        "channel assignments",
+        "pairwise gaps",
+        "graph labelling",
+        "graph labeling",
+        "图标号",
+        "标号跨度",
+        "频率指派",
+        "频道间隔",
+        "频差约束",
+        "最小跨度"
+      ],
+      "context_any": [
+        "neighbor",
+        "neighbour",
+        "vertex",
+        "vertex pairs",
+        "channels",
+        "interference",
+        "frequency",
+        "integers",
+        "integer",
+        "labels",
+        "lattice",
+        "assigned",
+        "frequency spectrum",
+        "adjacent",
+        "transmitters",
+        "间隔",
+        "标签",
+        "顶点",
+        "冲突",
+        "干扰",
+        "整数",
+        "编号",
+        "频道",
+        "格点"
+      ],
+      "methods": [
+        {
+          "card": "disc-label-span",
+          "requires": [
+            "link_separations",
+            "span_objective"
+          ]
+        }
+      ],
+      "baseline": "先以三点链或团检查区间跨度和已用标签数的区别。",
+      "check": "逐对查间隔、含等号的距离、边界缝合，另证下界。",
+      "fallback": "缺图或规则残句须核原件。小图返回可行界，周期铺法另需穷尽位移。"
+    },
+    {
+      "id": "held-probabilities",
+      "pattern_ids": [
+        "P05",
+        "P07"
+      ],
+      "signals": [
+        "multiclass Brier",
+        "grouped probability",
+        "Brier score",
+        "probability forecasts",
+        "class probability",
+        "probability predictions",
+        "多类概率",
+        "概率评分",
+        "分组留出",
+        "概率预报"
+      ],
+      "context_any": [
+        "held",
+        "unseen",
+        "held-out",
+        "cohort",
+        "disjoint",
+        "group",
+        "calibration",
+        "category",
+        "unit",
+        "product",
+        "origin",
+        "baseline",
+        "incremental",
+        "基准",
+        "产品",
+        "时点",
+        "分组",
+        "对象",
+        "增益",
+        "留出"
+      ],
+      "methods": [
+        {
+          "card": "stat-cohort-scores",
+          "requires": [
+            "paired_roster",
+            "probability_rows"
+          ]
+        }
+      ],
+      "baseline": "从拟合期类别频率开始，分别核基础信息与新增信息的增量。",
+      "check": "保留支持不足类，核时钟、名册、类别序、行和以及删组后各期分母。",
+      "fallback": "真值未成熟或同一对象出现在拟合和测试时，不判新增特征有效。"
+    },
+    {
+      "id": "response-calibration",
+      "pattern_ids": [
+        "P10"
+      ],
+      "signals": [
+        "profile fit",
+        "nonlinear calibration",
+        "calibrate parameters",
+        "parameter calibration",
+        "rational response",
+        "unknown coefficients",
+        "参数标定",
+        "参数校准",
+        "有理函数拟合",
+        "非线性校准",
+        "参数剖面"
+      ],
+      "context_any": [
+        "errors",
+        "error",
+        "measured",
+        "noise",
+        "residual",
+        "data",
+        "observations",
+        "observed",
+        "curve",
+        "bounds",
+        "偏差",
+        "观测",
+        "实测",
+        "边界",
+        "参数界",
+        "误差",
+        "残差",
+        "曲线"
+      ],
+      "methods": [
+        {
+          "card": "inverse-nonlinear-calibration",
+          "requires": [
+            "forward_model"
+          ]
+        }
+      ],
+      "baseline": "常量与仿射模型留出同一段。",
+      "check": "核可识别性、留组、边界、起点变化及曲线有无极点。",
+      "fallback": "证据不足则列支持范围、等价参数和补测横轴。",
+      "additional_conditions": [
+        "calibrated_support"
+      ]
+    },
+    {
+      "id": "panel-paths",
+      "pattern_ids": [
+        "P07"
+      ],
+      "signals": [
+        "annual panel",
+        "multi-year panel",
+        "panel forecast",
+        "long horizon",
+        "multi-decade",
+        "年度面板",
+        "跨地区长期预测",
+        "多年路径",
+        "多年面板"
+      ],
+      "context_any": [
+        "year",
+        "annual",
+        "horizon",
+        "forecasts",
+        "units",
+        "peers",
+        "groups",
+        "regional",
+        "regions",
+        "countries",
+        "decades",
+        "同行",
+        "面板",
+        "逐年",
+        "地区",
+        "单位",
+        "对象",
+        "年份",
+        "跨期"
+      ],
+      "methods": [
+        {
+          "card": "ts-path-forecast",
+          "requires": [
+            "ordered_history",
+            "regular_clock"
+          ]
+        }
+      ],
+      "baseline": "同行筛选仅用可见历史，保留末值、近期与长窗均值、漂移和直线。",
+      "check": "检查发出滞后、基面、同跨度留出、尾段与末点。空起点不得被删组均值掩盖。",
+      "fallback": "不满足时保留领域基准，给出限幅情景与追加误差上界。",
+      "additional_conditions": [
+        "comparable_peers",
+        "forecast_clock"
+      ]
     }
   ],
   "gaps": [
@@ -14078,7 +14420,11 @@
         "Fresnel",
         "coherent power",
         "相干功率",
-        "菲涅耳"
+        "菲涅耳",
+        "mirror direction",
+        "single-bounce",
+        "coherent reflected",
+        "plane of incidence"
       ],
       "context_any": [
         "radio",
@@ -14095,7 +14441,12 @@
         "dielectric",
         "polarization",
         "极化",
-        "介质"
+        "介质",
+        "lossless",
+        "air",
+        "interface",
+        "surface heights",
+        "linear polarizations"
       ],
       "note": "无损界面只是基准。导电、粗糙海面的真实接收强度还需介电谱、漫反射、路径损耗和噪声。",
       "route": "interface-reflection"
@@ -14236,7 +14587,42 @@
         "connected wet cells",
         "connected to water",
         "inundated cells",
-        "ocean seeds"
+        "ocean seeds",
+        "wet cells",
+        "inundated area",
+        "flooded area",
+        "flood depth",
+        "连通积水",
+        "地形高程格网",
+        "水深栅格",
+        "受淹体积",
+        "water reaches",
+        "original pool",
+        "wet area",
+        "wet squares",
+        "河道连通",
+        "水位稳定",
+        "积水量",
+        "连通面积",
+        "过水边界",
+        "connected footprint",
+        "新增水面面积",
+        "跨公共边",
+        "水面连通",
+        "flooded footprint",
+        "浸水面积",
+        "联通积水",
+        "新增受淹面积",
+        "进水格",
+        "新增积水量",
+        "flooded cells",
+        "wet footprint",
+        "原水域",
+        "新增水面",
+        "格子进水",
+        "海侧",
+        "静水面",
+        "积水体积"
       ],
       "context_any": [
         "coastal",
@@ -14297,7 +14683,23 @@
         "壁面剪力",
         "wall shear",
         "wall loading",
-        "tangential stress"
+        "tangential stress",
+        "surface stresses",
+        "onset of wear",
+        "removal rate",
+        "wear threshold",
+        "surface shear",
+        "表面切应力",
+        "色层磨损",
+        "磨耗阈值",
+        "减薄率",
+        "surface recedes",
+        "wear rate",
+        "coating loss",
+        "abrasion rate",
+        "each excess pascal",
+        "覆层减少",
+        "厚度损失"
       ],
       "context_any": [
         "waves",
@@ -14332,7 +14734,10 @@
         "wear",
         "erosion rate",
         "eroded",
-        "erodes"
+        "erodes",
+        "recedes",
+        "coating",
+        "redeposition"
       ],
       "note": "仅表示经标定的表面退蚀。波浪和水沙比例改变材料强度与形状时须另建关系，缺失时不能报最佳配比。",
       "route": "surface-recession"
@@ -14937,6 +15342,21 @@
     ],
     "quadratic_activation_plan": [
       "quadratic-activation"
+    ],
+    "storage_response": [
+      "storage-routing"
+    ],
+    "minimum_label_span": [
+      "integer-label-span"
+    ],
+    "held_probability_gain": [
+      "held-probabilities"
+    ],
+    "measured_parameter_fit": [
+      "response-calibration"
+    ],
+    "annual_panel_path": [
+      "panel-paths"
     ]
   }
 }

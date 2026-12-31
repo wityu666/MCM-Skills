@@ -1,0 +1,26 @@
+{
+  "status": "PASS",
+  "scope": "Matched multiclass probabilities, unit exclusion, issuance/label timing and strict leave-group losses. Synthetic and structural tests only.",
+  "tests": 22,
+  "entrypoint": "python3 -B -m pytest -q -p no:cacheprovider --import-mode=importlib skills/mcm-modeling-statistics/tests/test_cohort_scores.py",
+  "test_date": "2026-12-31",
+  "runtime": {
+    "python": "3.13.5",
+    "numpy": "2.1.3",
+    "scipy": "1.15.3"
+  },
+  "source_files": [
+    {
+      "path": "scripts/cohort_scores.py",
+      "sha256": "b09309e98b31b0a1ef6dd75355eae76e291cedbf02dcf80517cba65347d11d19"
+    }
+  ],
+  "test_files": [
+    {
+      "path": "tests/test_cohort_scores.py",
+      "sha256": "844c033dd4e39dc7ddaad5d681c1705f0ca39d328b650d419b8b19d3e53d2f1a"
+    }
+  ],
+  "matlab_status": "NOT_EXECUTED",
+  "real_case_reproduced": false
+}
