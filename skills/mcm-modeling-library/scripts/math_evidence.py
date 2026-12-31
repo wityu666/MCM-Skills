@@ -260,6 +260,10 @@ def target_conflicts(request):
     def has(p):
         return re.search(p, request, re.I) is not None
     blocked = {}
+    if VETO["ctrl-lqr-discrete"].search(request) and not has(
+        r"infinite[ -]horizon|indefinite|not (?:a )?finite[ -]horizon|无限时域|并非有限时域|非有限时域"
+    ):
+        blocked["ctrl-lqr-discrete"] = "定长终端问题须查终值代价与逐时反馈。不能直接套用无限时域的定常增益。"
     if has(r"\b(?:only (?:solve|calculate|compute|find|give) (?:the )?continuous relaxation|"
            r"continuous relaxation only)\b|仅求连续松弛|只求连续松弛"):
         for cid in ("opt-miqp", "opt-milp"):
@@ -539,7 +543,17 @@ def _physical_scope(row, request, cards):
         re.I,
     ):
         return row
-    entry = observe(request, rules=SPECIFIC).get(cid) or observe(request, rules=BROAD).get(cid)
+    local=()
+    if cid=="mech-connected-inundation":
+        local=(r"高程|elevations?",r"潮位|水位|公用水面|water level|tide",r"每格|per cell|each cell",
+               r"公共边|共边|four.neigh\w*|shared edge",r"低于|不高于|strictly below|at or below",
+               r"本来|初始|水源|initially|source",r"漫过|淹没|水量|容积|flooded area|water volume")
+    if cid=="mech-specular-reflection":
+        local=(r"镜向|相干|specular|coherent",r"反射|reflect\w*",r"无损|忽略吸收|lossless|no absorption",
+               r"功率|power",r"折射率|refractive",r"垂直射入|正入射|normal incidence",
+               r"倍|factor|multiplier",r"起伏|粗糙|rough\w*")
+    extra=() if not local else ((cid,(),tuple(_compile(k) for k in local)),)
+    entry = observe(request, rules=SPECIFIC).get(cid) or observe(request, rules=BROAD+extra).get(cid)
     if not entry:
         return row
     _, proof = entry

@@ -1,11 +1,11 @@
 {
   "status": "PASS",
-  "release": "mcm-portable-1.7.0",
+  "release": "mcm-portable-1.7.1",
   "date": "2026-12-31",
   "scope": "Portable MCM A-C utilities. Regression and reference behavior only. No assertion of contest standing.",
   "models": 252,
   "skill_modules": 26,
-  "python_tests": 3724,
+  "python_tests": 3739,
   "python_version": "3.13.5",
   "entrypoints": [
     "scripts/validate.py",
@@ -35,7 +35,7 @@
     "mcm-modeling-discrete": 89,
     "mcm-modeling-evaluation": 14,
     "mcm-modeling-inverse": 101,
-    "mcm-modeling-library": 1307,
+    "mcm-modeling-library": 1322,
     "mcm-modeling-mechanisms": 192,
     "mcm-modeling-numerical": 40,
     "mcm-modeling-optimization": 227,
@@ -77,5 +77,5 @@
     "scope": "Separate development verification. Selected numeric outputs and equivalent inputs. No native MATLAB claim."
   },
   "installed_cli_checks": 35,
-  "previous_report_sha256": "c58e90a5925eed8d4b5a0487cfd72c73bb2168667606a956129f681217adb98b"
+  "previous_report_sha256": "97f5a5067569534f52025f30de469f3794884dbf17ca7ec94ff6fac9bb78afb6"
 }

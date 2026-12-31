@@ -5,7 +5,7 @@ description: "把已冻结并复核的 MCM A–C 结果写成完整中文与英�
 
 # MCM 中英两版论文
 
-参照[十一篇同题文章的取证差异](../mcm-modeling-paper-writing/references/eleven-readings.md)安排正文。弱项检验写入第六章，同时调整摘要、正文、结论和收件人建议。每个关键数字在两版有相同起点、单位、分母与排除条件。
+参照[十四篇同题文章的取证差异](../mcm-modeling-paper-writing/references/eleven-readings.md)安排正文。弱项检验写入第六章，同时调整摘要、正文、结论和收件人建议。每个关键数字在两版有相同起点、单位、分母与排除条件。
 
 完整训练先锁定首稿。复盘时按[同题分歧如何改写两版](../mcm-modeling-paper-writing/references/fifteen-comparisons.md)把补算结论同步到结果、误差分析、限定条件与摘要。专项材料另核读者的行动和受损对象，不能继承外部论文参数。
 

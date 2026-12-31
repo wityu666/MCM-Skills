@@ -16,10 +16,13 @@
 
 ## 离散问题的上界、下界和读者专页
 
-[2000 年 B 题名单](https://www.contest.comap.com/undergraduate/contests/mcm/contests/2000/results/)中五支获奖队，本轮取得两份可核作者稿。出处和署名按名单与作者公布版本交叉确认。
+[2000 年 B 题名单](https://www.contest.comap.com/undergraduate/contests/mcm/contests/2000/results/)中五支获奖队均已列入。两支按作者公布稿，另三支按 [The UMAP Journal 21(3)](https://www.comap.org/membership/member-resources/item/umap-journal-21-3-fall-2000-the-2000-mcm-contest-edition) 对应篇章。核对不同稿件的题名、作者和页码，不能把同一团队的两个版本算成两篇。
 
 | 作者与版本 | 值得检查的论证 | 移植到新题时怎么做 |
 |---|---|---|
+| Mintz、Newcomer、Price，刊物 311–326 页 | 允许站点在区域内移动，给出构造并讨论最优性的缺口 | 画出站点实际可达集，区别六边形与外接圆盘。一个取中心的图无法给出全部可移动位置的下界 |
+| Broadhurst、Shanahan、Steffen，刊物 327–342 页 | 邻域下界、位移与方形街区扩展 | 改变网格先重算中心间距。小块可行不代表能无限延伸。分别查距离等号与接缝，遇到分歧给完整位移集和有限反证 |
+| Chu、Xiu、Zong，刊物 343–356 页 | 多档干扰与启发式构造 | 同一档数还要核各档半径。逐一查允许的编号差。启发式超过已知上界时，以较优可行方案和独立下界为准 |
 | Goodwin、Johnston、Marcus，[作者站](https://www.epflepf.com/adam/)，稿件 9、12–15 页 | 改变第二档频差以后，算例的可行上界与禁止区间未必相接 | 把每个候选差值写成实际编号，逐对复核。写出需要排除的下一个更小跨度，列举尚未排除的情形 |
 | Woods、Kline、Durand，[作者稿](https://www2.oberlin.edu/faculty/kwoods/research/comap.pdf)，2–3、7–21 页 | 公众短文、局部下界和无限平铺构造承担不同任务 | 专页先回答需要多少、假设改变会怎样。正文核所有跨缝邻居，再给不假设周期性的局部障碍 |
 

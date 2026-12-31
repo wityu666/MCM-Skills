@@ -329,7 +329,8 @@ def _supplement(message, intent, words, old, info):
     if (
         old == "review"
         and (
-            _RECHECK.search(words) or re.search(r"核实|核查|只审|审核|复查|审查|验算|一致性|核算", words)
+            _RECHECK.search(words)
+            or re.search(r"核实|核查|只审|审核|复查|审查|验算|一致性|核算", words)
         )
         and not re.search(
             r"\b(?:draft|reword|edit|rewrite|speaker notes|polish|compose|caption only)\b|"
@@ -1164,6 +1165,78 @@ def route(message, intent):
     if info["signals"] < 5:
         return None
     old = "write" if intent["work"] == "writing" else "review" if intent["work"] == "reuse" else "solve"
+    # A quoted brief may carry the analytical verbs. Only the outer
+    # utterance tells us whether to speak, check, or determine a new value.
+    oral = re.search(
+        r"\b(?:spoken aloud|read aloud|natural to say|one breath|read it out|as a spoken|"
+        r"for a narrator|voice.over)\b|口头表达|口播|念出来|说出来|朗读",
+        words,
+        re.I,
+    )
+    if (
+        oral
+        and _QUOTES.search(message)
+        and re.search(
+            r"keep .{0,16}(?:facts?|meaning|details?)|rephrase|reword|make .{0,18}sound|"
+            r"保留.{0,10}(?:原意|数字|事实)|更自然|顺口",
+            words,
+            re.I,
+        )
+        and not (
+            action
+            or _RECHECK.search(re.sub(r"\bsays?\b", " ", words, flags=re.I))
+            or _MIXED.search(words)
+        )
+    ):
+        return dict(info, original=old, role=ROUTE["write"], basis="spoken_copy", cue=oral[0])
+    # A verification step can accompany a requested calculation. Require
+    # a fresh target and measured inputs, with no existing answer to vet.
+    if (
+        old == "review"
+        and not (writing or _QUOTES.search(message) or _MIXED.search(words))
+        and not re.search(
+            r"\b(?:only (?:audit|check|review|verify|assess|examine|flag)|"
+            r"no (?:new |further )?(?:model|calculation|estimate|changes?)|"
+            r"do not|without (?:fitting|computing|changing|estimating|calculating|deriving)|"
+            r"proposed (?:answer|solution|rule)|claim\w*|the proof|this argument|"
+            r"audit\w*|signed.off|leave .{0,30}intact|check (?:our|the existing|this|their)|"
+            r"identify .{0,22}(?:mistakes?|typos?|errors?|conflicts?)|"
+            r"their answer|someone said|submitted|existing solution|worksheet|already (?:computed|reported))\b|"
+            r"只核|复查|只评|核对|已有方案|是否成立|对不对|结论能否|已给结果|有人说|此前报告|不要|不再|只需|不要重算|无需",
+            words,
+            re.I,
+        )
+    ):
+        ask = re.search(
+            r"\b(?:what is|find|calculate|estimate|give|determine)\b.{0,56}"
+            r"(?:largest (?:absolute )?(?:gap|difference)|minimum (?:total )?cost|maximum (?:volume|throughput)|"
+            r"smallest (?:total )?(?:cost|bill)|first (?:action|command|decision))\b|"
+            r"\b(?:can|could|would) .{0,70}(?:distinguish|identify|uniquely recover|separate)\b|"
+            r"(?:截止|之前|结束前).{0,15}(?:至多|最多).{0,13}(?:几|多少)|"
+            r"至少需要多少|求.{0,10}(?:最大绝对差|最优反馈|最大流量)",
+            words,
+            re.I,
+        )
+        context = re.search(
+            r"\b(?:variance|observations?|uniformly|distributed|per tick|squared|"
+            r"readings?|control input|gains?|measurements?|independent|error law|command|capacity)\b|"
+            r"运力|转运|发车|误差|状态方程|测量|记录时刻|容量",
+            words,
+            re.I,
+        )
+        if (
+            ask
+            and context
+            and (
+                len(re.findall(r"\d+", words)) >= 2
+                or (
+                    re.search(r"forever|infinite horizon|无限时域", words, re.I)
+                    and re.search(r"quadratic|squared|二次型|平方", words, re.I)
+                    and re.search(r"minimi[sz]\w*|optimal|最低|最小", words, re.I)
+                )
+            )
+        ):
+            return dict(info, original=old, role=ROUTE["solve"], basis="requested_value", cue=ask[0])
     # A fresh trajectory can be followed by a check of its own balance.
     # The latter does not turn the whole request into a review of old work.
     computed = re.search(

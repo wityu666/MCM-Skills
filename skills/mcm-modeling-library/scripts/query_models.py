@@ -131,6 +131,16 @@ def _ambiguous_physics(topic, query):
         # Electrical power transfer and financial impact are not a collision.
         return (bool(re.search(r"\b(?:voltage|resistance|transmission lines?|power grid)\b|输电|架线",query,re.I))
                 and not re.search(r"\b(?:collision|contact point|impulse|rebound|inertia|ball|bat|impact point|restitution)\b|碰撞|冲量|击球|恢复系数",query,re.I))
+    if topic=="connected-water":
+        # Several measurements can accompany an unrelated outer-boundary
+        # query. Require a specific geometric target with no water output.
+        end = query[-150:]
+        if (re.search(r"convex (?:hull|enclosure)|(?:taut|tight).{0,18}(?:rope|string)|"
+                      r"(?:拉紧|绷紧).{0,35}(?:绳|圈|周长|围成)|凸包",end,re.I)
+                and re.search(r"area|perimeter|length|周长|多长|面积",end,re.I)
+                and not re.search(r"flooded|flood volume|volume of water|"
+                    r"(?:积水|水面|新增|漫过|淹没).{0,10}(?:面积|体积|水量)|多少立方米",end,re.I)):
+            return True
     if topic=="connected-water" and re.search(r"四角|four corners|interpolat|双线性",query,re.I):
         if (re.search(r"估算.{0,12}高程|某点.{0,8}高程|elevation at|interpolat.{0,11}height",query,re.I)
                 and not re.search(r"(?:水深|淹没|淹水|积水|连通|水面).{0,8}(?:面积|体积|距离)|flooded area|inundated|flood volume",query,re.I)):
@@ -874,6 +884,16 @@ def structural_matches(text):
     cue('paired-deployment',r'站点|医院|门店|客户|跨组|对象|不同用户|\b(?:stores?|new sites?|subjects?|clients?|hospitals?|unseen units?)\b',
         r'留出|泛化|外推|等权|\b(?:held out|holdout|leave out|equal weight|generalize)\b',
         r'验证|误差|预测|泄漏|\b(?:validate|errors?|prediction|leakage)\b')
+    # A score calculation on supplied labels has no predictive learner.
+    # Use the evaluation route with its stated comparison-design check.
+    cue('paired-deployment',r'分数|评分|\bscores?\b',
+        r'持平|平分|并列|\bties?\b',r'半分|一半|0\.5|half (?:a )?(?:point|credit)',
+        r'正例|正类|瑕疵|阳性|\bpositives?\b',r'负例|阴性|负类|完好|\bnegatives?\b',
+        r'平均得分|配对概率|mean score|probability of .{0,15}ranking')
+    cue('paired-deployment', r'漏报|漏掉|漏检|漏圈|false negative|missed positives',
+        r'误报|误判|误检|误圈|false positive|false alarm',
+        r'倒数|调和平均|harmonic mean|reciprocal|f1(?:.score)?\b',
+        r'分母|比例|查准率|precision|ratio\w*', r'综合分|得分|score|measure')
     cue('balance',r'热容|温差|换热|散热|传热|热流|\b(?:conduction|temperature difference|thermal capacity|heat flow)\b',
         r'环境|节点|冷却|升温|降温|温度|交换|\b(?:temperature|ambient|cooling|heating|degrees)\b')
     cue('balance',r'\b(?:well.mixed|mixed tank|inflow|outflow)\b|均匀混合|持续搅拌|流入|流出',

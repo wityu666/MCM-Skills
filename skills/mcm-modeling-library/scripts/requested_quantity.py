@@ -16,6 +16,47 @@ DIGEST = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
 # First field is the target operation. Other fields are its mathematical context.
 # Require a local verb or interrogative for short generic output names.
 _PROFILES = r"""
+# Separate the transformation to compute from other supplied transformations.
+# Every line starts with the requested quantity and still needs independent inputs.
+sig-wavelet-dwt / reconstruct\w*|recover\w*|energy (?:was )?(?:lost|retained)|重建|还原|损失.{0,8}能量 / consecutive|pairs?|pairwise|相邻|成对 / sums?|add\w*|求和|和量 / minus|differen\w*|相减|差值|差分 / discard\w*|zero\w*|retain\w*|保留|去掉|置零
+sig-linear-filter / displayed? peak|dashboard readings|smoothed (?:values?|outputs?)|lag of the peak|第.{0,5}个显示|平滑后|输出峰值 / current (?:sample|reading|value)|当前.{0,5}(?:采样|读数|值) / preceding|previous|one before|前后|前一|上次 / half|quarter|times|weights?|一半|四分|权重 / raw|record|sequence|signal|样本|序列|原始
+sig-dft-fft / dominant (?:frequency|oscillation)|positive frequenc\w*|peak amplitude|主频|哪一频率|频率分量|谱峰 / raw|samples?|readings?|observations?|信号|读数|采样 / Hz\b|per second|sampling (?:interval|rate)|赫兹|每秒|间隔 / peak|oscillat\w*|periodic|repeat\w*|振幅|幅值|周期|重复 / mean|constant (?:level|offset)|remove|subtract|直流|去均值|均值
+sig-otsu / 界值|阈值|cut.point|best threshold / 两组|两类|分成|two (?:classes|groups)|split / 样本占比|比例|权重|share\w*|fractions?|proportions? / 均值差|均值之差|difference (?:of|between) .{0,7}means / 平方|平方差|squared|square / 非空|non.empty|positive size|每组至少
+sig-gaussian-smoothing / corrected (?:reading|value)|smoothed (?:pixel|value)|weight of|校正.{0,8}(?:读数|像素)|平滑值 / pixels?|readings?|samples?|像素|采样 / weights?|average|权重|平均 / exp\(|指数|指数权 / spacings?|distance|neighbou?rs?|相邻|距离
+ctrl-pid / what command|control action|controller output|control signal|求.{0,8}(?:指令|控制量)|调节量 / errors?|偏差|误差 / sum of|accumulated|integral|累加|累计|求和 / change in|difference|last reading|增量|本次与上次|相邻差 / current|present|当前|本次
+ctrl-lqr-discrete / constant fraction|feedback (?:law|coefficient|gain)|control gain|first command|反馈系数|反馈增益|最优控制 / forever|infinite|indefinite|无穷|无限 / squared|quadratic|平方 / action|command|effort|input|control|控制|输入 / squared|quadratic|平方 / each tick|every tick|each step|next state|每步|每一拍|下一步|每次
+opt-miqp / 分配|各装|费用.{0,10}最低|最便宜|cheapest|how much|allocation|allocate / 开机|启用|启动|投用|activate|open\w*|turn on / 闲置|不开|不用时|不启用|only (?:when|if)|fixed (?:charge|fee|cost)|once per / 平方|二次|squared|quadratic / 费用|收|金额|票价|成本|cost|charge|fee / 可按|拆分|小数|可分|吨数|连续|divisible|continuous|fractions?
+opt-minimax-regret / 多损失|额外损失|最大遗憾|worst (?:extra|excess)|largest (?:extra|excess)|regret / 事后|知道.{0,8}才|hindsight|perfect information|had known / 最低|最小|最优|minimum|best / 方案|策略|options?|strateg\w* / 最多|最坏|最差|最高|worst|largest / 选出|定下|选定|choose|commit
+opt-calibrated-box / largest possible|worst.case|worst .{0,18}cost|最大可能|最坏情况 / combination\w*|independent ranges?|joint bounds?|任意组合|同时取|矩形 / between|interval|at least|介于|下界|最低 / between|at most|interval|最高|上界 / cost|bill|total|price|exposure|总价|费用|成本
+disc-knapsack / 装哪些|装车|挑哪|带走|选哪|最高.{0,4}(?:分|收益)|take along|which (?:items|pieces) / 重量|千克|质量|weigh\w* / 载重|限重|容量|capacity|weight limit / 不能拆|不可分|整件|不能分|whole|indivisible / 分钟|得分|增分|时长|价值|收益|score|points?|profits? / 合计|相加|最长|最多|最高|maximum|total
+disc-mst / 最少.{0,6}(?:铺|连|修)|哪些.{0,7}(?:路段|连接|道路)|minimum .{0,14}(?:network|total length) / 双向|无向|undirected|bidirectional / 连在一起|接通|连成|互通|connect\w* / 铺一次|共用|只建一次|一次计费|each .{0,19}once|shared / 成本相同|千米|总成本|总长|公里|cost|length
+disc-dijkstra / 用时最少|用时最短|最快|最短耗时|minimum travel time|fastest path / 入口|出发|起点|source|origin|entrance / 出口|目的地|终点|destination|exit / 单向|双向|有向|无向|one.way|undirected|directed / 分钟|行走时间|行程时间|minutes?|travel time / 独自|一个人|一名|一辆|single (?:person|vehicle|travell?er)
+disc-matching / 最省|最低费用|配给谁|怎样分派|cheapest pairing|minimum fee / 每人|每位|each (?:worker|member|person) / 只接一|恰接一|只分一|只做一|one .{0,12}each|one per / 都有人|各一|全部任务|every (?:task|job)|must all / 报价|费用|耗材费|费用表|costs?|fees?
+disc-time-expanded-flow / 最多.{0,12}(?:到|运|送)|最多几|maximum .{0,16}(?:arrive|deliver) / 第.{0,9}(?:天|日|时)|day \d|hour \d / 中转|转运|transship\w*|transfer / 过夜|留存|存放|hold\w*|store|overnight / 发车|能发|运力|限额|capacity|depart\w* / 结束前|截至|之前|按时|by (?:day|hour)|deadline
+num-grid-interpolation / 求坐标|四个.{0,12}(?:权|占)|权重|interpolat\w*|value at / 四个角|四角|four corners? / 平行|方向|parallel|axes / 均匀变化|线性|linearly|affine / 温度|测量|读数|高度|temperature|height|readings?
+inverse-nonlinear-calibration / \bfit\b|best.fit\w*|估计|标定|拟合 / unknown|common parameter|single .{0,14}by|待定|未知|同一参数 / squar\w*|平方 / errors?|discrepanc\w*|residual\w*|误差|偏差 / runs?|readings?|measur\w*|observ\w*|试验|读数|观测 / product|multiply|squared?|power|乘积|相乘|平方|幂
+inverse-tikhonov / 最小|minimum|minimi[sz]\w* / 旧记录|原估计|参考值|prior estimate|reference values? / 读数|测量|观测|measurement|reading / 偏差|残差|discrepancy|residual / 平方|squared?|quadratic / 偏差平方|平方差|squared (?:deviation|difference)|quadratic penalty
+inverse-identifiability / ever distinguish|which individual values|tell .{0,18}apart|分别辨认|能否区分|单独确定 / unknown|未定|未知 / gains?|parameters?|coefficients?|增益|系数|参数 / sum of|[a-z]\s*\+\s*[a-z]|总和|之和 / readings?|measurements?|observations?|commands?|读数|测量|观测|指令
+inverse-vote-replay / would go|would (?:leave|lose)|would be (?:removed|eliminated)|改按.{0,8}(?:出局|淘汰)|改用.{0,8}(?:谁|排名) / complete|all .{0,12}votes|完整|所有选票 / share\w*|percent\w*|比例|占比 / ranks?|positions?|ordinal|名次|排名 / votes?|ballots?|audience|观众|投票 / instead|replay|averaged|改用|改按|替代
+sim-markov / 长期.{0,8}(?:占比|比例|概率)|稳定.{0,8}占比|long.run (?:fraction|share|proportion) / 转|转移|change|transition / 只受|只看|仅依赖|取决|depends? only|only .{0,12}(?:current|present) / 概率|probabilit\w* / 持续|长期|永久|persist\w*|indefinite
+ml-hmm / 中间概率|更新前|看到.{0,14}(?:概率|之前)|filtered (?:probability|state)|after observing / 独立|independent / 只能看|只能观测|读数|emission|sensor|only observe / 下一|次日|转移|transition|next / 给定|条件|given|conditional / 概率|probabilit\w*
+ml-knn / 取.{0,9}(?:条|个|名)|应取|哪几条|which .{0,10}(?:records|neighbou?rs?) / 接近|离得近|近邻|nearest|closest / 差的绝对值|距离|绝对差|distance / 等权|均值|平均|equal weight|average / 新.{0,4}(?:人|对象|顾客|样本)|unseen|new (?:case|person|sample) / 概率|可能性|probabilit\w*
+stat-risk-set / 仍.{0,13}(?:概率|比例)|继续.{0,10}(?:比例|概率)|survival (?:probability|fraction)|probability of remaining / 终止|退出|失效|event|exit / 失联|失访|失去跟踪|删失|censor\w*|lost to follow / 无关|独立|independent / 连乘|都视为|都永久|两种.{0,7}都算|product of|either .{0,13}counts / 开始时|在险|跟踪且|at risk|risk set
+stat-correlation / 结果的正负|相关程度|乘积之和|correlation|corresponding products / 两个变量|配对|离差|paired|both variables / 平均值|均值|mean / 长度|范数|norm|length / 除以|之积|divid\w*|product
+stat-panel-fixed-effects / fitted .{0,15}change|common (?:slope|change|response)|公共斜率|共同变化 / separate .{0,14}(?:baseline|level|intercept)|各自.{0,7}(?:基线|截距) / each|every|individual|各组|每个 / squared|平方 / discrepancies|discrepancy|errors?|loss|偏差|损失 / hours?|differences?|hours|时间|差值
+stat-ks-test / largest absolute (?:gap|difference)|maximum .{0,10}difference|最大绝对差 / observed (?:fraction|proportion|cumulative)|经验分布|观察比例 / advertised|specified|theoretical|reference|给定|事先|理论 / jump\w*|two sides|both sides|跳跃|两侧 / distribution|distributed|uniformly|分布|均匀
+stat-bootstrap / standard (?:error|deviation)|variance|标准误|标准差|方差 / with replacement|有放回 / draw\w*|resampl\w*|抽样|重抽 / averages?|means?|quantile\w*|均值|平均|分位 / repeated|ordered|studies|samples?|独立|多次
+stat-mixed-effects / correlation|variance of|相关|方差 / random (?:offset|intercept|slope)|随机偏移|随机截距 / shar\w*|common|共同|共享 / variance|方差 / independent|independence|独立 / same|each|different|同一个|每组
+stat-poisson / fit .{0,16}rate|expected count|probability of no|估计.{0,6}速率|期望次数|零次概率 / independent\w*|独立 / constant.rate|constant rate|恒定速率|强度不变 / variance equal|mean equals|方差等于|均值等于 / expected count|mean count|期望计数|均值 / hour\w*|minutes?|duration|exposure|小时|时长|分钟
+stat-report-odds / 概率多大|误报概率|误判比例|chance .{0,13}false|probability .{0,15}incorrect / 已.{0,8}(?:圈出|报告|标记|报警)|given .{0,15}flagged|positive report / 不同|异源|false|different / 随机|random / 核实|核查|判明|verified|ground truth
+sim-mm1 / waiting|time (?:in|at)|how many minutes|等多久|平均等待|停留时间 / single|only one|一位|一个 / unlimit\w*|infinite|unbounded|无限|足够大 / memoryless|exponential|无记忆|指数 / service|clerk|server|服务 / average|steady|stable|稳态|平均
+sim-finite-source / fraction of time|long run|utili[zs]\w*|how many .{0,10}(?:waiting|average)|忙碌比例|平均排队 / each .{0,25}(?:fail|independent)|每台.{0,8}独立 / until (?:fixed|repaired)|not .{0,16}until|修好前 / exponential|memoryless|指数|无记忆 / repair|technician|维修 / owns|fixed (?:pool|number)|有限|总共
+ts-ets / displayed levels?|updated level|that forecast|更新.{0,8}水平|指数平滑 / initial\w*|prior level|初始 / current|old level|previous|原水平|上期 / halfway|fraction|proportion|percent|一半|比例 / observed|newly|observation|观测|实际 / next|forecast|预测
+ts-moving-average / tomorrow|next .{0,16}forecast|预测.{0,8}(?:明天|明日)|下期预测 / recent|completed|最近|已完成 / average|arithmetic mean|平均值|算术均值 / days?|nights?|hours?|weeks?|periods?|shifts?|小时|周|天|轮 / most recent|latest|last|最近|末|刚结束
+ts-var / both forecasts|deviation\w* (?:one|two|next)|各自.{0,8}预测|偏差预测 / present|current|当前|当日 / deviation\w*|偏差 / expected (?:first|second)|conditional mean|条件均值 / first|second|次日|联合|两类 / innovation\w*|error\w*|扰动|新息
+mech-discrete-logistic / fraction after|new fraction|positive (?:constant|fixed)|正不动点|迭代.{0,9}占比 / fraction|proportion|coverage|占比|比例 / times|product|乘以|乘积 / unoccupied|remaining|unfilled|未占|余下|剩余 / each .{0,10}(?:period|season|cycle)|每一代|每轮|每年
+eval-rank-sum-ratio / ratings? result|unique winner|rank.sum|综合等级|并列第一 / lowest|smallest|末位|最小 / (?:middle|next|highest) (?:value|score)|中间值|最高值 / divide|fraction|除以 / total|sum|总和|合计 / columns?|indicators?|指标|列
+sig-convex-hull / 凸包|周长|绳子|围成.{0,8}面积|perimeter|enclosed area / 拉紧|绷紧|包住|围住|taut|stretched tight / 点|坐标|位置|coordinates?|points? / 长度|多长|多少米|多大面积|length|area / 全部|所有|都包|all|every
 # The response is a formula, a statistic, an action or a verification criterion.
 ctrl-pid / follow|update|drive|tune|offset|maintain|跟随|跟踪|调节|消除|调整|更新 / error|deviation|tracking|误差|偏差 / integral|accumulat|running sum|累积|积分|累计 / derivative|rate term|slope|differen\w* term|微分|变化率|误差差分 / saturat|anti.windu|bounded|clipp|limit|controller|限幅|饱和|控制器
 ctrl-arx-identification / identify|estimat|fit|response law|辨识|估计|拟合 / input|open.loop|voltage|command|setting|输入|电压|指令|开环 / current (?:value|output|reading)|previous|lagged|past output|上个时刻|上一|当前读数|过去输出|滞后 / next (?:output|sample|reading|value)|one.step|next tick|next state|下一拍|下一时刻|下一次读数|下步|下一点 / transitions?|residual|squared|measurements?|records?|samples?|转移|误差平方|样本|采样|记录
@@ -320,6 +361,8 @@ _NEGATIVE = {
     "ts-naive": r"weekday order|same weekday|each phase|whole (?:cycle|week)|complete (?:cycle|week)|重复.{0,8}周期|上周同|同期重复",
     "ts-seasonal-naive": r"rolling.{0,32}(?:score|validat|origin)|backtest|median .{0,18}(?:weekday|weeks?)|"
     r"中位数|中间值|平均绝对误差|去掉.{0,10}天|逐日起点|滚动比较|median.{0,38}weekday|switch to|hours? .{0,20}ahead.{0,45}compar",
+    "sig-linear-filter": r"from the raw .{0,35}readings?.{0,20}frequenc|原始.{0,8}读数.{0,8}主频",
+    "opt-single-period": r"only for .{0,24}forecast|只.{0,5}预测需求|只要.{0,4}预报",
     "ts-moving-average": r"weighted average of forecasts|calibration|校准|星期几中位数|不等权|指数平滑",
     "ctrl-local-menu": r"total budget|switching (?:fees?|cost)|ramp rate|总预算|切换费|爬坡",
 }
@@ -358,6 +401,14 @@ def probe(text, witness, eligible):
     )
     scope = re.sub(
         r"(?:未|尚未|来不及|还未)(?:发布|公布|到达)的?(?:数值|数据|读数|数|记录|结果)不能用|不能用未来的?(?:记录|数据|点|值|样本|读数)|do not use future (?:values|observations)",
+        "",
+        scope,
+        flags=re.I,
+    )
+    # Not using probabilities is an information condition for worst-case
+    # regret, not authorization to discard a prohibition on another method.
+    scope = re.sub(
+        r"不使用(?:情景|状态|天气|各方案|任何)?概率|without using (?:any |scenario )?probabilities",
         "",
         scope,
         flags=re.I,
@@ -502,11 +553,18 @@ def _unrestricted(row, submitted, text):
             ):
                 nuisance.add(cid)
     if re.search(
-        r"同一(?:个)?(?:终点|事件)|两种.{0,6}(?:都算|一并算)|either .{0,18}(?:event|exit) counts",
+        r"同一(?:个)?(?:终点|事件)|两种.{0,6}(?:都算|一并算)|都视为结束|都永久结束|均.{0,6}算作终止|either .{0,18}(?:event|exit) counts",
         text,
         re.I,
     ):
         nuisance.add("stat-competing-incidence")
+    if (
+        row["mentions"].get("stat-risk-set") == "time to failure"
+        and re.search(r"technician|repair\w*", text, re.I)
+        and re.search(r"busy|waiting|utili[zs]ation", text, re.I)
+        and not re.search(r"censor\w*|survival function|hazard ratio", text, re.I)
+    ):
+        nuisance.add("stat-risk-set")
     # A weighted interpolant is not an explicit multi-objective instruction.
     if (
         row["mentions"].get("opt-multiobjective") == "加权和"
@@ -644,7 +702,9 @@ def refine(row, text, cards, facts, table, make_card, history_only):
         ):
             return False
         if generic and (
-            not _eligible_evidence(cid, s) or cid in _REQUIRED and not re.search(_REQUIRED[cid], s, re.I)
+            not _eligible_evidence(cid, s)
+            or cid in _REQUIRED
+            and not re.search(_REQUIRED[cid], s, re.I)
         ):
             return False
         if any(
@@ -678,7 +738,9 @@ def refine(row, text, cards, facts, table, make_card, history_only):
     # A catalog search hit carries no decision. An independent operation
     # must match in full to add a separate, auditable route for that card.
     catalog_only = (
-        note["strength"] == "direct" and bool(linked) and all(m["role"] == "lookup_only" for m in linked)
+        note["strength"] == "direct"
+        and bool(linked)
+        and all(m["role"] == "lookup_only" for m in linked)
     )
     eligible_baseline = (
         existing

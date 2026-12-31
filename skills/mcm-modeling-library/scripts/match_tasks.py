@@ -977,7 +977,12 @@ def task_routes(task, index, cards, upstream=()):
                     card['id']=='sim-mm1' and re.search(
                         r'\b(?:one|single|only one) (?:exponential )?(?:clerk|server|agent|desk|counter|machine)\b|'
                         r'单个服务台|单台|一台服务|一位服务|一个窗口|一名服务|唯一窗口',request,re.I)
-                    and re.search(r'poisson|泊松',request,re.I)
+                    and (re.search(r'poisson|泊松',request,re.I) or (
+                        re.search(r'\b(?:inter.?arrival|arrival (?:times|gaps)|gaps between arrivals)|到达间隔',request,re.I)
+                        and re.search(r'\bservice\b|服务时长|服务时间',request,re.I)
+                        and re.search(r'\b(?:infinite|unlimited|unbounded)\b|无限|无上限',request,re.I)
+                        and not re.search(r'\b(?:deterministic|constant service|fixed times?|uniformly distributed|'
+                                          r'finite sources?|scheduled arrivals?)\b|确定时长|预约到达|固定服务时间',request,re.I)))
                     and re.search(r'exponential|memoryless|无记忆|指数分布|指数服务',request,re.I)
                     and re.search(r'wait|length|sojourn|steady|average|queue|等待|队长|稳态|逗留',request,re.I)
                     and not re.search(
@@ -1344,6 +1349,13 @@ def task_routes(task, index, cards, upstream=()):
         if (upstream and 'ecological-coupling' in topics and outputs==['continuous_response']
                 and re.search(r"dynamics|time evolution|long.term|动力学|随时间|长期",request,re.I)):
             compare.sort(key=lambda v:v['card_id']!='mech-ode-ivp')
+    if (not outputs and not upstream and not missing_mechanisms and not no_model
+            and not split and not communication and 'paired-deployment' in topics
+            and re.search(r'平均得分|配对概率|综合分|调和平均|harmonic mean|mean score|f1(?:.score)?\b',request,re.I)
+            and re.search(r'持平|平分|并列|倒数|半分|误报|漏报|reciprocal|false positives?|ties?|half credit',request,re.I)
+            and not re.search(r'预测未来|训练分类|调阈值|choose a cutoff|fit (?:a |the )?(classifier|model)|train (?:a|the)',request,re.I)):
+        compare.sort(key=lambda q:q['card_id']!='ml-preprocessing-validation')
+        gaps.append('按给定标签和分数复算判别指标。先核正负例分母、并列和阈值，不能由指标反推未给的概率或新样本标签。')
     output_review=[]
     for label in outputs:
         used=list(available[label])
