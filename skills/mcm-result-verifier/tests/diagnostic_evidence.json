@@ -1,8 +1,8 @@
 {
   "status": "PASS",
-  "scope": "Full trajectory selection, label maturity, overlapping windows, grouped omissions, answer bindings and bilingual checks. Training diagnostics only.",
-  "release": "1.7.0",
-  "tests": 343,
+  "scope": "Full trajectory selection, label maturity, overlapping windows, grouped omissions, answer bindings, cross-domain transfer and bilingual checks. Training diagnostics only.",
+  "release": "1.7.2",
+  "tests": 369,
   "entrypoint": "python3 -B -m pytest -q --import-mode=importlib -p no:cacheprovider skills/mcm-result-verifier/tests",
   "execution_context": "This repository. Outcome counted from generated JUnit XML.",
   "test_date": "2026-12-31",
@@ -15,6 +15,10 @@
     {
       "path": "scripts/decision_checks.py",
       "sha256": "b7f4ea2c191e6f7c91c26a98b6d008ac730f015e7306c98262c5677831336e27"
+    },
+    {
+      "path": "scripts/domain_transfer.py",
+      "sha256": "c96587dec63b9d95bd9a9a0c23b34ff24c5ea43aaf5a77224f7c26a9a6da7e26"
     },
     {
       "path": "scripts/event_alerts.py",
@@ -75,6 +79,10 @@
       "sha256": "e7159201e83ef34f10d21c0d97949253565cd5c3395cd7d0a30a4872ac861b80"
     },
     {
+      "path": "tests/test_domain_transfer.py",
+      "sha256": "7ec2013a19d070abd336b568c13af18d154c92e922f1202e52f23f31d6e17fe4"
+    },
+    {
       "path": "tests/test_event_alerts.py",
       "sha256": "877fc668bfe0fd45c6561e12c54914f6b0192a00592c3954632f15ee93f06eb5"
     },
@@ -123,7 +131,7 @@
       "sha256": "cafe566de25f35e5cd93ac2a7b28cafb0b898d83ed66cf1c3dfb7bd24d9e7312"
     }
   ],
-  "previous_report_sha256": "0631972b5712fddaeb8fe970992f01515b41484b181802125b8bee7a9428a502",
+  "previous_report_sha256": "9eaa2d29a0770976dae02097d303c65831406a8ac4f13bd0a7e40b75e7ae7622",
   "matlab_status": "NOT_EXECUTED",
   "real_case_reproduced": false
 }

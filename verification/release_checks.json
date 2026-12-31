@@ -1,11 +1,11 @@
 {
   "status": "PASS",
-  "release": "mcm-portable-1.7.1",
+  "release": "mcm-portable-1.7.2",
   "date": "2026-12-31",
   "scope": "Portable MCM A-C utilities. Regression and reference behavior only. No assertion of contest standing.",
   "models": 252,
   "skill_modules": 26,
-  "python_tests": 3739,
+  "python_tests": 3801,
   "python_version": "3.13.5",
   "entrypoints": [
     "scripts/validate.py",
@@ -16,12 +16,12 @@
   "matlab_runtime_status": "NOT_EXECUTED",
   "matlab_static_analysis": {
     "analyzer": "MathWorks mlint R2026a",
-    "files": 169,
+    "files": 173,
     "diagnostics": 0
   },
   "octave_compatibility": {
     "runtime": "GNU OCTAVE 11.3.0",
-    "test_groups": 78,
+    "test_groups": 80,
     "backend": "GLPK for LP and MIP",
     "report": "skills/mcm-modeling-library/tests/octave_compatibility.json"
   },
@@ -34,7 +34,7 @@
     "mcm-modeling-control": 36,
     "mcm-modeling-discrete": 89,
     "mcm-modeling-evaluation": 14,
-    "mcm-modeling-inverse": 101,
+    "mcm-modeling-inverse": 128,
     "mcm-modeling-library": 1322,
     "mcm-modeling-mechanisms": 192,
     "mcm-modeling-numerical": 40,
@@ -43,14 +43,14 @@
     "mcm-modeling-simulation": 106,
     "mcm-modeling-statistics": 232,
     "mcm-modeling-time-series": 829,
-    "mcm-result-verifier": 343,
+    "mcm-result-verifier": 369,
     "mcm-suite": 70,
-    "repository": 96
+    "repository": 105
   },
   "checks": {
     "skills": 26,
     "cards": 252,
-    "relative_links": 812,
+    "relative_links": 823,
     "skill_calls": 77,
     "implementation_bindings": 64,
     "evidence_bindings": 167,
@@ -62,7 +62,7 @@
     "example_pairs": 252,
     "relation_rows": 1332,
     "relation_cards": 246,
-    "octave_files": 169
+    "octave_files": 173
   },
   "screening": {
     "routes": 223,
@@ -72,10 +72,10 @@
   },
   "expanded_cross_check": {
     "runtime": "GNU Octave",
-    "runs": 3434,
-    "values": 884694,
+    "runs": 3615,
+    "values": 899036,
     "scope": "Separate development verification. Selected numeric outputs and equivalent inputs. No native MATLAB claim."
   },
-  "installed_cli_checks": 35,
-  "previous_report_sha256": "97f5a5067569534f52025f30de469f3794884dbf17ca7ec94ff6fac9bb78afb6"
+  "installed_cli_checks": 36,
+  "previous_report_sha256": "82002d6596cb277383b69fb831fa276199bd0ac3fb967afec0777a5b7cee87f8"
 }

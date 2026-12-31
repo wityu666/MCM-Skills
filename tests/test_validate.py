@@ -36,6 +36,22 @@ def test_relation_table_requires_known_cards_facts_and_nondegenerate_evidence(pr
     assert any(r['file'].endswith('assets/method-relations.txt')for r in report['errors'])
 
 
+@pytest.mark.parametrize('change', ['unbound', 'invalid_count', 'untested'])
+def test_maturity_evidence_is_current(private_package, change):
+    where = private_package / 'skills/mcm-modeling-inverse/tests/maturity_profile_evidence.json'
+    record = json.loads(where.read_text())
+    if change == 'unbound':
+        record['source_files'] = record['source_files'][1:]
+    elif change == 'invalid_count':
+        record['tests'] = True
+    else:
+        record['status'] = 'UNTESTED'
+    where.write_text(json.dumps(record))
+    decision = validate(private_package)
+    assert decision['status'] == 'FAIL'
+    assert any(x['file'].endswith(where.name) for x in decision['errors'])
+
+
 def test_real_bundle_is_valid():
     result = validate(REPOSITORY)
     assert result['status'] == 'PASS', result['errors']
@@ -45,7 +61,9 @@ def test_real_bundle_is_valid():
     assert result['counts']['source_records'] == 326
     assert result['counts']['task_routes'] == 223
     assert result['counts']['example_pairs'] == 252
-    assert result['counts']['octave_files'] == 169
+    assert result['counts']['octave_files'] == 173
+    assert (REPOSITORY/'skills/mcm-modeling-inverse/scripts/maturity_profile.m').is_file()
+    assert (REPOSITORY/'skills/mcm-result-verifier/scripts/domain_transfer.m').is_file()
     assert result['counts']['relation_rows'] == 1332
     assert result['counts']['relation_cards'] == 246
     assert result['counts']['delivery_terms'] == 5291
@@ -96,6 +114,12 @@ def test_real_bundle_is_valid():
     'mcm-modeling-numerical/tests/test_local_stability.py',
     'mcm-result-verifier/scripts/decision_checks.py',
     'mcm-result-verifier/scripts/decision_checks.m',
+    'mcm-result-verifier/scripts/domain_transfer.m',
+    'mcm-result-verifier/scripts/domain_transfer.py',
+    'mcm-result-verifier/tests/test_domain_transfer.py',
+    'mcm-modeling-inverse/scripts/maturity_profile.py',
+    'mcm-modeling-inverse/scripts/maturity_profile.m',
+    'mcm-modeling-inverse/tests/test_maturity_profile.py',
 ])
 def test_changed_tool_or_reference_is_not_certified_by_old_reports(private_package, path):
     p = private_package / 'skills' / path

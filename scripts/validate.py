@@ -521,6 +521,24 @@ def validate(root):
         except (OSError, ValueError, TypeError, RecursionError) as error:
             record(report_path, error)
 
+    # This supplement extends a tested calibration card without superseding its original scope.
+    base = skills / 'mcm-modeling-inverse'
+    supplement = base / 'tests/maturity_profile_evidence.json'
+    try:
+        report = read_json(supplement, skills)
+        if (not isinstance(report, dict) or report.get('status') != 'PASS'
+                or type(report.get('tests')) is not int or report['tests'] <= 0):
+            raise ValueError('Invalid age-response regression evidence')
+        evidence_bindings(report, base, skills, 'maturity_profile', True)
+        for category, required in [
+            ('source_files', {'scripts/maturity_profile.py', 'scripts/profile_calibration.py'}),
+            ('test_files', {'tests/test_maturity_profile.py'}),
+        ]:
+            if not required <= {r['path'] for r in report[category]}:
+                raise ValueError('Incomplete age-response regression evidence')
+    except (OSError, ValueError, TypeError, RecursionError) as error:
+        record(supplement, error)
+
     for name, filename, checker in [('task_routes','task-routes.json',check_routes),
                                     ('source_records','source-coverage.json',check_coverage)]:
         try:

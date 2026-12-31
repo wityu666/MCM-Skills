@@ -474,7 +474,20 @@ q=cohort_scores(clock,[1,2]*3,[[.5,.5]]*6,[[.8,.2],[.2,.8]]*3,
                 roster=[[i[0],i[2]]for i in clock],development=[9],scored_at=3)
 b=challenge_paths([],candidate='trend',references=['last','recent'],expected_keys=[],horizon=5,locked_at=3)
 print(s['delay'],r['steps'][0],r['point_bound'].max(),q['wins'],round(q['gains']['date'],2),b['status'])
-""",'1 2 0.0 3 0.42 UNSCORED')]:
+""",'1 2 0.0 3 0.42 UNSCORED'),
+            ('transfer', """
+import numpy as np
+from maturity_profile import maturity_profile
+from domain_transfer import domain_transfer
+t = np.array([2., 6., 6., 12., 24.])
+y = 35*np.exp(.32*(1-np.sqrt(24/t)))
+c = maturity_profile(t,y,[24,60],reference=24,exponent=.5,shape_bounds=(.01,1.2),
+                     amplitude_bounds=(0,100),budget=.5)
+b = domain_transfer(['a','b'], [[1,2,3],[2,3,3]],
+                    [[[1,3,4],[2,3,4]], [[1,1,4],[2,3,4]]])
+print(c['dof'],round(float(c['parameters'][1]),4),c['status'],
+      b['primary']['status'],b['strongest']['status'])
+""",'2 0.32 LIMITED WITHIN_LIMIT EXCESS')]:
             run = subprocess.run([sys.executable,'-I','-B','-c',
                 'import sys;sys.path[:0]=sys.argv[1:]\n'+program,
                 *(str(destination/('mcm-modeling-'+k)/'scripts')for k in
@@ -504,7 +517,8 @@ print(s['delay'],r['steps'][0],r['point_bound'].max(),q['wins'],round(q['gains']
             raise ValueError('Empty bilingual workspace did not report controlled missing evidence')
     return {'status': 'PASS', 'scope': 'TEMPORARY_FRESH_INSTALL_AND_READBACK',
             'modules': len(EXPECTED_SKILLS), 'precheck': initial['status'],
-            'identical_reinstall': 'REUSED', 'installed_cli_checks': 35,
+            'identical_reinstall': 'REUSED', 'installed_cli_checks': 36,
+            'maturity_and_domain_transfer': 'PASS',
             'quantifier_and_veto':'PASS','calibration_and_routing':'PASS','panel_and_cohort':'PASS',
             'reference_center':'PASS',
             'resource_decision_scope':'PASS',

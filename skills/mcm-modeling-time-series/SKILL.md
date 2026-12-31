@@ -5,6 +5,8 @@ description: "为 MCM A、B、C 题按频率、预测起点和动态结构选择
 
 # MCM 时序模型与未来验证
 
+对同一方法的多个目标，逐个保留原单位和同一长度的真实留出，按[逐领域损失比](../mcm-result-verifier/references/domain-transfer.md)报告尾部退化、零基准与不可评分项。先看主要对照，再查看原先指定的每一个简单基准。
+
 遇到多个可比实体的长期外推，先按[共同发布日、面板回归和受限调整](references/panel-scenarios.md)冻结名册、尺度与基准。若目标跨度与验证窗不匹配，维持基准并另列情景。跨领域不得混合原单位误差，先看受损的末期与地区。
 
 先确认所求量、发出年或小时、观测年、最早公布时点、统计口径、版本、单位和分母。用[递推关系](references/recurrence-and-change.md)区分水平、增量、波动、联合预测与预设情景。复验时先查[以往使用过的目标时段](../mcm-result-verifier/references/previous-windows.md)。
