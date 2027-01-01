@@ -9,6 +9,217 @@ method. Keep the full original order, including vetoes and absent choices.
 # carries no direction of preference. Check the requested output and one
 # miniature example before selecting a route.
 PAIRS = (
+    # Cross-checks for a changed estimand
+    (
+        "stat-ols",
+        "stat-correlation",
+        "把计量单位放大 10 倍。自变量换尺后斜率缩小到 1/10，线性相关系数不变。题目要每增一单位的效果还是无量纲强度？",
+    ),
+    (
+        "stat-correlation",
+        "eval-rank-sum-ratio",
+        "固定每行数值和名次，换掉外部因变量的顺序。两个变量的相关会变，单表的综合秩次得分不变。",
+    ),
+    (
+        "stat-correlation",
+        "stat-panel-fixed-effects",
+        "分别给每个对象的整条轨迹加一个常数。组内斜率应保留，混合截面的相关可能变号。",
+    ),
+    (
+        "stat-logit",
+        "stat-choice-logit",
+        "一人面对一组互斥选项时，把各效用都加 2 不改变选择概率。各人独立回答是否接受时，加到每人的对数胜算会改变概率。",
+    ),
+    (
+        "stat-report-odds",
+        "stat-logit",
+        "分母是全部待判者还是已收到告警者？先用 100 个真实阳性、900 个真实阴性、90 个真阳性报告与 45 个假阳性报告核对。报告中真阳性占 2/3。",
+    ),
+    (
+        "stat-episode-recall",
+        "stat-logit",
+        "一件事件连续触发 5 条提示。核实是预测 5 次还是同一事件的一次命中，时间窗和首次触发时刻分别留痕。",
+    ),
+    (
+        "stat-report-odds",
+        "stat-all-distinct",
+        "从给定分布采样后问有没有巧合，先算互异的补集。已经收到了匹配报告要反向判断时，还须给出先验和分状态报告率。",
+    ),
+    (
+        "stat-all-distinct",
+        "ml-preprocessing-validation",
+        "4 条验证记录里两正两负只形成 4 个正负对。查排序胜率和同分半胜，不把任意两条碰巧相同当作命中。",
+    ),
+    (
+        "ml-preprocessing-validation",
+        "stat-capacity-cutoff",
+        "阈值已定时，先算四格表和同分规则。只有允许改阈值时才在旧验证批上比较代价与配额，定下后用新批次评分。",
+    ),
+    (
+        "stat-stratified-share",
+        "stat-empirical-summary",
+        "两层人口各 900 和 100，样本量相同，层内比例为 0 和 1。按人群推算为 0.1，按样本计为 0.5。先定目标总体。",
+    ),
+    (
+        "stat-empirical-summary",
+        "stat-conformal-box",
+        "固定 9 个误差，求描述性八成分位按约定插值。若控制未来一次误差，按所选覆盖规则确定顺序量，并核验校准条件。",
+    ),
+    (
+        "stat-mixed-effects",
+        "eval-factor-analysis",
+        "同一对象重复两次，先看给定随机截距后的残差协方差。若任务在解释多列测量的共同变异，再比较潜在因子与载荷。",
+    ),
+    (
+        "stat-panel-fixed-effects",
+        "stat-ols",
+        "把每个对象的常量效应加倍。普通合并估计可能改变，扣掉同一对象的均值后应不变。共同时间效应还需按日历控制。",
+    ),
+    (
+        "stat-ols",
+        "stat-vif",
+        "先锁定解释变量，交换响应值。斜率会变，单列由其他列解释所得的方差膨胀倍数不应变。",
+    ),
+    (
+        "stat-lasso",
+        "stat-elasticnet",
+        "并排复制一列输入。仅用绝对值惩罚可能有多组分摊解，正的二次系数惩罚能区分这些解。不要把残差平方项误算为二次惩罚。",
+    ),
+    (
+        "stat-ols",
+        "stat-intervals",
+        "一个点的拟合均值与该点的新观测不确定性不同。检查是否需要加入未来一次测量误差，再给相应区间。",
+    ),
+    (
+        "stat-poisson",
+        "stat-anova",
+        "若分母是开门时数，把时数翻倍而强度不变，期望次数应翻倍。比较组均值前核实任务到底问率、累计次数还是连续评分。",
+    ),
+    (
+        "stat-distribution-families",
+        "sim-mm1",
+        "若只有完整到达间隔，可在恒定风险下拟合事件率。平均排队时长还要知道服务机制、服务率及容量。",
+    ),
+    (
+        "stat-em",
+        "ml-hmm",
+        "把每条独立样本的顺序打乱。独立混合的一次权重更新应不变，依赖相邻状态的路径概率通常改变。",
+    ),
+    (
+        "ml-knn",
+        "ml-kmeans",
+        "删去历史标签后，按近邻投票不能返回类别。按最近原型分组并把原型移至均值仍可执行。",
+    ),
+    (
+        "ml-lvq",
+        "ml-som",
+        "将最近原型的类别改为相反标签，观察它是改向远离样本，还是仍按图上邻近关系更新自己和邻居。",
+    ),
+    (
+        "ml-grnn",
+        "ml-knn",
+        "把一条远处训练点的响应变为极大值，邻居集合之外的点不应改变硬邻居估计。连续核只要权重非零就可能改变结果。",
+    ),
+    (
+        "ml-knn",
+        "stat-bootstrap",
+        "重复抽取对象会改变重抽样分布。给定新点的固定近邻投票需要先限定距离、并列和投票权。",
+    ),
+    (
+        "ml-bayesian-network",
+        "ml-naive-bayes",
+        "给定类别，看看各个特征是否仍互为父子。给缺失中间节点求和时，需要已定义的条件表。",
+    ),
+    (
+        "ml-probability-calibration",
+        "stat-cohort-scores",
+        "更改概率的数值映射与检验既有概率是两项任务。先拟合再评价时必须隔离校准批和评分批。",
+    ),
+    (
+        "ts-adf-ljungbox",
+        "ts-var",
+        "把模型残差固定，问联合相关检验时用样本数、相关与扣除的自由度。问下一期联合值时还需各滞后矩阵和截距。",
+    ),
+    (
+        "ts-adf-ljungbox",
+        "ts-garch",
+        "若当前创新从 1 改为 −1，纯平方冲击更新不变。带符号的样本自相关和联合检验可能改变。",
+    ),
+    (
+        "ts-ets",
+        "ts-naive",
+        "旧水平为 6，最新值为 10。更新比例一半时新水平是 8，直接保持最近观测则是 10。",
+    ),
+    (
+        "ts-moving-average",
+        "ts-naive",
+        "过去三期为 2、5、8。等权预报给 5，复用最新值给 8。明确需要一步、递推还是一次发出整条路径。",
+    ),
+    (
+        "ts-var",
+        "ts-arima",
+        "去掉其他序列后还可产生同样的预测吗？另一列的滞后若有直接贡献，需联合计算。差分值还须累加回原量纲。",
+    ),
+    (
+        "ts-path-forecast",
+        "ts-paired-lags",
+        "比较两个滞后候选时先交齐共同标签。若问在给定最大误差增量下能改多少，改用候选与原路径的绝对偏移。",
+    ),
+    (
+        "ts-arma",
+        "ts-arima",
+        "先列平稳量是水平还是相邻差。后者预测的 2 期变化都为 1 时，从 10 出发的水平值是 11、12。",
+    ),
+    (
+        "sim-mm1",
+        "sim-station-chain",
+        "一台机器处理每人 2 分钟，另一台串联再处理 3 分钟。排队前就需要 5 分钟的服务，不能把两台速率简单相加。",
+    ),
+    (
+        "mech-normal-impact",
+        "mech-route-work",
+        "接触点是积分的终点还是冲量的起点？固定到达速度，改一路滚阻成本会改变轮端功。相同入碰条件下的分离速度不随这项成本变化。",
+    ),
+    (
+        "mech-linear-compartments",
+        "mech-storage-chain",
+        "先问连续质量守恒还是按发布步长传递出流。切断补给时，连续线性释放与每步按末流率估算会随步长留下不同误差。",
+    ),
+    (
+        "mech-logistic-growth",
+        "mech-discrete-logistic",
+        "若明确可在任意实数日提问，先验证连续方程。每一代结束后亲代退出的递推需要单独检查代际映射。",
+    ),
+    (
+        "mech-shear-erosion",
+        "mech-connected-inundation",
+        "求给定水面下的可达面积时，删掉剪切参数不影响固定地形。求涂层耗尽时间时，先按阈值裁去无效载荷再积分。",
+    ),
+    (
+        "mech-heat-triangle",
+        "num-grid-interpolation",
+        "只问起始值和重心权重时，改变导热系数不应改变插值。问下一时间层温度，质量、导热和边界条件会生效。",
+    ),
+    (
+        "stat-risk-set",
+        "stat-discrete-time-survival",
+        "同一批暴露者按时点给存活比例时逐步核风险集。条件风险若随特征变化，先构造人期表，事件后不再进入分母。",
+    ),
+    (
+        "sim-monte-carlo",
+        "sim-importance",
+        "若故意改掉抽样分布，查目标密度和提议密度的支持集及其比。未经修正的命中频率会估到另一个概率。",
+    ),
+    (
+        "disc-flow",
+        "disc-delivery-cut",
+        "没有损耗的最大吞吐与同一损耗率下能否满足每个目的地的定额不同。构造总供给充足但一个目的地没有备用边的例子。",
+    ),
+    (
+        "disc-label-span",
+        "disc-network-metrics",
+        "把一条边的必要标签差由 1 改成 3。无权拓扑的度数保持，最小标签跨度可能变大。",
+    ),
     (
         "disc-label-span",
         "opt-milp",

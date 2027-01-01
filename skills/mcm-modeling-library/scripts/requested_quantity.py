@@ -6,6 +6,8 @@ The decision is always conditional and leaves assumptions and alternatives visib
 """
 
 from functools import lru_cache
+
+from quantity_families import DIRECT_ONLY, SPECIFIC, signatures
 import hashlib
 from pathlib import Path
 import re
@@ -16,6 +18,34 @@ DIGEST = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
 # First field is the target operation. Other fields are its mathematical context.
 # Require a local verb or interrogative for short generic output names.
 _PROFILES = r"""
+# Require the requested output and independent, nonoverlapping operands.
+mech-lotka-volterra / 正数的平衡点|正平衡点|共存平衡|coexistence equilibrium / 每对|乘积|per pair|product / 减少|下降|loss|decrease / 大鱼|捕食者|消费者|predator / 小鱼|猎物|资源种|prey / 相互作用|混养|interaction|mixed population
+mech-seir / 连续变化式|四组方程|四个微分方程|compartment equations / 等候|待审|滞后|waiting|pending / 退出|移除|exit|removed / 均匀接触|随机接触|uniform mixing|random contacts / 指数分布|exponential / 占比|份额|fraction\w*|shares?
+sim-agent / 身份|逐个体|个人身份|individual identities|each agent / 同时|同步|simultaneous\w* / 优先|priority|优先级 / 重试|再次尝试|retry|try again / 先还后借|先归还|先释放|returns? before|release before / 更新规则|更新顺序|update rule
+mech-discharge-cutoff / 亮灯秒数|实际续航|持续秒数|operating time|time until shutdown / 端电压|terminal voltage / 耗尽|电量用完|depletion|empty / 保护线|欠压|cutoff|threshold / 关灯|停机|关机|switch off|shut down / 放电|安时|discharge
+# Supplied counts and their denominators have independent roles.
+sim-finite-source / (?:只算|只考虑|只分析).{0,14}(?:客户|机器|机构|实验室|用户|设备)(?:这|的)?时段|only .{0,20}(?:closed|internal) shift / 空闲|idle / 办完|完成后|结束后|after service|after completion / 再发|再提交|再次到达|another request|submit again / 稳态分布|平均时长|steady.state|mean time
+ml-wavelet-network / 训练梯度|尺度导数|gradient\w*|training derivatives? / 尺度|scal\w*|dilation / 平移|translation|shift / 隐单元|隐层|hidden unit|neuron / cos\(|余弦|cosine / exp\(|指数|gaussian / 损失|loss
+ml-bayesian-network / 仍独立|条件独立|remain independent|still independent|explaining away / 事前独立|原先独立|marginally independent|independent (?:prior|before) / 条件概率|given|conditional probabilit\w* / 二值|二元|binary / 看到|已知|observed|given / 概率.{0,6}更新|posterior|conditional on
+sim-mdp / (?:best|optimal) state.dependent|最优.{0,8}状态.{0,6}决策 / discounted|折现|贴现 / probabilit\w*|transition|转移 / forever|indefinite|infinite|无限期 / value|total|累计|总收益 / state|状态
+ctrl-local-menu / choosing separately|choose independently|separate choices|分别选择|逐个选择 / fixed state sequence|states? (?:are )?fixed|状态序列固定|给定状态 / independent\w* of|unaffected by|不依赖|不受影响 / no shared|without a shared|无共享|没有共享 / maximi\w*|minimi\w*|最大|最小
+opt-milp / 线性约束|linear constraints? / binary|on.off|零一|启用变量 / once if|fixed cost|call.out|启动费|固定费用 / cannot both|互斥|不能同时 / minimi\w*|最低|最小
+disc-dp / best net score|maximum cumulative score|最佳净收益|最大累计 / adjacent|consecutive|相邻 / changes?|switch|transition cost|handover|切换|交接 / as (?:a |the )?state|state variable|作为状态|当作状态 / stages?|periods?|阶段|各步
+opt-abc / renew|abandon|re.?initiali\w*|重新初始化|放弃 / rival|other position|neighbou?r|邻居|另一位置 / difference|差值|差向量 / unassigned|onlooker|跟随|观察蜂 / failures?|no improvement|不改进|失败 / merit|fitness|适应度
+eval-indicator-transforms / 同向|方向一致|benefit oriented|same direction / 两端|最大最小|extrem\w*|minimum / 线性|linear\w* / 目标点|理想值|ideal point|target value / 满分|full credit|score of one / 偏差|deviation|distance
+opt-local-methods / 拟合点|插值点|trial point|interpolat\w* / 抛物线|parabol\w* / 局部寻优|局部最小|local (?:optimum|minimi\w*) / 区间|bracket|interval / 靠近|太靠|接近端点|close to|near (?:the )?end / 保护|保底|safeguard\w*
+ml-preprocessing-validation / outrank\w*|fraction of pairs|胜过|排序胜率 / ties?|相同分数|打平 / half|一半|半分 / cross.class|nondefective|negative|异类|负例 / scores?|分数|得分 / chosen|randomly|随机
+inverse-identifiability / trade off|two distinct fits|可行参数区间|不同参数组合 / fitted values?|equal predictions?|拟合值|预测值 / without changing|unchanged|identical|相同|保持不变 / feasible|distinct|admissible|可行|不同 / parameters?|参数
+disc-community / split|partition|分群|划分 / internal edges|组内边|社群内连边 / expected|期望 / degree|degrees|节点度|度序列 / excess|超过|超出 / network|network sketch|图|网络
+ml-cnn / feature map|trainable scalars?|特征图|可训练参数 / slides?|kernel|sliding|卷积核|滑动 / stride|步长 / weights?|权重 / bias|偏置 / padding|valid positions?|填充|有效位置
+opt-protected-slots / largest guaranteed|guarantees? the largest|guaranteed number|最大保底|最多能保证 / exactly|恰好|正好 / after|before|预先|事后 / closures?|closes?|may (?:die|fail)|failure|关闭|失效 / no (?:swaps?|replacements?)|nothing can be swapped|backup disabled|不能替换|不可更换|停用替补 / eligible|distinct|different|合格|各不相同
+opt-qp / 新增开销|新增成本|变动费用|incremental (?:cost|expense) / ²|平方|quadratic|squared / 连续|可取实数|可分|continuous|divisible / 启动费已付|已经启动|都已预热|already open|fixed charges paid / 最低|最少|minimi\w*|cheapest
+disc-knapsack / 最高总分|最高分|maximum score|maximum reward / 剩余预算|剩余容量|remaining budget|remaining capacity / 每台|每个|each / 最多.{0,5}一次|至多一次|at most once / 不生产|仅展示|只考虑|display only|no production
+ml-knn / closest|nearest|最近 / distance|距离 / (?:equal|same) weight|等权|相同权重 / local|局部 / two|three|four|指定个数|两个|三个 / readings?|neighbou?rs?|settings?|观测|读数|样本
+ml-fuzzy-cmeans / shares?|membership\w*|隶属度|各自占比 / squared shares|squared memberships?|隶属度平方|权重平方 / squared .{0,16}distances?|距离平方 / cent(?:er|re)s?|中心 / summing to one|sum to 1|和为一|和为1 / move|pass|update|更新
+ml-preprocessing-validation / 内层调参|inner tuning|inner folds / 外层留出|outer held.out|outer folds / 填补|插补|imput\w* / 编码|变换|encod\w*|transform\w* / 误差|权重|error|loss
+opt-independent-check / 逐点遍历|逐一枚举|exhaust\w*|enumerate every / 有限范围|整数范围|finite (?:range|grid)|bounded integers / 可行组合数|可行解数量|number of feasible|count the feasible / 最高值|最低值|最优值|optimal value|maximum value / 不调用优化器|不用求解器|without a solver|no solver
+eval-rank-sum-ratio / 名次之和|秩和|sum of ranks / 理论最大|maximum possible|theoretical maximum / 同档|并列|同名次|ties? / 平均名次|平均秩|average rank\w* / 比例|比值|ratio|fraction
 # Separate the transformation to compute from other supplied transformations.
 # Every line starts with the requested quantity and still needs independent inputs.
 sig-wavelet-dwt / reconstruct\w*|recover\w*|energy (?:was )?(?:lost|retained)|重建|还原|损失.{0,8}能量 / consecutive|pairs?|pairwise|相邻|成对 / sums?|add\w*|求和|和量 / minus|differen\w*|相减|差值|差分 / discard\w*|zero\w*|retain\w*|保留|去掉|置零
@@ -299,37 +329,68 @@ _BLOCK = re.compile(
 )
 _EXPLICIT = re.compile(
     r"(?:^|[.!?;,]\s*|\b(?:we|i|you|also|now|must|then|need to)\s+)(?:please\s+)?"
-    r"(?:what|how|which|could|can|estimate|explain|evaluate|check|choose|select|predict|forecast|"
-    r"construct|find|derive|test|learn|report|design|determine|measure|pick|fill in|give|compare|"
-    r"minimi[sz]e|maximi[sz]e|reconstruct|compute|calculate|fit|recover|rank|infer|need|needs|quantify|assess|use|deduce|produce|provide|approximate|formulate|suggest|build|locate|keep|tell|work out|prepare|label|track|plot|report|reconcile|tune|do)\b|"
-    r"(?:^|[。！？；，])(?:请|只需|希望|现在|若要|只管|给出|求|想|能否|怎么|如何|问|选择|计算|估计|推导)|"
-    r"需要|想知道|只想|如何|能否|要知道|估算|反推|找(?:到|出|一组)?最(?:合适|接近|优|贴合)|该选|求出|算出|帮我|推断|还原|用.{0,16}算|尽可能|并列出|帮忙|算一遍|请算|算每|要多久|希望|比较|比平均|圈出来|比.{0,10}误差|替我|排个|请列|[?？]",
+    r"(?:what|how|which|could|can|center|centre|divide|interpret|average|merge|estimate|explain|evaluate|check|choose|select|predict|forecast|"
+    r"partition|construct|find|derive|test|learn|work forward|write (?:the|our) (?:mass|two mass|system of|balance|state)|report|design|determine|measure|pick|fill in|give|show|compare|list|enumerate|update|project|express|state|expand|"
+    r"minimi[sz]e|maximi[sz]e|reconstruct|compute|calculate|fit|recover|route|rank|infer|need|needs|quantify|assess|use|deduce|produce|provide|approximate|formulate|suggest|build|locate|keep|tell|work out|prepare|label|track|plot|report|reconcile|tune|trace|do)\b|"
+    r"(?:^|[。！？；，])(?:请|只需|希望|现在|若要|只管|给出|列出|同时算|求|想|能否|怎么|如何|问|选择|计算|估计|推导|算出|算一算|算两|算各|算该|算每|分别回放|分别算|按规则回放)|"
+    r"\b(?:and|then|to) (?:find|estimate|determine|calculate|predict)\b|\n[ \t]*请|假如只让|需要|想知道|只想|如何|能否|要知道|给我每|给我一|估算|先选|估出|统计新增|最少要|每班|现场仪表|至少做几|\n(?:计算|求|列出|给出|估计|测算)|再给出|反推|找(?:到|出|一组)?最(?:合适|接近|优|贴合)|该选|求出|并求|写出联立|算出|帮我|推断|还原|用.{0,16}算|尽可能|并列出|帮忙|帮算|算一遍|请算|算前|给第.{0,20}报|逐套列出|同时算|算每|要多久|希望|比较|比平均|圈出来|比.{0,10}误差|替我|排个|请列|[?？]",
     re.I,
 )
 _QUOTE = re.compile(r'"[^"\n]{1,1500}"|[“‘「『][^”’」』\n]{1,1500}[”’」』]')
 # A specific input term can name a distribution without requesting its fit.
 _NUISANCE = {"stat-poisson", "stat-distribution-families", "stat-normal"}
 _NEGATIVE = {
+    "inverse-identifiability": r"independent (?:\w+ )?sources?|source separation|"
+    r"independent components?|信号分离|独立.{0,6}(?:源信号|分量)",
+    "sim-markov": r"hidden|unobserv|given (?:all|both|each of)|signals?|sensor|readings? (?:from|give)|"
+    r"emission|probability calibration|shift rule|which action|intervention|discount|rewards?|indefinite|"
+    r"只能观测|看不见|隐状态|观测后|序列|传感器|灯色|误差|折算|折现|最优|收益",
+    "num-symbolic": r"弱形式|权函数|积分窗|噪声|不等间隔|不能.{0,16}求导|weak form|noisy|transfer the derivative",
+    "sim-mdp": r"(?:every day|always|daily) without|always (?:take|use|run)|fixed policy|holding .{0,12}rule fixed|uses? .{1,32}throughout|under this fixed|策略(?:固定|不变)|始终采用|固定策略",
+    "ml-rnn": r"gates and candidates|forget gate|input gate|output gate|memory cell|cell state|遗忘门|记忆单元",
+    "sim-finite-capacity": r"一直有空位|可一直排|多长都能排|no limit to the (?:line|queue)|nobody leaves|unbounded (?:line|room)|unlimited waiting space|无限等候|无人数上限",
+    "stat-anova": r"log (?:mean|rate)|rate ratio|incidence rate|exposure into|似然比|对数均值|暴露时长|共同斜率",
+    "stat-hypothesis-tests": r"经验累计|经验分布函数|跳点左右|two.sided supremum|empirical cdf|empirical distribution function",
+    "stat-competing-incidence": r"(?:两种|各类|所有).{0,6}退出(?:合并|都视为结束)|都视为退出|均视为同一事件|regardless of (?:the )?cause|all.cause survival",
+    "ml-lightgbm": r"curvatures?|second derivative|second.order|Hessian|二阶导|曲率",
+    "ml-svr": r"class probabilities|probability errors?|squared probability|概率误差|分类概率",
+    "ml-svc": r"出发间隔|发车间隔|收尾|departure gaps?|take.off intervals?|simultaneous coverage|calibration (?:set|sample)|exchangeab\w*|联合覆盖|校准样本|可交换",
+    "ml-gaussian-mixture": r"averag\w* .{0,44}(?:kernel|normal|gaussian) .{0,18}(?:bump|kernel)|each .{0,22}(?:density|kernel).{0,35}(?:average|class)|"
+    r"每(?:个|条).{0,32}(?:密度|高斯).{0,16}(?:同类|每类|类内)",
+    "ml-lvq": r"without using (?:the )?labels|忽略类别|不用标签|neighbou?rhood shrink|邻域收缩",
+    "ml-knn": r"every .{0,26}(?:vote|weight).{0,20}exp\(|all .{0,16}gaussian|每个样本.{0,12}高斯",
+    "stat-ridge": r"absolute (?:slope|coefficients?|weight)|sum of absolute coefficient|absolute value\w* of (?:the )?(?:slopes|coefficients)|反推|原始分量|原始向量|反演|observation operator|regularized inverse|\b(?:lasso|absolute value|combined penal\w*|total variation|smoothness)\b|绝对值|弹性网|相邻差|平滑项",
+    "eval-pca": r"(?:maximi[sz]e|largest) .{0,20}covariance with|与.{0,16}协方差最大|最大化.{0,10}协方差",
+    "stat-elasticnet": r"sum of absolute coefficient(?!s?.{0,52}(?:squared|squares))|系数绝对值之和.{0,5}无截距|仅.{0,8}绝对值|惩罚项取.{0,14}系数的绝对值之和(?:。|$)|only (?:an? )?absolute penalty|absolute (?:error|residual)|误差的绝对|残差绝对|绝对误差|absolute deviation (?:in|from)",
+    "stat-lasso": r"absolute coefficients?.{0,48}sum of their squares|also (?:add|penalize)|both penalties|combined penal\w*|L2\b|同时惩罚|再加.{0,10}(?:平方|二次)",
+    "eval-rank-sum-ratio": r"distance (?:to|from)|closeness|ideal|worst point|距.{0,6}理想|接近度|贴近度|欧氏|标准差",
+    "eval-indicator-transforms": r"already normalized|normali[sz]ed scores|exchangeable|relative closeness|已经归一|已标准化|可交换",
+    "ml-gaussian-process": r"(?:last|latest|lagged) (?:squared (?:error|residual)|conditional variance)|上期条件方差|滞后平方误差|state.transition|prediction step|process (?:noise|covariance)|at each tick|状态转移|过程噪声|预测步",
+    "sim-monte-carlo": r"independent increments?|hitting time|continuous trajectories|random intercept|queue|独立增量|布朗|随机截距|到达率",
     "opt-lp": r"integer (?:decision|units?)|which .{0,18}to open|opening .{0,20}costs|二元|整件|必须整数",
-    "opt-miqp": r"already open|waiv\w* (?:the )?(?:fixed|opening)|ignore .{0,16}(?:charge|term)|all .{0,15}running|免.{0,4}(?:启动|固定)费|全部开启",
+    "opt-miqp": r"按普通价|按常规价|常规费用|standard tariff only|(?:fixed|flat) (?:costs?|charges?) (?:are )?sunk|locked on|already (?:open|active|running|on)|waiv\w* (?:the )?(?:fixed|opening)|ignore .{0,16}(?:charge|term)|all .{0,15}running|免.{0,4}(?:启动|固定)费|全部开启",
+    "disc-time-expanded-flow": r"sustained (?:delivery )?(?:rate|flow)|steady.state throughput|长期稳定吞吐|持续.{0,8}运输率",
     "disc-flow": r"(?:total|lowest|minimum) cost|cheapest|by hour|by time|deadline|latest arrival|"
     r"最小费用|总运费|最便宜|截止|最晚到|最迟|时段上限",
     "ctrl-state-space": r"uncertainty as|covariance update|uncertainty estimate|estimat\w* (?:the )?(?:unobserved|hidden)|"
     r"怎样随.{0,8}更新|如何.{0,12}更新.{0,18}不确定|递推估计|更新协方差|更新后验",
     "inverse-tikhonov": r"inverse variance|variance weight|weight.{0,18}variance|measurement precision|"
     r"方差倒数|误差加权|无正则|不加惩罚|与方差成反比",
-    "inverse-nonlinear-calibration": r"indistinguishable|pin down|equally good|same (?:output|law|trace)|"
+    "inverse-nonlinear-calibration": r"trade off without changing|two distinct fits|indistinguishable|pin down|equally good|same (?:output|law|trace)|"
     r"sensitivity directions|identifiab|non.unique|infinite solutions|不可辨|同一输出|等价参数|唯一确定|可辨识|无噪声.*能否",
     "disc-mincost-flow": r"deadline|arrive (?:before|by)|by hour|截止|最晚到|到期交货",
-    "disc-knapsack": r"must (?:assign|match)|mentor must|one.to.one|unlimited time|强制配对|必须配对|一对一|无时间限制",
+    "disc-knapsack": r"(?:0到1|零到一).{0,8}任意实数|装入任意比例|fractions? between|any fraction|must (?:assign|match)|mentor must|one.to.one|unlimited time|强制配对|必须配对|一对一|无时间限制",
     "stat-risk-set": r"(?<!no )competing|(?<!no )other cause|different (?:events|causes)|另一原因|多种事件|发生其一|互斥|(?<!无)竞争",
     "stat-bootstrap": r"without replacement|permutation test|不放回|置换检验",
     "disc-community": r"sampling|stratified|sampled|sampling error|without replacement|抽样|无放回|分层调查",
-    "disc-dijkstra": r"negative (?:edges?|weights?|cost)|负边|负权|负成本",
+    "disc-dijkstra": r"negative (?:edges?|weights?|cost)|负边|负权|负成本|介数|中介中心|均分贡献|betweenness|brokerage",
     "disc-matching": r"independent choices|one by one in order|时长.{0,14}上限|分钟内完整",
     "ts-ets": r"seasonal (?:effects?|terms?) (?:are|have been) removed|no seasonality|无季节|去季节|季节性已剔除",
-    "ts-arma": r"forecast.{0,20}(?:variance|uncertainty)|predict.{0,15}volatility|预测.{0,12}(?:方差|波动率)",
-    "ts-garch": r"forecast.{0,15}(?:series|level|deviation|mean|itself)|预测.{0,8}(?:序列本身|均值|水平)",
+    "ts-arma": r"\bseasonal|year earlier|same month|lag.{0,8}\b12\b|same weekday|weekday.hour|cointegrat|differenc\w*|increments?|daily .{0,16}hour|multi\w* series|both|aligned|"
+    r"several (?:variables|series)|each other|vector|correlated|matrix|system of|"
+    r"forecast.{0,15}(?:variance|volatility)|"
+    r"季节|差分|增量|联立|相互|误差修正|两列|向量|方差|forecast.{0,20}(?:variance|uncertainty)|predict.{0,15}volatility|预测.{0,12}(?:方差|波动率)",
+    "ts-garch": r"changes back into levels|changes? to (?:the )?level|back to levels|forecast.{0,15}(?:series|level|deviation|mean|itself)|预测.{0,8}(?:序列本身|均值|水平)",
     "mech-ode-ivp": r"complex frequency|in the transform domain|causal time expression|复频域|拉普拉斯域|象函数|逆变换",
     "mech-discharge-cutoff": r"ignore .{0,16}cut.?off|cut.?off disabled|(?:even if|regardless of|despite).{0,75}cut.?off|"
     r"below .{0,33}cut.?off.{0,48}(?:continues?|keep|full program)|不触发关机|不考虑关机|无截止|忽略.{0,8}(?:截止|关机)",
@@ -337,33 +398,46 @@ _NEGATIVE = {
     r"time to (?:empty|reach)|charge is exhausted|stops? (?:at|when|if|as soon)|goes dark|whichever comes first|cut out|first trip|identity of the trigger|"
     r"截止|欠压|续航|(?<!不触发)关机|耗尽|熄屏|电量用完|电量用尽|最早.{0,8}(?:熄|停|灭)|停止放电|何时.{0,12}(?:低于|降到)",
     "num-grid-interpolation": r"convex (?:hull|outline)|凸包|凸边界|boundary.value|diffusion|time step|random walk|heat equation|扩散率|时间步长|空间步长|已知温度剖面|热传导",
-    "num-finite-difference": r"temperature profile|diffusion|heat equation|steady heat|space.time grid|"
+    "num-finite-difference": r"累计曲线|还原.{0,10}个月|temperature profile|diffusion|heat equation|steady heat|space.time grid|"
     r"热传导|温度场|温度分布|热方程|扩散|时间网格|空间曲率|对位置的二阶导|偏微分方程",
     "stat-logit": r"choice set|menus?|same page|which of the alternatives|exactly one of|one .{0,20}over another|"
     r"sum to one|count likelihood|log rate|rate ratio|operating hours|log link|"
     r"同页|候选项|购买其中一个|多项选择|各备选|页面内|每页|唯一点选|选择概率|被选.{0,22}属性差|发生率比|对数率",
-    "ts-arima": r"seasonal|same (?:week|month|quarter|day).{0,18}(?:earlier|prior|last)|"
+    "ts-arima": r"lagged changes as predictors in each|equilibrium relation|equilibrium error|loading on|load on last|均衡偏离|(?<!non)(?<!no )(?<!non-)(?<!without )seasonal|(?:更新|调整).{0,16}水平|水平.{0,32}加.{0,12}误差.{0,21}(?:增量|趋势)|last year|annual cycle|cointegrat|stable (?:gap|relation)|both (?:indices|variables|series)|adjust.{0,25}gap|error.correction|long.run|长期关系|协整|误差修正|same (?:week|month|quarter|day).{0,18}(?:earlier|prior|last)|"
     r"from (?:12|four|twelve) (?:months|quarters) back|季节|同月|同期|上年同",
     "ts-paired-lags": r"\bmedian\b|same weekday.{0,35}(?:hour|day)|weekday.{0,15}hour|中位数|同星期.{0,6}小时",
     "mech-steady-bar": r"unsteady|timestep|after .{0,12}(?:shutdown|switch)|断电.{0,9}(?:后|秒)|秒后|分钟后|时间加密",
     "ml-shap": r"revenue.sharing|payoffs?|division of profit|利润分配|分摊费用",
     "opt-calibrated-box": r"correlat|coupled|budget of uncertainty|相关性|联动|联合约束",
     "sim-mm1": r"cannot .{0,20}another|finite source|blocked|turned away|loss system|多个服务台|拒入|满员|有限源|忙时不",
-    "sim-finite-source": r"unlimited population|unlimited source|external arrivals?|infinite source|外部到达|无限源|直接离开|满就离开|不再回来|满.{0,6}拒绝|被挡在",
+    "sim-finite-source": r"for the public session|for the external stream|对外开放时|unlimited population|unlimited source|external arrivals?|outside arrivals?.{0,157}(?:turned away|rejected|blocked)|infinite source|外部到达|无限源|直接离开|满就离开|不再回来|满.{0,6}拒绝|被挡在",
     "opt-milp": r"quadratic|second.degree|squared|square (?:of|coefficient)|²|二次|平方项",
-    "num-linear-systems": r"ridge|penalt|penali[sz]|regulari[zs]|prior distribution|惩罚|正则|先验分布|相邻.{0,6}差平方和|平滑项|squared (?:difference|departure)|reference profile|shrinkage|roughness|regularization",
+    "num-linear-systems": r"残差平方和.{0,18}另加.{0,8}平方|ridge|penalt|penali[sz]|regulari[zs]|prior distribution|惩罚|正则|先验分布|相邻.{0,6}差平方和|平滑项|squared (?:difference|departure)|reference profile|shrinkage|roughness|regularization",
     "ts-cointegration": r"already (?:established|confirmed)|已.{0,5}确认.{0,12}(?:长期|协整)",
-    "opt-qp": r"which .{0,14}(?:activate|enable|open)|including .{0,12}(?:fixed|opening) fee|开哪|哪些.{0,6}启用|连同.{0,5}开机",
+    "opt-qp": r"only (?:the )?(?:per[- ]|unit |linear |variable )|只收单价|仅支付线性|which .{0,14}(?:activate|enable|open)|including .{0,12}(?:fixed|opening) fee|开哪|哪些.{0,6}启用|连同.{0,5}开机",
     "ts-var": r"error.correction|cointegrat|respond.{0,33}(?:long.run|spread|gap|equilibrium)|误差修正|协整|长期偏差",
     "ts-calendar-paths": r"conditional variance|volatility|conditional scale|条件方差|条件标准差|波动程度|条件波动",
-    "stat-poisson": r"overdispers|variance.{0,15}(?:exceeds|greater|larger)|额外方差|离散程度|方差.{0,7}(?:大于|超过|加上)|均值的平方|过度离散",
-    "num-newton-root": r"random (?:effects?|intercept|slope)|fitted line|population trend|误差分布|二维正态|总体直线|随机斜率|随机截距|总体效应|个体差异|month effect|seasonal|forecast error|季节性|行情预测",
-    "ts-naive": r"weekday order|same weekday|each phase|whole (?:cycle|week)|complete (?:cycle|week)|重复.{0,8}周期|上周同|同期重复",
+    "stat-capacity-cutoff": r"do not turn scores into decisions|do not (?:apply|choose) (?:a |the )?(?:cutoff|threshold)|不作分类决策|概率.{0,10}不下降|分数不下降|不降的概率|单调概率|nondecreasing .{0,20}probabilit|isotonic",
+    # A coupled gradient-sampling and feature-bundling question can use
+    # the integrated tree card. Keep the calculation guide for either part.
+    "ml-boosting-components": r"never fire together|never occur together|one histogram column|bundle.{0,40}(?:exclusive|sparse)|exclusive.{0,36}(?:columns|features)|互斥特征|互斥.{0,14}(?:合并|分箱)",
+    "stat-poisson": r"(?:mean|expectation)\s*(?:\+|plus)|gamma (?:draw|multipliers?|distribution)|random rate|伽马|随机强度|overdispers|variance.{0,15}(?:exceeds|greater|larger)|额外方差|离散程度|方差.{0,7}(?:大于|超过|加上)|均值的平方|过度离散",
+    "num-newton-root": r"negative slope as (?:a |the )?direction|sufficient decrease|backtracking line search|最速下降|负梯度方向|random (?:effects?|intercept|slope)|fitted line|population trend|误差分布|二维正态|总体直线|随机斜率|随机截距|总体效应|个体差异|month effect|seasonal|forecast error|季节性|行情预测",
+    "ts-naive": r"updated level|each .{0,18}moves halfway|level update|水平.{0,20}(?:更新|平滑)|level smoothing|update the level|相同活动日|最近一轮|各占.{0,16}成|\b(?:hourly|phase|rhythm|seasonal|cycle|weekly|benchmark\w*|accuracy|error|"
+    r"multiple (?:origins|models)|moving average|average of)\b|周几|周一|季节|周期|均值|平均|误差|weekday order|same weekday|each phase|whole (?:cycle|week)|complete (?:cycle|week)|重复.{0,8}周期|上周同|同期重复",
     "ts-seasonal-naive": r"rolling.{0,32}(?:score|validat|origin)|backtest|median .{0,18}(?:weekday|weeks?)|"
     r"中位数|中间值|平均绝对误差|去掉.{0,10}天|逐日起点|滚动比较|median.{0,38}weekday|switch to|hours? .{0,20}ahead.{0,45}compar",
-    "sig-linear-filter": r"from the raw .{0,35}readings?.{0,20}frequenc|原始.{0,8}读数.{0,8}主频",
-    "opt-single-period": r"only for .{0,24}forecast|只.{0,5}预测需求|只要.{0,4}预报",
-    "ts-moving-average": r"weighted average of forecasts|calibration|校准|星期几中位数|不等权|指数平滑",
+    "sig-linear-filter": r"one.sided amplitude|单边幅度谱|重建平方误差|主成分|投影方差|from the raw .{0,35}readings?.{0,20}frequenc|原始.{0,8}读数.{0,8}主频",
+    "opt-single-period": r"worst \d+\s*%|tail cost|probability mass|尾部损失|最差.{0,5}百分|最坏.{0,6}%|only for .{0,24}forecast|只.{0,5}预测需求|只要.{0,4}预报",
+    "ts-moving-average": r"照搬.{0,12}同一班次|每班.{0,16}循环|按跨日对照|按季节基准|按同一时段重复|weighted average of forecasts|calibration|校准|星期几中位数|指数平滑|"
+    r"error variance|variance forecast|lagged error|zero.mean|innovations?|observed err|backtest|"
+    r"剩余误差|方差|联立|波动|新息|扰动|等间隔的残差|最优订货|误差率|同一星期",
+    "ts-gm11": r"(?:独立|白噪声|零均值).{0,12}新息|(?:差分|变化).{0,30}平稳.{0,45}新息|independent innovations?|lagged (?:shock|innovation)",
+    "mech-discrete-logistic": r"instantaneous (?:rate|increase)|for overlapping generations|任意实数天数|按连续时间|问连续组",
+    "ml-bayesian-network": r"二叉分叉|两叶|子节点.{0,15}(?:类别不同|不纯度)|decision tree|weighted child impurity",
+    "eval-rank-sum-ratio": r"有多少种.{0,14}排名|观众全排名|可行票数|feasible (?:voter|fan|audience) rankings?|possible permutations",
+    "stat-benefit-account": r"design(?:.based)? standard error|sampling fraction|抽样比例|抽样比|设计标准误",
+    "stat-wls": r"一视同仁|相同权重|同等对待|等权|equal weights?|equally weighted|same influence|ignore (?:the )?variances",
     "ctrl-local-menu": r"total budget|switching (?:fees?|cost)|ramp rate|总预算|切换费|爬坡",
 }
 
@@ -379,11 +453,48 @@ def profiles():
         if len(patterns) < 3 or any(x.search("") for x in patterns):
             raise ValueError("Invalid output-specific witnesses")
         out.append((cid, patterns))
-    return out
+    return out + list(signatures())
 
 
 def _visible(text):
-    return _QUOTE.sub(lambda m: " " * len(m[0]), text)
+    """Hide quoted directions. A labelled input column or algebraic expression
+    can supply premises only when the instruction itself remains outside.
+    """
+
+    def replace(m):
+        item = m[0][1:-1]
+        if (
+            len(item) <= 65
+            and not re.search(
+                r"[。？?!；;：:]|(?<!\d)\.|\.(?!\d)|不得|不要|请|计算|审核|复核|核对|只需|求出|给出|找出|估计|命令|预测|"
+                r"\b(?:use|find|predict|forecast|fit|let|do|review|verify|check|compute|show|write|ignore|read|rank|prefer|select|solve|calculate|report)\b",
+                item,
+                re.I,
+            )
+            and (
+                (
+                    _SAFE_COLUMNS.search(text[max(0, m.start() - 8) : m.start()])
+                    and re.search(r"[，,、/]", item)
+                )
+                or (
+                    re.search(
+                        r"(?:求使|最小化|最大化|乘以\s*$)|(?:minimi[sz]e|maximi[sz]e)\s*$",
+                        text[max(0, m.start() - 16) : m.start()],
+                        re.I,
+                    )
+                    and re.search(r"\^|²|乘|平方|绝对值|之和|squared|product|sum", item, re.I)
+                )
+            )
+        ):
+            return " " + item + " "
+        return " " * len(m[0])
+
+    return _QUOTE.sub(replace, text)
+
+
+_SAFE_COLUMNS = re.compile(
+    r"(?:按|依次是|表头为|字段为|分别为|列是|列名为|格式为|columns?|format)\s*$", re.I
+)
 
 
 def probe(text, witness, eligible):
@@ -391,24 +502,59 @@ def probe(text, witness, eligible):
     s = _visible(text)
     # Excluding auxiliary information is not a prohibition on a method.
     scope = re.sub(
-        r"\bwithout using (?:any |the )?(?:ratings?|labels?|class assignments?|scores?)\b",
+        r"\bwithout using (?:any |the )?(?:ratings?|labels?|class assignments?|scores?|tags?)\b",
         "",
         s,
         flags=re.I,
     )
     scope = re.sub(
-        r"(?:禁配|不允许的组合|禁边|禁用配对|禁用线路|禁掉的边)(?:不能用|不可用|不要使用)", "", scope
-    )
-    scope = re.sub(
-        r"(?:未|尚未|来不及|还未)(?:发布|公布|到达)的?(?:数值|数据|读数|数|记录|结果)不能用|不能用未来的?(?:记录|数据|点|值|样本|读数)|do not use future (?:values|observations)",
+        r"without using (?:the |any )?(?:final |reserved |future )?(?:test|held.out) (?:data|labels?|records?|samples?|cases?|jobs?|rows?)\b",
         "",
         scope,
         flags=re.I,
     )
+    scope = re.sub(
+        r"(?:仅留验|留验|留出|测试集|验证集)[，, ]{0,2}不能用于(?:更新|拟合|训练)(?=[。；，]|$)",
+        "",
+        scope,
+    )
+    scope = re.sub(
+        r"(?:禁配|不允许的组合|禁边|禁用配对|禁用线路|禁掉的边)(?:不能用|不可用|不要使用)", "", scope
+    )
+    scope = re.sub(
+        r"(?:未|尚未|来不及|还未)(?:发布|公布|到达)的?(?:数值|数据|读数|数|记录|结果)不能用|不能用未来的?(?:记录|数据|点|值|样本|读数)|do not use (?:future|later|subsequent) (?:values|observations|readings|outcomes)",
+        "",
+        scope,
+        flags=re.I,
+    )
+    # Fixing the training sample is compatible with assigning one new
+    # item to supplied centers. This does not authorize any parameter fit.
+    scope = re.sub(r"不使用(?:其他|额外|新)样本更新(?:任何)?参数", "", scope)
+    if re.search(r"negative frequencies|负频率", scope, re.I) and re.search(r"phase|相位", scope, re.I):
+        scope = re.sub(r"\bwithout using (?:the |any )?(?:burst )?templates?(?=[,. ])", "", scope, flags=re.I)
+    # A predictor-only collinearity check explicitly excludes the outcome.
+    # No general "without using" exemption is made.
+    if re.search(
+        r"variance.{0,40}(?:slope|coefficient)|(?:slope|coefficient).{0,30}variance", s, re.I
+    ) and re.search(r"regress (?:each|one) (?:input|predictor|column) on (?:the )?other", s, re.I):
+        scope = re.sub(
+            r"without using (?:the )?(?:response|outcome|dependent variable|target|[a-z]+)(?=\s*[.?]?$)",
+            "",
+            scope,
+            flags=re.I,
+        )
     # Not using probabilities is an information condition for worst-case
     # regret, not authorization to discard a prohibition on another method.
     scope = re.sub(
         r"不使用(?:情景|状态|天气|各方案|任何)?概率|without using (?:any |scenario )?probabilities",
+        "",
+        scope,
+        flags=re.I,
+    )
+    # "Cannot fit" with a physical item as subject is a feasibility
+    # question. Leave a prohibition on model fitting untouched.
+    scope = re.sub(
+        r"\b(?:explain|say|show) why (?:it|they|the (?:last )?(?:item|job|unit)) cannot fit(?=[.!?]| in (?:the )?(?:slot|horizon|box|window))",
         "",
         scope,
         flags=re.I,
@@ -437,8 +583,24 @@ def probe(text, witness, eligible):
             )
         ):
             continue
-        if cid in _NEGATIVE and re.search(_NEGATIVE[cid], s, re.I):
-            continue
+        # A discarded optional term must not change the class of the
+        # chosen objective. Require a positive linear contract as well.
+        linear_contract = (
+            cid == "opt-milp"
+            and re.search(r"optional|可选|备选", s, re.I)
+            and re.search(r"only (?:the )?(?:startup|opening|setup|fixed).{0,24}unit|只计.{0,12}(?:单价|线性)", s, re.I)
+            and re.search(r"(?:all |keep.{0,16})costs? linear|linear costs? only|全部线性|只计线性", s, re.I)
+            and not re.search(r"include.{0,25}(?:squared|quadratic)|计入.{0,12}(?:平方|二次)", s, re.I)
+        )
+        if not linear_contract and cid in _NEGATIVE and re.search(_NEGATIVE[cid], s, re.I):
+            # A known cutoff changes a depletion time but has no bearing
+            # on the explicitly requested initial derivative at switch-on.
+            if cid != "mech-battery-soc-rc-thermal" or not re.search(
+                r"initial (?:slope|heating rate)|(?:初始|刚接通|刚开机).{0,10}(?:斜率|变化率|速度|导数)|(?:休息|静置).{0,7}结束.{0,36}(?:极化电压|端电压)",
+                s,
+                re.I,
+            ):
+                continue
         target = groups[0]
         ops = list(target.finditer(s))
         if not ops or not eligible(cid, s):
@@ -529,7 +691,6 @@ def _unrestricted(row, submitted, text):
             "communication_output",
             "excluded_methods",
             "split_review",
-            "target_conflicts",
             "operation_conflicts",
             "source_anchor",
             "acceptance",
@@ -548,12 +709,10 @@ def _unrestricted(row, submitted, text):
         r"\b(?:designs?|options?|alternatives?)\b.{0,160}(?:score|attribute|criterion)", text, re.I
     ):
         for cid, token in row["mentions"].items():
-            if isinstance(token, str) and re.search(
-                r"\b" + re.escape(token) + r"\s*\(\s*\d", text, re.I
-            ):
+            if isinstance(token, str) and re.search(r"\b" + re.escape(token) + r"\s*\(\s*\d", text, re.I):
                 nuisance.add(cid)
     if re.search(
-        r"同一(?:个)?(?:终点|事件)|两种.{0,6}(?:都算|一并算)|都视为结束|都永久结束|均.{0,6}算作终止|either .{0,18}(?:event|exit) counts",
+        r"(?:合并|不区分)(?:各类|两类|两种).{0,8}(?:退出|停用|失效)|同一(?:个)?(?:终点|事件)|两种.{0,6}(?:都算|一并算)|都视为结束|都永久结束|(?:退出|离站|停机|故障)(?:合并|均算终止)|均.{0,6}算作终止|either .{0,18}(?:event|exit) counts",
         text,
         re.I,
     ):
@@ -572,12 +731,172 @@ def _unrestricted(row, submitted, text):
         and not re.search(r"多目标|最优|偏好|目标函数|优化|帕累托", text)
     ):
         nuisance.add("opt-multiobjective")
+    # An abbreviated proper noun, a counted endpoint, and a supplied
+    # elimination procedure are not instructions to train that method.
+    visible = _visible(text)
+    if (
+        row["mentions"].get("ml-elm") == "elm"
+        and re.search(
+            r"\bElm (?:\[|\()\d|\b(?:at|with|bundle|plan|option|alternative|store|group|choice|team) Elm\b|\bclubs?.{0,45}\bElm\b.{0,35}\bshare\b",
+            visible,
+            re.I,
+        )
+        and not re.search(r"neurons?|random (?:layer|features?)|network", visible, re.I)
+    ):
+        nuisance.add("ml-elm")
+    if (
+        row["mentions"].get("opt-multiobjective") == "加权和"
+        and re.search(r"符号|偏置|矩阵|神经|记忆", visible)
+        and not re.search(r"多目标|目标函数|折中|权衡", visible)
+    ):
+        nuisance.add("opt-multiobjective")
+    if row["mentions"].get("stat-risk-set") == "随访结束" and re.search(
+        r"留队|仍在|尚未|失访|删失|继续|随访.{0,6}失联|失联", visible
+    ):
+        nuisance.add("stat-risk-set")
+    if row["mentions"].get("stat-competing-incidence") == "永久退出" and re.search(
+        r"变化率|微分|连续时间|流入率|连续的?份额方程|连续变化式|瞬时斜率", visible
+    ):
+        nuisance.add("stat-competing-incidence")
+    if (
+        row["mentions"].get("inverse-rank-support") == "bottom two"
+        and re.search(r"votes?|percentages?|(?:audience|viewers?) (?:shares?|fractions?)", visible, re.I)
+        and re.search(
+            r"under (?:each|both) (?:rule|system|procedure)|under (?:the )?sum of .{0,16}ranks|either rule|add(?:ing)? .{0,10}ranks?|averaging .{0,28}share|whole order",
+            visible,
+            re.I,
+        )
+    ):
+        nuisance.add("inverse-rank-support")
+    if (
+        row["mentions"].get("inverse-share-bounds") == "vote shares"
+        and re.search(
+            r"sum (?:the )?(?:two )?ranks|same entrants|under (?:one|each|both) (?:rule|system)",
+            visible,
+            re.I,
+        )
+        and not re.search(r"unknown|missing|hidden|recover the shares|what range", visible, re.I)
+    ):
+        nuisance.add("inverse-share-bounds")
+    if (row["mentions"].get("mech-discharge-cutoff") == "电量耗尽"
+            and re.search(r"关灯|关机|停止供电", visible)
+            and re.search(r"亮灯秒数|实际续航|持续秒数|何时关", visible)):
+        nuisance.add("mech-discharge-cutoff")
+    if (
+        row["mentions"].get("mech-discharge-cutoff") in {"电量耗尽", "电量用完", "欠压关机"}
+        and re.search(r"(?:初始|刚(?:接通|开机|通电)).{0,14}(?:斜率|导数|速度|变化率)|(?:休息|静置).{0,7}结束.{0,36}(?:极化电压|端电压)", visible)
+        and not re.search(r"何时|多久|多长时间|截止时间|运行时长|哪个先|最早.{0,8}(?:耗尽|欠压)", visible)
+    ):
+        nuisance.add("mech-discharge-cutoff")
+    # Short graph labels and supplied interpolation conventions are
+    # inputs, not instructions to use a cellular model or fit a curve.
+    if (
+        row["mentions"].get("sim-cellular") in {"CA", "ca"}
+        and re.search(r"\b[A-Z]{2}\b[ ,]+(?:and )?[A-Z]{2}\b", visible)
+        and re.search(r"\b(?:edges?|links?|hops?|paths?|partners?|networks?)\b", visible, re.I)
+        and not re.search(r"cellular|cells?|automata?", visible, re.I)
+    ):
+        nuisance.add("sim-cellular")
+    if (
+        row["mentions"].get("num-piecewise-linear") == "linear interpolation"
+        and re.search(r"percentile|quantile", visible, re.I)
+        and re.search(r"rank|order statistics?|sorted|probability zero|probability one", visible, re.I)
+        and not re.search(r"piecewise|fit a curve|segment slopes?", visible, re.I)
+    ):
+        nuisance.add("num-piecewise-linear")
+    if (
+        row["mentions"].get("stat-empirical-summary") == "中位数"
+        and re.search(r"训练.{0,8}中位数|中位数填", visible)
+        and re.search(r"验证.{0,40}(?:正例|负例)|配对比例|查准率|查全率|同分算半", visible)
+    ):
+        nuisance.add("stat-empirical-summary")
+    if (
+        row["mentions"].get("num-newton-root") == "secant"
+        and re.search(r"secant (?:condition|equation)", visible, re.I)
+        and re.search(r"curvature|gradient change|quasi.newton|rank.one", visible, re.I)
+        and not re.search(r"zero of|find a root|root finding", visible, re.I)
+    ):
+        nuisance.add("num-newton-root")
+    if (
+        row["mentions"].get("inverse-rank-support") in {"末两名", "倒数两名"}
+        and re.search(r"规则.{0,5}淘汰|各淘汰|出局", visible)
+        and re.search(r"票份额|票数|得票", visible)
+        and not re.search(r"可行区间|上下界|反推|未知|能否识别", visible)
+    ):
+        nuisance.add("inverse-rank-support")
+    if (
+        row["mentions"].get("eval-indicator-transforms") == "normalization"
+        and re.search(
+            r"output coefficients?|posterior|probabilit\w*|urgent|two classes|hidden units?|unit outputs?|radial basis|unscaled kernel",
+            visible,
+            re.I,
+        )
+        and not re.search(
+            r"standardize the features|rescale the inputs|criterion|composite score", visible, re.I
+        )
+    ):
+        nuisance.add("eval-indicator-transforms")
+    if (
+        row["mentions"].get("num-finite-difference") == "中心差分"
+        and re.search(r"节点|网格|内点|两端", visible)
+        and re.search(r"温度|扩散|热源", visible)
+        and re.search(r"步末|新旧|步初|隐式|半步", visible)
+    ):
+        nuisance.add("num-finite-difference")
+    if (
+        row["mentions"].get("stat-risk-set") == "time to failure"
+        and re.search(r"(?:outside|visitor|external|walk.in) (?:arrivals?|days?|jobs?)", visible, re.I)
+        and re.search(r"turned away|balk|blocked|reject|occupancy", visible, re.I)
+        and not re.search(r"censor|survival curve|hazard", visible, re.I)
+    ):
+        nuisance.add("stat-risk-set")
+    if (
+        row["mentions"].get("opt-abc") in {"ABC", "abc"}
+        and re.search(r"\b(?:BAC|ACB|BCA|CAB|CBA|DEF)\b|[A-Z] through [A-Z]", visible)
+        and re.search(r"swaps?|partners?|neighbours?|pairs?|order", visible, re.I)
+        and not re.search(
+            r"artificial bee|nectar|colony|employed bee|food source|onlookers?", visible, re.I
+        )
+    ):
+        nuisance.add("opt-abc")
+    # A string of item codes is not a request for a bee optimizer. A
+    # fixed voting rule is distinct from inferring missing vote counts.
+    if (row["mentions"].get("opt-abc") in {"ABC", "abc"}
+            and re.search(r"前缀|项集|prefix|baskets?", visible, re.I)
+            and re.search(r"频数|支持度|组合|frequen\w*|support", visible, re.I)
+            and not re.search(r"蜂|蜜源|bees?|nectar|swarm|colony", visible, re.I)):
+        nuisance.add("opt-abc")
+    if (row["mentions"].get("stat-standardized-bounds") == "固定构成"
+            and re.search(r"失联|失访|未响应|未答", visible)
+            and re.search(r"最低和最高|上下界|最小和最大", visible)):
+        nuisance.add("stat-standardized-bounds")
+    if (re.search(r"固定.{0,12}(?:票|名次)|(?:votes?|shares?).{0,12}fixed", visible, re.I)
+            and re.search(r"名次相加|相加.{0,15}名次|add .{0,16}ranks?|sum .{0,16}ranks?", visible, re.I)
+            and re.search(r"谁出局|谁淘汰|淘汰谁|who (?:leaves|is eliminated)", visible, re.I)
+            and not re.search(r"缺失|未知|反推|反演|界限|hidden|missing|bounds?|unknown|infer", visible, re.I)):
+        if row["mentions"].get("inverse-rank-support") in {"bottom two", "末两名"}:
+            nuisance.add("inverse-rank-support")
+        if row["mentions"].get("inverse-share-bounds") == "vote shares":
+            nuisance.add("inverse-share-bounds")
+    # A training-only imputation statistic is an input to a validation
+    # protocol. Retain an explicit request for the statistic itself.
+    if (
+        row["mentions"].get("stat-empirical-summary") in {"中位数", "median"}
+        and re.search(r"填补|缺失|补值|imput|missing", visible, re.I)
+        and re.search(r"验证|留出|封存|调参|held.out|hold.out|validation", visible, re.I)
+        and re.search(r"查准|查全|召回率|precision|recall|false positives?", visible, re.I)
+        and not re.search(r"(?:求|给出|计算).{0,6}中位数|(?:find|compute|give) (?:the )?median", visible, re.I)
+    ):
+        nuisance.add("stat-empirical-summary")
     if submitted or set(row["mentions"]) - nuisance:
         return False
     if any(r.get("upstream_task") for r in row["routes"]):
         return False
     if any(
-        c["disposition"] == "REJECTED" and c["role"] != "contrast"
+        c["disposition"] == "REJECTED"
+        and c["role"] != "contrast"
+        and c["card_id"] not in {"sim-mm1", "sim-station-chain"}
+        and c["card_id"] not in row.get("target_conflicts", {})
         for r in row["routes"]
         for c in r["candidates"]
     ):
@@ -603,6 +922,10 @@ def _consensus(row, text, eligible):
     ):
         return None
     a = assess(text)
+    from reconcile_target import _label_match
+
+    if a and a.get("proposal") and not _label_match(a["proposal"], text):
+        return None
     if not a or not a.get("proposal") or a["suggested"] != "solve" or a["strength"] < 0.69:
         return None
     cid = a["proposal"]
@@ -668,16 +991,54 @@ def _consensus(row, text, eligible):
 
 
 def refine(row, text, cards, facts, table, make_card, history_only):
-    if not ENABLED or not _unrestricted(row, facts, text):
+    if not ENABLED:
+        return
+    # A ban on normalizing the output of a specified basis expansion
+    # remains a veto on that transformation, not on the requested
+    # unnormalized fit. Preserve the original excluded entry verbatim.
+    plain_basis = (
+        set(row.get("excluded_methods", {})) == {"eval-indicator-transforms"}
+        and not facts
+        and re.search(r"\bno normali[sz]ation of (?:the )?(?:hidden |unit )?outputs\b", text, re.I)
+        and re.search(r"fixed hidden units|given basis|fixed cent(?:res|ers)", text, re.I)
+        and not re.search(
+            r"\b(?:do not use|no fitting|cannot|never|without fitting|only check|only audit)\b",
+            text,
+            re.I,
+        )
+    )
+    authorized_view = row
+    if plain_basis:
+        authorized_view = dict(
+            row,
+            excluded_methods={},
+            routes=[
+                dict(
+                    t,
+                    candidates=[
+                        v for v in t["candidates"] if v["card_id"] not in row["excluded_methods"]
+                    ],
+                )
+                for t in row["routes"]
+            ],
+        )
+    if not _unrestricted(authorized_view, facts, text):
         return
     from math_evidence import _SEP, _witness, AUXILIARY, VETO, EXTRA, OPERATIONS, _eligible_evidence
     from transfer_rank import _REQUIRED, _RIVAL_NEGATIVES
 
-    if _SEP.search(text) or "\n" in text or "\f" in text or text != row["request"]:
+    from request_context import joinable
+
+    if (
+        _SEP.search(text)
+        or "\f" in text
+        or text != row["request"]
+        or (("\n" in text or "\r" in text) and not joinable(text))
+    ):
         return
     if re.search(
         r"\b(?:part|task|requirement|question)\s+(?:\d+|[a-z])\s*[:.)]|"
-        r"第.{1,3}问|[;；]\s*(?:\d+[.)]|[A-Z][.)])",
+        r"第[一二三四五六七八九十百\d]{1,5}(?:小)?问|[;；]\s*(?:\d+[.)]|[A-Z][.)])",
         text,
         re.I,
     ):
@@ -685,8 +1046,19 @@ def refine(row, text, cards, facts, table, make_card, history_only):
     restricted = {t["route"] for t in table["gaps"]}
 
     def eligible(cid, s, generic=False):
-        if cid not in cards or cid in AUXILIARY or cards[cid]["kind"] not in ("model", "method"):
+        if plain_basis and (generic or cid != "ml-rbf-network"):
             return False
+        if (
+            cid not in cards
+            or cid in row.get("excluded_methods", {})
+            or cid in row.get("target_conflicts", {})
+        ):
+            return False
+        if row.get("target_conflicts") and generic:
+            return False
+        if cid in AUXILIARY or cards[cid]["kind"] not in ("model", "method"):
+            if generic or cid not in DIRECT_ONLY:
+                return False
         if any(
             c["card_id"] == cid and c["disposition"] == "REJECTED"
             for r in row["routes"]
@@ -694,7 +1066,11 @@ def refine(row, text, cards, facts, table, make_card, history_only):
         ):
             return False
         if cid in VETO and VETO[cid].search(s):
-            return False
+            # A different experiment can have its own time step or its own
+            # interaction law. No waiver for hard input facts or user bans.
+            from active_objective import allows_separate_setup
+            if generic or not allows_separate_setup(cid, s):
+                return False
         if (
             cid in _RIVAL_NEGATIVES
             and re.search(_RIVAL_NEGATIVES[cid], s, re.I)
@@ -702,14 +1078,11 @@ def refine(row, text, cards, facts, table, make_card, history_only):
         ):
             return False
         if generic and (
-            not _eligible_evidence(cid, s)
-            or cid in _REQUIRED
-            and not re.search(_REQUIRED[cid], s, re.I)
+            not _eligible_evidence(cid, s) or cid in _REQUIRED and not re.search(_REQUIRED[cid], s, re.I)
         ):
             return False
         if any(
-            r["id"] in restricted and any(m["card"] == cid for m in r["methods"])
-            for r in table["routes"]
+            r["id"] in restricted and any(m["card"] == cid for m in r["methods"]) for r in table["routes"]
         ):
             return False
         if cards[cid]["family"] == "time-series" and (
@@ -717,7 +1090,38 @@ def refine(row, text, cards, facts, table, make_card, history_only):
             or (
                 (history_only(text) or row["forecast_review"] == "NOT_REQUESTED")
                 and not (
-                    cid in {"ts-paired-lags", "ts-cointegration", "ts-adf-ljungbox"} and not generic
+                    not generic
+                    and (
+                        cid in {"ts-paired-lags", "ts-cointegration", "ts-adf-ljungbox"}
+                        or (
+                            cid == "ts-vecm"
+                            and re.search(r"equilibrium (?:gap|error)|error.correction|偏离均衡|均衡误差|误差修正", s, re.I)
+                            and re.search(r"rank|adjustment|response coefficient|秩|调整系数", s, re.I)
+                        )
+                        or (
+                            cid in {"ts-var", "ts-vecm", "ts-naive", "ts-arma", "ts-seasonal-naive"}
+                            and not history_only(text)
+                            and re.search(
+                                r"\b(?:next|forecast|forecasting|project|tomorrow)\b|后续|明天|明年|下周|下一|预报",
+                                s,
+                                re.I,
+                            )
+                        )
+                        or (
+                            cid == "ts-path-forecast"
+                            and not history_only(text)
+                            and re.search(r"forecast|future|proposal|预测|预报|候选路径", s, re.I)
+                        )
+                        or (
+                            cid in {"ts-gm11", "ts-gm21", "ts-mgm-ago-white", "ts-gm1n"}
+                            and not history_only(text)
+                            and re.search(
+                                r"estimat|forecast|predict|next|reconstruct|project|还原|估计|预测|外推|差回.{0,12}(?:周|期|月)|原序列",
+                                s,
+                                re.I,
+                            )
+                        )
+                    )
                 )
             )
         ):
@@ -725,11 +1129,43 @@ def refine(row, text, cards, facts, table, make_card, history_only):
         return True
 
     note = probe(text, _witness, eligible)
+    from active_objective import alternatives, fixed_contrast
+
+    # An explicitly fixed policy, excluded effect, or requested fallback
+    # can be a different operation from the one mentioned in the setup.
+    fixed = []
+    for target_id in alternatives():
+        fixed_spans = fixed_contrast(target_id, text)
+        if fixed_spans and not _BLOCK.search(text) and eligible(target_id, text):
+            fixed.append(
+                dict(
+                    card_id=target_id,
+                    fragments=fixed_spans,
+                    strength="direct",
+                    target=[fixed_spans[-1]["start"], fixed_spans[-1]["end"]],
+                    rule=None,
+                    condition="fixed_comparison",
+                )
+            )
+    if len(fixed) == 1:
+        note = fixed[0]
+    elif len(fixed) > 1:
+        return
+    # A full supplied operator can disagree with a broad proposal.
+    # In this case, require agreement on the suffix before retaining it.
+    if not fixed and (not row.get("transfer_review") or note):
+        from reconcile_target import reconsider
+
+        proposal = reconsider(text, row, note, lambda c, s: eligible(c, s, True))
+        if proposal:
+            note = proposal
     before = row["comparison_order"]
     head = before[0]["card_id"] if before else None
-    if not note:
+    if not note and not row.get("target_conflicts"):
         note = _consensus(row, text, lambda c, s: eligible(c, s, True))
     if not note or note["card_id"] == head:
+        if note and note.get("displaced_direct"):
+            row["operator_corroboration"] = note
         return
     cid = note["card_id"]
     existing = next((m for m in before if m["card_id"] == cid), None)
@@ -738,27 +1174,40 @@ def refine(row, text, cards, facts, table, make_card, history_only):
     # A catalog search hit carries no decision. An independent operation
     # must match in full to add a separate, auditable route for that card.
     catalog_only = (
-        note["strength"] == "direct"
-        and bool(linked)
-        and all(m["role"] == "lookup_only" for m in linked)
+        note["strength"] == "direct" and bool(linked) and all(m["role"] == "lookup_only" for m in linked)
     )
     eligible_baseline = (
         existing
         and existing["role"] == "baseline"
         and note["strength"] == "direct"
-        and cid in {"ts-seasonal-naive", "ts-naive"}
+        and cid
+        in {"ts-seasonal-naive", "ts-naive", "inverse-tikhonov", "sim-markov", "stat-empirical-summary"}
     )
-    if (linked and existing is None and not catalog_only) or (
+    # The requested deliverable can itself be an evaluation measure. A
+    # forecasting route may list the same operation only as a diagnostic.
+    # Retain the diagnostic with its original role and add a separate item
+    # only when the measurement is independently supported.
+    direct_measure = (
+        cid in SPECIFIC
+        and note["strength"] == "direct"
+        and all(m["role"] in ("lookup_only", "diagnostic") and not m["failed"] for m in linked)
+    )
+    if (linked and existing is None and not (catalog_only or direct_measure)) or (
         existing and existing["role"] != "candidate" and not eligible_baseline
     ):
         return
-    if existing is None and len(before) > 12:
+    if existing is None and len(before) > 12 and not direct_measure:
         return
     if row.get("transfer_review") and note["strength"] != "direct":
         return
     if row.get("resource_review") and note["strength"] != "direct":
         return
     required = _required(cid, table, OPERATIONS, EXTRA)
+    if cid in SPECIFIC:
+        required = sorted(
+            set(required)
+            | {key for m in linked for key, label in table["facts"].items() if label in m["missing"]}
+        )
     card = cards[cid]
     item = make_card(card, required, facts, "candidate", table["facts"])
     if item["failed"] or item["role"] != "candidate":
@@ -801,7 +1250,10 @@ def refine(row, text, cards, facts, table, make_card, history_only):
             )
         )
         updated = dict(topic=topic, **item)
+    from quantity_families import DIGEST as family_digest
+
     note.update(
+        family_sha256=family_digest,
         previous_first=head,
         conditions=required,
         check=card["verification"][0]["method"],

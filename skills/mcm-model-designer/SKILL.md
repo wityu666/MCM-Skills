@@ -5,6 +5,8 @@ description: "把 MCM A、B、C 题的任务、数据与候选方法转为可实
 
 # MCM 模型设计
 
+提名后先做[换目标的小例](../mcm-modeling-library/references/question-switches.md)。描述数据拟合、基于已给系数求响应、选择行动分别验收。模型改变一个对象时，重算其余对象受损、受益和完整系统的约束。检查能否找到会翻转建议的最小扰动。
+
 预测时比较各候选的远期极限与预测对象的物理约束。若多种过程都符合已经观察到的曲线，补做[有限极限与异批留验](../mcm-modeling-inverse/references/maturity-profile.md)和[最弱领域核对](../mcm-result-verifier/references/domain-transfer.md)。缺少分母或同一时间口径时先说明缺口。
 
 在主模型之前给一个能区分近邻方案的手算例。对[计数、容量与成对费用](../mcm-modeling-library/references/decision-structure.md)先写可行集。对[实测校准](../mcm-modeling-inverse/references/profile-calibration.md)先写前向量、观测单位、误差假设、可分参数和独立留出。只有一组常态数据时，超量程结论必须保留为条件情景。

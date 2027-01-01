@@ -389,7 +389,8 @@ def main(argv: list[str] | None = None) -> int:
     except (ValueError, TypeError, RuntimeError, OSError, RecursionError) as exc:
         print(f"Cannot write report: {exc}", file=sys.stderr)
         return 2
-    print(f"{report['status']}: {report['summary']['total']} bindings; report={output}")
+    display = resolved_output.relative_to(root).as_posix() if args.portable else str(output)
+    print(f"{report['status']}: {report['summary']['total']} bindings; report={display}")
     return 0 if report["status"] == "PASS" else 1
 
 

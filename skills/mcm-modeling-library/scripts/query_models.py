@@ -120,7 +120,39 @@ def _unrelated_rim(query):
 
 
 def _ambiguous_physics(topic, query):
+    if topic=="surface-recession":
+        if (re.search(r"outlet histor\w*|net change in stored water|outflow hydrograph|出流过程|蓄水量变化",query,re.I)
+                and re.search(r"end.of.interval|end.of.step|末流量|时段末出流",query,re.I)
+                and not re.search(r"how far .{0,32}lining|failure time|time to fail|remaining thickness|计算.{0,8}(?:退蚀|磨损)",query,re.I)):
+            return True
     if topic=="normal-impact":
+        # A collision in a separate experiment cannot supply contact
+        # parameters for a question about work along a fixed route.
+        if (re.search(r"\b(?:a |the )?separate (?:run|trial|experiment)\b|另一次试验|另一次实验",query,re.I)
+                and re.search(r"drive work|traction work|牵引做功|驱动功",query,re.I)
+                and re.search(r"same speed profile|same route|相同速度|同一轨迹",query,re.I)
+                and not re.search(r"(?:find|how much|compute|calculate|report|求|计算).{0,45}(?:impact|impulse|rebound|post.impact|collision|冲量|回弹|撞击)",query,re.I)):
+            return True
+        if (re.search(r"\bseparate (?:swing |motion )?trial\b",query,re.I)
+                and re.search(r"camera measurement|observed (?:speed|velocity)|camera measured",query,re.I)
+                and re.search(r"numerical integration|time.step refinement|first.order equations",query,re.I)
+                and not re.search(r"(?:find|estimate|calculate|give).{0,20}(?:impulse|energy loss|restitution)",query,re.I)):
+            return True
+        # A measured post-impact state can initialize a different motion
+        # without requiring the impulse to be calculated a second time.
+        if (re.search(r"encoder|sensor|instrument|实测|传感器|编码器",query,re.I)
+                and re.search(r"(?:outgoing|after impact|post.impact).{0,15}(?:speed|velocity)|碰后.{0,8}速度",query,re.I)
+                and re.search(r"evolution equations?|turning angle|event condition|演化方程|转折角|停止事件",query,re.I)
+                and not re.search(r"(?:find|give|compute|求|推导|计算).{0,20}(?:impulse|collision energy|冲量|损失能量)",query,re.I)):
+            return True
+        # A contact event can be the upper integration limit of a
+        # pre-contact work calculation, with the impact itself excluded.
+        if (re.search(r"traction work|work of traction|mechanical work|aerodynamic work|牵引功|驱动做功|净做功|机械功|驱动轮",query,re.I)
+                and re.search(r"(?:before|excluding|prior to)[, ]+(?:the )?(?:impact|collision|contact)|"
+                              r"只算碰前|只比较.{0,16}跑完直道|只看碰.{0,6}之前|只比较撞.{0,6}之前|只看.{0,6}(?:直廊|直道|路段)|不含(?:碰撞|接触)|碰撞前的.{0,8}功",query,re.I)
+                and not re.search(r"(?:find|give|determine|求|计算).{0,20}"
+                                  r"(?:impulse|after impact|post.impact|rebound|角速度|冲量|反弹)",query,re.I)):
+            return True
         # A separate oscillator can have its own measured equations.
         # A normal impact described as uncoupled context is not a data gap for that task.
         if (re.search(r"固有(?:角)?频率|normal modes?|natural frequenc",query,re.I)
@@ -132,6 +164,10 @@ def _ambiguous_physics(topic, query):
         return (bool(re.search(r"\b(?:voltage|resistance|transmission lines?|power grid)\b|输电|架线",query,re.I))
                 and not re.search(r"\b(?:collision|contact point|impulse|rebound|inertia|ball|bat|impact point|restitution)\b|碰撞|冲量|击球|恢复系数",query,re.I))
     if topic=="connected-water":
+        if (re.search(r"estimate (?:bed |the )?elevation|height at the probe|估算测点高程",query,re.I)
+                and re.search(r"four (?:surrounding|weights|corner)|linearly along each|四点加权",query,re.I)
+                and not re.search(r"flooded area|flood volume|volume of water|淹没面积|蓄水体积",query,re.I)):
+            return True
         # Several measurements can accompany an unrelated outer-boundary
         # query. Require a specific geometric target with no water output.
         end = query[-150:]
@@ -141,11 +177,20 @@ def _ambiguous_physics(topic, query):
                 and not re.search(r"flooded|flood volume|volume of water|"
                     r"(?:积水|水面|新增|漫过|淹没).{0,10}(?:面积|体积|水量)|多少立方米",end,re.I)):
             return True
-    if topic=="connected-water" and re.search(r"四角|four corners|interpolat|双线性",query,re.I):
-        if (re.search(r"估算.{0,12}高程|某点.{0,8}高程|elevation at|interpolat.{0,11}height",query,re.I)
+    if topic=="connected-water" and re.search(r"四角|four corners|interpolat|双线性|内插",query,re.I):
+        if (re.search(r"估算.{0,12}高程|某点.{0,8}高程|内插.{0,8}高程|elevation at|interpolat.{0,11}height",query,re.I)
                 and not re.search(r"(?:水深|淹没|淹水|积水|连通|水面).{0,8}(?:面积|体积|距离)|flooded area|inundated|flood volume",query,re.I)):
             return True
     if topic=="plane-heat":
+        if (re.search(r"recover the starting temperature|before (?:cooling|heating|diffusion) (?:starts?|begins?)|冷却之前|加热前",query,re.I)
+                and re.search(r"spatial weights|barycentric|插值权重|面积坐标",query,re.I)
+                and not re.search(r"time evolution|after (?:one|two) steps|calculate the heat|时刻之后",query,re.I)):
+            return True
+        if (re.search(r"(?:reconstruct|recover|interpolat\w*|estimate).{0,43}(?:initial|starting|time.zero)|"
+                      r"(?:还原|插值|求|估计).{0,15}(?:起始|初始|初始时刻)",query,re.I)
+                and re.search(r"(?:spatial|barycentric) weights|vertex observations|插值权重|面积坐标",query,re.I)
+                and not re.search(r"(?:after|at time)\s+[1-9]|求解.{0,10}温度场|向前推进",query,re.I)):
+            return True
         # Temperature can be just a measured scalar. Four corner values
         # define a lookup, but give no thermal boundary-value problem.
         if (re.search(r"four (?:nearest )?(?:corners?|vertices)|四个顶点|四角|四个格点|周围四点",query,re.I)
@@ -222,7 +267,8 @@ def intent_signals(text):
               r'|照抄|誊写|抄入|按原顺序|原样|转填|填到|填入|填表|对照表|乘以|逐日乘|单位换算|只需汇总|只画|标在|标出位置|直接代入')
     deliver=hit(r'\b(?:draft|rewrite|compress|proofread|write|prepare|shorten|translate|summari[sz]e|edit|caption|'
                 r'explain to)\b.{0,90}\b(?:letter|press|article|memo|abstract|brief|caption[s]?|footnotes?|accessible|'
-                r'alt text|poster|slides|summary|paragraph|headings?|recommendations?|audience|report|executive)\b'
+                r'alt text|poster|slides|summary|paragraph|headings?|recommendations?|audience|'
+                r'report(?!\s+(?:the |a )?(?:next |resulting |joint |predicted |estimated )*(?:forecasts?|predictions?|estimates?|values?|coefficients?|errors?|residuals?)\b)|executive)\b'
                 r'|(?:改写|压缩|翻译|润色|编写|撰写|写成|缩写|拟写|起草|重写|草拟|浓缩|写一|补一|为.{0,10}写)'
                 r'.{0,46}(?:摘要|说明|脚注|图注|标题|建议|简报|备忘录|信件|通告|新闻|简介|短文|海报|汇报|报告)'
                 r'|(?:已有|现有|给定|这段|这份|这张).{0,28}(?:摘要|图表|正文|论文|结果).{0,18}(?:改写|压缩|翻译|润色|缩写|简化|写成)')
@@ -287,12 +333,25 @@ def intent_signals(text):
     )
     # A wholly unobserved series cannot be inferred from requested cadence.
     # Restrict this to an unqualified absence of input, not missing future observations.
-    unobserved = unobserved or hit(
+    # A future run with no observations is a normal forecast condition.
+    # Mask only a qualified future absence, only after finding a measured
+    # ordered prefix. Never mask an absence of *historical* evidence.
+    missing_scope=q
+    if regular and re.search(
+            r"(?:依次为|读数为|销量为|观测值为|分别是|分别为|记录为)\s*[\[(（]?\s*[-+]?\d+(?:\.\d+)?"
+            r"(?:\s*[,，、]\s*[-+]?\d+(?:\.\d+)?){2,}",q):
+        missing_scope=re.sub(
+            r"(?:后续|未来|接下来的?|以后)(?:[一二三四五六七八九十\d]+(?:个)?(?:天|日|期|季度|月|周|小时))?"
+            r"(?:还|尚|暂)?(?:没有|无|未有)(?:任何|可用的?)?(?:实测值?|观测数据|观测|数据)(?=[。；，！？]|$)",
+            " ",q)
+    unobserved = unobserved or bool(re.search(
         r"(?:^|[.!?;]\s*|\b(?:we |i |they |you )?(?:have|has) |\bthere (?:are|is) )"
         r"(?:no|zero) (?:usable |past |training )?(?:observations?|data|measurements?|history|readings?)"
         r"(?: (?:at all|available|yet|whatsoever))?\s*(?:[;.!?]|$)|"
-        r"(?:没有|缺乏|无|未给出|未提供)(?:任何|可用的?)?(?:数据|观测(?:数据|值)?|量测记录|实测值?)\s*(?:[。；，！？]|$)"
-    )
+        r"(?:没有|缺乏|无|未给出|未提供)(?:任何|可用的?)?(?:数据|观测(?:数据|值)?|量测记录|实测值?)\s*(?:[。；，！？]|$)",
+        missing_scope,re.I))
+    future = future or (hit(r"\b(?:next|future|coming) (?:\w+ )?(?:entries|steps|errors|shifts|values|slots|levels)\b")
+                        and hit(r"carry .{0,36}forward|held forecast|conditional mean|predicted|forecast|lagged"))
     future = future or (
         hit(r"\b(?:corresponding|same) weekday|同星期几|同日历周|同月同期") and
         hit(r"\b(?:reuse|reusing|most recently observed|fallback|copy|last observed|repeat|carry forward)|照搬|对照|复制|基线") and
@@ -648,11 +707,12 @@ def intent_signals(text):
                 discrepancy_check=discrepancy and work=='reuse' and not deliver)
 
 
-def structural_matches(text):
+def structural_matches(text, *, confirmed_output=False):
     """Match independent object/relationship cues, never a contest year or question number."""
     q=' '.join(text.split())
     intent=intent_signals(q)
-    if intent['work'] in ('writing','reuse','insufficient'):return []
+    if intent['work'] in ('writing','reuse','insufficient') and not (
+            confirmed_output and intent['work']=='reuse' and not intent['explicit_gap']):return []
     result=relations(q)
     def cue(topic,*patterns):
         if topic in result:
@@ -1008,7 +1068,7 @@ def structural_matches(text):
     return list(result.items())
 
 
-def match_routes(query):
+def match_routes(query, *, confirmed_output=False):
     """Find topics, not facts. A negation or mention is not a verified condition."""
     query=_Text(query)
     hits = []
@@ -1052,6 +1112,13 @@ def match_routes(query):
         if rule['id']=='space-time-spread' and found and set(found)<={'扩散','spread','空间分布'} and re.search(
                 r'热扩散|热导|温度场|导热|thermal diffusivity|heat conduction|heat equation',query,re.I
         ) and not re.search(r'栖息|野外|物种|spatial spread|spread across|habitat|species',query,re.I):
+            continue
+        # An intervention threshold for moving objects is a stopping
+        # criterion. It does not supply an observed causal comparison.
+        if (rule["id"]=="intervention" and found and set(found)<={"intervention","interventions","干预"}
+                and re.search(r"too close|minimum separation|collision|overlap|间隔不足|靠得过近|碰撞", query,re.I)
+                and re.search(r"when|at what point|earliest|何时|什么时候|最早",query,re.I)
+                and not re.search(r"effect of|counterfactual|causal|treatment|impact of|effectiveness|效果|因果|政策影响|干预后",query,re.I)):
             continue
         # Known transitions with specified actions are not observational
         # estimates of treatment effects. Keep a true causal question.
@@ -1137,7 +1204,17 @@ def match_routes(query):
         r'|(?:多大|何种|临界|哪些|什么|多少)(?:的)?(?:风速|坡度|价格|温度|费率|载荷|负荷|参数|容量)'
         r'[^。！？\n]{0,38}(?:小于|低于|高于|超过|优于|更省|更低|划算|相同|相等)',query,re.I))
     inject('forecast',forward_numeric(query))
-    special=structural_matches(query)
+    # Two independent experiments can share a preamble. Select by the
+    # requested physical quantity. Keep the conditional-law checks intact.
+    if (re.search(r"elevation grid|bed survey|高程格网",query,re.I)
+            and re.search(r"shared (?:sides?|edges?)|共边",query,re.I)
+            and re.search(r"open sea|water level|still water|水位",query,re.I)):
+        inject("connected-water",re.search(r"(?:cells|area).{0,25}sea (?:actually )?reach|previously dry land|water volume|进水格|受淹面积",query,re.I))
+    if (re.search(r"(?:applied |excess |critical )?shear|剪应力|mm/s per pascal",query,re.I)
+            and re.search(r"per (?:minute|second|hour)|mm/s|每(?:分钟|秒|小时)",query,re.I)
+            and re.search(r"above|excess|超过",query,re.I)):
+        inject("surface-recession",re.search(r"worn through|wear through|time to failure|磨穿|磨耗厚度",query,re.I))
+    special=structural_matches(query,confirmed_output=confirmed_output)
     for topic,signals in special:
         if _ambiguous_physics(topic, query):
             continue
@@ -1210,7 +1287,8 @@ def match_routes(query):
             'ecological-coupling','tracking','classification','conditional-choice','event-warning'}):
         hits.sort(key=lambda p:p[0]['id'] not in ('hourly-paths','forecast'))
     intent=intent_signals(query)
-    if intent['work'] in ('reuse','writing','insufficient'):
+    if intent['work'] in ('reuse','writing','insufficient') and not (
+            confirmed_output and intent['work']=='reuse' and not intent['explicit_gap']):
         return []
     if intent['explicit_gap']:
         hits=[(r,h)for r,h in hits if r['id']not in ('forecast','hourly-paths','seasonal','availability','future-reports')]

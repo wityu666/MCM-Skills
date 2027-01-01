@@ -1,11 +1,11 @@
 {
   "status": "PASS",
-  "scope": "Full trajectory selection, label maturity, overlapping windows, grouped omissions, answer bindings, cross-domain transfer and bilingual checks. Training diagnostics only.",
-  "release": "1.7.2",
-  "tests": 369,
+  "scope": "Full trajectory selection, label maturity, overlapping windows, grouped omissions, answer bindings, no-leakage release choice, cross-domain transfer and bilingual checks. Training diagnostics only.",
+  "release": "release180",
+  "tests": 404,
   "entrypoint": "python3 -B -m pytest -q --import-mode=importlib -p no:cacheprovider skills/mcm-result-verifier/tests",
   "execution_context": "This repository. Outcome counted from generated JUnit XML.",
-  "test_date": "2026-12-31",
+  "test_date": "2027-01-01",
   "runtime": {
     "python": "3.13.5",
     "numpy": "2.1.3",
@@ -31,6 +31,10 @@
     {
       "path": "scripts/forecast_stability.py",
       "sha256": "be0767d34eac300c229a4818c976962fd02218aab3dbd3cdd2c89a31c0d59d25"
+    },
+    {
+      "path": "scripts/guarded_issue.py",
+      "sha256": "e449eab49d719d9cc1e458b1c86da798cb318c168078a91a9ea3b3d937dac52e"
     },
     {
       "path": "scripts/paired_evidence.py",
@@ -62,7 +66,7 @@
     },
     {
       "path": "scripts/verify_numeric_bindings.py",
-      "sha256": "6078ccfdd54701b39005a7b8d0d8d2a558d1484fc9b065a6934ab1994255e054"
+      "sha256": "9121642f50b4c9fe0cd3704d0e21dcc0775edb1f972014dcffdf50bf4d0cbe6c"
     },
     {
       "path": "scripts/verify_reported_values.py",
@@ -95,8 +99,12 @@
       "sha256": "e9a9257d4ab5af55f6050681ce08f83a57c83c658b0b9cfce67085d61c52b260"
     },
     {
+      "path": "tests/test_guarded_issue.py",
+      "sha256": "a8ca6962ccb605a7f24322f8b65a14f0865be7b961726943f5d4463fe25c0e28"
+    },
+    {
       "path": "tests/test_numeric_bindings.py",
-      "sha256": "0525b76de31456837d185f781c30dbba59857b341badcb97c313bc84d0e5a275"
+      "sha256": "c2634c2d70141e1e16496762c114c1bf622f150c42ecaacb009879e364498320"
     },
     {
       "path": "tests/test_paired_evidence.py",
@@ -131,7 +139,7 @@
       "sha256": "cafe566de25f35e5cd93ac2a7b28cafb0b898d83ed66cf1c3dfb7bd24d9e7312"
     }
   ],
-  "previous_report_sha256": "9eaa2d29a0770976dae02097d303c65831406a8ac4f13bd0a7e40b75e7ae7622",
+  "previous_report_sha256": "e19d7510a203a5ddba8b93b27c353cebf432b7eeb0fce794a828a2a2c8205d57",
   "matlab_status": "NOT_EXECUTED",
   "real_case_reproduced": false
 }

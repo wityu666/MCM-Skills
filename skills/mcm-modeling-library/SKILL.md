@@ -5,6 +5,8 @@ description: "为 MCM A、B、C 题学习、检索和选择模型，按问题结
 
 # MCM 建模技能库
 
+陌生题先读[所求量变化时的二十个判别例](references/question-switches.md)。逐条核对任务、第一条数学关系和能区分近邻方法的最小反例。长题中的 output_tests 给出待验的量、反例和来源片段，不能凭提示判为已选中或已有数据。
+
 单问先辨明[原文量词和具体决策](references/decision-structure.md)。所求量可以改变首项，编号、题型和输出格式不应决定方法。检查人工判断与脚本是否在回答同一个问题。读出共同假设和每问独立所需的测量，保留题图、漏问和证据不足项。
 
 **首选必须能产生题目要验收的量。** 先从[原句](../mcm-problem-analyst/references/reasoned-intake.md)写下任务类型、变量、单位、目标、约束、可见时点和一个可推翻的关系。按[独立判断](references/independent-routing.md)选一个主方法与简单基准，给可手算的反例，再读自动初筛。

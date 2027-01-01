@@ -2,7 +2,8 @@
 
 Scores come from aggregated, regularized associations of common text features
 with tasks. They are not probabilities or a license to relax an assumption.
-The input is always the user's undivided text, never an ID or a retrieved answer.
+Read the request or an explicitly logged suffix to check an output. No ID or
+retrieved answer contributes to a score.
 """
 
 from collections import defaultdict
@@ -21,10 +22,11 @@ _CHINESE = re.compile(r"[\u3400-\u9fff]{2,3}")
 _SURFACE = re.compile(r"(?:[a-z]{2,}(?: [a-z]{2,})?|[\u3400-\u9fff]{1,3}|[#=∑√×≤≥±^%⇒²~→∫])")
 _SUFFIXES = [re.compile(r"([a-z]{4,})" + s + r"$") for s in ("ing", "ed", "s")]
 _ASK = re.compile(
-    r"\?|？|请|求|怎样|怎么|需要|如何|哪些|选出|估计|安排|分配|分析|计算|决定|制定|设计|几何|多少|给出|反推|还原|识别|推断|重建|找出|选择|拟合|仿真|建模|测算|判定|确定|预测|推导|绘制|模拟|帮我|帮忙|能否|希望|算一下|算一遍|"
+    r"\?|？|给我|保存的记录|请|求|怎样|怎么|需要|如何|哪些|选出|估计|安排|分配|分析|计算|决定|制定|设计|几何|多少|给出|反推|还原|识别|推断|重建|找出|选择|拟合|仿真|建模|测算|判定|确定|预测|推导|绘制|模拟|帮我|帮忙|能否|希望|算一下|算一遍|"
     r"\b(?:determine|derive|find|fit|report|show|propose|quantify|explain|help|want|calculate|need|"
     r"minimi[sz]e|maximi[sz]e|reduce|increase|give|measure|compare|obtain|estimate|choose|solve|"
-    r"select|model|recover|predict|reconstruct|rank|allocate|infer|compute|design|produce|recommend|simulate|approximate|identify|assign)\b",
+    r"select|model|recover|forecast (?:the |a )?(?:next|following|future)|predict|reconstruct|partition|rank|allocate|infer|compute|design|produce|recommend|simulate|approximate|identify|assign|"
+    r"work out|formulate|list|divide|interpret|merge|construct|distinguish|evaluate|trace|average|route|build|close|roll)\b|列出|同时算|逐步算|推算|最小化|算前|算两|帮算|给第.{0,15}报",
     re.I,
 )
 _DENIAL = re.compile(
@@ -95,11 +97,12 @@ def weighted_terms(text, version):
         else:
             scale = 0.85 if len(term) == 3 else 1.25
         terms[term] = start, end, scale
-    if version == 3:
+    if version in (3, 4):
         # Token positions, not character offsets, prevent the number of
         # digits in a value from changing score weights.
         starts = sorted({a for a, _, _ in terms.values()})
-        scale = {a: 1 + 0.65 * (j / max(len(starts) - 1, 1)) ** 2 for j, a in enumerate(starts)}
+        coefficient = 1.60 if version == 4 else 0.65
+        scale = {a: 1 + coefficient * (j / max(len(starts) - 1, 1)) ** 2 for j, a in enumerate(starts)}
         return {k: (a, b, v * scale[a]) for k, (a, b, v) in terms.items()}
     return terms
 
@@ -117,7 +120,7 @@ def read_parameters(raw):
         not isinstance(cfg, dict)
         or set(cfg) != {"version", "methods", "terms", "bias", "labels"}
         or type(cfg["version"]) is not int
-        or cfg["version"] not in (1, 2, 3)
+        or cfg["version"] not in (1, 2, 3, 4)
         or cfg["labels"] != ["review", "solve", "write"]
     ):
         raise ValueError("Unknown transfer table")
@@ -142,7 +145,7 @@ def read_parameters(raw):
         if not (
             (
                 _SURFACE.fullmatch(word)
-                or (cfg["version"] in (2, 3) and re.fullmatch(r"~[a-z]{4}", word))
+                or (cfg["version"] in (2, 3, 4) and re.fullmatch(r"~[a-z]{4}", word))
             )
             and isinstance(item, list)
             and len(item) == 3
@@ -235,16 +238,22 @@ def assess(text, *, model=None):
 
 def can_propose(text):
     """Terms alone never replace a new mathematical question."""
+    from request_context import joinable
+
     return (
         36 <= len(text) <= 850
         and bool(_ASK.search(text))
         and not _DENIAL.search(text)
-        and not re.search(r"\f|\n|[;；]\s*(?:\d+[.)]|[A-Z][.)])|(?:^|[。.!?])\s*第.+?问", text)
+        and ("\n" not in text and "\r" not in text or joinable(text))
+        and not re.search(r"\f|[;；]\s*(?:\d+[.)]|[A-Z][.)])|(?:^|[。.!?])\s*第[零一二三四五六七八九十百\d]{1,6}(?:小)?问", text)
     )
 
 
 # A word with several mathematical uses cannot settle this choice alone.
 _REQUIRED = {
+    "mech-logistic-growth": r"growth|capacity|saturat|increases?|population|remaining (?:share|space)|fraction|proportion|"
+    r"种群|容量|承载|空余|未占|上限|增长|扩大|增加|新增|增速|比例",
+    "opt-miqp": r"square|quadratic|times itself|平方|二次|²|\^2",
     "ml-collaborative-filtering": r"recommend (?!the best (?:indicator|measure))|rank the (?:unseen|unrated)|"
     r"unseen|unrated|not (?:yet )?(?:rated|seen)|missing (?:rating|entry|score)|"
     r"评分矩阵|推荐给|个性化推荐|缺失.{0,6}(?:评分|偏好)|未(?:评分|看过|评价|打分)",
@@ -253,21 +262,21 @@ _REQUIRED = {
     r"线路总|一条.*一次|连通|互相|共用|全部连接|都接通",
     "ml-dbscan": r"dense|density|isolat|core|noise|outlier|radius|neighbou?r|散点|孤点|半径|离群|密集|噪点|落单|够密|稀疏|孤立|杂点",
     "opt-minimax-regret": r"regret|perfect hindsight|knowing|chosen instead|miss out|forgone|best .{0,12}(?:case|state)|"
-    r"后悔|后见|事先知道|预知|早知|选另一个|落后|最吃亏|事后|最优差|选错|gap behind|best available|shortfall .{0,12}best|fall short",
+    r"后悔|后见|事先知道|预知|早知|选另一个|落后|最吃亏|事后|最优差|选错|最高分作参照|本来能.{0,10}最(?:好|优|高)|gap behind|best available|shortfall .{0,12}best|fall short",
     "ctrl-lqr-discrete": r"quadratic|square|cost matrix|cost matrices|二次|平方|²|\^2",
     "sim-mdp": r"probabili|random|uncertain|chance|discount|stochastic|概率|随机|折现|贴现|不确定",
     "mech-linear-compartments": r"transfer matrix|matrix exponential|eigen|closed.form|conserved total|"
-    r"精确传播|传递矩阵|解析解|解析式|矩阵指数|守恒总量",
+    r"coupled differential balances|continuously proportional|精确传播|传递矩阵|解析解|解析式|矩阵指数|守恒总量|coupled mass|mass balances?|amount of dye|instantaneous transfer|各自质量|瞬时守恒",
     "stat-wls": r"precision|variances|inverse variance|different varianc|weights?|权重|精度|方差不同|异方差",
     "sim-finite-source": r"repair|machine|operat|device|adjust|technician|before .{0,16}again|有限源|故障|报修|设备|维修|才再次|求助|周转|同一时间只",
-    "opt-milp": r"integral|binary|indivisible|integer|batch|one (?:unit|per|of)|on.off|启用|不可分|批|整数|二元|选址",
-    "stat-competing-incidence": r"competing|other (?:cause|event|outcome)|one of (?:two|several)|竞争|互斥|两种|另一种|多种结局",
+    "opt-milp": r"integral|binary|indivisible|integer|batch|one (?:unit|per|of)|yes.or.no|on.off|启用|不可分|批|整数|二元|选址|开关|开机费",
+    "stat-competing-incidence": r"competing|other (?:cause|event|outcome)|one of (?:two|several)|竞争|互斥|两种|另一种|多种结局|先.{0,12}而非先|不再可能",
     "inverse-rank-support": r"ranking|ranks?|ordinal|名次|排名|顺序",
     "num-spline": r"spline|smooth|tangent|derivative|样条|导数|光滑|曲率",
-    "ts-var": r"both series|several series|joint|all (?:two|three|four)|each other|联合|多变量|多列|几列|各列|每一列|相互",
+    "ts-var": r"both series|several series|joint|two.equation|each equation|all (?:two|three|four)|each other|联合|多变量|多列|几列|各列|每一列|相互",
     "stat-negative-binomial": r"dispersion|greater|exceed|larger|heterogen|过度离散|高于|方差大|大于|超过|异质",
-    "stat-mixed-effects": r"repeated|intercepts?|slopes?|mixed|random effect|重复|同一|斜率|随机效应|个体|截距",
-    "sim-corridor-flow": r"lanes?|traffic|vehicl|roadway|车道|公路|交通|车流",
+    "stat-mixed-effects": r"repeated|intercepts?|slopes?|mixed|random effect|normal .{0,25}offsets? of variance|baselines? (?:are )?(?:independent|random|drawn)|within.group covariance|重复|同一|斜率|随机效应|个体|截距|随机基准",
+    "sim-corridor-flow": r"lanes?|traffic|roadway|car.following|vehicle flow|speed.density|车道|道路|公路|交通|车流|跟车",
 }
 _RIVAL_NEGATIVES = {
     "ml-collaborative-filtering": r"reputation|success or failure|successful or fail|predict (?:the )?sales|"
@@ -351,11 +360,19 @@ def proposal(text, row, cards, requirements, veto, excluded, gated):
         or a["terms"] < 9
         or not a["proposal"]
         or a["score"] < (0.12 if cfg_v2 else 0.15)
-        or a["gap"] < (0.030 if cfg_v2 else 0.065)
+        # Never lower the floor for replacing another method. When the
+        # original route is empty, a small gap may open a conditional
+        # comparison only with three independent mathematical witnesses.
+        or a["gap"] < (0.025 if cfg_v2 and not row["comparison_order"] else 0.030 if cfg_v2 else 0.065)
         or len(a["fragments"]) < 3
     ):
         return None
     cid = a["proposal"]
+    if a["gap"] < 0.030:
+        from reconcile_target import _relation, _label_match
+
+        if len(_relation(cid, text)) < 3 or not _label_match(cid, text):
+            return None
     if (
         cid not in cards
         or cid in excluded

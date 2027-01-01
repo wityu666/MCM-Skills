@@ -5,6 +5,8 @@ description: 协调 MCM 美赛 A、B、C 题的选题、建模、数据检索、
 
 # MCM 美赛技能集入口
 
+遇到陌生长题，先按[整题拆解](../mcm-problem-analyst/references/whole-task.md)写独立判断，再对照[同背景换所求量](../mcm-modeling-library/references/question-switches.md)。若短问涉及低频网络、树内部操作或累计方程，先由[专项复核](../mcm-method-retriever/references/special-operators.md)按算式检查有无更直接的条件首选。多年预测按[成熟名册](../mcm-result-verifier/references/matured-release.md)决定能否换模。练习时先封存全部独立成果，再与获奖解法对照，新增检验另存。
+
 初读时先按[所求量、约束和受众](../mcm-modeling-library/references/decision-structure.md)拆开计算、复核与专页。若要求定量外推，先写[可标定参数](../mcm-modeling-inverse/references/profile-calibration.md)及独立观测，再用[完整时段与多基准](../mcm-result-verifier/references/all-references.md)决定能否替换原方案。每个子问都有首个反例和不成立时仍能交付的窄结论。
 
 1. **从原题出发。** 按[拆题](../mcm-problem-analyst/references/reasoned-intake.md)保留原文、定义、限制、附件、读者和时点。逐问明确要新算、复核还是成文。先[独立推导](../mcm-modeling-library/references/independent-routing.md)所求量、第一条数学关系、简单基准和反例，再看[首选模型与分流](../mcm-modeling-library/references/first-choice.md)。长题用 --breakdown 检查共同机制、指代与任务边界。空候选仍应解出有证据的部分。

@@ -47,7 +47,7 @@ _COMPETING = re.compile(
     r'\b(?:forecast|predict|estimate)\b[^.?!\n]{0,94}\b(?:and|then|also)\s+'
     r'(?:select|optimi[sz]e|allocate|schedule|choose|assign|dispatch|plan|decide)\b'
     r'|(?:预测|估计)[^。！？\n]{0,38}(?:并|再|随后|，|同时|然后)(?:据此|确定|选择|制定|安排|进行|计算|给出)?'
-    r'.{0,8}?(?:排班|调度|配置|分配|班次|选址|采购|决策)',
+    r'[^。！？\n]{0,8}?(?:排班|调度|配置|分配|班次|选址|采购|决策)',
     re.I,
 )
 _INSTRUCTION = re.compile(

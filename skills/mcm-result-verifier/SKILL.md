@@ -5,6 +5,8 @@ description: 对 MCM A、B、C 题的冻结 Python 或 MATLAB 结果做风险定
 
 # MCM 结果复核
 
+请求换模时先按[可见标签和完整名册](references/matured-release.md)检查是否到期，所有强对照必须同钟同样本。另核[目标量与分母](../mcm-modeling-statistics/references/target-checks.md)、[分组区间](../mcm-modeling-statistics/references/count-bands.md)和行动名单。一种收紧情景即使回放更好，也不能自动成为正式答案。
+
 对同一版在不同领域的外推，用[跨领域比较](references/domain-transfer.md)核最差的全程、末段与终点。记录不能评分的指标。换参照时同时给新参照本身，旧版调参和预留迁移分开计分。
 
 新模型需优于所有指定参考时用[多基准检查](references/all-references.md)。公布分组和时间删除后的最弱项，删空不准跳过。新增特征按[整组配对](../mcm-modeling-statistics/references/cohort-scores.md)计增量。标定时复核同一误差目标，额外重算[局部缺口及极点](../mcm-modeling-inverse/references/rational-calibration.md)。

@@ -5,6 +5,8 @@ description: "为 MCM A、B、C 题建立和核验正则化逆问题、截断 SV
 
 # MCM 逆问题、校准与可识别性
 
+反求、约束拟合与可识别性分别给答案。改变先验或加入惩罚能得到唯一解，仍需检查观测本身是否能区分参数。待检验的是权重造成的变化时，用[单坐标核算](../mcm-modeling-statistics/references/target-checks.md)验证惩罚尺度。
+
 若早期观测能拟合多条形状相近但远处差异很大的曲线，先依据机理比较长期极限，再用[有界龄期响应与整组外推](references/maturity-profile.md)查重复测量、有效龄期、删组结果和最晚验证日期。
 
 真实参数标定优先填写[前向式、量程、留出和剖面](references/profile-calibration.md)。多项式比值或采样不均时，再核[分母安全余量与局部空档](references/rational-calibration.md)。训练残差、参数唯一性、单位变换、外推误差和仍缺的观测分别给证据。

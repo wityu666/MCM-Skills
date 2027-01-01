@@ -340,6 +340,22 @@ def _complete_clause(text, cues, negatives, cid):
             not re.search(r"(?:禁止|不要|不必|不需|不再|无须|避免|只改|勿)",extra[0])):
         cues[extra.start()] = ("analysis", extra[0])
         return
+    # A new application and its subsequent comparison are distinct.
+    # Preserve the original instruction verb without promoting a quotation.
+    cue = re.search(
+        r"^(?:(?:then|also|finally|next|if so|in addition|as part of (?:your|the) "
+        r"(?:analysis|report|solution|answer))\s*[,;:]?\s+)*(?:please )?"
+        r"(?P<operation>(?:apply|use|modify|extend|adapt|validate|test)\s+"
+        r"(?:your|the|this|that|our|an?) (?:new |proposed |modified |previous |resulting )?"
+        r"(?:model(?:s|\(s\))?|method|plan|framework|procedure|formula|algorithm|policy|strategy)\b|"
+        r"discuss (?:other |additional |any |the )?(?:criteria|trade.offs|alternatives?|limitations?|assumptions?)\b|"
+        r"(?:extend|apply|adapt) (?:these|your|the) results|"
+        r"(?:将|把)(?:上述|该|你的|已建立的)?(?:模型|方案|方法)应用到|(?:应用|改进|扩展)(?:你的|该|上述)模型)",
+        prompt, re.I,
+    )
+    if cue and not re.search(r"only (?:to )?(?:check|verify|explain|rewrite|edit)|仅用于复核|只需核对", prompt, re.I):
+        cues[cue.start("operation")] = ("analysis", cue["operation"])
+        return
     for role,pat in _DIRECTIVE:
         m=pat.search(text)
         if m and not _NEG.search(text[:m.start()]):
@@ -518,6 +534,36 @@ def draft(inventory):
                     cues[hit.start()] = (role, hit[0])
                     break
         _complete_clause(text,cues,negatives,cid)
+        if not cues and not any(x["clause"] == cid for x in negatives):
+            q = re.search(
+                r"(?:^|[:,]\s*)(?P<ask>when (?:should|could|must|can)|how (?:do|would|can|should|might) "
+                r"(?:you|one|we|a|the)|are there (?:any |specific )*(?:concerns|risks|limitations)|"
+                r"what if|which of|should (?:we|the))\b(?=[^?!]{2,340}\?)", text, re.I
+            )
+            if q and not re.search(r"[\"“”]|(?:translate|quote|rephrase|copy|edit) .{0,20}(?:sentence|question)",text,re.I):
+                cues[q.start("ask")]=("analysis",q["ask"])
+            follow = re.match(r"^\s*\((?:[2-9]|\d{2})\)\s*(during|over|at|in|when|under|for)\b[^?!]{1,180}\?", text, re.I)
+            if (follow and tasks and tasks[-1]["role"] in {"analysis","decision","forecast"}
+                    and tasks[-1]["clause"] == inventory["clauses"][position-1]["id"]):
+                cues[follow.start(1)]=(tasks[-1]["role"],follow[1])
+        if not any(x["clause"] == cid for x in negatives):
+            # A PDF line break can split “modify ... from Part ... to ...”
+            # into two locators. Retain both without manufacturing a second model.
+            if re.match(r"^part\s+(?:\d+|[a-z])\s+to\s+\w+", text, re.I) and tasks and not cues:
+                previous_clause = inventory["clauses"][position-1]
+                if (tasks[-1]["clause"] == previous_clause["id"]
+                        and re.search(r"\b(?:from|in|of)\s*$", previous_clause["text"], re.I)):
+                    tasks[-1].setdefault("continuation_clauses", []).append(cid)
+            extra = re.match(
+                r"^(?:identifying|derive|determining|give|state|find)\s+(?:the |any |significant |critical |key |"
+                r"relevant |possible )*(?:parameter\s+)?(?:bounds?|limits?|thresholds?|conditions?)\b", text, re.I,
+            )
+            if not cues and extra and tasks and tasks[-1]["role"] in {"analysis","decision","forecast"}:
+                cues[extra.start()]=("analysis",extra[0])
+            if re.match(r"^where and when\b", text, re.I) and re.search(
+                r"predict|forecast|future|will|expected", text, re.I
+            ) and len(cues) <= 1:
+                cues = {0: ("forecast", text[:14])}
         positions = sorted(cues)
         if not positions and ("?" in text or "？" in text):
             positions = [0]
@@ -554,6 +600,24 @@ def draft(inventory):
                     and "numbered" not in last["flags"]
                 ):
                     antecedents = [last["id"]]
+            if not j and previous and re.match(
+                r"^(?:(?:identify|determin|estimat)ing|at what|where and when|how (?:do|does)|"
+                r"apply your model|modify your model|use your model|compare your results)\b",
+                text[pos:end], re.I,
+            ):
+                prior = previous[-1:]
+            if kind=="communication" and previous and re.search(
+                r"your (?:results?|findings|analysis|conclusions?|solution)|"
+                r"defend|summari[sz]\w*|据此|基于上述|说明结果|总结结论", text, re.I,
+            ):
+                prior=list(previous)
+            if pos and re.match(r"^\s*\((?:[2-9]|\d{2})\)", text) and tasks and not j:
+                antecedents = list(dict.fromkeys([*tasks[-1]["context_clauses"],tasks[-1]["clause"]]))[-3:]
+                prior = previous[-1:]
+            if re.match(r"(?i)^(?:compare|contrast|对照|比较)",text[pos:end]) and previous and re.search(
+                r"your (?:results?|estimate|solution|model)|实地|应用结果|公示", text, re.I
+            ):
+                prior = previous[-1:]
             tasks.append(
                 dict(
                     id=f"D{len(tasks)+1:03d}",
@@ -644,6 +708,8 @@ def brief_lines(plan):
         lines.append(f"- {a['id']} / {a['clause']}　{a['verb'] or '待核问句'}　{a['verify']}")
         if a.get("locator_status")=="CONFIRM_CLAUSE":
             lines.append("  - 交付类型明确，具体原句待核。对照全文确认这段话是否真是指令。")
+        if a.get("continuation_clauses"):
+            lines.append("  - 跨段续句，须接回原问　" + "、".join(a["continuation_clauses"]))
         if a.get("context_clauses"):
             lines.append("  - 核清指代　" + "、".join(a["context_clauses"]))
         if a.get("method_review"):
@@ -654,6 +720,12 @@ def brief_lines(plan):
                 labels = "、".join(audit["inspect"]) or "核对数据"
                 lines.append("  - 补充核验，未计入首选　" + labels + "　来源 " + "、".join(audit["source_clauses"]))
                 lines.extend("    - " + s for s in audit["checks"])
+            for check in r.get("output_tests", []):
+                lines.append("  - 所求量待核　" + check["requested"])
+                lines.append("    - " + check["relation"])
+                lines.append("    - " + check["countercheck"])
+                if check["inspect"]:
+                    lines.append("    - 可复查的卡片，未计入首选　" + "、".join(check["inspect"]))
             common=r.get("shared_context")
             if common:
                 lines.append("  - 共同机制待核　"+common["card_id"]+"　来源 "+"、".join(common["source_clauses"]))

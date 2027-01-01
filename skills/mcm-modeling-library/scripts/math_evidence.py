@@ -47,7 +47,10 @@ _VETO = {
     "opt-scenario-cvar": r"without probabilities|no (?:joint |scenario )?probabilities|不设概率|未知概率|概率未知|无概率|不给概率|不.{0,9}报概率|不愿.{0,8}概率|不使用概率",
     "ts-seasonal-naive": r"没有周期|无周期|无季节性|no (?:cycle|seasonality|repeating pattern)",
     "sim-mm1": (
-        r"\b(?:two|multiple|several|many|parallel)\s+(?:clerks?|counters?|servers?|agents?|desks?)\b|"
+        r"\b(?:two|three|four|multiple|several|many|parallel|[2-9]\d*)\s+"
+        r"(?:(?:identical|parallel|busy|independent|service|rental|available|staffed|repair|checkout) ){0,3}"
+        r"(?:clerks?|counters?|servers?|agents?|booths?|tellers?|cashiers?|desks?)\b|"
+        r"(?:两|三|四|[2-9])(?:个|台|处|名|位)?(?:相同|并行|独立|同速|并列){0,2}(?:柜台|服务台|服务员|收银员|窗口)|"
         r"(?<!in)finite (?:capacity|queue|waiting room|system size)|capacity limit|limited (?:room|space|capacity)|"
         r"waiting (?:places|seats|slots)|turned away|turns? away|arrivals? (?:are )?(?:blocked|refused|rejected|lost)|"
         r"(?:at most|maximum of|only space for).{0,22}(?:may wait|can wait|in the system|waiting)|"
@@ -515,12 +518,42 @@ def _physical_scope(row, request, cards):
         or row["output_types"]
         or row["split_review"]
         or row["communication_output"]
-        or len(row["knowledge_gaps"]) != 1
         or row["forecast_review"] == "INSUFFICIENT"
-        or len(row["physical_baselines"]) != 1
+        or not row["physical_baselines"]
     ):
         return row
-    m = row["physical_baselines"][0]
+    if len(row["physical_baselines"]) == len(row["knowledge_gaps"]) == 1:
+        m = row["physical_baselines"][0]
+    else:
+        # Multiple observed processes may occur in the same device. Only
+        # report a local relation for an unambiguous single queried output.
+        # No other warnings, facts or deduced conditions are removed.
+        if (row.get("declared_facts") or row["excluded_methods"] or row["dependencies"]
+                or row.get("target_conflicts") or row.get("operation_conflicts")
+                or row["kind"] != "unspecified" or _SEP.search(request)
+                or re.search(r"not allowed|do not|don't|must not|without using|不得|禁用|不要|不允许",request,re.I)
+                or re.search(r"[\"“”]",request)
+                or len(re.findall(r"[?？]",request)) > 1):
+            return row
+        issued = re.split(r"(?<!\d)\.\s+|[。!！]\s*", request.split("?")[0].split("？")[0])[-1]
+        if not issued.strip() and not re.search(r"[?？]",request):
+            issued=re.split(r"(?<!\d)\.\s+|[。!！]\s*",request.strip().rstrip(".。！!"))[-1]
+        ask = re.search(r"what|how|when|which|find|calculate|derive|请给|请由|请列|算出|能从|求|估计|多少|何时|如何|这次|画出|圈出|逐段列出|给出|合计|新增|哪(?:处|些)",issued,re.I)
+        if not ask:
+            return row
+        target = issued[ask.start():]
+        roles = {
+            "mech-normal-impact": r"angular (?:speed|velocity)|impulse|on impact|collision energy|冲量|碰后|角速度",
+            "mech-specular-reflection": r"specular|coherent|reflected (?:power|intensity)|镜向|相干|反射功率|入射光功率|折射率.{0,18}起伏",
+            "mech-shear-erosion": r"wear through|worn through|erosion|thickness|wear distance|磨穿|余厚|退蚀|厚度",
+            "mech-connected-inundation": r"flooded area|water volume|previously dry land|sea (?:actually )?reach|reached by (?:the )?sea|淹没|进水|水量|积水|新增水域|水面面积|蓄水体积",
+        }
+        fitted = [c for c in row["physical_baselines"] if c["card_id"] in roles
+                  and re.search(roles[c["card_id"]], target, re.I)]
+        if (len(fitted) != 1 or not {c["card_id"] for c in row["physical_baselines"]}.issubset(roles)
+                or re.search(r"separately|both stages|as well as|also (?:give|find|calculate)|同时求|分别求|还应|另算",request,re.I)):
+            return row
+        m = fitted[0]
     cid = m["card_id"]
     if (
         m["role"] != "candidate"
@@ -537,6 +570,11 @@ def _physical_scope(row, request, cards):
             r"\b(?:unknown|missing|no.data) (?:cells?|pixels?) (?:are |must be )?(?:blocked|barriers?|impassable)\b|"
             r"(?:缺测|未知|缺失)(?:网格|格子|像元|格)(?:作为|视为|设为|按|当作)(?:阻隔|障碍|屏障|不可通行)",
             "", request, flags=re.I)
+    # A detector gain is not needed for a theoretical reflected-to-
+    # incident ratio, provided both material indices and incidence are given.
+    if (cid=="mech-specular-reflection" and re.search(
+            r"fraction of incident power|反射功率比例|占入射功率",request,re.I)):
+        scoped=re.sub(r"detector gain is unknown|接收器增益未知","",scoped,flags=re.I)
     if re.search(
         r"未知|缺少|未给|无法获得|未测|unspecified|not given|is missing|unknown|unmeasured|not available|real.world|实地预测",
         scoped,
@@ -544,14 +582,42 @@ def _physical_scope(row, request, cards):
     ):
         return row
     local=()
+    if cid=="mech-normal-impact":
+        local=(r"hinge\w*|pivot\w*|fixed axis|铰接|铰轴|转轴",r"inertia|惯量",
+               r"rebound|restitution|恢复系数|反弹",r"moment arm|lever arm|力臂",
+               r"angular (?:velocity|speed)|kinetic energy|碰后角速度|所得动能",
+               r"strikes?|impact|collision|撞击|碰撞",r"normal|squarely|perpendicular|法向|垂直")
+    if cid=="mech-normal-impact" and re.search(r"freely (?:sliding|moving)|unconstrained|自由滑动|自由运动|自由平移",request,re.I) and not re.search(
+            r"fixed axis|hinged|pinned|rotation|pivot|固定轴|铰接|转轴",request,re.I):
+        local=(r"freely|free body|unconstrained|自由滑动|自由运动|自由平移", r"at rest|stationary|静止",
+               r"resti\w*|rebound|恢复系数",r"central\w*|head.on|straight line|法向|正碰|正对质心",
+               r"mass|kg|质量",r"m/s|velocity|speed|速度",r"kinetic energy|impulse|momentum|动能|冲量|动量")
     if cid=="mech-connected-inundation":
-        local=(r"高程|elevations?",r"潮位|水位|公用水面|water level|tide",r"每格|per cell|each cell",
-               r"公共边|共边|four.neigh\w*|shared edge",r"低于|不高于|strictly below|at or below",
-               r"本来|初始|水源|initially|source",r"漫过|淹没|水量|容积|flooded area|water volume")
+        local=(r"高程|elevations?|bed survey",r"潮位|潮面|水位|公用水面|水面高程|water level|water stands|still water|tide",r"每格|米见方|按整格|格心间距|per cell|each cell|each square|m by [0-9.]+ m cells",
+               r"公共边|共边|上下左右|four.neigh\w*|shared (?:edge|side)|cannot cross a corner",r"低于|不高于|齐平.{0,6}不进水|strictly below|strictly above the bed|at or below",
+               r"本来|原本|初始|水源|海格|已有海面|外海入口|原来就是海|唯一海口|initially|opens to the sea|open sea|source",r"漫过|淹没|淹水|水量|容积|水面面积|蓄水体积|flooded area|plan area|water volume|previously dry land|volume over (?:those|the) cells|cells can the sea")
+        if (re.search(r"elevation grid|格网高程|高程网格", request, re.I)
+                and re.search(r"open sea|海面入口", request, re.I)
+                and re.search(r"shared (?:sides?|edges?)|共边", request, re.I)
+                and not re.search(r"same datum|同一基准|strictly|at or below|低于|齐平", request, re.I)):
+            local=(*local[:4],r"\[\[|m²|square metres|平方米",*local[5:])
+            row["gaps"].append("只有在高程和水面共用基准时才能计算。单独核对等高格能否传水。")
+        if (re.search(r"\bsame datum\b",request,re.I) and
+                re.search(r"\b(?:still water|water level)\b",request,re.I) and
+                not re.search(r"strictly (?:above|below)|include equal|at or below|at or above|including ties",request,re.I)):
+            # A common elevation datum does not specify how tied cells
+            # transmit water. Keep the missing equality rule visible.
+            local=(*local[:4],r"same datum",*local[5:])
+            row["gaps"].append("未给等高格的通行规则。共同高程基准只解决量纲，须并列严格与含等号两种连通结果。")
+    if cid=="mech-shear-erosion":
+        local=(r"剪应力|剪切应力|切应力|shear stress|bed stress|applied shear|per pascal",r"超过|阈值|excess|above",
+               r"每分钟|每秒|mm/s|per (?:minute|second|hour)",r"退蚀|磨损|磨掉|削去|变薄|wear\w*|worn|loses|recedes|recession",
+               r"厚|毫米|thickness|millimet|mm\b",r"逐段|分段|各时段|依次|stages?|intervals?|per Pa|for [0-9.]+ min|for (?:an |two )?hours?",
+               r"磨穿|露出|wear through|worn through|first gone|exposure of the substrate|first used up|remaining (?:thickness|depth)|余厚")
     if cid=="mech-specular-reflection":
-        local=(r"镜向|相干|specular|coherent",r"反射|reflect\w*",r"无损|忽略吸收|lossless|no absorption",
-               r"功率|power",r"折射率|refractive",r"垂直射入|正入射|normal incidence",
-               r"倍|factor|multiplier",r"起伏|粗糙|rough\w*")
+        local=(r"镜向|相干|specular|coherent",r"反射|入射光|reflect\w*",r"无损|忽略吸收|无耗|无吸收|lossless|no absorption",
+               r"功率|power",r"折射率|refractive|indices",r"垂直射入|垂直照射|正入射|normal incidence|straight onto",
+               r"倍|波长|单色光|factor|multiplier|wavelength",r"起伏|粗糙|rough\w*")
     extra=() if not local else ((cid,(),tuple(_compile(k) for k in local)),)
     entry = observe(request, rules=SPECIFIC).get(cid) or observe(request, rules=BROAD+extra).get(cid)
     if not entry:
@@ -588,12 +654,12 @@ CORE_REFERENTS = {
     "num-finite-difference": r"deriv|velocity|directional change|instantaneous|slope|gradient|speed|acceleration|导数|每秒|变化率|加速度|瞬时|速度|斜率|梯度",
     "ctrl-state-space": r"update|propagat|input|observability|sampled system|state vector|sensor.{0,16}equation|recursive|驱动|状态|系统矩阵|转移矩阵|采样周期|递推|可观|输出方程|更新",
     "ctrl-arx-identification": r"lag|delay|past inputs?|previous input|former|滞后|延迟|过去.{0,10}输入|历史输入|上期",
-    "ts-seasonal-naive": r"season|periodic|repeat|phase|weekday|same (?:hour|day|month|week)|cycle|周期|季节|相位|星期|重复|去年|同期|上周|去年同月|同一时刻",
+    "ts-seasonal-naive": r"season|periodic|repeat|phase|weekday|same (?:hour|day|month|week)|cycle|周期|季节|相位|星期|重复|去年|同期|上周|去年同月|同一时刻|对应场次|同一场次|循环沿用",
     "ts-calendar-paths": r"hours?|hourly|weekday|day of (?:the )?week|weekend|小时|每周|工作日|周末|计时",
     "sim-events": r"arriv|queue|departs?|service|waiting|customer|completion time|event list|顾客|到达|服务|排队|离开|等候|事件表|完成时间",
     "sim-finite-source": r"machines?|sources?|population|fixed pool|devices?|operating|equipment|机台|设备|报修|有限源|机器|故障",
     "sim-station-chain": r"tandem|in series|servers?|queue|desk|counter|stages?|service|bottleneck|排队|瓶颈|服务|窗口|柜台|工序|串联",
-    "disc-knapsack": r"indivisible|whole|capacity|space|capacity|mass|weight|volume|budget|time limit|limiting|either take|载重|不可拆|整件|容量|预算|上限|限额|工时|总长|总时长|体积|重量",
+    "disc-knapsack": r"indivisible|cannot be split|whole|capacity|space|spare lift|mass|weigh|volume|budget|time limit|limiting|either take|载重|不可拆|整件|容量|预算|上限|限额|工时|总长|总时长|体积|重量",
     "disc-matching": r"one.{0,11}each|one.to.one|exactly one|at most one|no.{0,18}twice|one per|distinct|qualified|eligible|assign|matching|pairing|一对一|各.{0,6}一|每.{0,7}一|名额|匹配|配对|指派|安排|分配",
     "disc-dijkstra": r"non.negative|positive|非负|正权|长度为正|正长度|没有负",
     "disc-mst": r"link all|without cycles|tree|connected|connect all|reach one another|every.{0,17}can be reached|连通|全连|铺设|全部相连|互通|生成树",
@@ -602,11 +668,11 @@ CORE_REFERENTS = {
     "game-shapley": r"group|members?|coalition|permutation|joint|ordering|enter|contribut|join|cooperat|联盟|合作|合办|联合|签入|加入|新增贡献|贡献|合用",
     "game-weighted-voting": r"vot|ballot|majority|quota|coalition|票|表决|联盟|多数|议案",
     "stat-all-distinct": r"all different|all unique|any pair|two.{0,18}same|coincid|birthday|collision|duplicate|no two|same code|at least two|相同编号|同色|两两|成对重复|至少一对|号码相同|重号|重复出现|碰撞",
-    "stat-stratified-share": r"strat|sampled separately|drawn separately|in each group|by group|抽样层|各层|分层|组内抽|各组.{0,12}抽|各自.{0,10}抽|分别.{0,7}抽",
+    "stat-stratified-share": r"strat|sampled separately|drawn separately|in each group|by group|each group.{0,6}sampling fraction|within each .{0,15}without replacement|抽样层|各层|分层|组内抽|各组.{0,12}抽|各自.{0,10}抽|分别.{0,7}抽",
     "stat-wls": r"precision|variance|uncertaint|reliability|standard error|standard deviation|weighted|方差|精度|标准差|权重|标准误|加权",
     "stat-spatial-lag": r"spatial|neighbou?r|adjacen|network weight|空间|邻接|邻居|相邻地区|邻近地区",
     "ml-shap": r"individual prediction|attribut|explain why|contribut|how much each|归因|各自贡献|变量贡献|预测值.{0,10}分解",
-    "eval-grey-relation": r"reference sequence|reference series|distinguishing|relational degree|resolution coefficient|in relation to|参考序列|母序列|关联系数|分辨系数|相同尺度",
+    "eval-grey-relation": r"smallest gap|largest gap|largest (?:absolute )?miss|global extremes|全表最小偏差|全局最小差|极差.{0,8}参考|reference sequence|reference series|distinguishing|relational degree|resolution coefficient|in relation to|参考序列|母序列|关联系数|分辨系数|相同尺度",
     "sig-box-counting": r"occup|logarithm|box.size|scale of grid|fractal|covering|网格尺度|覆盖|轮廓|分形|盒子",
 }
 _CORE = {cid: re.compile(pattern, re.I) for cid, pattern in CORE_REFERENTS.items()}
@@ -645,7 +711,8 @@ def _eligible_evidence(cid, text):
         r"external arrivals?|unlimited|outside pool|infinite population|无限|不限数量|外来流", text, re.I
     ):
         return False
-    if cid == "stat-risk-set" and re.search(r"prevent|competing|互斥|竞争|永久|无法再", text, re.I):
+    if cid == "stat-risk-set" and re.search(r"prevent|competing|互斥|竞争|永久|无法再", text, re.I) and not re.search(
+            r"(?:合并|不区分).{0,10}(?:退出|停机|失效)|都算作(?:事件|终止|退出|失效)|(?:退出|离站|离开|停用).{0,5}(?:合起来|合并|都视为结束|均算终止)|任何原因停机|all.cause survival|from any cause",text,re.I):
         return False
     if cid == "sim-mdp" and re.search(
         r"fixed policy|fixed rule|unchanged policy|给定策略|策略不变|固定策略|不再决策", text, re.I
@@ -1260,8 +1327,63 @@ def _learned_alternative(row, request, cards, facts, table, make_card, history_o
     row["gaps"].append("此前的直接证据不足。保留初筛首选和本次语言线索，先独立推导目标关系再选用。")
 
 
+def _downstream_inventory(row, request, cards, facts, table, make_card):
+    """An upstream rate law can feed a separate constrained stock or backlog.
+
+    Only use this for an explicit nonnegative emptied store with a capped
+    release. Never remove the warnings for the upstream physical law.
+    """
+    if (not isinstance(request, str) or not 45 <= len(request) <= 900
+            or row["work_review"] not in ("MANUAL_REVIEW","CANDIDATES")
+            or row["kind"] != "unspecified" or facts or row["structure"]
+            or row["output_types"] or row["dependencies"] or row["declared_facts"]
+            or row["communication_output"] or row["split_review"] or row["excluded_methods"]
+            or row.get("target_conflicts") or row.get("operation_conflicts")
+            or row["forecast_review"] == "INSUFFICIENT" or _SEP.search(request)
+            or len(row["physical_baselines"])!=1
+            or row["physical_baselines"][0]["card_id"]!="mech-shear-erosion"
+            or row["physical_baselines"][0]["failed"]
+            or re.search(r'not allowed|forbidden|do not|ignore|unknown|not given|["“”]|'
+                         r'不得|禁用|缺少|不许|不要|禁止|未知|未给', request, re.I)):
+        return False
+    key="sim-fluid-wait"
+    if key not in cards or any(c["card_id"]==key for r in row["routes"] for c in r["candidates"]):
+        return False
+    terms=[r"(?:peak|maximum) (?:stored |retained )?(?:volume|amount|inventory|backlog)|峰值蓄量|最大积压",
+           r"(?:initially |an? )?empty (?:container|tank|sump|store|reservoir)|初始为空|开始无积压",
+           r"(?:pump|drain|release|serv\w*)\b|排放|抽水|处理",
+           r"(?:at most|up to|maximum rate|constant rate|limited to)|最多|上限|固定速率",
+           r"whenever .{1,24}(?:available|present)|idling|runs dry|only when|空时|有料时|排空时",
+           r"(?:how long|longest|duration)|多久|持续时间|多长",
+           r"(?:above|over|exceeds?|threshold)\b|超过|高于|门槛"]
+    spans=_witness(request,tuple(_compile(k) for k in terms),0)
+    if not spans or not re.search(r"(?:litres?|liters?|cubic|volume|每.{0,5}升|立方)",request,re.I):
+        return False
+    card=cards[key]
+    keep=make_card(card,["fluid_input"],facts,"candidate",table["facts"])
+    if keep["failed"] or keep["role"]!="candidate":
+        return False
+    note="上游产出先按时间和单位转成到达率。验证初始空载、处理上限、停机及连续超限段，不能把产出总量直接视为积压。"
+    keep["missing"].extend([card["minimum_data"][0],note])
+    keep.update(disposition="CONDITIONAL",limited_to="downstream_balance")
+    topic="downstream-balance"
+    row["routes"].append(dict(topic=topic, patterns=[], upstream_task=None,output_types=[],
+            matched=[v["text"]for v in spans],candidates=[keep],baseline=card["baseline"],
+            first_check=card["verification"][0]["method"],fallback=_as_text(card["fallback"])))
+    core=card["mathematics"]["core"]
+    row["math_evidence"]=[dict(card_id=key,fragments=spans,conditions=["fluid_input"],
+            relation=core[0] if isinstance(core,list)else core,
+            countercheck=card["verification"][0]["method"],limited_to="downstream_balance")]
+    row["gaps"].append(note)
+    row["work_review"]="CANDIDATES"
+    row["comparison_order"]=[dict(topic=topic,**keep)]
+    return True
+
+
 def match_basis(row, request, cards, facts, table, make_card, history_only):
     """Retain specific answers first. A broader reading is a separate conditional check."""
+    if _downstream_inventory(row,request,cards,facts,table,make_card):
+        return row
     if _physical_after_state(row, request, cards, facts, table):
         return row
     _match(row, request, cards, facts, table, make_card, history_only)

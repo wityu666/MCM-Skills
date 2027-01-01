@@ -507,6 +507,9 @@ def task_routes(task, index, cards, upstream=()):
         attached_scope = roster_role(request) if not intent["explicit_gap"] else None
         has_mixed_scope = delivery_type.mixed_scope(request)
         check_role = delivery_type.route(request, intent)
+        if not attached_scope and not has_mixed_scope:
+            from work_intent import assess_role
+            check_role = assess_role(request, intent, check_role) or check_role
         if attached_scope:
             has_mixed_scope = attached_scope['role'] == 'mixed'
             check_role = None if has_mixed_scope else attached_scope
@@ -538,6 +541,8 @@ def task_routes(task, index, cards, upstream=()):
             if (discrete and allocation and allocation.get('basis')=='planning_structure'
                     and allocation['card_id']!=discrete['card_id']):
                 discrete=None
+        if check_role and check_role.get('basis') in ('presentation_of_fixed_material','check_existing_decision'):
+            allocation=discrete=None
         if audit_only(task.get('request')) and not intent['writing']:
             intent.update(work="reuse",writing=False,additional_work=False,audit_only=True,discrepancy_check=True)
             check_role=None
@@ -565,6 +570,9 @@ def task_routes(task, index, cards, upstream=()):
         from planning_structure import incoming
     if (allocation or discrete) and communication and (not writing(reader_request) or incoming(reader_request)) and not re.search(
             r"\b(?:write|prepare|draft|deliver|produce|submit|provide)\b.{0,30}\b(?:briefing|memo|letter|report)\b|撰写|写信",request,re.I):
+        communication=False
+    if (check_role and check_role.get('role')=='review' and not has_mixed_scope
+            and check_role.get('basis') in ('computed_output','confirmed_outer_action')):
         communication=False
     outputs = task.get('output_types', [])
     available = route_index()['outputs']
@@ -612,7 +620,56 @@ def task_routes(task, index, cards, upstream=()):
     if kind == 'communication':
         matches = []
     else:
-        matches = match_routes(text)
+        # Keep the raw topic search from silently reversing a resolved audit/solve decision.
+        own_target = bool(check_role and check_role.get('role')=='review' and
+                          check_role.get('basis') in ('new_quantitative_output','computed_output','confirmed_outer_action'))
+        matches = match_routes(text, confirmed_output=own_target)
+        # Forecasting future levels from a supplied difference equation
+        # does not ask for a retrospective comparison of tracking windows.
+        if (not facts and not outputs and not kind and not upstream
+                and any(r['id']=='tracking-change' for r,_ in matches)
+                and re.search(r"(?:month.to.month|year.to.year|first) (?:changes?|differences?)|逐期变化量|一阶差分",request,re.I)
+                and re.search(r"forecast|predict|预报|预测|外推",request,re.I)
+                and re.search(r"mean zero|zero.mean|innovations?|白噪声|新息|零均值",request,re.I)
+                and not re.search(r"compare (?:windows?|periods?)|retrospective|backtest|前后比较|历史比较",request,re.I)):
+            matches=[(r,h) for r,h in matches if r['id']!='tracking-change']
+        # A whole lot can describe a unit price rather than the choice set.
+        # Require both a divisible decision domain and proportional returns.
+        if (not kind and not facts and not upstream and not outputs
+                and any(r["id"] in {"integer","item-selection"} for r,_ in matches)
+                and re.search(r"(?:比例|份额|装入量).{0,20}(?:任意实数|连续取值)|any (?:real )?fraction (?:of|between)",request,re.I)
+                and re.search(r"多少比例.{0,14}多少比例|按比例.{0,8}(?:获益|计分|得到)|proportional|pro.rata",request,re.I)
+                and not re.search(r"只能整|不可分|不得拆|整批或|二元|固定费用|启动费|只求松弛|"
+                                  r"\b(?:binary|indivisible|fixed charge|cannot split|relaxation)\b",request,re.I)):
+            matches=[(r,h) for r,h in matches if r['id'] not in ('integer','item-selection')]
+            gaps.append('以每份可连续分配的比例为变量，核对收益是否也按比例折算。另有启用费或不可拆份时重审整数约束。')
+        # Steady *operation* in a queue asks for occupancy, not the
+        # eigenvalues of an unrelated dynamical system.
+        if (not outputs and not kind and not facts and not upstream
+                and any(r['id']=='queues' for r,_ in matches)
+                and re.search(r"arrivals?|waiting time|turned away|rejection|排队|等待时间|拒收",request,re.I)
+                and re.search(r"steady operation|steady regime|long.run (?:fraction|average)|长期平均|稳态概率",request,re.I)
+                and not re.search(r"eigenvalue|linearization|Jacobian|stability of an? equilibrium|特征值|平衡点|局部稳定性",request,re.I)):
+            matches=[(r,h) for r,h in matches if r['id']!='local-stability']
+        # Removing a DC component is not a request for stability of
+        # a dynamical equilibrium. Preserve either as a separate task.
+        if (not kind and not facts and not upstream and not outputs
+                and re.search(r"remove (?:the )?(?:constant level|DC component|mean)|去直流|去均值",request,re.I)
+                and re.search(r"frequency|spectrum|oscillation|频率|频谱|主频",request,re.I)
+                and not re.search(r"stability|unstable|linearization|equilibrium|eigenvalues?|稳定性|特征值|平衡点",request,re.I)):
+            matches=[(r,h)for r,h in matches if r['id']!='local-stability']
+        # A column of additive item volumes alone does not specify geometric
+        # packing. Keep packing if a dimension, layout or orientation matters.
+        if (not facts and not kind and not upstream and not outputs
+                and any(r['id']=='geometric-packing' for r,_ in matches)
+                and re.search(r"体积|容积|volume",request,re.I)
+                and re.search(r"可(?:以)?相加|加总|总分|取舍|additive|total (?:value|score)",request,re.I)
+                and re.search(r"至多一次|只能.{0,4}一次|选取|不可分|at most once|subset|indivisible",request,re.I)
+                and not re.search(r"尺寸|位置|摆放|旋转|半径|长宽|朝向|(?:长|宽|高)\s*\d|外形|不重叠|"
+                                  r"\b(?:layout|dimensions?|rotate|orientation|length|width|overlap|shape|stacking)\b",
+                                  request,re.I)):
+            matches=[(r,h)for r,h in matches if r['id']!='geometric-packing']
+            gaps.append('只有可加的体积和效益，先按一维额度选取。若另限外形或摆放，必须补几何检验。')
         if (not outputs and not task.get('forecast_evidence')
                 and any(r['id']=='held-probabilities' for r,_ in matches)
                 and re.search(r'\b(?:Brier|compare|performance|scoring|already issued)\b|评分|比较|检验',request,re.I)
@@ -975,20 +1032,20 @@ def task_routes(task, index, cards, upstream=()):
                     and not re.search(r'batch service|批量服务|priority|优先级',request,re.I))
                 single_wait = (
                     card['id']=='sim-mm1' and re.search(
-                        r'\b(?:one|single|only one) (?:exponential )?(?:clerk|server|agent|desk|counter|machine)\b|'
-                        r'单个服务台|单台|一台服务|一位服务|一个窗口|一名服务|唯一窗口',request,re.I)
+                        r'\b(?:one|single|only one) (?:exponential |service |staffed |photo |badge )?(?:clerk|server|agent|desk|counter|machine|booth|printer)\b|'
+                        r'单个服务台|单台|一台服务|一位服务|一个窗口|一名服务|一名师傅|一位师傅|一个.{1,4}窗口|唯一窗口|一个人工窗口|只有一台',request,re.I)
                     and (re.search(r'poisson|泊松',request,re.I) or (
-                        re.search(r'\b(?:inter.?arrival|arrival (?:times|gaps)|gaps between arrivals)|到达间隔',request,re.I)
-                        and re.search(r'\bservice\b|服务时长|服务时间',request,re.I)
-                        and re.search(r'\b(?:infinite|unlimited|unbounded)\b|无限|无上限',request,re.I)
+                        re.search(r'\b(?:inter.?arrival|arrival (?:times|gaps)|gaps between arrivals)|到达间隔|相邻到达时间',request,re.I)
+                        and re.search(r'\bservice\b|服务时长|服务时间|每单工时|办理用时|办理时间|修理时间|工作时长|服务也独立|服务耗时',request,re.I)
+                        and re.search(r'\b(?:infinite|unlimited|unbounded)\b|无限|无上限|无人数上限|一直有空位|可一直排|多长都能排|人再多也能排',request,re.I)
                         and not re.search(r'\b(?:deterministic|constant service|fixed times?|uniformly distributed|'
                                           r'finite sources?|scheduled arrivals?)\b|确定时长|预约到达|固定服务时间',request,re.I)))
-                    and re.search(r'exponential|memoryless|无记忆|指数分布|指数服务',request,re.I)
-                    and re.search(r'wait|length|sojourn|steady|average|queue|等待|队长|稳态|逗留',request,re.I)
+                    and re.search(r'exponential|memoryless|无记忆|指数分布|指数服务|指数变量',request,re.I)
+                    and re.search(r'wait|length|sojourn|steady|average|queue|等待|等多少|队长|稳态|逗留|平均总时间|纯排队时间|平均排队|平均要等多久|平均时长|平均有几个人.{0,6}没轮到|办完平均要多久|排队.{0,10}平均时间|长期.{0,15}平均时间|平均.{0,8}排.{0,4}(?:多久|几分钟)',request,re.I)
                     and not re.search(
                         r'\b(?:batch service|priority|finite capacity|blocked|loss system|rejected|turned away|'
                         r'limited room|waiting places|maximum number|two servers|multiple|parallel|repair pool)\b|'
-                        r'优先级|批量服务|拒绝|满员|劝返|有限容量|多台|上限|最多|多个|并行|有限源|报修',request,re.I)
+                        r'优先级|批量服务|拒绝|满员|劝返|有限容量|多台|(?<!无人数)(?<!无)上限|最多|多个|并行|有限源|报修',request,re.I)
                 )
                 if not finite_service and not single_wait:
                     role='contrast'
@@ -1237,6 +1294,10 @@ def task_routes(task, index, cards, upstream=()):
     if 'staggered-adoption'in topics and facts.get('identification')is False:
         gaps.append('未识别的影响只能作为关联或反事实敏感性检查。')
     combined_endpoint=bool(re.search(
+        r"(?:两种|各类|所有|两类).{0,10}(?:退出|离站|停机|故障)(?:合并|都视为结束|均算终止)|"
+        r"不区分(?:退出|失效|终止|事件)(?:的)?(?:原因|类型)|都算作(?:事件|终止|退出|失效)|"
+        r"(?:合并|不区分|合在一起)(?:两类|所有|不同|两种).{0,10}(?:事件|退出|终止|停用)|"
+        r"(?:两种|各类|所有|两类).{0,10}(?:都算|都作|一并算|均算|均作|都视为)(?:失效|停用|故障|退出|同一事件)|"
         r"(?:两种|各类|所有|这些).{0,10}(?:退出|离开|事件).{0,12}(?:同一|一个)(?:个)?(?:终点|事件)|"
         r"\b(?:either|any|all|both) .{0,22}(?:exits?|events?|causes?).{0,20}(?:ends? |count|single endpoint|combined)\b",
         request,re.I))
@@ -1298,7 +1359,7 @@ def task_routes(task, index, cards, upstream=()):
         prefer={
             'scheduled-flow':'disc-time-expanded-flow','one-to-one':'disc-matching',
             'signed-source':'disc-bellman-ford','fixed-layout':'opt-packing-witness',
-            'competing-outcomes':'stat-competing-incidence',
+            'competing-outcomes':('stat-risk-set' if combined_endpoint and not facts else 'stat-competing-incidence'),
             'smooth-interpolant':'num-spline','varying-coefficients':'stat-mixed-effects',
             'widest-relation':'eval-fuzzy-relation-closure','discovery':'mech-weak-sindy',
             'latent-process':'ml-hmm','coupled-history':'ts-var','long-equilibrium':'ts-vecm',
@@ -1432,6 +1493,15 @@ def task_routes(task, index, cards, upstream=()):
             if discrete:
                 from decision_structure import propose as propose_discrete
                 propose_discrete(row, discrete, index, route_index(), route_card)
+    if (row["work_review"] in {"CANDIDATES", "MANUAL_REVIEW"} and
+            re.search(r"\bpre.?trained\b|预训练", request, re.I)
+            and re.search(r"local(?:ly)?|weights?|checkpoint|frozen|权重|本地|冻结", request, re.I)
+            and not re.search(r"chronos|tabpfn", request, re.I)
+            and not re.search(r"do not use|not permitted|forbidden|禁止|不能用|不允许|不使用", request, re.I)):
+        row["gaps"].append(
+            "功能描述不能唯一确定预训练模型及版本。先核任务、模型标识、权重许可和版本校验值。"
+            "先按首次可知时间画出输入和目标时点，再比较同一组目标上的传统基准。不得推断已有权重或替换指定模型。"
+        )
     # Counterexamples may challenge the shortlist but must never vote on it.
     # The user can inspect a concrete change of assumptions without a second file.
     if row["work_review"] == "CANDIDATES":
@@ -1446,7 +1516,19 @@ def routing_resources():
 
     import requested_quantity
     import decision_structure
-    return dict(decision_structure_sha256=decision_structure.DIGEST,
+    import quantity_families
+    import request_context
+    import reconcile_target
+    import work_intent
+    import active_objective
+    import output_guides
+    return dict(output_guides_sha256=output_guides.DIGEST,
+                active_objective_sha256=active_objective.DIGEST,
+                work_intent_sha256=work_intent.DIGEST,
+                reconcile_target_sha256=reconcile_target.DIGEST,
+                request_context_sha256=request_context.DIGEST,
+                quantity_families_sha256=quantity_families.DIGEST,
+                decision_structure_sha256=decision_structure.DIGEST,
                 decision_structure_enabled=decision_structure.ENABLED,
                 delivery_type_sha256=delivery_type.parameters()[-1],
                 requested_quantity_sha256=requested_quantity.DIGEST,

@@ -5,6 +5,8 @@ description: "为 MCM A、B、C 题按状态、图与容量选择离散方法，
 
 # MCM 离散与图建模
 
+同一顺序不断重复时，须核末项回到下一轮首项。只有相邻限制且代价可加，才用[闭环选择与独立最优性检查](references/cyclic-menu.md)。先分别试出可行动作，合并后重算关联对象与未处理损失。
+
 有多档冲突距离或编号下限时，先核[最小跨度、正整数最大号和实际色数](references/label-span.md)。给可行构造、独立下界与边界见证，计算预算用尽时按区间报告。表格题另读[覆盖、指派和互斥](../mcm-modeling-library/references/decision-structure.md)。
 
 总量够用时仍要核对送达能力。按[双层网络的可达供给](references/delivery-cut.md)核对通道瓶颈、损耗阈值和分配见证。直达、单期或共同损耗不成立时改写约束。

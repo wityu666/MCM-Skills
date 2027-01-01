@@ -1706,6 +1706,11 @@ def propose(row, proposal, cards, table, make_card):
     ):
         return
     cid = proposal["card_id"]
+    # A finite calculation by exhaustive enumeration can be requested as
+    # an independent reference result. Keep the optimization as a contrast.
+    op = row.get("operator_review", {})
+    if op.get("card_id") == "opt-independent-check" and op.get("strength") == "direct":
+        return
     if cid not in cards:
         return
     linked = [m for r in row["routes"] for m in r["candidates"] if m["card_id"] == cid]

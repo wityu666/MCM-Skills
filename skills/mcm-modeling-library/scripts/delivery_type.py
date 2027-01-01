@@ -167,7 +167,7 @@ _STOP = re.compile(
 _NEXT = re.compile(
     r"\b(?:and|then|also|next|separately)\s+(?:please )?(?:develop|predict|derive|fit|calculate|redesign|"
     r"forecast|allocate|select|build|solve|choose|estimate|compute|simulate|optimise|optimize)\b|"
-    r"(?:请再|另请|随后|然后|同时|据此|并|另|再|之后|此外|还要)(?:重新)?(?:预测|推导|建立|设计|求解|分配|估算|拟合|计算|优化|选择)",
+    r"(?:请再|另请|随后|然后|同时|据此|(?<!合)并|另|再|之后|此外|还要)(?:重新)?(?:预测|推导|建立|设计|求解|分配|估算|拟合|计算|优化|选择)",
     re.I,
 )
 
@@ -182,7 +182,7 @@ _MIXED = re.compile(
     r"find (?:the )?(?:best|least|highest|fastest|optimal|maximum|minimum)|"
     r"give (?:the |a )?(?:new |optimal |missing )?(?:solution|forecast|allocation|route|amount))\b|"
     r"\b(?:how many|how much|when will|which (?:one |option )?should|what is the (?:best|cheapest|maximum|minimum))\b|"
-    r"(?:请|再|并|也|先|然后|还|另外|随后|需要|接着|同时|重新|顺带|顺便|帮我|给我|最后|让你|接下来)"
+    r"(?:请|再|(?<!合)并|也|先|然后|还|另外|随后|需要|接着|同时|重新|顺带|顺便|帮我|给我|最后|让你|接下来)"
     r"(?:据此|重新|也|再|给我|独立|具体|帮忙|请|按.{0,8})?(?:计算(?!书|单|说明)|拟合|测算|估计|求|给出最|预测(?!误差|一词)|算出|算一|算下|建模|选出|选择|推导|决定|优化|比较方案|找出最|分配)|"
     r"(?:如何|怎样|怎么)(?:才能|确定|选择|算|分配|求|预测|估计|排)|还要算|算多少|是多少|该选谁|哪种最|求出|算出|求最大|求最小",
     re.I,
@@ -329,8 +329,7 @@ def _supplement(message, intent, words, old, info):
     if (
         old == "review"
         and (
-            _RECHECK.search(words)
-            or re.search(r"核实|核查|只审|审核|复查|审查|验算|一致性|核算", words)
+            _RECHECK.search(words) or re.search(r"核实|核查|只审|审核|复查|审查|验算|一致性|核算", words)
         )
         and not re.search(
             r"\b(?:draft|reword|edit|rewrite|speaker notes|polish|compose|caption only)\b|"
@@ -398,6 +397,16 @@ def _supplement(message, intent, words, old, info):
         or not (artifact or quote or _COPY.search(words) or _EXISTING.search(words))
     ):
         return None
+    # In a draft subtask, "two labels" refers to identifiers. A request
+    # to compare odds or probabilities still has a numerical output unless
+    # there is an actual prior result or an explicit verification verb.
+    if (
+        label == "review"
+        and re.search(r"^\s*(?:please )?compare (?:the )?(?:odds|risks?|probabilit\w*|expected (?:costs?|losses?))\b|^\s*请?比较.{0,14}(?:概率|胜算|风险|期望损失)", words, re.I)
+        and not re.search(r"existing|previous|calculated|old result|reported|published|claim|already|check|verify|audit|supplied|our (?:answer|table)|已算|原表|记录|现有|先前|复核|检查|核对|结果", words, re.I)
+        and not quote
+    ):
+        return None
     if (
         strength >= 0.50
         and gap >= 0.13
@@ -439,7 +448,7 @@ _ANALYSIS_DUE = re.compile(
     re.I,
 )
 _DOC_DUE = re.compile(
-    r"\b(?:attach|add|draft|write|enclose|prepare|compose|produce|supply)\b[^.!?]{0,36}"
+    r"\b(?:attach|add|draft|write|enclose|include|prepare|compose|produce|supply)\b[^.!?]{0,36}"
     r"\b(?:letter|memo|handout|announcement|poster|report|summary|briefing|caption|article|newsletter)\b|"
     r"(?:写一|起草|撰写|附上|拟一).{0,16}(?:信|摘要|备忘|报告|通知|图注)",
     re.I,
@@ -476,6 +485,26 @@ def mixed_scope(text):
     )
     sections = _PARTS.split(words)[1:]
     if len(sections) > 1:
+        # A numbered task can start with a preamble and end in a direct
+        # question. A separate memo never turns the whole list into copy.
+        # Mask quoted/negated instructions before locating either side.
+        if not re.search(
+            r"\b(?:only (?:proofread|summari[sz]e|translate|quote|review|reformat|copy)|"
+            r"settled (?:text|questions)|edit only|no calculations?|no new work)\b|"
+            r"仅(?:翻译|排版|润色|改写|复核)|只(?:需|要)?(?:翻译|排版|润色|改写|核对)|无需作答",
+            words,
+            re.I,
+        ) and _DOC_DUE.search(words):
+            independent = re.compile(
+                r"\b(?:how (?:do|can|would|should|much|long|many)|what (?:are|should|will|is)|"
+                r"when (?:should|would|will|does)|to what extent|which of)\b[^?!.]{1,270}\?|"
+                r"\b(?:build|construct|develop|formulate|modify|apply|use|test)\s+(?:your |the |an? )?"
+                r"(?:(?:mathematical|statistical|predictive)\s+)?models?\b|"
+                r"(?:建立|构造|修改|验证|应用).{0,12}模型|(?:求解|求出|估测|计算).{1,45}[？。]",
+                re.I,
+            )
+            if any(independent.search(s) for s in sections if not _DOC_DUE.search(s)):
+                return True
         readers = {i for i, s in enumerate(sections) if _DOC_DUE.search(s)}
         if readers and any(
             i not in readers and (_ANALYSIS_DUE.search(s) or _PART_GOAL.search(s))
@@ -644,9 +673,7 @@ def _operation(words, intent):
             and find(
                 r"统一|替换|换成|重排|消掉|消除|理顺|串起来|写顺|引用|组织成|连成|衔接|串好|调整措辞|前后对齐"
             )
-            and find(
-                r"原意|现有|附录|原文|沿用|照旧|原样|照抄|保留|不变|不动|正文|已确认|定稿|盖章|原表"
-            )
+            and find(r"原意|现有|附录|原文|沿用|照旧|原样|照抄|保留|不变|不动|正文|已确认|定稿|盖章|原表")
         )
         or (
             find(r"\b(?:edit|reorder|rearrange|reset|realign|align|reformat|typeset|reflow|polish)\b")
@@ -1142,6 +1169,20 @@ def route(message, intent):
     words = _STOP.sub(" ", _QUOTES.sub(" ", message))
     if _NEXT.search(words):
         return None
+    # A negated document must not be revived by votes from the whole input.
+    if (
+        re.search(
+            r"(?:不需要|不要|无需|不必|不再|禁止)(?:再|另行|另外)?(?:撰写|写|准备|起草|附上)|"
+            r"\b(?:do not|no need to|without) (?:write|draft|prepare|writing|drafting|preparing)\b",
+            _QUOTES.sub(" ", message),
+            re.I,
+        )
+        and not _COPY.search(words)
+        and not intent["writing"]
+        and not re.search(r"符号表|术语表|数据字典|glossary|symbol table", words, re.I)
+        and intent["work"] not in ("reuse", "writing")
+    ):
+        return None
     if re.search(
         r"(?:^|[.?!]\s*)(?:please )?(?:audit|check|verify|review|inspect)\b[^.!?]{0,70}"
         r"\b(?:before|then|and|after)\s+(?:edit|reword|rewrit|polish|draft|translat)|"
@@ -1165,6 +1206,637 @@ def route(message, intent):
     if info["signals"] < 5:
         return None
     old = "write" if intent["work"] == "writing" else "review" if intent["work"] == "reuse" else "solve"
+    # Explicit outcomes and antecedents distinguish computing an estimate
+    # from inspecting a statement about a previously calculated quantity.
+    audit_record = re.search(
+        r"(?:只|仅)(?:查|核|看|检查|核对|复核).{0,16}(?:现有|已有|原文|文字|这段|这两处|结果).{0,20}"
+        r"(?:支持|冲突|矛盾|一致|相同|等价|相符|可靠|成立|为真|证明)|"
+        r"\b(?:only|just) (?:check|verify|assess) whether (?:the )?(?:existing|quoted|reported) .{0,42}"
+        r"(?:implies|matches|supports|proves|is consistent)\b",
+        words,
+        re.I,
+    )
+    if (
+        audit_record
+        and label == "review"
+        and info["strength"] >= 0.70
+        and not re.search(
+            r"再求|另算|另给|另拟|另求|并计算|新方案|改写为|并拟合|"
+            r"\b(?:then|also|and) (?:fit|compute|rewrite|solve)\b",
+            words,
+            re.I,
+        )
+    ):
+        return dict(
+            info, original=old, role=ROUTE["review"], basis="audit_existing_evidence", cue=audit_record[0]
+        )
+    narration = re.search(
+        r"\b(?:write|describe|paraphrase|present|restate|summari[sz]e) .{0,68}"
+        r"\b(?:chronological|plain.language|short|single|simple) (?:paragraph|description|account)\b",
+        words,
+        re.I,
+    )
+    if (
+        narration
+        and label == "write"
+        and re.search(
+            r"\b(?:frozen|already fixed|predefined|as given|already completed|finalized)\b", words, re.I
+        )
+        and not re.search(
+            r"\b(?:please|then|first|also|and|now) (?:calculate|optimi[sz]e|estimate|fit|check|justify|audit|verify)\b",
+            words,
+            re.I,
+        )
+    ):
+        return dict(
+            info,
+            original=old,
+            role=ROUTE["write"],
+            basis="presentation_of_fixed_material",
+            cue=narration[0],
+        )
+    new_math = re.search(
+        r"\b(?:write (?:the|our|a) optimi[sz]ation (?:model|problem)|"
+        r"what is the (?:exact )?probability (?:that|of)|find the false (?:positive|report) rate|"
+        r"replay the holdings|calculate the marked balances|derive the (?:estimate|odds|multiplier))\b|"
+        r"找出.{0,9}稳定图样|给出能量变化|求.{0,12}平衡点|估计阈值变化",
+        words,
+        re.I,
+    )
+    if (
+        new_math
+        and label == "solve"
+        and info["strength"] >= 0.78
+        and len(_NUMBERS.findall(message)) >= 2
+        and not re.search(
+            r"\b(?:check|verify|review|audit|without solving|do not|rewrite|translate|proofread|quote only(?! for (?:valuation|marking)))\b|"
+            r"核对|仅查|只查|审核|复核|现成答案|只需整理|不重算|不再计算",
+            words,
+            re.I,
+        )
+    ):
+        return dict(info, original=old, role=ROUTE["solve"], basis="computed_output", cue=new_math[0])
+    # Check the existing claim against the supplied record even when
+    # the underlying task was an optimization problem.
+    existing_result = re.search(
+        r"(?:仅|只)(?:依据|根据|按|看).{0,22}(?:日志|记录|结果|凭证|清单).{0,20}(?:能否|是否|可否)(?:签字|确认|采信|通过|成立)|"
+        r"(?:日志|附表|记录|标题).{0,95}(?:能否签字|能否照登|是否能写成|能不能用.{0,7}标题)|"
+        r"\b(?:is|are) (?:the |these )?(?:reported |stated )?(?:claims?|conclusions?) (?:consistent|warranted|supported)\b",
+        words,
+        re.I,
+    )
+    if (
+        existing_result
+        and label == "review"
+        and info["strength"] >= 0.7
+        and not re.search(
+            r"重拟|另算|再求|重新优化|重新计算|再预测|并求|\b(?:refit|redesign|recompute|reoptimi[sz]e)\b",
+            words,
+            re.I,
+        )
+    ):
+        return dict(
+            info, original=old, role=ROUTE["review"], basis="existing_claim", cue=existing_result[0]
+        )
+    artifact = re.search(
+        r"\b(?:write|draft|prepare|create|give me|need|want)\b.{0,52}"
+        r"\b(?:figure (?:legend|caption)|glossary entries|symbol table|table of symbols|legend in (?:English|Chinese))\b|"
+        r"排成.{0,12}(?:符号表|术语表|注释表)|按出现顺序列符号",
+        words,
+        re.I,
+    )
+    if (
+        artifact
+        and label == "write"
+        and info["strength"] >= 0.65
+        and not re.search(
+            r"先求|核对|重算|并计算|并预测|需要估计|"
+            r"\b(?:check|verify|audit|recalculate|forecast the|compute|redesign|fit a)\b",
+            words,
+            re.I,
+        )
+    ):
+        return dict(info, original=old, role=ROUTE["write"], basis="fixed_text_layout", cue=artifact[0])
+    # "The inputs have been verified" is provenance. A later request
+    # to calculate an output is independent of the prior verification.
+    prepared = re.search(
+        r"(?:已|已经|均已|都已)(?:复核|审核|核实|核对|查验|确认).{0,160}"
+        r"(?:请|先|需要|帮我)(?:计算|求|分配|估计|拟合|算出|估算)",
+        words,
+        re.I,
+    )
+    if (
+        prepared
+        and label == "solve"
+        and info["strength"] >= 0.80
+        and not re.search(
+            r"(?:只|仅)(?:核算|审核|核对|润色|检查)|无需计算|不要重算|只需写|只需复核", words
+        )
+    ):
+        return dict(info, original=old, role=ROUTE["solve"], basis="computed_output", cue=prepared[0])
+    # A supplied record is often input to an explicit new derivation.
+    obtain = re.search(
+        r"\b(?:what is its posterior (?:probability|mean)|what is the (?:maximum|minimum) "
+        r"(?:number|distance|displacement)|(?:ratio of mean squares|mean.square ratio)|"
+        r"how many (?:bisections?|iterations?|updates?|steps?) (?:guarantee|are needed)|"
+        r"what (?:value|price|reading|quantity|rate|share) should .{1,45} (?:return|give))\b|"
+        r"(?:投票|票数|近邻).{0,60}(?:归哪|归入|判给|分到)|(?:求|给出|算出)(?:归一化后|最终|下一轮).{0,12}(?:权重|概率|票数)",
+        words,
+        re.I,
+    )
+    if (
+        obtain
+        and label == "solve"
+        and info["strength"] >= 0.88
+        and len(_NUMBERS.findall(message)) >= 2
+        and not re.search(
+            r"请核|核对|查错|仅判断|复核|给出过|已知结果|"
+            r"\b(?:verify|review|audit|sign.off|printed|was given|previous calculation|"
+            r"without (?:checking|calculating)|just check|proofread|reword|rewrite)\b",
+            words,
+            re.I,
+        )
+    ):
+        return dict(info, original=old, role=ROUTE["solve"], basis="computed_output", cue=obtain[0])
+    # A person or a previous computation is the object of an audit.
+    # Do not infer a fresh simulation from numbers in that material.
+    inspect = re.search(
+        r"看一下.{0,9}(?:现有|原来|既有|已有).{1,23}是否满足|"
+        r"(?:队友|同学|报告|文稿)说.{1,33}(?:这句话|这种说法).{0,6}(?:能留|正确|成立)|"
+        r"审(?:核|查)?(?:已经给|给定|已有|原来|表上).{0,20}(?:顺序|凭据|结论|计算)|"
+        r"确认.{0,18}(?:对应的|能不能用|是否属|分母是).{0,22}(?:平均|标题|口径|分母)|"
+        r"\b(?:check|verify|audit|review) (?:our|the|this) (?:existing|reported|published) "
+        r"(?:calculation|solution|route|ledger|order|conclusion|claim|proof)\b",
+        words,
+        re.I,
+    )
+    if (
+        inspect
+        and not re.search(
+            r"请另|另算|再求|另外|给出新|重新(?:建模|拟合|优化|求解|规划)|随后.{0,10}(?:写|算)|"
+            r"(?:并|然后|还要|再)(?:给出|计算|重算|估算|写|预测|选|求|构造)|"
+            r"\b(?:and|then|also|separately) (?:determine|find|fit|design|estimate|write|forecast|construct|compute|predict|derive)\b",
+            words,
+            re.I,
+        )
+        and (label == "review" or re.search(r"就行|别另|能留吗|原答案|只需判|仅核查|only check", words))
+    ):
+        return dict(info, original=old, role=ROUTE["review"], basis="existing_claim", cue=inspect[0])
+    # A rule that has already been approved may need only presentation.
+    approved = re.search(
+        r"(?:把|将).{0,8}(?:已通过|已核准|已审定|已定稿|已批准|确定的|定下的).{0,26}"
+        r"(?:写成|整理为|改为|改写成|表述为).{0,14}(?:正式)?(?:条款|要点|短句|公告|规定|说明|提示)",
+        words,
+    )
+    if approved and not re.search(
+        r"重排|再求|另求|验算|设计新|写出模型|检查|审核|核查|可行吗|选择最优|另作|并计算|并估计|还要|验证|同时求",
+        words,
+    ):
+        return dict(info, original=old, role=ROUTE["write"], basis="fixed_text_layout", cue=approved[0])
+    transform = re.search(
+        r"\b(?:what (?:holdings and marked values|prediction do we get|updated (?:rates?|probabilities))|"
+        r"which (?:sweep rate|template) gives|report the (?:absolute )?inner products?|"
+        r"split the change in .{1,36} into (?:changes|within)|"
+        r"decompose the (?:total |overall )?change in .{0,24} into)\b",
+        words,
+        re.I,
+    )
+    if (
+        old != "solve"
+        and transform
+        and len(_NUMBERS.findall(words)) >= 2
+        and re.search(
+            r"\b(?:quotes?|shares?|premise|rules?|holdings|templates?|sweep|midpoint|weights?|normalize|normalise|inner products?)\b",
+            words,
+            re.I,
+        )
+        and not re.search(
+            r"\b(?:audit|check|only review|validate|verify|translate|rewrite|proofread|"
+            r"no calculations?|without computing|do not (?:calculate|compute|solve|fit))\b",
+            words,
+            re.I,
+        )
+    ):
+        return dict(info, original=old, role=ROUTE["solve"], basis="computed_output", cue=transform[0])
+    # Adjectives in an approved recommendation are not an audit request.
+    settled = re.search(
+        r"\b(?:turn|put|shape|condense|rewrite|translate|make) "
+        r"(?:this|it|these|that|them) (?:into|as)\b.{0,75}"
+        r"\b(?:briefing|closing statement|opening statement|speech|remarks|handout)\b",
+        words,
+        re.I,
+    )
+    if (
+        settled
+        and label == "write"
+        and re.search(r"\b(?:settled|signed.off|agreed|fixed|finalized|approved)\b", words, re.I)
+        and not re.search(
+            r"\b(?:verify|check|audit|review|compute|recalculate|optimi[sz]e|then estimate)\b",
+            words,
+            re.I,
+        )
+    ):
+        return dict(
+            info,
+            original=old,
+            role=ROUTE["write"],
+            basis="presentation_of_fixed_material",
+            cue=settled[0],
+        )
+    verify = re.search(
+        r"\b(?:check|verify|review|confirm) (?:only )?(?:the |our |this )?(?:existing |recorded |completed |previous )"
+        r"(?:time |stock |cost |cash |flow )?(?:accounting|arithmetic|ledger|timeline|totals?|trace)\b|"
+        r"(?:只|仅)(?:判断|核对|核实|检查).{0,15}(?:是否|能否|有没有).{0,8}(?:记录|日志|数据|证据|依据|支持)",
+        words,
+        re.I,
+    )
+    if (
+        verify
+        and label == "review"
+        and info["strength"] >= 0.65
+        and not re.search(
+            r"另算|再求|再拟合|写一|改写|另给|重拟|写成.{0,8}报告|"
+            r"\b(?:and|then|also|afterwards) (?:give|calculate|solve|draft|write|rewrite|propose|derive|compute)\b",
+            words,
+            re.I,
+        )
+    ):
+        return dict(
+            info, original=old, role=ROUTE["review"], basis="check_existing_decision", cue=verify[0]
+        )
+    # Scope is determined by the outer deliverable. A prior experiment can
+    # contain many past calculations without requesting a new one.
+    claim = re.search(
+        r"(?:请)?(?:仅|只)(?:判断|指出|查明|确认|复核|审查).{0,21}(?:声明|主张|说法|结论|推断|断言|措辞|判断)"
+        r".{0,12}(?:可信|有依据|有效|成立|正确|恰当|合理)|"
+        r"\b(?:only|just) (?:determine|check|judge) whether (?:this|the) (?:claim|statement|conclusion)\b",
+        words,
+        re.I,
+    )
+    if (
+        old != "review"
+        and claim
+        and label == "review"
+        and info["strength"] >= 0.78
+        and not re.search(
+            r"另算|还要|求解|还应|(?:并|再)(?:写|求|算|拟合|选择|生成)|"
+            r"\b(?:and|also|then) (?:write|fit|compute|give|choose)\b",
+            words[claim.end() :],
+            re.I,
+        )
+    ):
+        return dict(info, original=old, role=ROUTE["review"], basis="existing_claim", cue=claim[0])
+    layout = re.search(
+        r"(?:只|仅)(?:需要|需|要)?(?:标题|标题栏|小标题).{0,12}(?:配文|要点|文案|副标题|短句)|"
+        r"\b(?:just|only) (?:a )?(?:heading|title|headline) and\b",
+        words,
+        re.I,
+    )
+    if (
+        layout
+        and old != "write"
+        and label == "write"
+        and re.search(r"定稿|核定|已审核|批准|已确定|\b(?:final|approved|signed.off)\b", words, re.I)
+        and not re.search(
+            r"验算|复算|验证|请判断|检查|另求|另算|核对|\b(?:compute|solve|verify|check)\b", words, re.I
+        )
+    ):
+        return dict(info, original=old, role=ROUTE["write"], basis="fixed_text_layout", cue=layout[0])
+    # An explicit update, maximum gap or new cash path needs calculation
+    # even when all inputs are supplied or a later check is requested.
+    compute = re.search(
+        r"\b(?:giv\w*|return|compute|calculate|find|obtain|report|show|what (?:is|are))\s+"
+        r"(?:the |both |all |each |its |two |daily |final |new |greatest |largest |maximum |absolute |vertical ){0,6}"
+        r"(?:updated (?:prototypes?|cent(?:ers?|res?)|coordinates?|probabilities)|"
+        r"(?:vertical )?gap between|marked values|net portfolio values|ending wealth|maximum drawdown)\b",
+        words,
+        re.I,
+    )
+    new_value = re.search(
+        r"\bwhat (?:weights? (?:enter|should)|will (?:the )?(?:first|last|new) (?:value|reading|sample) become)|"
+        r"最近的.{0,8}(?:件|个|点|例).{0,15}(?:定类|投票|预测|估计)|给出.{0,9}(?:新标签|预测类别|类别概率)",
+        words,
+        re.I,
+    )
+    if (
+        old == "review"
+        and new_value
+        and label == "solve"
+        and info["strength"] >= 0.88
+        and re.search(r"reweight|new sample|after a pass|normalize|一票|按距离|待判|待分类", words, re.I)
+        and not re.search(
+            r"仅核|只核|不得|不要求|不需要预测|无需预测|"
+            r"\b(?:as published|already predicted|given solution|do not|without (?:fitting|calculating)|"
+            r"review only|only (?:check|review|validate|verify|rewrite|write))\b",
+            words,
+            re.I,
+        )
+    ):
+        return dict(
+            info, original=old, role=ROUTE["solve"], basis="new_quantitative_output", cue=new_value[0]
+        )
+    if (
+        old == "review"
+        and compute
+        and label == "solve"
+        and info["strength"] >= 0.85
+        and len(_NUMBERS.findall(words)) >= 2
+        and re.search(
+            r"closest|prototype|displacement|empirical|cumulative|cash|trade|price|exchange", words, re.I
+        )
+        and not re.search(
+            r"\b(?:only (?:check|review|verify)|signed|existing (?:answer|solution|draft)|"
+            r"as written|previously calculated|no new|without calculating|do not|proofread)\b",
+            words,
+            re.I,
+        )
+    ):
+        return dict(
+            info, original=old, role=ROUTE["solve"], basis="new_quantitative_output", cue=compute[0]
+        )
+    # A supplied starting state is not a previously calculated answer.
+    # Require an observable outside quotes, data and a separate question.
+    output = re.search(
+        r"(?:新增|合计|总计|各段|各组|累积|净增|剩余|可达|最终|可用).{0,28}"
+        r"(?:面积|水量|总量|体积|距离|收入|单价|概率|容量|流量|用时|路程).{0,16}(?:多少|几[个米吨])|"
+        r"\bhow (?:much|many) (?:additional|extra|new|accessible|reachable|remaining)\b",
+        words,
+        re.I,
+    )
+    if (
+        old == "review"
+        and output
+        and label == "solve"
+        and info["strength"] >= 0.90
+        and len(_NUMBERS.findall(words)) >= 3
+        and not (check or writing)
+        and not re.search(
+            r"审核|签字|原文|原解|报告|结论|说法|原稿|主张|声称|只看|已算|正确|"
+            r"\b(?:already calculated|existing answer|reported|claim|approved|summary|memo|valid)\b",
+            words,
+            re.I,
+        )
+    ):
+        return dict(
+            info, original=old, role=ROUTE["solve"], basis="new_quantitative_output", cue=output[0]
+        )
+    # Quoted mathematical verbs never supply a mandate. An outer
+    # request for a fresh numeric object must have a measurable output.
+    author = re.search(
+        r"(?:请|帮我|给我|只把|把以下).{0,30}(?:合成|写成|压成|整理成|拟一则|拟个|撰写|写顺)"
+        r".{0,28}(?:图注|段|页|说明|标题|字幕|句子|稿|边界条件)|"
+        r"\b(?:shape|turn|organize|condense|convert|reword|rewrite|summari[sz]e)\b.{0,76}"
+        r"\b(?:newsletter|headline|caption|paragraph|handout|notice|caveat|announcement)\b",
+        words,
+        re.I,
+    )
+    if (
+        author
+        and label == "write"
+        and info["strength"] >= 0.75
+        and re.search(
+            r"已(?:确认|经|有|定稿)|现成|给定|不做.{0,8}求解|别另|"
+            r"\b(?:final|fixed|existing|approved|signed.off|as written|do not calculate)\b",
+            words,
+            re.I,
+        )
+        and not re.search(
+            r"先(?:核实|算|计算|拟合|检查)|另求|求出|再求|再算|"
+            r"\b(?:first|then|and) (?:verify|compute|predict|solve|calculate|derive)\b",
+            words,
+            re.I,
+        )
+    ):
+        return dict(
+            info, original=old, role=ROUTE["write"], basis="presentation_of_fixed_material", cue=author[0]
+        )
+    review_only = re.search(
+        r"(?:仅|只)(?:请|帮我|需要|需)?(?:复核|核对|检查|验算|审阅|复算)(?:这|该|原|已|上|表|下)|"
+        r"\b(?:is .{0,25}(?:conversion|statement|calculation|result) (?:fit to print|correct|valid)|"
+        r"(?:review|verify|check) (?:only )?(?:the|this) (?:published|printed|quoted|existing) (?:total|conversion|arithmetic))\b",
+        words,
+        re.I,
+    )
+    if (
+        review_only
+        and old != "review"
+        and not re.search(
+            r"还要|另求|重做|再计算|并求|另算|新增|重拟|再拟合|\b(?:also find|then solve|new estimate|refit|then compute)\b",
+            words,
+            re.I,
+        )
+        and re.search(r"\d{1,4}", message)
+    ):
+        return dict(
+            info, original=old, role=ROUTE["review"], basis="check_existing_decision", cue=review_only[0]
+        )
+    units = re.search(
+        r"单位核稿|单位是否|哪个单位|单位.{0,8}(?:混用|标错|不对)|"
+        r"\b(?:which unit|wrong units?|dimensionally consistent|check the units?)\b",
+        words,
+        re.I,
+    )
+    if (
+        units
+        and old != "review"
+        and label == "review"
+        and re.search(r"已写|原表|摘要|报告|附表|print\w*|stated|existing|worksheet", words, re.I)
+        and not re.search(
+            r"再求|另算|重新计算|改写|润色|\b(?:then|also) (?:calculate|write|estimate)", words, re.I
+        )
+    ):
+        return dict(
+            info, original=old, role=ROUTE["review"], basis="check_existing_decision", cue=units[0]
+        )
+    fresh = re.search(
+        r"\b(?:which .{0,40}(?:cutoff|threshold|allocation) minimi[sz]\w*|"
+        r"(?:choose|keep|select|find) the best (?:legal |feasible )?(?:expression|tree|program)|"
+        r"minimi[sz]e (?:the )?(?:total|combined|empirical) (?:loss|cost)|"
+        r"what (?:new |updated )?(?:class probabilities|conditional probabilities|predicted value) )|"
+        r"求(?:出|新|该).{0,16}(?:概率|等级|分类|数值)|怎样选.{0,8}(?:方向|系数)|"
+        r"(?:求|算).{0,15}(?:相关程度|相关系数)|(?:选|取).{0,6}(?:代价|成本|损失)最小",
+        words,
+        re.I,
+    )
+    if (
+        fresh
+        and old != "solve"
+        and label == "solve"
+        and info["strength"] >= 0.90
+        and not _MIXED.search(words)
+        and re.search(r"\d|输入|观测|训练|测得|given|observed|training|validation", words, re.I)
+        and not re.search(
+            r"\b(?:approved|draft|existing|no (?:new )?calculations?|just check|only review|"
+            r"answer key|proofread|caption|publish|rewrite|translate|memo|do not|already determined)\b|"
+            r"(?<!人工)复核|原结论|不必计算|无需|核对|现稿|请勿|禁用|只写|原表|改写|照抄|图注|摘录|摘要|不要求|已有结果",
+            words,
+            re.I,
+        )
+    ):
+        return dict(info, original=old, role=ROUTE["solve"], basis="computed_output", cue=fresh[0])
+    solve_target = re.search(
+        r"\b(?:what (?:is|are) the (?:marked value|final cash|final (?:position|balance)|"
+        r"(?:old|previous|original) loss minus)|"
+        r"what (?:value|reading|level|height|cost) (?:belongs|results|lies|goes|should)|"
+        r"which (?:order|contract|plan|combination|option) (?:has|gives|incurs) the (?:smaller|lowest|least) worst)\b|"
+        r"(?:最终|期末)(?:市值|持有量|净值|余额)(?:有|为|是)?多少|求两种.{0,6}损失之差",
+        words,
+        re.I,
+    )
+    if (
+        old == "review"
+        and solve_target
+        and label == "solve"
+        and info["strength"] >= 0.80
+        and not _QUOTES.search(message)
+        and not _MIXED.search(words)
+        and re.search(
+            r"\b(?:units?|measurements?|readings?|coefficients?|prices?|shares?|"
+            r"holdings?|forecasts?|labels?|fees?|ranges?|charges?|values?)\b|价格|数值|金额|逐期",
+            words,
+            re.I,
+        )
+        and not re.search(
+            r"\b(?:only check|already calculated|review|proposed solution|proofread|"
+            r"do not compute|without calculating|audit|approved answer)\b|已有|仅核|不计算",
+            words,
+            re.I,
+        )
+    ):
+        return dict(
+            info, original=old, role=ROUTE["solve"], basis="new_quantitative_output", cue=solve_target[0]
+        )
+    stated = re.search(
+        r"\b(?:signed (?:order|plan|sheet|decision)|approval|approved (?:it|them)|reported (?:rate|figure)|"
+        r"existing (?:calculation|forecast|claim)|original conclusion)\b|"
+        r"原结论|现稿|报告声称|首页却|已写|表上写|已填|上文说|原文的|该记录|复核表|评审表",
+        words,
+        re.I,
+    )
+    inspect = re.search(
+        r"\b(?:does (?:this|that|the) (?:approval|conclusion|judgment|claim|decision) follow|"
+        r"is (?:the|that|this) (?:decision|approval|claim) justified|what can we verify|"
+        r"which (?:entries|parts|claims) are (?:unverified|unsupported))\b|"
+        r"(?:只指出|证据覆盖不到|依据不足|支持不了|仅指出|只判断|能否成立|核对原结论|是否相符)",
+        words,
+        re.I,
+    )
+    if (
+        old == "solve"
+        and inspect
+        and stated
+        and not _MIXED.search(words)
+        and not re.search(
+            r"重新(?:求解|计算|拟合|优化)|再算|另求|另做|新估计|给出最佳|求新|找最优|"
+            r"\b(?:redesign|reallocate|then (?:give|find|fit|compute)|derive|"
+            r"reoptimi[sz]e|maximi[sz]e|minimi[sz]e|optimi[sz]e)\b",
+            words,
+            re.I,
+        )
+    ):
+        return dict(
+            info, original=old, role=ROUTE["review"], basis="check_existing_decision", cue=inspect[0]
+        )
+    # Output constraints such as fitting definitions into a footnote,
+    # lining up arrows or writing a limitations paragraph can accompany
+    # a fully determined numeric result. Require both the artifact and
+    # concrete material to reuse. A new mathematical action vetoes this.
+    medium = re.search(
+        r"\b(?:footnotes?|dashboard note|cue cards?|dispatch card|route card|(?:maintenance )?log entry|past tense|"
+        r"instructions? (?:sheet|card)|one (?:line|sentence) (?:per|for)|"
+        r"each .{0,26}(?:own line|its own (?:row|arrow))|fit (?:these|the|those) .{0,20}"
+        r"into (?:one|two|a) (?:sentence|line|paragraph))\b|"
+        r"(?:给|为|在)(?:论文|报告|说明书|讲义|材料|展板).{0,12}(?:补|写|加)(?:上|充)?[一两二三]段|"
+        r"写得.{0,5}(?:克制|简洁|通俗)|每(?:行|页|张|条).{0,7}(?:单独写|用箭头|一行)",
+        words,
+        re.I,
+    )
+    if (
+        medium
+        and label == "write"
+        and re.search(
+            r"\b(?:published|final|settled|current|approved|given|existing|assigned|fixed|definitions|"
+            r"no calculations?|without calculating)\b|已(?:有|确认|确定)|现成|既有|定稿|原表|只用|不.{0,5}重做",
+            words,
+            re.I,
+        )
+        and not re.search(
+            r"\b(?:verify|audit|check|derive|estimate|calculate|compute|minimi[sz]e|"
+            r"optimi[sz]e|predict|train|refit|solve|is it (?:correct|valid))\b|"
+            r"求出|另算|需要计算|计算出|再计算|先做|验证是否|核对|重算并|先求|重新拟合|预测未来|审查|判断是否",
+            words,
+            re.I,
+        )
+    ):
+        return dict(
+            info, original=old, role=ROUTE["write"], basis="presentation_of_fixed_material", cue=medium[0]
+        )
+    # Equations, class assignments and new coordinates are mathematical
+    # work even if the user says "write", "show" or "inspect one step".
+    # An explicit request for existing material always takes precedence.
+    form = re.search(
+        r"\b(?:which (?:coefficients?|parameters?) minimi[sz]e|"
+        r"(?:minimi[sz]e|maximi[sz]e) the sum of squared|"
+        r"(?:what|which) (?:state|pattern|configuration|vector) results|"
+        r"what (?:coordinates|point|derivative) (?:do|will|should|does))\b|"
+        r"(?:写成|写出|给出|求出)[^。！？]{0,34}(?:精确式|闭式|解析式|分段式|递推式|通项公式)|"
+        r"(?:新|插入|合成|生成)(?:点|样本)(?:坐标|的位置)?(?:是|为|在)(?:多少|什么|哪)",
+        words,
+        re.I,
+    )
+    if (
+        form
+        and label == "solve"
+        and info["strength"] >= 0.72
+        and not check
+        and not re.search(
+            r"\b(?:audit|proofread|existing|submitted|verify|verdict|already computed|translate|"
+            r"rewrite|caption|handout|report|memo|newspaper|review|rephrase|only check|"
+            r"no (?:new )?(?:calculation|computation)|do not|without (?:solving|computing))\b|"
+            r"复核|核对|稿件|已知结果|已有答案|不要|无需|不必|只改|照抄|润色|翻译|图注|备忘录|报告|只写|原话",
+            words,
+            re.I,
+        )
+        and re.search(
+            r"\b(?:squared|distances?|weighted|neighbou?rs?|symmetric|coefficients?|parameters?|"
+            r"matrix|equation|derivative)\b|求导|积分|根号|距离|平方|坐标|导数|微分|相乘|乘积",
+            words,
+            re.I,
+        )
+    ):
+        return dict(info, original=old, role=ROUTE["solve"], basis="computed_output", cue=form[0])
+    # Existing numbers and a request to locate a discrepancy define
+    # verification. A rule and raw measurements by themselves do not.
+    if (
+        old == "solve"
+        and not writing
+        and not re.search(
+            r"(?:再|重新|另请|并请|并将|然后|顺便|同时)(?:求|算|拟合|找|优化|估计|给出|计算|设计)|"
+            r"(?:另求|再求|独立求解|重算一遍|最佳方案|新数据)|"
+            r"\b(?:then|also|and)\s+(?:derive|choose|fit|optimi[zs]e|forecast|redesign|calculate)\b",
+            words,
+            re.I,
+        )
+    ):
+        item = re.search(
+            r"(?:现成|已有|既有|提交的|原有|已填|已交|[初草]稿|旧版|填了|报表中|"
+            r"原表|原稿里|声称|解答里|核算单|已有结果|署名稿|签字版)|"
+            r"\b(?:draft|signed|published|existing|submitted|proposed|the old) "
+            r"(?:totals?|tables?|values?|answer|proof|result|figure|sheet|calculations?|entries)\b",
+            words,
+            re.I,
+        )
+        test = re.search(
+            r"核对一下|检查一下|复核|核验|对得上|(?:哪一?|哪几)(?:处|行|格|步|项).{0,15}"
+            r"(?:写错|出错|弄错|混|有误|矛盾|漏|错误|不符)|"
+            r"\b(?:locate the (?:error|discrepancy)|audit|verify|cross[- ]check|flag (?:any|the) errors?)\b",
+            words,
+            re.I,
+        )
+        if item and test and len(re.findall(r"\d+", message)) >= 2:
+            return dict(
+                info, original=old, role=ROUTE["review"], basis="existing_arithmetic", cue=test[0]
+            )
     # A quoted brief may carry the analytical verbs. Only the outer
     # utterance tells us whether to speak, check, or determine a new value.
     oral = re.search(
@@ -1208,6 +1880,8 @@ def route(message, intent):
         )
     ):
         ask = re.search(
+            r"\b(?:what (?:is|are) the (?:full |entire )?(?:range|set|interval|limits?) of|"
+            r"which (?:volumes?|amounts?|quantities|allocations?|outputs?|choices?) (?:minimi[sz]e|maximi[sz]e))\b|"
             r"\b(?:what is|find|calculate|estimate|give|determine)\b.{0,56}"
             r"(?:largest (?:absolute )?(?:gap|difference)|minimum (?:total )?cost|maximum (?:volume|throughput)|"
             r"smallest (?:total )?(?:cost|bill)|first (?:action|command|decision))\b|"
@@ -1219,7 +1893,8 @@ def route(message, intent):
         )
         context = re.search(
             r"\b(?:variance|observations?|uniformly|distributed|per tick|squared|"
-            r"readings?|control input|gains?|measurements?|independent|error law|command|capacity)\b|"
+            r"readings?|control input|gains?|measurements?|independent|error law|command|capacity|"
+            r"fixed (?:fee|charge)|split continuously|real.valued)\b|"
             r"运力|转运|发车|误差|状态方程|测量|记录时刻|容量",
             words,
             re.I,

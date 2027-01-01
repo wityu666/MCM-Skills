@@ -1,11 +1,11 @@
 {
   "status": "PASS",
-  "scope": "Bilingual role and model ranking, independent text evidence, requested quantities, operator and scope tests, exclusions, combined obligations and resource domain checks. No claim of semantic completeness.",
-  "release": "1.7.1",
-  "tests": 1322,
+  "scope": "Bilingual role and 252-method ranking, independent text evidence, requested quantities, operator and scope tests, exclusions, combined obligations and resource domain checks. No claim of semantic completeness.",
+  "release": "release180",
+  "tests": 1452,
   "entrypoint": "python3 -B -m pytest -q --import-mode=importlib -p no:cacheprovider skills/mcm-modeling-library/tests",
   "execution_context": "This repository. Outcome counted from generated JUnit XML.",
-  "test_date": "2026-12-31",
+  "test_date": "2027-01-01",
   "runtime": {
     "python": "3.13.5",
     "numpy": "2.1.3",
@@ -13,16 +13,20 @@
   },
   "source_files": [
     {
+      "path": "scripts/active_objective.py",
+      "sha256": "cb796982b0f1a3fc6e48b740b2306e164ea529f9d63c6eac641322898b4f56f9"
+    },
+    {
       "path": "scripts/compare_choices.py",
       "sha256": "5f9feb509027cff9556d89a84d938975ace4754d89eccee8a32faae45a8715c7"
     },
     {
       "path": "scripts/decision_structure.py",
-      "sha256": "05ae2df4627d002f93787835938294b0fa617c743a96c5cf90e502860bf0788d"
+      "sha256": "f879e22ea9cab67b6e2ab13958f0338fc447547c82b888d34c969d8509ec7af9"
     },
     {
       "path": "scripts/delivery_type.py",
-      "sha256": "ed94161f68794292c93e1c47eea1fe0a259eac5c8e0738dd43be0983ab695d7d"
+      "sha256": "7e3b64b1c80c3c057d703149cd8b70e747ebbc9eb0c534ca1aa8a1d39c8f2ee8"
     },
     {
       "path": "scripts/document_scope.py",
@@ -46,35 +50,47 @@
     },
     {
       "path": "scripts/match_tasks.py",
-      "sha256": "ffc64e9742ba8b1814e3e83cf0c2273c88ca254136c208de4df88b82f59420f4"
+      "sha256": "daa3873d1921375c5da9528b63e1af424692f47ccb75456b68783ff83b5d1d10"
     },
     {
       "path": "scripts/math_evidence.py",
-      "sha256": "9bf736d70b063393d42f619c0cbbb13e2bcb941caa6e4c7eb38f3417b68f5cff"
+      "sha256": "cbb043c64c980aacb68aabda2bdbe0e527c3a477db9cdc525d09b7de72aac71b"
     },
     {
       "path": "scripts/method_contrasts.py",
-      "sha256": "4786ad692fc92b552f71967ceea6a4573bc8502eeb3e0a8e39b2dad561a1e764"
+      "sha256": "3345aa11384682265db40eeeaeeb8b0f30a198000afaa6d57f25048d4d67b857"
     },
     {
       "path": "scripts/obligations.py",
-      "sha256": "ca8c2165066e523fe6c4d19979e80b13052fed14a1e21533bf35722f0655e59d"
+      "sha256": "5764054541e0892d0ff9fe0c273ff33ec9d38f76c79a1b48d99fe9791634c7ac"
     },
     {
       "path": "scripts/observation_targets.py",
       "sha256": "74b0b7bde707cee0fcfb2e7debd5a0bbd925c39b067e4913b06f0bdd93a60f79"
     },
     {
+      "path": "scripts/output_guides.py",
+      "sha256": "20ee77a72aab447a2032efad06d4dfa0f92767130e4f4d76b60c8d3536a633f6"
+    },
+    {
       "path": "scripts/planning_structure.py",
       "sha256": "83c79f1b64819397496f8b7a8e923b22ec88d2fee46d1d19cc63faa1e863d09e"
     },
     {
+      "path": "scripts/quantity_families.py",
+      "sha256": "8b96053bf3f142e2e437bfe87036b7ea001a46e696fd43ee93ee1a54ea5453b3"
+    },
+    {
       "path": "scripts/query_models.py",
-      "sha256": "3ea6613fcfddaa239a0580c656bdb2476f28f1bc06cdc32f11b244990e586865"
+      "sha256": "afb93149dbd9c18cf21ca83874316fc52732ead17b1dec9be24426dcc34006d9"
     },
     {
       "path": "scripts/reconcile.py",
       "sha256": "748eb78839c77afedd5b6b3d0a80ee3e6d9d79cb5abec3303a3e3403abe5508b"
+    },
+    {
+      "path": "scripts/reconcile_target.py",
+      "sha256": "ce2d3c346ab3c85f6b72a8f6f243654448a30840fc6c3a3685acf39175a8ebe6"
     },
     {
       "path": "scripts/related_questions.py",
@@ -82,11 +98,15 @@
     },
     {
       "path": "scripts/relations.py",
-      "sha256": "d435dc307dd110d686842b0824c2b3dffc3794ac2b7d31d9848117606b62a2ec"
+      "sha256": "d3813bc97721e13fabc15b896afaa951bdce39079981129cf27ce41ea6ed39ae"
+    },
+    {
+      "path": "scripts/request_context.py",
+      "sha256": "9b4c90ec38678f30fbea45b26a6709697dc1e2f5771335e2f47273812219da98"
     },
     {
       "path": "scripts/requested_quantity.py",
-      "sha256": "6e00c9a076ae686af5464284985f5dcf3d15c1cb9db276fa46e9cd8d081e2add"
+      "sha256": "72a65d85a73ef083a1026ab7950b8ea58fa32c6116728b3b4df6356813ad3e67"
     },
     {
       "path": "scripts/resource_plan.py",
@@ -102,19 +122,23 @@
     },
     {
       "path": "scripts/task_scope.py",
-      "sha256": "a61cd9af2079fd35ced2ecb725d6cd1b27ff21e0c29b97fa51090e984bb6f93d"
+      "sha256": "89802de9358ed26d54837035b59f5a40db33e92d47163f1189780322693fb842"
     },
     {
       "path": "scripts/transfer_rank.py",
-      "sha256": "f6c7f6ed726ef5540c33bf1ffa6fc1cc883f0d520095d6c99111bdf5d7b70371"
+      "sha256": "32ba6276b1b3309f65567abd45d7ffa00497e8fc1c09ad35e72f0438a0fdf302"
     },
     {
       "path": "scripts/validate_model_contract.py",
       "sha256": "2d76a08a04e3a73bad345dfdf5cd0f5f5d5fa70af1751cd69ccce59810bee8eb"
     },
     {
+      "path": "scripts/work_intent.py",
+      "sha256": "441387f93d1a5d187d24c849361a9292e153848365d3aa1e747586e0944aa893"
+    },
+    {
       "path": "scripts/workplan.py",
-      "sha256": "a46aed01034b286608274825a12efe5f2e56b82bac1d2d3bb30629139b0c21ff"
+      "sha256": "525270128d97582a59c5c0eb4bc347f7af394f836e4c728bb8ad9c9c5701664b"
     },
     {
       "path": "assets/catalog.json",
@@ -154,17 +178,21 @@
     },
     {
       "path": "assets/delivery-type.json",
-      "sha256": "1ec4fb7eb99d5af051c2c94f4678605882cf3fea666b5e47c54d83d753255d49"
+      "sha256": "8eca63d5872b5305e5dd7a5ed697f984138711bc5e161b664031bdc4fefdab0d"
     },
     {
       "path": "assets/transfer-weights.json",
-      "sha256": "10a9427f41f55b9446dbfc6aef49ceb8b5bc260f5dd37c805df78fb89061e5d7"
+      "sha256": "cba29b05466c0242aa0a62e342558476a8f05f2ef40453e1cc59a643c0c9951c"
     }
   ],
   "test_files": [
     {
       "path": "tests/test_applied_transfer.py",
       "sha256": "38c30b771ad7322aefae9905f569fef9f6be36a2c2cb8079726bfc707b00a212"
+    },
+    {
+      "path": "tests/test_change_of_objective.py",
+      "sha256": "c7798cdf88d7f2c92c25ab2815fe6699cda3c193e933a05771ab2103b50a2c46"
     },
     {
       "path": "tests/test_contextual_screening.py",
@@ -184,7 +212,7 @@
     },
     {
       "path": "tests/test_first_reading.py",
-      "sha256": "a789a609b87a1ef041e3d1abbf40f31382548b7f6706f05f20c93d0228465729"
+      "sha256": "cb7bdcf54ca2da175ff8940fd036c679997880561fc2e31798b1a43c956e09a9"
     },
     {
       "path": "tests/test_forward_screens.py",
@@ -228,7 +256,7 @@
     },
     {
       "path": "tests/test_offline_screen.py",
-      "sha256": "f11cda5a5e45b6b0f3a067b3eca761a97af6fe4306d58b7f950735cfa0cee0da"
+      "sha256": "95c136422855c44e3e3dac3a6f9ac56d000e917158ed4fd3f09fb48a559e5cec"
     },
     {
       "path": "tests/test_operations.py",
@@ -311,7 +339,7 @@
       "sha256": "f67621d591425ec6aa42d3e458544c81fefe6a13591148e54e35df370b281e74"
     }
   ],
-  "previous_report_sha256": "0ed6ae3f4c4cd2daa6203b342b9c307f79feea14e773030bdf52ec878788e91d",
+  "previous_report_sha256": "18330cd1085740a8c048850a932ddb92e1ee2a06a97f75abbcaf3315d318e7b8",
   "matlab_status": "NOT_EXECUTED",
   "real_case_reproduced": false
 }

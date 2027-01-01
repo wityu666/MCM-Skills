@@ -61,14 +61,26 @@ def test_real_bundle_is_valid():
     assert result['counts']['source_records'] == 326
     assert result['counts']['task_routes'] == 223
     assert result['counts']['example_pairs'] == 252
-    assert result['counts']['octave_files'] == 173
+    assert result['counts']['octave_files'] == 192
+    for section, names in {
+        'mcm-result-verifier':['guarded_issue'],
+        'mcm-modeling-statistics':['count_bands','target_checks'],
+        'mcm-modeling-discrete':['cyclic_menu'],
+        'mcm-modeling-simulation':['group_deadline'],
+        'mcm-modeling-time-series':['annual_references','panel_trend','trend_check','trajectory_budget'],
+    }.items():
+        for name in names:
+            for suffix in ('.py','.m'):
+                assert (REPOSITORY/'skills'/section/'scripts'/(name+suffix)).is_file()
+                assert (REPOSITORY/'skills'/section/'tests'/('test_'+name+suffix)).is_file()
+    assert (REPOSITORY/'skills/mcm-modeling-statistics/scripts/score_bands.m').is_file()
     assert (REPOSITORY/'skills/mcm-modeling-inverse/scripts/maturity_profile.m').is_file()
     assert (REPOSITORY/'skills/mcm-result-verifier/scripts/domain_transfer.m').is_file()
     assert result['counts']['relation_rows'] == 1332
     assert result['counts']['relation_cards'] == 246
-    assert result['counts']['delivery_terms'] == 5291
-    assert result['counts']['transfer_terms'] == 79910
-    assert result['counts']['transfer_methods'] == 249
+    assert result['counts']['delivery_terms'] == 5634
+    assert result['counts']['transfer_terms'] == 138572
+    assert result['counts']['transfer_methods'] == 252
     assert (REPOSITORY/'skills/mcm-modeling-time-series/scripts/commuter_path.m').is_file()
     assert (REPOSITORY/'skills/mcm-modeling-time-series/tests/test_commuter_path.m').is_file()
     resources = json.loads((REPOSITORY/'skills/mcm-modeling-library/assets/task-routes.json').read_text())

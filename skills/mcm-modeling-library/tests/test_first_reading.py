@@ -103,7 +103,7 @@ def test_fragments_cannot_be_counted_as_independent_words():
     raw = json.dumps(item).encode()
     decision = rank.assess("automobile", model=rank.read_parameters(raw))
     assert decision["proposal"] == "one" and not decision["fragments"]
-    for version, term in [(1, "~auto"), (2, "~longer"), (2, "~23xy"), (4, "valid")]:
+    for version, term in [(1, "~auto"), (2, "~longer"), (2, "~23xy"), (4, "~wrong-length"), (5, "valid")]:
         item["version"] = version
         item["terms"] = {term: [2, [1, 2, 3], [[0, 1]]]}
         with pytest.raises(ValueError):

@@ -5,6 +5,8 @@ description: 为 MCM A、B、C 题把冻结模型实现为可批处理、可复�
 
 # MCM MATLAB 编码
 
+按[手算检查](../mcm-modeling-statistics/references/target-checks.md)准备小例，先核行列、时间、1 起始下标和缺值。跨期验证见[成熟后选择](../mcm-result-verifier/references/matured-release.md)。分别记录 mlint、GNU Octave、MATLAB 原生运行与实际求解器，未运行不能写已通过。
+
 遇到[分组概率](../mcm-modeling-statistics/references/cohort-scores.md)、[受限面板](../mcm-modeling-time-series/references/panel-scenarios.md)和[标定剖面](../mcm-modeling-inverse/references/profile-calibration.md)时，先按随包小例确定行列、类号、空路径和滞后。逐元素比较数值和缺失位置，原生 MATLAB、静态检查和 Octave 兼容运行分别记录。
 
 参考 [年度发报与限额](../mcm-modeling-time-series/references/annual-issue.md)、[已到期验证](../mcm-result-verifier/references/long-validation.md)、[接触范围](../mcm-modeling-mechanisms/references/contact-envelope.md)、[连续覆盖界](../mcm-modeling-optimization/references/sphere-cover.md)与[车流守恒](../mcm-modeling-simulation/references/corridor-flow.md)中的 .m 例子。矩阵方向和实际年份明确写出。静态分析、GNU Octave 兼容运行和原生 MATLAB 运行分列。

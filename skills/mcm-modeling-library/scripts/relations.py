@@ -9,6 +9,21 @@ import re
 # Each row describes a task's mathematical signature. Different rows may
 # lead to the same topic. Keep negative and competing interpretations in tests.
 SIGNATURES = (
+    ('surface-recession',r'lining|coating|涂层|衬层',r'bed stress|wall stress|shear load|剪应力|切应力',
+     r'above|threshold|excess|临界|超过',r'wears?|gone|thickness|substrate|变薄|削去|磨掉',r'mm/s|per minute|每分钟|每秒'),
+    ('connected-water',r'公共边|共边',r'高程|标高',r'水面|水位|潮位',
+        r'海口|水源|外海',r'新增|进水|淹水|漫过',r'有效格|格子|网格|见方'),
+    ('connected-water',r'bed survey|elevation map|terrain grid',
+        r'square\w*|cell\w*',r'open sea|water source',r'volume|area',
+        r'shared edges?|common edges?|four.neigh\w*',r'water|tide'),
+    ('connected-water',r'\b(?:cells?|pixels?|grid)\b',r'\belevations?\b',
+        r'opens? to the sea|connected to (?:open )?water|sea level|tidal boundary',
+        r'\b(?:reach|water volume|plan area|inundat\w*)\b',r'corner|shared edges?|four.neigh\w*'),
+    ('normal-impact',r'freely (?:sliding|moving)|unconstrained|自由滑动|自由运动',
+        r'restitution|恢复系数',r'(?:at )?rest\b|stationary|静止',r'centrally|head.on|straight line|正碰|一维',
+        r'collision|impact|struck|碰撞|撞击',r'kinetic energy|impulse|momentum|动能|冲量|动量'),
+    ('surface-recession',r'bed stress|boundary stress|底床应力|床面切应力',
+        r'layer|surface|涂层|层厚',r'threshold|above|超过|阈值',r'millimet|毫米|mm\b',r'per hour|per second|每秒|每小时'),
     ('normal-impact',r'铰轴|固定轴|铰链|fixed axis|hinged|pivot',
         r'惯量|moment of inertia',r'法线|法向|垂直力臂|normal impact|perpendicular',
         r'撞|碰撞|碰前|冲量|impact|collision',r'分离速度|恢复系数|分开时|relative velocity|restitution'),
@@ -190,6 +205,12 @@ SIGNATURES = (
         r'温度|导热|换热|temperatur|thermal|conduction',
         r'三角.{0,6}(?:片|网格|元|形)|triangle|triangulat|mesh',
         r'侧边|边缘|边界|热容|热通量|boundary|heat flux|heat capacity|edge exchange',
+    ),
+    (
+        'connected-water',
+        r'淹水面积|水淹面积|淹没面积|浸水面积',
+        r'低于(?:潮面|水位|潮位)|潮面升|公共边|共边',
+        r'高程|测高|地面高度|格心间距',
     ),
     (
         'normal-impact',
@@ -393,7 +414,7 @@ def pinned(text):
     return bool(
         re.search(
             r'固定(?:竖直|水平|竖|横|转)?轴|固定支点|铰轴|铰链|转轴|铰接|绕.{0,5}支点|'
-            r'\b(?:hinged|pivoted|fixed (?:pin|pivot)|pinned (?:at|to|rod|bar)|fixed (?:vertical |horizontal )?axis)\b',
+            r'\b(?:hinged|pivoted|fixed (?:pin|pivot|hinge)|pinned (?:at|to|rod|bar)|fixed (?:vertical |horizontal )?axis)\b',
             text,
             re.I,
         )

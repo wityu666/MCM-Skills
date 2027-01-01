@@ -289,13 +289,13 @@ def check_rank_data(path, skills, cards):
                 raise ValueError('Invalid delivery term or coefficient')
         return {'delivery_terms': len(d['weights'])}
     if (d.keys() != {'version', 'methods', 'terms', 'labels', 'bias'} or d['labels'] != labels
-            or type(d['version']) is not int or d['version'] not in (1, 2, 3) or not vector(d['bias'])
+            or type(d['version']) is not int or d['version'] not in (1, 2, 3, 4) or not vector(d['bias'])
             or not isinstance(d['terms'], dict) or not d['terms'] or not text_list(d['methods'])
             or len(set(d['methods'])) != len(d['methods']) or not set(d['methods']) <= cards.keys()):
         raise ValueError('Invalid transfer-weight schema or unknown catalog ID')
     for term, item in d['terms'].items():
         if (not (re.fullmatch(r'[a-z]{2,}(?: [a-z]{2,})?|[\u3400-\u9fff]{1,3}|[#=∑√×≤≥±^%⇒²~→∫]', term)
-                 or d['version'] in (2, 3) and re.fullmatch(r'~[a-z]{4}', term))
+                 or d['version'] in (2, 3, 4) and re.fullmatch(r'~[a-z]{4}', term))
                 or not isinstance(item, list) or len(item) != 3 or not number(item[0]) or item[0] < 1
                 or not vector(item[1]) or not isinstance(item[2], list)):
             raise ValueError('Invalid transfer feature')

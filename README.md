@@ -6,11 +6,16 @@
 
 | 需要解决的问题 | 从这里开始 |
 |---|---|
+| 遇到陌生长题，或只改最后一问 | 先做[整题拆解](skills/mcm-problem-analyst/references/whole-task.md)，再看[同背景换目标](skills/mcm-modeling-library/references/question-switches.md)。原句核查与自动首项分开 |
+| 低频方法首次漏选 | 先区分[隐藏状态、稀疏树、先验与累加边界](skills/mcm-method-retriever/references/special-operators.md)。用专项脚本读出可试算的条件首项，保留原判与未获准的组件 |
+| 计数、概率、排序与干预共用一张表 | 用[五个目标量核算](skills/mcm-modeling-statistics/references/target-checks.md)和[分组区间](skills/mcm-modeling-statistics/references/count-bands.md)检验，另报高量组和缺失名册 |
+| 局部操作会把问题转移给别处 | 用[闭环调度](skills/mcm-modeling-discrete/references/cyclic-menu.md)检查相邻动作，用[组内等待与失败见证](skills/mcm-modeling-simulation/references/group-deadline.md)验证最坏位置 |
+| 长期外推能否换掉现行方案 | [九条同钟基准](skills/mcm-modeling-time-series/references/strong-references.md)、[整条路径预算](skills/mcm-modeling-time-series/references/trajectory-budget.md)、[已到期名册](skills/mcm-result-verifier/references/matured-release.md)逐项核验 |
 | 怎样辨认覆盖、互斥和恰好一次 | 看[同表四种答案](skills/mcm-modeling-library/references/decision-structure.md)，逐一检查原文量词、决策域与推翻当前选择的小例 |
 | 外推在其他领域还可靠吗 | 用[逐领域损失比](skills/mcm-result-verifier/references/domain-transfer.md)检查全程、尾段和末点，区分弱参照、强参照和缺失的领域。用[龄期曲线](skills/mcm-modeling-inverse/references/maturity-profile.md)测试给定长期极限形式是否有实测支持 |
 | 怎样标定真实参数 | 用[有界剖面](skills/mcm-modeling-inverse/references/profile-calibration.md)核可识别性，用[有理式与量程空档](skills/mcm-modeling-inverse/references/rational-calibration.md)核预测支持。附离线数值例子 |
 | 怎样检验跨领域迁移 | 从[年度面板](skills/mcm-modeling-time-series/references/panel-scenarios.md)发出同表路径，用[多基准复核](skills/mcm-result-verifier/references/all-references.md)检查每一个对照和删组后增益 |
-| 三类新模型的边界是什么 | [分段守恒](skills/mcm-modeling-mechanisms/references/storage-chain.md)、[标号跨度](skills/mcm-modeling-discrete/references/label-span.md)、[分组概率](skills/mcm-modeling-statistics/references/cohort-scores.md)。[同题论文比较](skills/mcm-modeling-paper-writing/references/eleven-readings.md)说明如何把额外检验写回两版 |
+| 三类补充模型的边界是什么 | [分段守恒](skills/mcm-modeling-mechanisms/references/storage-chain.md)、[标号跨度](skills/mcm-modeling-discrete/references/label-span.md)、[分组概率](skills/mcm-modeling-statistics/references/cohort-scores.md)。[同题论文比较](skills/mcm-modeling-paper-writing/references/eleven-readings.md)说明如何把额外检验写回两版 |
 | 怎样提高陌生题首选的可信度 | [从任务原句到第一条关系](skills/mcm-modeling-library/references/first-choice.md)。新结果、复核和成文分别处理。查看原句证据、受限候选和否决条件后再做独立判断 |
 | 多年目标有延迟、短历史和口径变动 | [按发布年份发出与多基准偏移限制](skills/mcm-modeling-time-series/references/annual-issue.md)和[用成熟窗口比较整条路径](skills/mcm-result-verifier/references/long-validation.md)。保留所有基准、实际采用方案和每个未发窗口 |
 | 机理、几何和仿真怎样验证 | [接触包络](skills/mcm-modeling-mechanisms/references/contact-envelope.md)、[两种半径的连续覆盖界](skills/mcm-modeling-optimization/references/sphere-cover.md)、[多段混合车流与回堵](skills/mcm-modeling-simulation/references/corridor-flow.md)，含 Python 和 MATLAB 算例 |
@@ -151,13 +156,13 @@ python3 skills/mcm-suite/scripts/audit_bilingual_delivery.py --root /path/to/pro
 
 ## 验证
 
-当前技能包为 1.7.2。选模目录、权重和排序脚本沿用 1.7.1，目录含 1,332 条可检查的数学关系，覆盖 246 张卡。初筛使用两张自建系数表。它们由已开卷训练材料汇总得到，随包安装，默认无需联网或外部权重。辅助语言排序可提名其中的 249 类方法，完整卡库仍可按 ID 检索。自动首选只代表先验算哪一种方法。题材、翻译、否定范围、引用和信息条件都可能被误判。
+当前技能包为 **1.8.0**。26 个模块、252 张模型卡及全部必需资源均随包安装。初筛包含 1,332 条数学关系和独立的所求量检查。离线系数支持全部 252 类，训练设置、用法与不可推断的结论见[首选说明](skills/mcm-modeling-library/references/first-choice.md)。自动首项只表示优先验算的方向，证据与误差边界仍需逐题确认。
 
 资源配置题先用[半单位试解](skills/mcm-modeling-library/references/resource-domain.md)区分可分量、整批和启用开关，再核对每项消耗的符号、单位和约束方向。长邮件中的核算要求可能附属于新决策。对于固定启用费与平方成本，可以用[小规模并联分配模型及 Python 和 MATLAB 示例](skills/mcm-modeling-optimization/references/activation-quadratic.md)独立核算。脚本保留判断所依据的原文片段和待核条件。
 
 长期预测的证据不足时先核[基准与最坏额外损失](skills/mcm-modeling-time-series/references/reference-center.md)。逐年中心仅是条件情景。末值、近期均值、领域约束与实际采用的路径分别计分。
 
-日常从仓库根目录运行以下检查。临时安装验证在独立目录内运行，核离线排序、约束量词、标定、长期路径、蓄量与跨度、分组评分、龄期重复读数、逐领域强对照和空交付拒绝。
+日常从仓库根目录运行以下检查。临时安装验证在独立目录内运行，核离线排序、约束量词、标定、长期路径、蓄量与跨度、分组评分、龄期重复读数、逐领域强对照、条件与所求量转换、分组覆盖、闭环与组内等待、到期名册和空交付拒绝。
 
 ```sh
 python3 -m pip install -r requirements-dev.txt

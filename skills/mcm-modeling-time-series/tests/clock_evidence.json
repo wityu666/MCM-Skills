@@ -1,11 +1,11 @@
 {
   "status": "PASS",
-  "scope": "Annual issue and clock checks, panel reversion, change persistence, scenario and reference limits. No external inference.",
-  "release": "1.7.0",
-  "tests": 807,
+  "scope": "Annual issue and clock checks, panel reversion, nine aligned references, trajectory budgets, trend checks and unsupported scenarios. No external inference.",
+  "release": "release180",
+  "tests": 944,
   "entrypoint": "python3 -B -m pytest -q --import-mode=importlib -p no:cacheprovider skills/mcm-modeling-time-series/tests",
   "execution_context": "This repository. Outcome counted from generated JUnit XML.",
-  "test_date": "2026-12-31",
+  "test_date": "2027-01-01",
   "runtime": {
     "python": "3.13.5",
     "numpy": "2.1.3",
@@ -23,6 +23,10 @@
     {
       "path": "scripts/annual_issue.py",
       "sha256": "1ecc1f8cdf5a3365802b6897b5eb38bf6708f288560d8c6859eca9e11f4cd63c"
+    },
+    {
+      "path": "scripts/annual_references.py",
+      "sha256": "4768cdb7b614a90105550dff31d725430d38fa42e5702ed7dd87b9d5a8f25e58"
     },
     {
       "path": "scripts/balanced_share.py",
@@ -73,6 +77,10 @@
       "sha256": "76ed7c98366d498534a8e33ae681bfbc74948c252118556246674810545565b1"
     },
     {
+      "path": "scripts/panel_trend.py",
+      "sha256": "4bc432a66ac2f8b6fb1c5869d4f367eff4aa318e89d5159be1dce65885ff66c6"
+    },
+    {
       "path": "scripts/path_forecast.py",
       "sha256": "13092b086b28c18037411bb7de1119dddd518cf878ff0a30038b3093d6d66904"
     },
@@ -107,6 +115,14 @@
     {
       "path": "scripts/test_seasonal_naive.py",
       "sha256": "d1762868f6b484648a5ac45e8f31291448607a33d6473671837ac584ad16df6f"
+    },
+    {
+      "path": "scripts/trajectory_budget.py",
+      "sha256": "37f643b6cb8217e1949f839f3c28fad02a66120421e698796912ad7cd5cdb7c6"
+    },
+    {
+      "path": "scripts/trend_check.py",
+      "sha256": "35ce3f233e5088b3020f522d30e7b3a4c82907787508152dedcd75160951eb89"
     }
   ],
   "test_files": [
@@ -121,6 +137,10 @@
     {
       "path": "tests/test_annual_issue.py",
       "sha256": "86ae6dff97f7e65dbda95ed3fd76f489240271d6c1c192fc749fdb0b4def2e9a"
+    },
+    {
+      "path": "tests/test_annual_references.py",
+      "sha256": "e31738b7744100bb8f7086e32638fe09e8b8494848d87755b6e2e91203616563"
     },
     {
       "path": "tests/test_balanced_share.py",
@@ -171,6 +191,10 @@
       "sha256": "b298b131dbb771091d3766d036540395d3dc6cc2843682145506c1a2b1ba35a4"
     },
     {
+      "path": "tests/test_panel_trend.py",
+      "sha256": "619a27e10e69b7cc62d7a737062064c739a8501431bf013bbbafc9c9a163b009"
+    },
+    {
       "path": "tests/test_path_forecast.py",
       "sha256": "4b064eb8d0fae465c3965ed8d9046bb9dedc2f3c51e9e90a4bcde5cedaa3009a"
     },
@@ -193,9 +217,17 @@
     {
       "path": "tests/test_stable_paths.py",
       "sha256": "84853b5c4e762b2236826521d477ffe24f99fd30900ea25bb3ddbf9d5309faaf"
+    },
+    {
+      "path": "tests/test_trajectory_budget.py",
+      "sha256": "21b9fc603057b9832d8273983eb0d41175ca5ef0d78088c49f32124202be1d8f"
+    },
+    {
+      "path": "tests/test_trend_check.py",
+      "sha256": "b202688ecb9f8a353a983146a6ac3481b3b89f5758bd871b2c59975124d9a178"
     }
   ],
-  "previous_report_sha256": "8d0ba62c368adfb1ebc2425ba54d6b87afe7cdd62c4d389c4b6b921004bbdb9c",
+  "previous_report_sha256": "2c9e39366c304c4c9fec2986cf56bc87288657cf76f5842a879095f9db4024b6",
   "matlab_status": "NOT_EXECUTED",
   "real_case_reproduced": false
 }

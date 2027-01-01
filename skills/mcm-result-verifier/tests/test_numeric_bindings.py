@@ -33,8 +33,11 @@ class NumericBindingsTest(unittest.TestCase):
         p=self.root/'registry.json'
         p.write_text(json.dumps({'bindings':[self.binding()]}))
         dest=self.root/'check.json'
-        subprocess.run([sys.executable,str(SCRIPT),'--root',str(self.root),'--bindings',
-                        str(p),'--output',str(dest),'--portable'],capture_output=True,check=True)
+        process=subprocess.run([sys.executable,str(SCRIPT),'--root',str(self.root),'--bindings',
+                        str(p),'--output',str(dest),'--portable'],capture_output=True,check=True,text=True)
+        self.assertNotIn(str(self.root),process.stdout)
+        self.assertIn("report=check.json",process.stdout)
+        self.assertEqual(process.stderr, "")
         r=json.loads(dest.read_text())
         self.assertEqual((r['status'],r['root'],r['bindings_path']),('PASS','.','registry.json'))
         self.assertEqual(r['registry_sha256'],hashlib.sha256(p.read_bytes()).hexdigest())

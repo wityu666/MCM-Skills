@@ -81,6 +81,9 @@ def review(plan, inventory, task, primary, cards, index, route):
         key = t["clause"]
         text = clauses[key]["text"] if counts[key] == 1 else t["source_excerpt"]
         context = t["context_clauses"]
+        continuation = t.get("continuation_clauses", [])
+        if continuation:
+            text += " " + " ".join(clauses[u]["text"] for u in continuation)
         result = {
             "status": "MANUAL_REVIEW",
             "candidates": [],
@@ -103,7 +106,7 @@ def review(plan, inventory, task, primary, cards, index, route):
             result["status"] = primary["work_review"]
             result["checks"] = [t["verify"]]
             continue
-        if t["role"] == "unresolved" or key in labels or any(k in labels for k in context):
+        if t["role"] == "unresolved" or key in labels or any(k in labels for k in [*context, *continuation]):
             result["checks"] = ["先确认是否为题名或否定范围，回看原文后决定是否另行求解。"]
             continue
         if t["role"] == "review":
@@ -165,6 +168,14 @@ def review(plan, inventory, task, primary, cards, index, route):
             for m in options
         ]
         result["checks"].extend(_checks(text) or [t["verify"]])
+        if re.match(r"(?i)^apply (?:the|your|a|this) (?:model|method|plan|strategy)",t["verb"]):
+            result["checks"].append("另做应用计算。先登记实例、实测输入、公式适用范围与可比公示来源，再给结果。")
+        if re.match(r"(?i)^compare your results",text) and t["possible_upstream"]:
+            result["checks"].append("要用到本题前项新算的结果。先完成应用，再核对单位、范围与同条件差异。")
+        if re.search(r"(?i)discuss .{0,24}criteria|讨论.{0,9}标准", text):
+            result["checks"].append("区分同时约束的上界与可以补偿的偏好。未经授权不加总硬上限。")
+        if re.search(r"(?i)parameter bounds?|参数界限|参数边界", text):
+            result["checks"].append("解出结论改变的参数界。阈值两侧分别重算，报告不可识别的取值。")
         for pair in direct.get("comparison_checks", []):
             if pair["first"] in result["direct"] and pair["alternative"] in result["direct"]:
                 result["checks"].append(pair["check"])
@@ -176,4 +187,6 @@ def review(plan, inventory, task, primary, cards, index, route):
     attach(plan, inventory, task, primary, index, rejected, inherited)
     from observation_targets import attach_targets
     attach_targets(plan, inventory, task, primary, index, rejected, inherited)
+    from output_guides import output_tests
+    output_tests(plan, inventory, task, primary, index, rejected | set(inherited))
     return plan

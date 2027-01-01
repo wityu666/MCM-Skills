@@ -385,6 +385,8 @@ def check_fresh_install():
             dict(text='请将已决定的馆藏存放方案整理成会议纪要，保留日期，不加新的结论。'),
             dict(text='The gridded cap has two radii. Pack spheres with disjoint interiors inside a solid. Determine the maximum volume fraction. Determine how many balls are required to reach a coverage threshold.'),
             dict(text='Please verify the following quote for consistency. “Find the lowest cost path through all stations.”'),
+            dict(text='At 15, 18 and 21 degrees our instrument reads 9.2, 9.7 and 10.1 cm. Estimate the slope at 18 degrees using the measurements on either side.'),
+            dict(text='Determine when two vehicles on these paths are too close for the first time.'),
         ]),encoding='utf-8')
         command=[sys.executable,'-B',str(library/'scripts/intake.py'),'--file',str(text_probe),'--breakdown']
         installed=json.loads(subprocess.run(command,cwd=temp,check=True,capture_output=True,text=True).stdout)
@@ -392,14 +394,41 @@ def check_fresh_install():
             expected=hashlib.sha256((library/'assets'/file).read_bytes()).hexdigest()
             if plan[key]!=expected or installed[key]!=expected:
                 raise ValueError('Installed classifier table changed')
-        vote,note,packing,proof=installed['tasks']
-        if (vote.get('transfer_review',{}).get('proposal')!='game-weighted-voting'
+        vote,note,packing,proof,slope,joint=installed['tasks']
+        direct = vote.get('operator_review', {})
+        if (direct.get('card_id')!='game-weighted-voting' or direct.get('strength')!='direct'
+                or len(direct.get('fragments',[])) < 5
+                or any(vote['request'][p['start']:p['end']]!=p['text'] for p in direct['fragments'])
+                or vote['comparison_order'][0]['card_id']!='game-weighted-voting'
+                or slope.get('transfer_review',{}).get('proposal')!='num-finite-difference'
+                or slope['comparison_order'][0]['card_id']!='num-finite-difference'
+                or slope['comparison_order'][0].get('limited_to')!='language_association'
+                or not any(v['test']=='joint_event' and v['basis']=='CHECK_ONLY' and not v['confirmed']
+                           for t in joint['draft_work']['tasks'] for v in t['method_review'].get('output_tests',[]))
                 or vote['comparison_order'][0]['disposition']!='CONDITIONAL'
                 or note['work_review']!='COMMUNICATION' or proof['work_review']!='REUSE'
                 or note['comparison_order'] or proof['comparison_order']
                 or not packing['draft_work']['shared_mechanisms']
                 or packing['draft_work']['shared_mechanisms'][0]['card_id']!='opt-sphere-cover'):
             raise ValueError('Moved package lost its routing, quoted scope or geometry check')
+        # The secondary reading must use installed siblings, preserve a
+        # literal relation, and never grant a missing permission.
+        few = destination/'mcm-method-retriever/scripts/target_review.py'
+        wording = ('From the measured input and the previous hidden state compute the next two steps of '
+                   'h(t)=tanh(x(t)+0.5h(t−1)), starting from h(0)=0.')
+        probe = subprocess.run([sys.executable, '-I', '-B', str(few), '--text', wording],
+                               cwd=temp,check=True,capture_output=True,text=True)
+        notes = json.loads(probe.stdout)['tasks'][0]
+        if (notes['confirmed'] or notes['status']!='CHECK_ONLY' or len(notes['checks'])!=1
+                or notes['checks'][0]['card_id']!='ml-rnn'
+                or not all(wording[f['start']:f['end']]==f['text'] for f in notes['checks'][0]['fragments'])):
+            raise ValueError('The supplemental reading lost its scope or the installed method library')
+        trial = subprocess.run([sys.executable, '-I', '-B', str(few.with_name('specialist.py')), '--text', wording],
+                               cwd=temp,check=True,capture_output=True,text=True)
+        alternative = json.loads(trial.stdout)['tasks'][0]
+        if (alternative['conditional_first']!='ml-rnn' or alternative['disposition']!='CONDITIONAL'
+                or alternative['raw_order']!=notes['original_order'] or alternative['confirmed']):
+            raise ValueError('The independent conditional comparison failed after relocation')
         annual = subprocess.run([
             sys.executable, '-I', '-B', '-c',
             "import sys;sys.path[:0]=sys.argv[1:];from annual_issue import annual_issue;"
@@ -487,11 +516,47 @@ b = domain_transfer(['a','b'], [[1,2,3],[2,3,3]],
                     [[[1,3,4],[2,3,4]], [[1,1,4],[2,3,4]]])
 print(c['dof'],round(float(c['parameters'][1]),4),c['status'],
       b['primary']['status'],b['strongest']['status'])
-""",'2 0.32 LIMITED WITHIN_LIMIT EXCESS')]:
+""",'2 0.32 LIMITED WITHIN_LIMIT EXCESS'),
+            ('changed_quantity', """
+import numpy as np
+from target_checks import rank_probability, coordinate
+from cyclic_menu import cyclic_menu
+from group_deadline import group_deadline
+from count_bands import count_bands, score_bands
+g=np.ones((3,2,2),dtype=bool)
+g[-1,0,0]=False
+a=cyclic_menu(np.ones((3,2),dtype=bool),[[0,5],[0,2],[0,1]],g)
+b=group_deadline([[3,1],[2,3],[0,3],[1,2]],[1,1,2,2],2,1,8,together=True)
+r=count_bands([2,3,4]*3,[3]*9,[3]*9,[4,7],[8,3])
+e=score_bands([2,None],[(u['lower'],u['upper']) for u in r['rows']],['high','low'])
+p=rank_probability([.6,.3,.3,.1],[1,1,0,0])
+v=coordinate(.9,1.,l1=.15,l2=.5)
+print(a['cost'],b['limit'],e['overall']['below'],e['overall']['scored'],p['probability'],v['coefficient'])
+""",'1 3 1 1 0.875 0.5'),
+            ('matured_issue', """
+import numpy as np
+from annual_references import annual_references
+from bounded_panel import bounded_panel
+from trend_check import trend_check
+from panel_trend import panel_trend
+from trajectory_budget import trajectory_budget
+from guarded_issue import guarded_issue
+x=np.arange(25.)[None,:]+np.arange(18.)[:,None]
+f=annual_references(x,41,bounds=(0,120),delay=1)['forecasts']
+b=bounded_panel(x,f['guard'],bounds=(0,120),delay=1)['path']
+a=panel_trend(x,b,bounds=(0,120),delay=1)
+q=trend_check(x,b,bounds=(0,120),delay=1,caps=(7,.75,.5,.4))
+assert (q['bound']<=q['allowance']).all()
+r=trajectory_budget([3.]*7,[6.]*7,{'now':[3.]*7},{'now':{'path':1.5}},bounds=(0,10))
+p=dict(old=[3.]*4,other=[2.]*4,new=[1.]*4)
+c=guarded_issue([],plan=[('u','g',5,9)],current=[dict(unit='u',region='g',available=9,forecasts=p)],
+         references=['old','other'],candidate='new',horizon=4,origin=9)
+print(len(f),q['steps'][-1],a['status'],round(r['fraction'],4),c['status'],c['choice'])
+""",'9 42 SCENARIO 0.5 UNSCORED old')]:
             run = subprocess.run([sys.executable,'-I','-B','-c',
                 'import sys;sys.path[:0]=sys.argv[1:]\n'+program,
                 *(str(destination/('mcm-modeling-'+k)/'scripts')for k in
-                  ('inverse','discrete','mechanisms','statistics','time-series')),str(verifier/'scripts')],
+                  ('inverse','discrete','mechanisms','statistics','time-series','simulation')),str(verifier/'scripts')],
                 cwd=temp,check=True,capture_output=True,text=True)
             if run.stdout.strip()!=expected:
                 raise ValueError('Numerical readback failed in installed group '+group)
@@ -517,7 +582,10 @@ print(c['dof'],round(float(c['parameters'][1]),4),c['status'],
             raise ValueError('Empty bilingual workspace did not report controlled missing evidence')
     return {'status': 'PASS', 'scope': 'TEMPORARY_FRESH_INSTALL_AND_READBACK',
             'modules': len(EXPECTED_SKILLS), 'precheck': initial['status'],
-            'identical_reinstall': 'REUSED', 'installed_cli_checks': 36,
+            'identical_reinstall': 'REUSED', 'installed_cli_checks': 40,
+            'specialist_comparison':'PASS',
+            'specialist_review_only':'PASS',
+            'changed_quantity':'PASS','matured_issue':'PASS',
             'maturity_and_domain_transfer': 'PASS',
             'quantifier_and_veto':'PASS','calibration_and_routing':'PASS','panel_and_cohort':'PASS',
             'reference_center':'PASS',

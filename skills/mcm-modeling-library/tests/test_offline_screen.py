@@ -37,17 +37,37 @@ PACK = (
 )
 
 
+SLOPE = (
+    "At 15, 18 and 21 degrees our instrument reads 9.2, 9.7 and 10.1 cm. "
+    "Estimate the slope at 18 degrees using the measurements on either side."
+)
+
+
+def test_voting_has_direct_mathematical_support():
+    # The pivotal event is specified. Do not rely on a lexical tie
+    # between general allocations and the 0/1 voting game.
+    item = ask(VOTING)
+    first = item["comparison_order"][0]
+    assert first["card_id"] == "game-weighted-voting"
+    assert first["missing"] and not first["failed"]
+    assert first["disposition"] == "CONDITIONAL"
+    op = item["operator_review"]
+    assert op["strength"] == "direct" and op["card_id"] == first["card_id"]
+    assert len(op["fragments"]) >= 5 and not item["declared_facts"]
+    assert all(VOTING[p["start"]:p["end"]] == p["text"] for p in op["fragments"])
+
+
 def test_readback_and_literal_witnesses():
     report = standalone(
-        dict(text=VOTING, id="Qx", language="zh", title="Do not use for routing"), breakdown=True
+        dict(text=SLOPE, id="Qx", language="zh", title="Do not use for routing"), breakdown=True
     )
     assert report["delivery_type_sha256"] == sha256(delivery.WEIGHTS.read_bytes()).hexdigest()
     assert report["transfer_weights_sha256"] == sha256(transfer.PARAMS.read_bytes()).hexdigest()
     x = report["tasks"][0]
     assert x["declared_facts"] == {}
-    assert x["transfer_review"] == ask(VOTING)["transfer_review"]
+    assert x["transfer_review"] == ask(SLOPE)["transfer_review"]
     first = x["comparison_order"][0]
-    assert first["card_id"] == "game-weighted-voting"
+    assert first["card_id"] == "num-finite-difference"
     assert first["limited_to"] == "language_association" and first["disposition"] == "CONDITIONAL"
     assert first["missing"] and not first["failed"]
     note = x["transfer_review"]
@@ -56,7 +76,7 @@ def test_readback_and_literal_witnesses():
         and note["previous_first"] != note["proposal"]
     )
     assert "词项共现" in brief(report)
-    for q in [VOTING, "İ → 甲乙. " + VOTING]:
+    for q in [VOTING, SLOPE, "İ → 甲乙. " + VOTING, "İ → 甲乙. " + SLOPE]:
         cs = transfer.assess(q)["fragments"]
         assert len(cs) >= 3
         assert all(q[v["start"] : v["end"]] == v["text"] for v in cs)

@@ -5,6 +5,8 @@ description: "为 MCM A、B、C 题核验题设数据，补充可复查的公开
 
 # MCM 数据与资料研究
 
+对重复记录的统计对象先列主键与分母。跨表同样多的行也要做双向差集。把无记录、被抑制、结构性零和确实报告为零分开。同一机构的多列、重复时窗和原表修订不能累计成独立来源。逐行保留[发出与成熟名册](../mcm-result-verifier/references/matured-release.md)。
+
 标定时按[实测记录与量程缺口](../mcm-modeling-inverse/references/rational-calibration.md)保留原始单位、轴变换、重复测量、误差来源与独立留出编号。公开资料若为历史修订值或重建值，标出发布日期假设。不得把最后存续的样本名单提前给历史预测。题面限用附件时只在许可输入中寻找证据。
 
 开始盲测前，先查[旧资料和目标期](../mcm-result-verifier/references/previous-windows.md)。下载地址和文件名会变，检查原件摘要和同一时钟下的任务交集。若事后才发现重复，保留原计划并另发更正。

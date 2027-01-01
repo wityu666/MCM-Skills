@@ -5,6 +5,10 @@ description: "根据 MCM A、B、C 题的结构与数据匹配 baseline 和候�
 
 # MCM 方法匹配
 
+遇到少样本方法、稀疏树的内部操作、带隐状态的网络或累加方程时，用[低频方法的第二遍核查](references/special-operators.md)先检查漏读，再运行 [specialist.py](scripts/specialist.py) 取 comparison_first 作条件试算。保留原始排序，CHECK_ONLY 等提示不计命中。对未确认的预训练模型只能列比较方向，保留实际可执行基准。
+
+同一份表可能支持多个解法。先按[换目标判别表](../mcm-modeling-library/references/question-switches.md)区分条件概率、各类退出、计数、占比、排名、门槛与执行名单。若原文换掉一个动作会改变最优解，用两种解释分别算一次。保留原始首项、人工改判和反例。
+
 对陌生题先说明要产生的量和一个能淘汰近邻方法的反例，再运行[所求量与离散约束检查](../mcm-modeling-library/references/decision-structure.md)。读 operator_review、decision_structure 和原文位置。若识别出同一家族但约束方向、标签含义或目标函数不同，保留异议并独立重建可行域。
 
 **按数学对象和验收量给一个优先尝试的方法。** 按[原文拆解](../mcm-problem-analyst/references/reasoned-intake.md)保存任务类型、所求量、可见信息、主关系、简单基准和反例，再按[独立提名与原序核对](../mcm-modeling-library/references/independent-routing.md)看自动列表。不要将原始首选、独立推导和最终采用的方案混为一项。
